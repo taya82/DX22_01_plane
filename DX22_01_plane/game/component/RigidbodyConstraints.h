@@ -58,9 +58,31 @@ namespace Game
         /// <param name="constraints">判定対象の制約</param>
         /// <param name="flag">判定するフラグ</param>
         /// <returns>フラグが立っている場合は true、それ以外は false</returns>
-        inline bool HasConstraint(RigidbodyConstraints constraints, RigidbodyConstraints flag)
+        [[nodiscard]] inline bool HasConstraint(RigidbodyConstraints constraints, RigidbodyConstraints flag)
         {
             return (constraints & flag) != RigidbodyConstraints::None;
+        }
+
+        /// <summary>
+        /// 指定した軸方向の位置が凍結されているかどうかを判定するヘルパー関数
+        /// </summary>
+        /// <param name="constraints">判定する制約</param>
+        /// <param name="axis">判定する軸方向のフラグ</param>
+        /// <returns>凍結されている場合は true、それ以外の場合は false</returns>
+        [[nodiscard]] inline bool IsFrozenPosition(RigidbodyConstraints constraints, RigidbodyConstraints axis)
+        {
+            return HasConstraint(constraints, axis);
+        }
+
+        /// <summary>
+        /// 指定した軸方向の回転が凍結されているかどうかを判定するヘルパー関数
+        /// </summary>
+        /// <param name="constraints">判定する制約</param>
+        /// <param name="axis">判定する軸方向のフラグ</param>
+        /// <returns>凍結されている場合は true、それ以外の場合は false</returns>
+        [[nodiscard]] inline bool IsFrozenRotation(RigidbodyConstraints constraints, RigidbodyConstraints axis)
+        {
+            return HasConstraint(constraints, axis);
         }
     }  // namespace Component
 }  // namespace Game

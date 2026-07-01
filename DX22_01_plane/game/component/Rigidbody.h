@@ -79,26 +79,6 @@ namespace Game
             }
 
             /// <summary>
-            /// 指定した軸方向の位置が凍結されているかどうかを判定する
-            /// </summary>
-            /// <param name="axis">判定する軸方向のフラグ</param>
-            /// <returns>凍結されている場合は true、それ以外の場合は false</returns>
-            [[nodiscard]] bool IsFrozenPosition(RigidbodyConstraints axis) const
-            {
-                return HasConstraint(constraints(), axis);
-            }
-
-            /// <summary>
-            /// 指定した軸方向の回転が凍結されているかどうかを判定する
-            /// </summary>
-            /// <param name="axis">判定する軸方向のフラグ</param>
-            /// <returns>凍結されている場合は true、それ以外の場合は false</returns>
-            [[nodiscard]] bool IsFrozenRotation(RigidbodyConstraints axis) const
-            {
-                return HasConstraint(constraints(), axis);
-            }
-
-            /// <summary>
             /// キネマティックかどうかを判定する
             /// </summary>
             /// <returns>キネマティックかどうか</returns>
