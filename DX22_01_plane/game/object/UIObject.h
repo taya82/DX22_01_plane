@@ -1,0 +1,48 @@
+﻿#pragma once
+
+#include <memory>
+#include <my/observer_ptr.h>
+#include <string>
+
+#include "GameObject.h"
+
+// 前方宣言
+namespace Graphics
+{
+    namespace Assets
+    {
+        class Sprite;
+    }
+}  // namespace Graphics
+
+namespace Game
+{
+    namespace Component
+    {
+        class SpriteRenderer;
+    }
+
+    namespace Object
+    {
+        class UIObject : public GameObject
+        {
+        private:
+            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
+            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
+
+        public:
+            explicit UIObject(Core::Layer layer);
+            ~UIObject() override;
+
+            void Initialize() override;
+            void Finalize() override;
+
+            void Update() override;
+
+            void DivideSprite(int sx, int sy);
+
+            void SetTexture(const std::string& texPath);
+            void SetFrame(int frame);
+        };
+    }  // namespace Object
+}  // namespace Game

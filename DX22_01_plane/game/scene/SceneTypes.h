@@ -1,0 +1,14 @@
+﻿#pragma once
+
+#include <string_view>
+
+namespace Game
+{
+    namespace Scene
+    {
+        inline constexpr std::string_view TITLE_SCENE  = "TitleScene";
+        inline constexpr std::string_view GAME_SCENE   = "GameScene";
+        inline constexpr std::string_view RESULT_SCENE = "ResultScene";
+        inline constexpr std::string_view LOAD_SCENE   = "LoadScene";
+    }  // namespace Scene
+}  // namespace Game

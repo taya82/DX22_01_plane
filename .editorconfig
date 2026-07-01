@@ -1,0 +1,4 @@
+﻿root = true
+
+[*.hlsl]
+charset = utf-8

@@ -1,0 +1,47 @@
+﻿#pragma once
+
+#include <SimpleMath.h>
+#include <my/observer_ptr.h>
+
+#include "GameObject.h"
+
+namespace Graphics
+{
+    namespace Data
+    {
+        struct StandardVertex;
+    }
+}  // namespace Graphics
+
+namespace Game
+{
+    namespace Component
+    {
+        class MeshRenderer;
+    }
+
+    namespace Object
+    {
+        class Ground : public GameObject
+        {
+        private:
+            int m_sizeX;
+            int m_sizeY;
+
+        private:
+            // 描画の機能
+            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
+
+        public:
+            explicit Ground(Core::Layer layer);
+            ~Ground();
+
+            void Initialize() override;
+            void Finalize() override;
+
+            void Update() override;
+
+            std::vector<Graphics::Data::StandardVertex> GetVertices();
+        };
+    }  // namespace Object
+}  // namespace Game
