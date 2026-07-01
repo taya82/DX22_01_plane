@@ -123,14 +123,6 @@ namespace Game
                 }
             }
 
-            void SetRestitution(float restitution)
-            {
-                if (m_pxMaterial)
-                {
-                    m_pxMaterial->setRestitution(std::max(restitution, 0.0f));
-                }
-            }
-
             void SetStaticFriction(float friction)
             {
                 if (m_pxMaterial)
@@ -146,6 +138,14 @@ namespace Game
                 {
                     float f = std::clamp(friction, 0.0f, 1.0f);
                     m_pxMaterial->setDynamicFriction(f);
+                }
+            }
+
+            void SetRestitution(float restitution)
+            {
+                if (m_pxMaterial)
+                {
+                    m_pxMaterial->setRestitution(std::max(restitution, 0.0f));
                 }
             }
         };
