@@ -28,7 +28,7 @@ namespace Game
             bool m_isActive;
 
             // 次に割り振るIDを管理する変数
-            inline static std::atomic<ID> s_nextID {1};
+            static inline std::atomic<ID> s_nextID {1};
 
         private:
             virtual void OnEnable() {}
