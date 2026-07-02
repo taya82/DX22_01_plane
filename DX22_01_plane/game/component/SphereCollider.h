@@ -3,6 +3,7 @@
 #include <my/type_info.h>
 
 #include "Collider.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -13,12 +14,10 @@ namespace Game
         /// </summary>
         class SphereCollider : public Collider
         {
+            TYPE_INFO(SphereCollider, &Collider::s_typeInfo);
+
         private:
             float m_radius;  // 半径
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Collider::s_typeInfo};
 
         public:
             SphereCollider();
@@ -27,11 +26,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return SphereCollider::s_typeInfo;
-            }
 
             [[nodiscard]] auto radius() const -> float
             {

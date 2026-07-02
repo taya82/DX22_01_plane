@@ -5,9 +5,9 @@
 #include <algorithm>
 #include <functional>
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -22,6 +22,8 @@ namespace Game
         /// </summary>
         class Collider : public Component
         {
+            TYPE_INFO(Collider, &Component::s_typeInfo);
+
         public:
             // コライダーの種類
             enum class Type
@@ -41,10 +43,6 @@ namespace Game
 
         protected:
             void AttachShape();
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
 
         public:
             explicit Collider(Type type);
@@ -67,11 +65,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return Collider::s_typeInfo;
-            }
 
             [[nodiscard]] auto type() const -> Type
             {

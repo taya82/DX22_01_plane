@@ -1,8 +1,7 @@
 ﻿#pragma once
 
-#include <my/type_info.h>
-
 #include "Collider.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -13,12 +12,10 @@ namespace Game
         /// </summary>
         class BoxCollider : public Collider
         {
+            TYPE_INFO(BoxCollider, &Collider::s_typeInfo);
+
         private:
             DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Collider::s_typeInfo};
 
         public:
             BoxCollider();
@@ -27,11 +24,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return BoxCollider::s_typeInfo;
-            }
 
             [[nodiscard]] auto size() const -> DirectX::SimpleMath::Vector3
             {

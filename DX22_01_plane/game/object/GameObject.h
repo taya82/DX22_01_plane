@@ -1,14 +1,12 @@
 ﻿#pragma once
 
-#include <atomic>
-#include <cstdint>
 #include <memory>
 #include <my/observer_ptr.h>
 #include <my/type_info.h>
-#include <string>
 #include <type_traits>
 #include <vector>
 
+#include "common/TypeInfoMacro.h"
 #include "game/core/Entity.h"
 
 namespace Game
@@ -30,6 +28,8 @@ namespace Game
         /// </summary>
         class GameObject : public Core::Entity
         {
+            TYPE_INFO(GameObject, &Core::Entity::s_typeInfo);
+
         private:
             using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
 
@@ -38,10 +38,6 @@ namespace Game
             ComponentContainer m_components;
 
             my::observer_ptr<Game::Component::Transform> m_pTransform;
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Core::Entity::s_typeInfo};
 
         public:
             explicit GameObject(Core::Layer layer);
@@ -147,11 +143,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return GameObject::s_typeInfo;
-            }
 
             [[nodiscard]] auto layer() const -> Core::Layer
             {

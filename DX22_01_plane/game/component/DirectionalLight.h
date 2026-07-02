@@ -9,6 +9,7 @@
 #include <wrl/client.h>
 
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -19,6 +20,8 @@ namespace Game
         /// </summary>
         class DirectionalLight : public Component
         {
+            TYPE_INFO(DirectionalLight, &Component::s_typeInfo);
+
         public:
             /*
             * 概要：定数バッファに送る点光源のデータ構造
@@ -36,22 +39,11 @@ namespace Game
             Data m_data;
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
-
-        public:
             void Initialize() override;
             
             void Update() override;
 
         public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return DirectionalLight::s_typeInfo;
-            }
-
             // ---- セッター ----
 
             void SetData(const Data& data)

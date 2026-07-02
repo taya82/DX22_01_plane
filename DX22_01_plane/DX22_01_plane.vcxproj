@@ -260,6 +260,7 @@
     <ClInclude Include="common\Singleton.h" />
     <ClInclude Include="common\SingletonLocator.h" />
     <ClInclude Include="common\StringConverter.h" />
+    <ClInclude Include="common\TypeInfoMacro.h" />
     <ClInclude Include="DefaultVertex.h" />
     <ClInclude Include="common\FixedStep.h" />
     <ClInclude Include="game\component\AnimationClip.h" />

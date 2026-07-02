@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 
+#include "common/TypeInfoMacro.h"
 #include "game/core/Entity.h"
 
 namespace Game
@@ -19,23 +19,14 @@ namespace Game
         /// </summary>
         class Component : public Core::Entity
         {
+            TYPE_INFO(Component, &Core::Entity::s_typeInfo);
+
         protected:
             my::observer_ptr<Game::Object::GameObject> m_owner;
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Core::Entity::s_typeInfo};
-
-        public:
             // --- ゲッター ---
 
-            
-            [[nodiscard]] virtual auto typeInfo() const -> const my::type_info&
-            {
-                return Component::s_typeInfo;
-            }
-
-            
             [[nodiscard]] auto owner(this auto& self)
             {
                 return my::observer_ptr(self.m_owner);

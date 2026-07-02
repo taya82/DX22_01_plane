@@ -2,10 +2,9 @@
 
 #include <memory>
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
-#include <string>
 
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 #include "game/math/Bounds.h"
 
 namespace Graphics
@@ -30,6 +29,8 @@ namespace Game
         /// </summary>
         class Renderer : public Component
         {
+            TYPE_INFO(Renderer, &Component::s_typeInfo);
+
         protected:
             // マテリアル情報
             std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_materials;
@@ -47,21 +48,10 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
-
-        public:
             void Initialize() override;
             virtual void Draw() = 0;
 
         public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return Renderer::s_typeInfo;
-            }
-
             // --- ヘルパーゲッター ---
 
             [[nodiscard]] auto bounds() const -> Game::Math::Bounds;

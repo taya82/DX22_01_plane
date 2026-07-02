@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Camera.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -11,12 +12,10 @@ namespace Game
         /// </summary>
         class UICamera : public Camera
         {
+            TYPE_INFO(UICamera, &Camera::s_typeInfo);
+
         private:
             DirectX::BoundingOrientedBox m_orthoBox;
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Camera::s_typeInfo};
 
         public:
             void Initialize() override;
@@ -26,14 +25,6 @@ namespace Game
             [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override
             {
                 return m_orthoBox.Intersects(bounds);
-            }
-
-        public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return UICamera::s_typeInfo;
             }
         };
     }  // namespace Component

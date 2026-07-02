@@ -2,10 +2,10 @@
 
 #include <atomic>
 #include <cstdint>
-#include <my/type_info.h>
 #include <string>
 
 #include "common/NonCopyable.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -16,6 +16,8 @@ namespace Game
         /// </summary>
         class Entity : private Common::NonCopyable
         {
+            TYPE_INFO(Entity);
+
         public:
             // 型定義
             using ID   = uint64_t;
@@ -35,9 +37,6 @@ namespace Game
             virtual void OnDisable() {}
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo;
-
             static constexpr ID INVALID_ID = 0;
 
         public:
@@ -97,11 +96,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] virtual auto typeInfo() const -> const my::type_info&
-            {
-                return Entity::s_typeInfo;
-            }
 
             [[nodiscard]] ID id() const
             {

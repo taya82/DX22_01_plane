@@ -1,11 +1,11 @@
 ﻿#pragma once
 
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 #include <unordered_map>
 
 #include "AnimationClip.h"
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -19,6 +19,8 @@ namespace Game
         /// </summary>
         class Animator2D : public Component
         {
+            TYPE_INFO(Animator2D, &Component::s_typeInfo);
+
         private:
             using ClipMap = std::unordered_map<std::string, AnimationClip>;
 
@@ -30,10 +32,6 @@ namespace Game
 
             // アニメーションを再生するスプライトレンダラーへのポインタ
             my::observer_ptr<SpriteRenderer> m_pRenderer;
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
 
         public:
             Animator2D();
@@ -70,14 +68,6 @@ namespace Game
             [[nodiscard]] bool IsFinished() const
             {
                 return m_currentClip ? m_currentClip->IsFinishedClip(m_currentTime) : true;
-            }
-
-        public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return Animator2D::s_typeInfo;
             }
         };
     }  // namespace Component

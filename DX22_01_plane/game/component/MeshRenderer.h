@@ -2,10 +2,10 @@
 
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 #include <vector>
 
 #include "Renderer.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Graphics
 {
@@ -24,6 +24,8 @@ namespace Game
         /// </summary>
         class MeshRenderer : public Renderer
         {
+            TYPE_INFO(MeshRenderer, &Renderer::s_typeInfo);
+
         private:
             // メッシュ情報
             std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
@@ -35,22 +37,11 @@ namespace Game
             void BeforeDraw();
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Renderer::s_typeInfo};
-
-        public:
             void Initialize() override;
 
             void Draw() override;
 
         public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return MeshRenderer::s_typeInfo;
-            }
-
             // --- セッター ---
 
             void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);

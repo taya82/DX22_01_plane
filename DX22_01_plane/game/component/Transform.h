@@ -1,9 +1,9 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-#include <my/type_info.h>
 
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -14,6 +14,8 @@ namespace Game
         /// </summary>
         class Transform : public Component
         {
+            TYPE_INFO(Transform, &Component::s_typeInfo);
+
         private:
             //座標
             DirectX::SimpleMath::Vector3 m_position;
@@ -27,10 +29,6 @@ namespace Game
             // クォータニオンをオイラー角（度数法）に変換する
             static DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(
                 const DirectX::SimpleMath::Quaternion& quaternion);
-
-        public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
 
         public:
             Transform();
@@ -47,11 +45,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return Transform::s_typeInfo;
-            }
 
             [[nodiscard]] auto position() const -> DirectX::SimpleMath::Vector3
             {

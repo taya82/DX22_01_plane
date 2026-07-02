@@ -1,9 +1,9 @@
 ﻿#pragma once
 
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 
 #include "Renderer.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Graphics
 {
@@ -25,6 +25,8 @@ namespace Game
         /// </summary>
         class SpriteRenderer : public Renderer
         {
+            TYPE_INFO(SpriteRenderer, &Renderer::s_typeInfo);
+
         private:
             // スプライト情報
             my::observer_ptr<const Graphics::Assets::Sprite> m_pSprite;
@@ -37,23 +39,12 @@ namespace Game
             void UpdateUVCoord();
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Renderer::s_typeInfo};
-
-        public:
             SpriteRenderer();
 
             void Initialize() override;
             void Draw() override;
 
         public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return SpriteRenderer::s_typeInfo;
-            }
-
             // --- セッター ---
 
             void SetSprite(my::observer_ptr<const Graphics::Assets::Sprite> sprite);

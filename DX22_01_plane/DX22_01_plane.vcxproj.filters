@@ -863,6 +863,9 @@
     <ClInclude Include="game\component\UICamera.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClInclude>
+    <ClInclude Include="common\TypeInfoMacro.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="shader\VS_Standard.hlsl">

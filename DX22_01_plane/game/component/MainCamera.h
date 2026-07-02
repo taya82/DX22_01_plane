@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Camera.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -11,6 +12,8 @@ namespace Game
         /// </summary>
         class MainCamera : public Camera
         {
+            TYPE_INFO(MainCamera, &Camera::s_typeInfo);
+
         private:
             // カリング用の視錐台
             DirectX::BoundingFrustum m_frustum;
@@ -27,10 +30,6 @@ namespace Game
             };
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Camera::s_typeInfo};
-
-        public:
             MainCamera();
 
             void Initialize() override;
@@ -45,11 +44,6 @@ namespace Game
 
         public:
             // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return MainCamera::s_typeInfo;
-            }
 
             [[nodiscard]] auto frustum() const -> const DirectX::BoundingFrustum&
             {

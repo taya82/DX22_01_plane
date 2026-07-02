@@ -9,6 +9,7 @@
 #include <wrl/client.h>
 
 #include "Component.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -21,6 +22,8 @@ namespace Game
         /// </summary>
         class PointLight : public Component
         {
+            TYPE_INFO(PointLight, &Component::s_typeInfo);
+
         public:
             static constexpr size_t MAX_POINT_LIGHTS = 10;
 
@@ -51,23 +54,12 @@ namespace Game
             static void UploadAllLights();
 
         public:
-            // クラスごとの型情報
-            static inline const my::type_info s_typeInfo {&Component::s_typeInfo};
-
-        public:
             void Initialize() override;
             void Finalize() override;
 
             void Update() override;
 
         public:
-            // --- ゲッター ---
-
-            [[nodiscard]] auto typeInfo() const -> const my::type_info& override
-            {
-                return PointLight::s_typeInfo;
-            }
-
             // ---- セッター ----
 
             void SetData(const Data& data)
