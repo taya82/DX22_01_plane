@@ -513,6 +513,9 @@
     <ClCompile Include="game\component\UICamera.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClCompile>
+    <ClCompile Include="game\component\Component.cpp">
+      <Filter>ソース ファイル\Game\Component</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">

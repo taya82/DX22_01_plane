@@ -33,16 +33,18 @@ namespace Game
             // 次に割り振るIDを管理する変数
             static inline std::atomic<ID> s_nextID {1};
 
-        private:
+        protected:
             virtual void OnEnable() {}
             virtual void OnDisable() {}
+
+            virtual void OnActiveChanged(bool active);
 
         public:
             Entity() :
                 m_id(s_nextID.fetch_add(1)),
                 m_name(),
                 m_isExistence(true),
-                m_isActive(true)
+                m_isActive(false)
             {}
             virtual ~Entity() = 0;
 

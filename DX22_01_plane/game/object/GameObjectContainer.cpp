@@ -109,6 +109,8 @@ namespace Game
                                       {
                                           m_idTable.erase(obj->id());
                                           m_nameTable.erase(obj->name());
+
+                                          obj->Deactivation();
                                           obj->Finalize();
                                       }
 

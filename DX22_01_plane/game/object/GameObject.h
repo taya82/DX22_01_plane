@@ -39,6 +39,10 @@ namespace Game
 
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 
+        protected:
+            void OnEnable() override;
+            void OnDisable() override;
+
         public:
             explicit GameObject(Core::Layer layer);
             ~GameObject() override;
@@ -70,10 +74,15 @@ namespace Game
                 // コンテナに格納
                 m_components.emplace_back(std::move(comp));
 
-                // 所有権の設定
                 obsPtr->SetOwner(this);
-                // コンポーネントの初期化
+
                 obsPtr->Initialize();
+
+                // Component自身を有効にする
+                obsPtr->Activation();
+
+                // owner状態込みで実際に有効か再計算
+                obsPtr->RefreshActiveInHierarchy();
 
                 return obsPtr;
             }

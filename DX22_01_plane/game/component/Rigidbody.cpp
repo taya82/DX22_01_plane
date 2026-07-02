@@ -14,8 +14,7 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// Rigidbodyの初期化
-        /// PxRigidDynamicをデフォルト値で生成する。
+        /// アクターをデフォルト値で生成する。
         /// </summary>
         void Rigidbody::Initialize()
         {
@@ -25,26 +24,20 @@ namespace Game
             }
             m_pTransform = m_owner->transform();
 
-            // PhysicsManager から PhysX のコア機能を取得
+            // PhysicsManager から PhysX のコア機能を取得（Sceneはこの段階では不要）
             auto physics = API::Physics().physics();
-            auto scene   = API::Physics().scene();
-
-            if (!physics || !scene)
+            if (!physics)
             {
                 return;
             }
 
-            // Transform の初期座標と回転を PhysX 用の PxTransform に変換
+            // Transform の初期座標と回転を取得
             DSMath::Vector3 pos    = m_pTransform->position();
             DSMath::Quaternion rot = m_pTransform->rotationQuaternion();
-
             physx::PxTransform pxPose(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
 
-            // 動的アクター（剛体）を作成（質量・減衰・重力・キネマティックはPhysXのデフォルト値のまま）
+            // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
             m_pxRigidDynamic = physics->createRigidDynamic(pxPose);
-
-            // 物理シーンにアクターを追加
-            scene->addActor(*m_pxRigidDynamic);
         }
 
         /// <summary>
@@ -52,15 +45,62 @@ namespace Game
         /// </summary>
         void Rigidbody::Finalize()
         {
-            // オブジェクト破棄時にシーンからアクターを取り除く
-            if (m_pxRigidDynamic)
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            // メモリの解放（PhysXオブジェクトの完全破棄）
+            m_pxRigidDynamic->release();
+            m_pxRigidDynamic = nullptr;
+        }
+
+        /// <summary>
+        /// Rigidbodyが有効化されたときの処理
+        /// </summary>
+        void Rigidbody::OnEnable()
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            auto scene = API::Physics().scene();
+            if (!scene)
+            {
+                return;
+            }
+
+            // 非アクティブ中にTransformが変更されている可能性があるので、最新の姿勢をPhysXに適用
+            DSMath::Vector3 pos    = m_pTransform->position();
+            DSMath::Quaternion rot = m_pTransform->rotationQuaternion();
+            physx::PxTransform currentPose(physx::PxVec3(pos.x, pos.y, pos.z),
+                                           physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
+
+            m_pxRigidDynamic->setGlobalPose(currentPose);
+
+            // 物理シーンにアクターを追加してシミュレーションを開始
+            scene->addActor(*m_pxRigidDynamic);
+        }
+
+        /// <summary>
+        /// Rigidbodyが無効化されたときの処理
+        /// </summary>
+        void Rigidbody::OnDisable()
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            // アクターが現在物理シーンに存在するか確認（二重削除防止）
+            if (m_pxRigidDynamic->getScene())
             {
                 if (auto scene = API::Physics().scene())
                 {
+                    // 物理シミュレーションから離脱（メモリは解放しない）
                     scene->removeActor(*m_pxRigidDynamic);
                 }
-                m_pxRigidDynamic->release();
-                m_pxRigidDynamic = nullptr;
             }
         }
 

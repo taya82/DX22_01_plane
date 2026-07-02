@@ -53,6 +53,7 @@ namespace Game
                 if (uiCam)
                 {
                     uiCam->Initialize();
+                    uiCam->Activation();
                     m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
                 }
             }
@@ -60,12 +61,14 @@ namespace Game
             {
                 auto bg01 = m_container.AddGameObject<Game::Object::BackGround>("bg02", Core::Layer::UI);
                 bg01->Initialize();
+                bg01->Activation();
                 bg01->SetTexture("assets/texture/background2.png");
             }
 
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("mNumber_1", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(-100.0f, 0.0f, 0.0f);
@@ -76,6 +79,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("mNumber_10", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(-195.0f, 0.0f, 0.0f);
@@ -87,6 +91,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("sNumber_1", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(195.0f, 0.0f, 0.0f);
@@ -97,6 +102,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("sNumber_10", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(100.0f, 0.0f, 0.0f);
@@ -108,6 +114,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("coron", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/coron.png");
                 auto tf = number->transform();
                 tf->SetPosition(0.0f, 0.0f, 0.0f);
@@ -119,6 +126,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("time", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/cleartime.png");
                 auto tf = number->transform();
                 tf->SetPosition(0.0f, 120.0f, 0.0f);
@@ -130,6 +138,7 @@ namespace Game
             {
                 auto text = m_container.AddGameObject<Game::Object::UIObject>("text3", Core::Layer::UI);
                 text->Initialize();
+                text->Activation();
                 text->SetTexture("assets/texture/titletext3.png");
                 auto tf = text->transform();
                 tf->SetPosition(0.0f, -100.0f, 0.0f);

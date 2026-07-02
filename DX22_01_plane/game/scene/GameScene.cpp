@@ -60,6 +60,7 @@ namespace Game
                 if (mainCam)
                 {
                     mainCam->Initialize();
+                    mainCam->Activation();
                     m_cameras["car"] = mainCam->AddComponent<Component::MainCamera>();
                 }
 
@@ -67,7 +68,8 @@ namespace Game
                 my::observer_ptr<GameObject> uiCam = m_container.AddGameObject<GameObject>("UICamera", Core::Layer::SYSTEM);
                 if (uiCam)
                 {
-                    uiCam->Initialize();  
+                    uiCam->Initialize();
+                    uiCam->Activation();
                     m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
                 }
             }
@@ -77,6 +79,7 @@ namespace Game
                 if (lightObj)
                 {
                     lightObj->Initialize();
+                    lightObj->Activation();
                     lightObj->AddComponent<Component::DirectionalLight>();
                 }
             }
@@ -84,6 +87,7 @@ namespace Game
             {
                 auto uiBack = m_container.AddGameObject<Game::Object::UIObject>("uiback", Core::Layer::UI);
                 uiBack->Initialize();
+                uiBack->Activation();
                 uiBack->SetTexture("assets/texture/ui_back.png");
                 auto tf = uiBack->transform();
                 tf->SetPosition(-475.0f, -300.0f, 0.0f);
@@ -93,6 +97,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("number_1", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(-425.0f, -300.0f, 0.0f);
@@ -104,6 +109,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("number_10", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->transform();
                 tf->SetPosition(-520.0f, -300.0f, 0.0f);
@@ -115,6 +121,7 @@ namespace Game
             {
                 auto number = m_container.AddGameObject<Game::Object::UIObject>("poletext", Core::Layer::UI);
                 number->Initialize();
+                number->Activation();
                 number->SetTexture("assets/texture/poletext.png");
                 auto tf = number->transform();
                 tf->SetPosition(-472.5f, -200.0f, 0.0f);
@@ -126,11 +133,13 @@ namespace Game
             {
                 auto ground = m_container.AddGameObject<Game::Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
                 ground->Initialize();
+                ground->Activation();
             }
 
             {
                 auto ball = m_container.AddGameObject<Game::Object::GolfBall>("ball", Core::Layer::WORLD_OBJECT);
                 ball->Initialize();
+                ball->Activation();
                 ball->SetState(0);
             }
 

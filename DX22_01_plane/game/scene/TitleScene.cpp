@@ -50,17 +50,20 @@ namespace Game
                 if (uiCam)
                 {
                     uiCam->Initialize();
+                    uiCam->Activation();
                     m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
                 }
             }
 
             auto bg01 = m_container.AddGameObject<Game::Object::BackGround>("bg01", Core::Layer::UI);
             bg01->Initialize();
+            bg01->Activation();
             bg01->SetTexture("assets/texture/background1.png");
 
             {
                 auto text = m_container.AddGameObject<Game::Object::UIObject>("text1", Core::Layer::UI);
                 text->Initialize();
+                text->Activation();
                 text->SetTexture("assets/texture/titletext1.png");
                 auto tf = text->transform();
                 tf->SetPosition(0.0f, 0.0f, 0.0f);
@@ -69,6 +72,7 @@ namespace Game
             {
                 auto text = m_container.AddGameObject<Game::Object::UIObject>("text2", Core::Layer::UI);
                 text->Initialize();
+                text->Activation();
                 text->SetTexture("assets/texture/titletext2.png");
                 auto tf = text->transform();
                 tf->SetPosition(-300.0f, 150.0f, 0.0f);
@@ -78,6 +82,7 @@ namespace Game
             {
                 auto text = m_container.AddGameObject<Game::Object::UIObject>("text3", Core::Layer::UI);
                 text->Initialize();
+                text->Activation();
                 text->SetTexture("assets/texture/titletext3.png");
                 auto tf = text->transform();
                 tf->SetPosition(0.0f, -150.0f, 0.0f);

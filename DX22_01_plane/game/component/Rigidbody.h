@@ -39,6 +39,9 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
 
         private:
+            void OnEnable() override;
+            void OnDisable() override;
+
             static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
             static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
 

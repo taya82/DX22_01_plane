@@ -45,12 +45,14 @@ namespace Game
                 if (uiCam)
                 {
                     uiCam->Initialize();
+                    uiCam->Activation();
                     m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
                 }
             }
 
             auto load = m_container.AddGameObject<Game::Object::LoadSceneObject>("loadscene", Core::Layer::UI);
             load->Initialize();
+            load->Activation();
         }
 
         /// <summary>

@@ -45,13 +45,35 @@ namespace Game
         }
 
         /// <summary>
+        /// 全てのコンポーネントの有効にする
+        /// </summary>
+        void GameObject::OnEnable()
+        {
+            for (auto& comp : m_components)
+            {
+                comp->RefreshActiveInHierarchy();
+            }
+        }
+
+        /// <summary>
+        /// 全てのコンポーネントを無効にする
+        /// </summary>
+        void GameObject::OnDisable()
+        {
+            for (auto& comp : m_components)
+            {
+                comp->RefreshActiveInHierarchy();
+            }
+        }
+
+        /// <summary>
         /// 全てのコンポーネントのUpdateを呼び出す
         /// </summary>
         void GameObject::Update()
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActive())
+                if (comp->IsActiveInHierarchy())
                 {
                     comp->Update();
                 }
@@ -65,7 +87,7 @@ namespace Game
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActive())
+                if (comp->IsActiveInHierarchy())
                 {
                     comp->LateUpdate();
                 }
@@ -79,7 +101,7 @@ namespace Game
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActive())
+                if (comp->IsActiveInHierarchy())
                 {
                     comp->FixedUpdate();
                 }
@@ -107,11 +129,13 @@ namespace Game
                           {
                               if (component.get() == target)
                               {
+                                  target->Deactivation();
                                   target->Finalize();
-                                  return true;  // 削除対象
+
+                                  return true;
                               }
 
-                              return false;  // 削除対象外
+                              return false;
                           });
         }
 
@@ -122,6 +146,7 @@ namespace Game
         {
             for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
             {
+                (*it)->Deactivation();
                 (*it)->Finalize();
             }
 

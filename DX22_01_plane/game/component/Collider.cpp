@@ -52,24 +52,48 @@ namespace Game
         void Collider::Finalize()
         {
             // アクター（剛体）からShapeを取り外す
-            if (m_pRigidbody && m_pxShape)
+            if (m_pxShape)
             {
-                if (auto actor = m_pRigidbody->pxRigidDynamic())
+                if (physx::PxRigidActor* actor = m_pxShape->getActor())
                 {
                     actor->detachShape(*m_pxShape);
                 }
-            }
 
-            // PhysXオブジェクトの解放
-            if (m_pxShape)
-            {
                 m_pxShape->release();
                 m_pxShape = nullptr;
             }
+
             if (m_pxMaterial)
             {
                 m_pxMaterial->release();
                 m_pxMaterial = nullptr;
+            }
+        }
+
+        /// <summary>
+        /// コライダーが有効化されたときの処理
+        /// </summary>
+        void Collider::OnEnable()
+        {
+            if (m_pxShape)
+            {
+                // 物理演算とレイキャストの対象に復帰
+                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);
+                m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true);
+            }
+        }
+
+        /// <summary>
+        /// コライダーが無効化されたときの処理
+        /// </summary>
+        void Collider::OnDisable()
+        {
+            if (m_pxShape)
+            {
+                // 物理演算（衝突判定）から除外
+                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
+                // レイキャスト（Raycast）などのシーンクエリから除外
+                m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
             }
         }
 

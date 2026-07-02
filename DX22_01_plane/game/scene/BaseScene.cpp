@@ -39,6 +39,7 @@ namespace Game
             if (mainCam)
             {
                 mainCam->Initialize();
+                mainCam->Activation();
                 m_cameras["Default"] = mainCam->AddComponent<Component::DefaultCamera>();
             }
 
