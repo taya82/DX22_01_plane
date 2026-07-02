@@ -4,6 +4,7 @@
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Graphics
 {
@@ -24,6 +25,8 @@ namespace Game
     {
         class Ground : public GameObject
         {
+            TYPE_INFO(Ground, &GameObject::s_typeInfo);
+
         private:
             int m_sizeX;
             int m_sizeY;

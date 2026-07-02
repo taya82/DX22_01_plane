@@ -6,6 +6,7 @@
 #include <future>
 #include <memory>
 #include <my/observer_ptr.h>
+#include <my/type_info.h>
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
@@ -64,7 +65,8 @@ namespace Game
             /// <param name="name">登録するオブジェクトの名前</param>
             /// <param name="layer">登録するオブジェクトのレイヤー</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
-            /// <returns><para>登録に成功した場合はオブジェクトのポインタ</para>
+            /// <returns>
+            /// <para>登録に成功した場合はオブジェクトのポインタ</para>
             /// <para>失敗した場合はnullptrを返す</para>
             /// </returns>
             template<typename T, typename... Args>
@@ -119,7 +121,7 @@ namespace Game
             /// <param name="name">登録するオブジェクトの名前</param>
             /// <param name="layer">登録するオブジェクトのレイヤー</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
-            /// <returns><para>Refresh()後にポインタを取得できるstd::future</para></returns>
+            /// <returns>Refresh()後にポインタを取得できるstd::future</returns>
             template<typename T, typename... Args>
             requires std::is_base_of_v<GameObject, T>
             [[nodiscard]] std::future<my::observer_ptr<T>> RequestAddGameObject(const GameObject::Name& name,
@@ -147,7 +149,8 @@ namespace Game
             /// </summary>
             /// <typeparam name="T">取得するオブジェクトの型</typeparam>
             /// <param name="predicate">検索条件のラムダ（省略で型一致のみ）</param>
-            /// <returns><para>該当するオブジェクトのポインタ</para>
+            /// <returns>
+            /// <para>該当するオブジェクトのポインタ</para>
             /// <para>存在しなければ nullptr を返す</para>
             /// </returns>
             template<typename T>
@@ -155,6 +158,9 @@ namespace Game
             [[nodiscard]] my::observer_ptr<T> FindGameObject(
                 std::function<bool(my::observer_ptr<T>)> predicate = nullptr) const
             {
+                // 取得したい型の情報を取得
+                const my::type_info& targetTypeInfo = T::s_typeInfo;
+
                 for (const auto& vec : m_objects)
                 {
                     for (const auto& obj : vec)
@@ -164,15 +170,15 @@ namespace Game
                             continue;
                         }
 
-                        my::observer_ptr<T> casted = dynamic_cast<T*>(obj.get());
-                        if (!casted)
+                        // 型情報をチェック
+                        if (obj->typeInfo().is_derived_from(targetTypeInfo))
                         {
-                            continue;
-                        }
+                            my::observer_ptr<T> casted = static_cast<T*>(obj.get());
 
-                        if (!predicate || predicate(casted))
-                        {
-                            return casted;
+                            if (!predicate || predicate(casted))
+                            {
+                                return casted;
+                            }
                         }
                     }
                 }
@@ -196,6 +202,9 @@ namespace Game
             {
                 std::vector<my::observer_ptr<T>> result;
 
+                // 取得したい型の情報を取得
+                const my::type_info& targetTypeInfo = T::s_typeInfo;
+
                 for (const auto& vec : m_objects)
                 {
                     for (const auto& obj : vec)
@@ -205,15 +214,15 @@ namespace Game
                             continue;
                         }
 
-                        my::observer_ptr<T> casted = dynamic_cast<T*>(obj.get());
-                        if (!casted)
+                        // 型情報をチェック
+                        if (obj->typeInfo().is_derived_from(targetTypeInfo))
                         {
-                            continue;
-                        }
+                            my::observer_ptr<T> casted = static_cast<T*>(obj.get());
 
-                        if (!predicate || predicate(casted))
-                        {
-                            result.emplace_back(casted);
+                            if (!predicate || predicate(casted))
+                            {
+                                result.emplace_back(casted);
+                            }
                         }
                     }
                 }
@@ -226,8 +235,10 @@ namespace Game
             /// </summary>
             /// <typeparam name="T">取得するオブジェクトの型</typeparam>
             /// <param name="id">検索するオブジェクトのID</param>
-            /// <returns><para>該当するIDのオブジェクトのポインタ</para>
-            /// <para>存在しなければ nullptr を返す</para></returns>
+            /// <returns>
+            /// <para>該当するIDのオブジェクトのポインタ</para>
+            /// <para>存在しなければ nullptr を返す</para>
+            /// </returns>
             template<typename T>
             requires std::is_base_of_v<GameObject, T>
             [[nodiscard]] my::observer_ptr<T> FindGameObjectByID(GameObject::ID id) const
@@ -246,10 +257,11 @@ namespace Game
                     return nullptr;
                 }
 
-#ifdef _DEBUG
-                // デバッグ用
-                assert(dynamic_cast<T*>(obj.get()) != nullptr);
-#endif
+                // 型チェック
+                if (!obj->typeInfo().is_derived_from(T::s_typeInfo))
+                {
+                    return nullptr;
+                }
 
                 my::observer_ptr<T> casted = static_cast<T*>(obj.get());
                 return casted;

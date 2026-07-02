@@ -4,6 +4,7 @@
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -19,6 +20,8 @@ namespace Game
         //-----------------------------------------------------------------------------
         class Pole : public GameObject
         {
+            TYPE_INFO(Pole, &GameObject::s_typeInfo);
+
         private:
             // 描画の機能
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;

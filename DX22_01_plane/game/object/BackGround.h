@@ -5,6 +5,7 @@
 #include <string>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Graphics
 {
@@ -12,7 +13,7 @@ namespace Graphics
     {
         class Sprite;
     }
-}
+}  // namespace Graphics
 
 namespace Game
 {
@@ -25,6 +26,8 @@ namespace Game
     {
         class BackGround : public GameObject
         {
+            TYPE_INFO(BackGround, &GameObject::s_typeInfo);
+
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
             my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;

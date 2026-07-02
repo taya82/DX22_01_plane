@@ -4,8 +4,8 @@
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
-// 前方宣言
 namespace Graphics
 {
     namespace Assets
@@ -25,6 +25,8 @@ namespace Game
     {
         class LoadSceneObject : public GameObject
         {
+            TYPE_INFO(LoadSceneObject, &GameObject::s_typeInfo);
+
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
             my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;

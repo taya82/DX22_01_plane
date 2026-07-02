@@ -5,8 +5,8 @@
 #include <string>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
-// 前方宣言
 namespace Graphics
 {
     namespace Assets
@@ -26,6 +26,8 @@ namespace Game
     {
         class UIObject : public GameObject
         {
+            TYPE_INFO(UIObject, &GameObject::s_typeInfo);
+
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
             my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;

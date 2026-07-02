@@ -4,6 +4,7 @@
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
+#include "common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -17,6 +18,8 @@ namespace Game
     {
         class GolfBall : public GameObject
         {
+            TYPE_INFO(GolfBall, &GameObject::s_typeInfo);
+
         private:
             enum class State
             {

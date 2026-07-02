@@ -19,9 +19,10 @@ namespace Game
             TYPE_INFO(Entity);
 
         public:
-            // 型定義
             using ID   = uint64_t;
             using Name = std::string;
+
+            static constexpr ID INVALID_ID = 0;
 
         private:
             ID m_id;
@@ -35,9 +36,6 @@ namespace Game
         private:
             virtual void OnEnable() {}
             virtual void OnDisable() {}
-
-        public:
-            static constexpr ID INVALID_ID = 0;
 
         public:
             Entity() :
