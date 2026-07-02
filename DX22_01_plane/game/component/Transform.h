@@ -40,6 +40,7 @@ namespace Game
 
             // 移動させる
             void Translate(const DirectX::SimpleMath::Vector3& moveValue);
+
             // 回転させる
             void RotateWorld(const DirectX::SimpleMath::Vector3& axis, float angleDegree);
             void RotateLocal(const DirectX::SimpleMath::Vector3& axis, float angleDegree);
@@ -114,8 +115,21 @@ namespace Game
                 SetScale({x, y, z});
             }
 
-            void SetRotation(const DirectX::SimpleMath::Vector3& eulerDegrees);
-            void SetRotation(const DirectX::SimpleMath::Quaternion& rotation);
+            void SetRotation(const DirectX::SimpleMath::Vector3& eulerDegrees)
+            {
+                m_rotationEuler = eulerDegrees;
+                m_rotationQ     = DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(
+                    DirectX::XMConvertToRadians(eulerDegrees.y),  // yaw
+                    DirectX::XMConvertToRadians(eulerDegrees.x),  // pitch
+                    DirectX::XMConvertToRadians(eulerDegrees.z)   // roll
+                );
+            }
+            void SetRotation(const DirectX::SimpleMath::Quaternion& rotation)
+            {
+                m_rotationQ = rotation;
+                m_rotationQ.Normalize();
+                m_rotationEuler = QuaternionToEulerDegrees(m_rotationQ);
+            }
             void SetRotation(float x, float y, float z)
             {
                 SetRotation({x, y, z});

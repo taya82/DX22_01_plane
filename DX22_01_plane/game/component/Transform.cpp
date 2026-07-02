@@ -92,37 +92,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 角度を設定する
-        /// </summary>
-        /// <param name="eulerDegrees">設定する角度</param>
-        void Transform::SetRotation(const DSMath::Vector3& eulerDegrees)
-        {
-            // オイラー角を保存
-            m_rotationEuler = eulerDegrees;
-
-            // クォータニオンを作り直して同期させる
-            float pitch = DirectX::XMConvertToRadians(eulerDegrees.x);
-            float yaw   = DirectX::XMConvertToRadians(eulerDegrees.y);
-            float roll  = DirectX::XMConvertToRadians(eulerDegrees.z);
-
-            m_rotationQ = DSMath::Quaternion::CreateFromYawPitchRoll(yaw, pitch, roll);
-        }
-
-        /// <summary>
-        /// 角度をクォータニオンで設定する
-        /// </summary>
-        /// <param name="rotation">設定する回転（クォータニオン）</param>
-        void Transform::SetRotation(const DSMath::Quaternion& rotation)
-        {
-            // クォータニオンを保存
-            m_rotationQ = rotation;
-            m_rotationQ.Normalize();
-
-            // オイラー角も同期させる
-            m_rotationEuler = QuaternionToEulerDegrees(m_rotationQ);
-        }
-
-        /// <summary>
         /// クォータニオンをオイラー角に変換する内部関数
         /// </summary>
         /// <param name="quaternion">変換するクォータニオン</param>
