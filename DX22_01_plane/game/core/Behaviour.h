@@ -37,7 +37,7 @@ namespace Game
             virtual void OnEnable() {}
             virtual void OnDisable() {}
 
-            virtual void OnActiveChanged(bool active);
+            virtual void OnActiveChanged();
 
         public:
             Behaviour() :

@@ -21,7 +21,7 @@ namespace Game
             }
 
             m_isActive = true;
-            OnActiveChanged(true);
+            OnActiveChanged();
         }
 
         /// <summary>
@@ -35,16 +35,16 @@ namespace Game
             }
 
             m_isActive = false;
-            OnActiveChanged(false);
+            OnActiveChanged();
         }
 
         /// <summary>
         /// このオブジェクト自身の有効状態が変更されたときに呼ばれる内部関数
         /// </summary>
         /// <param name="active">新しい有効状態</param>
-        void Behaviour::OnActiveChanged(bool active)
+        void Behaviour::OnActiveChanged()
         {
-            if (active)
+            if (m_isActive)
             {
                 OnEnable();
             }

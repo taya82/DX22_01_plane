@@ -28,7 +28,7 @@ namespace Game
             my::observer_ptr<Game::Object::GameObject> m_owner;
 
         protected:
-            void OnActiveChanged([[maybe_unused]] bool active) override
+            void OnActiveChanged() override
             {
                 RefreshActiveInHierarchy();
             }
@@ -36,6 +36,7 @@ namespace Game
         public:
             Component();
 
+            // 自身と owner の有効状態をもとに、実際に動作可能かどうかを再計算する
             void RefreshActiveInHierarchy();
 
             /// <summary>

@@ -33,7 +33,20 @@ namespace Game
         /// </summary>
         void GameObject::Finalize()
         {
-            RemoveAllComponents();
+            if (m_components.empty())
+            {
+                m_pTransform.reset();
+                return;
+            }
+
+            for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
+            {
+                (*it)->Deactivation();
+                (*it)->Finalize();
+            }
+
+            m_components.clear();
+            m_pTransform.reset();
         }
 
         /// <summary>
@@ -65,11 +78,13 @@ namespace Game
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActiveInHierarchy())
+                if (comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->Update();
                 }
             }
+
+            DeleteInvalidComponents();
         }
 
         /// <summary>
@@ -79,11 +94,13 @@ namespace Game
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActiveInHierarchy())
+                if (comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->LateUpdate();
                 }
             }
+
+            DeleteInvalidComponents();
         }
 
         /// <summary>
@@ -93,57 +110,41 @@ namespace Game
         {
             for (auto& comp : m_components)
             {
-                if (comp->IsActiveInHierarchy())
+                if (comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->FixedUpdate();
                 }
             }
+
+            DeleteInvalidComponents();
         }
 
         /// <summary>
-        /// 特定のコンポーネントを削除する
+        /// 削除予約されたコンポーネントを削除する内部関数
         /// </summary>
-        /// <param name="target">削除するコンポーネント</param>
-        void GameObject::RemoveComponent(my::observer_ptr<Comp::Component> target)
+        void GameObject::DeleteInvalidComponents()
         {
-            if (!target)
-            {
-                return;
-            }
-
-            if (m_pTransform == target)
-            {
-                m_pTransform.reset();
-            }
-
             std::erase_if(m_components,
                           [&](const std::unique_ptr<Comp::Component>& component)
                           {
-                              if (component.get() == target)
+                              if (!component || !component->IsExistence())
                               {
-                                  target->Deactivation();
-                                  target->Finalize();
+                                  if (component)
+                                  {
+                                      if (m_pTransform == component.get())
+                                      {
+                                          m_pTransform.reset();
+                                      }
+
+                                      component->Deactivation();
+                                      component->Finalize();
+                                  }
 
                                   return true;
                               }
 
                               return false;
                           });
-        }
-
-        /// <summary>
-        /// 全てのコンポーネントを削除する
-        /// </summary>
-        void GameObject::RemoveAllComponents()
-        {
-            for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
-            {
-                (*it)->Deactivation();
-                (*it)->Finalize();
-            }
-
-            m_components.clear();
-            m_pTransform.reset();
         }
     }  // namespace Object
 }  // namespace Game

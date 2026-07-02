@@ -33,6 +33,9 @@ namespace Game
         private:
             using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
 
+        private:
+            void DeleteInvalidComponents();
+
         protected:
             Core::Layer m_layer;
             ComponentContainer m_components;
@@ -140,11 +143,6 @@ namespace Game
 
                 return result;
             }
-
-            // コンポーネントを削除
-            void RemoveComponent(my::observer_ptr<Game::Component::Component> target);
-            // 全てのコンポーネントを削除
-            void RemoveAllComponents();
 
         public:
             // --- ゲッター ---
