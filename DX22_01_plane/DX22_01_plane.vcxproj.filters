@@ -432,7 +432,7 @@
     <ClCompile Include="game\component\Animator2D.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
     </ClCompile>
-    <ClCompile Include="game\core\Entity.cpp">
+    <ClCompile Include="game\core\Behaviour.cpp">
       <Filter>ソース ファイル\Game\Core</Filter>
     </ClCompile>
     <ClCompile Include="game\core\Game.cpp">
@@ -761,7 +761,7 @@
     <ClInclude Include="game\component\Animator2D.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
     </ClInclude>
-    <ClInclude Include="game\core\Entity.h">
+    <ClInclude Include="game\core\Behaviour.h">
       <Filter>ヘッダー ファイル\Game\Core</Filter>
     </ClInclude>
     <ClInclude Include="game\core\Game.h">

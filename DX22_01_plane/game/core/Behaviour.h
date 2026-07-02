@@ -12,11 +12,11 @@ namespace Game
     namespace Core
     {
         /// <summary>
-        /// エンティティを表すクラス
+        /// ライフサイクルと有効状態を持つ基底クラス
         /// </summary>
-        class Entity : private Common::NonCopyable
+        class Behaviour : private Common::NonCopyable
         {
-            TYPE_INFO(Entity);
+            TYPE_INFO(Behaviour);
 
         public:
             using ID   = uint64_t;
@@ -40,13 +40,13 @@ namespace Game
             virtual void OnActiveChanged(bool active);
 
         public:
-            Entity() :
+            Behaviour() :
                 m_id(s_nextID.fetch_add(1)),
                 m_name(),
                 m_isExistence(true),
                 m_isActive(false)
             {}
-            virtual ~Entity() = 0;
+            virtual ~Behaviour() = 0;
 
             virtual void Initialize() {};
             virtual void Finalize() {};
@@ -59,7 +59,7 @@ namespace Game
             void Deactivation();
 
             /// <summary>
-            /// エンティティを破棄する
+            /// このオブジェクトを破棄予定にする
             /// </summary>
             void Destroy()
             {
@@ -67,16 +67,16 @@ namespace Game
             }
 
             /// <summary>
-            /// エンティティが存在しているかどうか
+            /// このオブジェクト自身が破棄予定でないかどうか
             /// </summary>
-            /// <returns>存在していればtrue、存在していなければfalseを返す</returns>
+            /// <returns>破棄予定でなければ true、破棄予定であれば false</returns>
             [[nodiscard]] bool IsExistence() const
             {
                 return m_isExistence;
             }
 
             /// <summary>
-            /// エンティティが有効かどうか
+            /// このオブジェクト自身が有効かどうか
             /// </summary>
             /// <returns>有効であればtrue、無効であればfalseを返す</returns>
             [[nodiscard]] bool IsActive() const
@@ -85,11 +85,11 @@ namespace Game
             }
 
             // IDで比較するための演算子オーバーロード
-            bool operator==(const Entity& other) const
+            bool operator==(const Behaviour& other) const
             {
                 return m_id == other.m_id;
             }
-            bool operator!=(const Entity& other) const
+            bool operator!=(const Behaviour& other) const
             {
                 return m_id != other.m_id;
             }

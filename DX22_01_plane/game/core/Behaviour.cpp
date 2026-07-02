@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "Entity.h"
+#include "Behaviour.h"
 
 namespace Game
 {
@@ -8,12 +8,12 @@ namespace Game
         /// <summary>
         /// デフォルトデストラクタ
         /// </summary>
-        Entity::~Entity() = default;
+        Behaviour::~Behaviour() = default;
 
         /// <summary>
-        /// エンティティを有効にする
+        /// このオブジェクト自身を有効にする
         /// </summary>
-        void Entity::Activation()
+        void Behaviour::Activation()
         {
             if (m_isActive)
             {
@@ -25,9 +25,9 @@ namespace Game
         }
 
         /// <summary>
-        /// エンティティを無効にする
+        /// このオブジェクト自身を無効にする
         /// </summary>
-        void Entity::Deactivation()
+        void Behaviour::Deactivation()
         {
             if (!m_isActive)
             {
@@ -39,10 +39,10 @@ namespace Game
         }
 
         /// <summary>
-        /// エンティティの有効状態が変更されたときに呼ばれる内部関数
+        /// このオブジェクト自身の有効状態が変更されたときに呼ばれる内部関数
         /// </summary>
         /// <param name="active">新しい有効状態</param>
-        void Entity::OnActiveChanged(bool active)
+        void Behaviour::OnActiveChanged(bool active)
         {
             if (active)
             {

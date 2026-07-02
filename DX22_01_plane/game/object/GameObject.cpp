@@ -20,14 +20,6 @@ namespace Game
         {}
 
         /// <summary>
-        /// デストラクタ
-        /// </summary>
-        GameObject::~GameObject()
-        {
-            Finalize();
-        }
-
-        /// <summary>
         /// トランスフォームコンポーネントを追加する
         /// </summary>
         void GameObject::Initialize()
@@ -45,7 +37,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 全てのコンポーネントの有効にする
+        /// 所有する全コンポーネントの実行可能状態を再計算する
         /// </summary>
         void GameObject::OnEnable()
         {
@@ -56,7 +48,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 全てのコンポーネントを無効にする
+        /// 所有する全コンポーネントの実行可能状態を再計算する
         /// </summary>
         void GameObject::OnDisable()
         {

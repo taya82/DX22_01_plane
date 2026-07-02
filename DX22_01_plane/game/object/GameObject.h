@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "common/TypeInfoMacro.h"
-#include "game/core/Entity.h"
+#include "game/core/Behaviour.h"
 
 namespace Game
 {
@@ -26,9 +26,9 @@ namespace Game
         /// <summary>
         /// ゲームオブジェクトを表現する抽象クラス
         /// </summary>
-        class GameObject : public Core::Entity
+        class GameObject : public Core::Behaviour
         {
-            TYPE_INFO(GameObject, &Core::Entity::s_typeInfo);
+            TYPE_INFO(GameObject, &Core::Behaviour::s_typeInfo);
 
         private:
             using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
@@ -45,7 +45,6 @@ namespace Game
 
         public:
             explicit GameObject(Core::Layer layer);
-            ~GameObject() override;
 
             void Initialize() override;
             void Finalize() override;
@@ -80,9 +79,6 @@ namespace Game
 
                 // Component自身を有効にする
                 obsPtr->Activation();
-
-                // owner状態込みで実際に有効か再計算
-                obsPtr->RefreshActiveInHierarchy();
 
                 return obsPtr;
             }

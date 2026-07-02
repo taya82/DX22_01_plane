@@ -177,7 +177,7 @@
     <ClCompile Include="game\component\SpriteRenderer.cpp" />
     <ClCompile Include="game\component\Transform.cpp" />
     <ClCompile Include="game\component\UICamera.cpp" />
-    <ClCompile Include="game\core\Entity.cpp" />
+    <ClCompile Include="game\core\Behaviour.cpp" />
     <ClCompile Include="game\core\Game.cpp" />
     <ClCompile Include="game\math\Collision.cpp" />
     <ClCompile Include="game\object\BackGround.cpp" />
@@ -282,7 +282,7 @@
     <ClInclude Include="game\component\SpriteRenderer.h" />
     <ClInclude Include="game\component\Transform.h" />
     <ClInclude Include="game\component\UICamera.h" />
-    <ClInclude Include="game\core\Entity.h" />
+    <ClInclude Include="game\core\Behaviour.h" />
     <ClInclude Include="game\core\Game.h" />
     <ClInclude Include="game\core\Layer.h" />
     <ClInclude Include="game\math\Bounds.h" />
