@@ -15,8 +15,7 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         GameObject::GameObject(Core::Layer layer) :
-            m_layer(layer),
-            m_pTransform(nullptr)
+            m_layer(layer)
         {}
 
         /// <summary>
