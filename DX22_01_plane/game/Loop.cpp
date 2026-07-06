@@ -1,10 +1,10 @@
 ﻿//インクルード=================================================
 #include "Loop.h"
 
-#include "common/FixedStep.h"
-#include "common/SingletonLocator.h"
 #include "System/Debug/DebugLogger.h"
 #include "System/Debug/DebugUI.h"
+#include "common/FixedStep.h"
+#include "common/SingletonLocator.h"
 #include "system/Window.h"
 #include "system/render/RenderPipeline.h"
 #include "system/render/RenderSystem.h"
@@ -23,9 +23,46 @@ using namespace System::Debug;
 namespace Game
 {
     /// <summary>
-    /// ゲーム全体の初期化
+    /// ゲームのメインループの実行
     /// </summary>
-    bool Loop::InitializeSystems()
+    void Loop::Execute()
+    {
+        if (!Initialize())
+        {
+            return;
+        }
+
+        MSG msg = {};
+
+        while (true)
+        {
+            if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+            {
+                if (msg.message == WM_QUIT)
+                {
+                    break;
+                }
+
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+                continue;
+            }
+
+            API::Timer().BeginFrame();
+
+            Update();
+            Draw();
+
+            API::Timer().EndFrame();
+        }
+
+        Finalize();
+    }
+
+    /// <summary>
+    /// ゲームループの初期化を行う内部関数
+    /// </summary>
+    bool Loop::Initialize()
     {
         bool result = InitializeDirectX();
         if (!result)
@@ -46,28 +83,15 @@ namespace Game
     }
 
     /// <summary>
-    /// ゲーム全体の終了処理
+    /// ゲームループの終了処理を行う内部関数
     /// </summary>
-    void Loop::FinalizeSystems()
+    void Loop::Finalize()
     {
         FinalizeDebug();
 
         Common::DisposeAllSingletons();
 
         FinalizeDirectX();
-    }
-
-    /// <summary>
-    /// ゲームのメインループ
-    /// </summary>
-    void Loop::Run()
-    {
-        API::Timer().BeginFrame();
-
-        Update();
-        Draw();
-
-        API::Timer().EndFrame();
     }
 
     /// <summary>
@@ -87,6 +111,7 @@ namespace Game
         if (!result)
         {
             DebugLogger::ErrorToMessageBox("Failed to construct render pipeline.");
+            RenderSystem::ShutdownDirectX();
             return false;
         }
 

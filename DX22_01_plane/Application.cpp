@@ -25,10 +25,10 @@ Application::~Application()
 /// </summary>
 void Application::Run(uint32_t width, uint32_t height)
 {
-    // 初期化に成功したらメインループを実行する
+    // 初期化に成功したらゲームループを実行する
     if (const bool result = InitializeApp(width, height); result == true)
     {
-        MainLoop();
+        Game::Loop::Execute();
     }
 
     FinalizeApp();  // 終了処理
@@ -49,39 +49,4 @@ bool Application::InitializeApp(uint32_t width, uint32_t height)
 void Application::FinalizeApp()
 {
     System::Window::FinalizeWnd();
-}
-
-/// <summary>
-/// アプリケーションのメインループを実行する内部関数
-/// </summary>
-void Application::MainLoop()
-{
-    MSG msg = {};
-
-    if (const bool result = Game::Loop::InitializeSystems(); result == false)
-    {
-        return;
-    }
-
-    // ゲームループ
-    while (1)
-    {
-        // 新たにメッセージがあれば
-        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (msg.message == WM_QUIT)
-            {
-                break;
-            }
-
-            TranslateMessage(&msg);
-            DispatchMessage(&msg);
-        }
-        else
-        {
-            Game::Loop::Run();
-        }
-    }
-
-    Game::Loop::FinalizeSystems();
 }

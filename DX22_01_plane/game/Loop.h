@@ -5,7 +5,7 @@
 namespace Game
 {
     /// <summary>
-    /// ゲーム全体をまとめるクラス
+    /// ゲームループをまとめるクラス
     /// </summary>
     class Loop : private Common::NonCopyable
     {
@@ -14,6 +14,9 @@ namespace Game
         static inline float s_accumulator     = 0.0f;  // 固定更新のための累積時間
 
     private:
+        [[nodiscard]] static bool Initialize();
+        static void Finalize();
+
         [[nodiscard]] static bool InitializeDirectX();
         static void FinalizeDirectX();
 
@@ -24,11 +27,9 @@ namespace Game
         static void Draw();
 
     public:
-        Loop() = delete;
+        Loop()  = delete;
+        ~Loop() = delete;
 
-        [[nodiscard]] static bool InitializeSystems();
-        static void FinalizeSystems();
-
-        static void Run();
+        static void Execute();
     };
 }  // namespace Game
