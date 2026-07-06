@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "Application.h"
 
-#include "game/core/Game.h"
+#include "game/Loop.h"
 #include "system/Window.h"
 
 /// <summary>
@@ -56,11 +56,9 @@ void Application::FinalizeApp()
 /// </summary>
 void Application::MainLoop()
 {
-    using Game = Game::Core::Game;
-
     MSG msg = {};
 
-    if (const bool result = Game::InitializeSystems(); result == false)
+    if (const bool result = Game::Loop::InitializeSystems(); result == false)
     {
         return;
     }
@@ -81,9 +79,9 @@ void Application::MainLoop()
         }
         else
         {
-            Game::MainLoop();
+            Game::Loop::Run();
         }
     }
 
-    Game::FinalizeSystems();
+    Game::Loop::FinalizeSystems();
 }

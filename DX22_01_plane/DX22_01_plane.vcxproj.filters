@@ -435,9 +435,6 @@
     <ClCompile Include="game\core\Behaviour.cpp">
       <Filter>ソース ファイル\Game\Core</Filter>
     </ClCompile>
-    <ClCompile Include="game\core\Game.cpp">
-      <Filter>ソース ファイル\Game\Core</Filter>
-    </ClCompile>
     <ClCompile Include="game\math\Collision.cpp">
       <Filter>ソース ファイル\Game\Math</Filter>
     </ClCompile>
@@ -515,6 +512,9 @@
     </ClCompile>
     <ClCompile Include="game\component\Component.cpp">
       <Filter>ソース ファイル\Game\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="game\Loop.cpp">
+      <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -764,9 +764,6 @@
     <ClInclude Include="game\core\Behaviour.h">
       <Filter>ヘッダー ファイル\Game\Core</Filter>
     </ClInclude>
-    <ClInclude Include="game\core\Game.h">
-      <Filter>ヘッダー ファイル\Game\Core</Filter>
-    </ClInclude>
     <ClInclude Include="game\core\Layer.h">
       <Filter>ヘッダー ファイル\Game\Core</Filter>
     </ClInclude>
@@ -868,6 +865,9 @@
     </ClInclude>
     <ClInclude Include="common\TypeInfoMacro.h">
       <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="game\Loop.h">
+      <Filter>ヘッダー ファイル\Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
