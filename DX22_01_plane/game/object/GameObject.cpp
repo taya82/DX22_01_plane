@@ -5,8 +5,6 @@
 #include "game/component/Transform.h"
 #include "game/core/Layer.h"
 
-namespace Comp = Game::Component;
-
 namespace Game
 {
     namespace Object
@@ -29,7 +27,7 @@ namespace Game
         void GameObject::Initialize()
         {
             // トランスフォーム
-            m_pTransform = AddComponent<Comp::Transform>();
+            m_pTransform = AddComponent<Component::Transform>();
         }
 
         /// <summary>
@@ -51,28 +49,6 @@ namespace Game
 
             m_components.clear();
             m_pTransform.reset();
-        }
-
-        /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する
-        /// </summary>
-        void GameObject::OnEnable()
-        {
-            for (auto& comp : m_components)
-            {
-                comp->RefreshActiveInHierarchy();
-            }
-        }
-
-        /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する
-        /// </summary>
-        void GameObject::OnDisable()
-        {
-            for (auto& comp : m_components)
-            {
-                comp->RefreshActiveInHierarchy();
-            }
         }
 
         /// <summary>
@@ -124,12 +100,34 @@ namespace Game
         }
 
         /// <summary>
+        /// 所有する全コンポーネントの実行可能状態を再計算する内部関数
+        /// </summary>
+        void GameObject::OnEnable()
+        {
+            for (auto& comp : m_components)
+            {
+                comp->RefreshActiveInHierarchy();
+            }
+        }
+
+        /// <summary>
+        /// 所有する全コンポーネントの実行可能状態を再計算する内部関数
+        /// </summary>
+        void GameObject::OnDisable()
+        {
+            for (auto& comp : m_components)
+            {
+                comp->RefreshActiveInHierarchy();
+            }
+        }
+
+        /// <summary>
         /// 削除予約されたコンポーネントを削除する内部関数
         /// </summary>
         void GameObject::DeleteInvalidComponents()
         {
             std::erase_if(m_components,
-                          [&](const std::unique_ptr<Comp::Component>& component)
+                          [&](const std::unique_ptr<Component::Component>& component)
                           {
                               if (!component || !component->IsExistence())
                               {
