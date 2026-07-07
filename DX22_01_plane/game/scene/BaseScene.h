@@ -65,11 +65,6 @@ namespace Game
             {
                 return m_name;
             }
-
-            [[nodiscard]] auto& gameObjectContainer(this auto& self)
-            {
-                return self.m_container;
-            }
         };
     }  // namespace Scene
 }  // namespace Game

@@ -300,7 +300,6 @@
     <ClInclude Include="game\scene\GameScene.h" />
     <ClInclude Include="game\scene\LoadScene.h" />
     <ClInclude Include="game\scene\ResultScene.h" />
-    <ClInclude Include="game\scene\SceneCameras.h" />
     <ClInclude Include="game\scene\SceneFactory.h" />
     <ClInclude Include="game\scene\SceneManager.h" />
     <ClInclude Include="game\scene\SceneObjects.h" />

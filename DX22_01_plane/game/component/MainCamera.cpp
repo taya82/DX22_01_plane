@@ -41,6 +41,9 @@ namespace Game
         {
             float dt = API::Timer().deltaTime();
 
+            SetLookAt(m_targetTransform->position());
+            SetTargetAngle(m_targetTransform->rotation().y);
+
             // ---------------------------------------------------------
             // 定数・設定値の定義
             // ---------------------------------------------------------

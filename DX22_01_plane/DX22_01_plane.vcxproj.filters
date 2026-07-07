@@ -779,9 +779,6 @@
     <ClInclude Include="game\scene\BaseScene.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="game\scene\SceneCameras.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="game\scene\SceneFactory.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>

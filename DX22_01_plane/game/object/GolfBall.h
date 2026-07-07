@@ -54,7 +54,6 @@ namespace Game
 
             void Update() override;
             void FixedUpdate() override;
-            void LateUpdate() override;
 
             void SetState(int s)
             {

@@ -7,6 +7,8 @@ namespace Game
 {
     namespace Component
     {
+        class Transform;
+
         /// <summary>
         /// メインカメラコンポーネント
         /// </summary>
@@ -17,6 +19,8 @@ namespace Game
         private:
             // カリング用の視錐台
             DirectX::BoundingFrustum m_frustum;
+
+            my::observer_ptr<Transform> m_targetTransform;
 
             float m_targetDirection = 0.0f;
             bool m_isBonnetView     = false;
@@ -51,6 +55,11 @@ namespace Game
             }
 
             // --- セッター ---
+
+            void SetTarget(my::observer_ptr<Transform> target)
+            {
+                m_targetTransform = target;
+            }
 
             void SetTargetAngle(float deg)
             {

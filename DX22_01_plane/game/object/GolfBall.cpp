@@ -3,12 +3,10 @@
 #include "Pole.h"
 #include "ShaderType.h"
 #include "game/component/BoxCollider.h"
-#include "game/component/MainCamera.h"
 #include "game/component/MeshRenderer.h"
 #include "game/component/Rigidbody.h"
 #include "game/component/SphereCollider.h"
 #include "game/component/Transform.h"
-#include "game/scene/SceneCameras.h"
 #include "game/scene/SceneObjects.h"
 #include "game/scene/SceneTypes.h"
 
@@ -152,21 +150,6 @@ namespace Game
             }
 
             GameObject::Update();
-        }
-
-        void GolfBall::LateUpdate()
-        {
-            // 現在有効なカメラを取得
-            my::observer_ptr cam = Scene::SceneCameras::Find<Game::Component::MainCamera>(Scene::GAME_SCENE, "car");
-
-            //カメラのターゲットにする
-            if (cam)
-            {
-                cam->SetLookAt(m_pTransform->position());
-                cam->SetTargetAngle(m_pTransform->rotation().y);
-            }
-
-            GameObject::LateUpdate();
         }
 
         void GolfBall::FixedUpdate()

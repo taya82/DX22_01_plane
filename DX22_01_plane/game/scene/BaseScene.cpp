@@ -1,7 +1,6 @@
 ﻿//インクルード=================================================
 #include "BaseScene.h"
 
-#include "SceneCameras.h"
 #include "SceneObjects.h"
 #include "System/Debug/DebugUI.h"
 #include "game/component/DefaultCamera.h"
@@ -32,8 +31,7 @@ namespace Game
         void BaseScene::Initialize()
         {
             SceneObjects::Bind(m_name, m_container);
-            SceneCameras::Bind(m_name, m_cameras);
-
+            
             // デフォルトのカメラを生成する
             my::observer_ptr<GameObject> mainCam = m_container.AddGameObject<GameObject>("DefaultCamera", Core::Layer::SYSTEM);
             if (mainCam)
@@ -62,7 +60,6 @@ namespace Game
         {
             OnFinalize();
 
-            SceneCameras::Unbind(m_name, m_cameras);
             SceneObjects::Unbind(m_name, m_container);
 
             m_container.Clear();

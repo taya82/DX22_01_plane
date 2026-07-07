@@ -53,27 +53,6 @@ namespace Game
 
             time = 0;
 
-            // カメラ用 GameObject を生成してコンポーネントを追加
-            {
-                // MainCamera
-                my::observer_ptr<GameObject> mainCam = m_container.AddGameObject<GameObject>("MainCamera", Core::Layer::SYSTEM);
-                if (mainCam)
-                {
-                    mainCam->Initialize();
-                    mainCam->Activation();
-                    m_cameras["car"] = mainCam->AddComponent<Component::MainCamera>();
-                }
-
-                // UICamera
-                my::observer_ptr<GameObject> uiCam = m_container.AddGameObject<GameObject>("UICamera", Core::Layer::SYSTEM);
-                if (uiCam)
-                {
-                    uiCam->Initialize();
-                    uiCam->Activation();
-                    m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
-                }
-            }
-
             {
                 my::observer_ptr<GameObject> lightObj = m_container.AddGameObject<GameObject>("SunLight", Core::Layer::WORLD_OBJECT);
                 if (lightObj)
@@ -136,11 +115,34 @@ namespace Game
                 ground->Activation();
             }
 
+            auto ball = m_container.AddGameObject<Game::Object::GolfBall>("ball", Core::Layer::WORLD_OBJECT);
+            ball->Initialize();
+            ball->Activation();
+            ball->SetState(0);
+
+            // カメラ用 GameObject を生成してコンポーネントを追加
             {
-                auto ball = m_container.AddGameObject<Game::Object::GolfBall>("ball", Core::Layer::WORLD_OBJECT);
-                ball->Initialize();
-                ball->Activation();
-                ball->SetState(0);
+                // MainCamera
+                my::observer_ptr<GameObject> mainCam =
+                    m_container.AddGameObject<GameObject>("MainCamera", Core::Layer::SYSTEM);
+                if (mainCam)
+                {
+                    mainCam->Initialize();
+                    mainCam->Activation();
+                    auto mainCameraComp = mainCam->AddComponent<Component::MainCamera>();
+                    mainCameraComp->SetTarget(ball->transform());  // カメラのターゲットを車に設定
+                    m_cameras["car"] = mainCameraComp;
+                }
+
+                // UICamera
+                my::observer_ptr<GameObject> uiCam =
+                    m_container.AddGameObject<GameObject>("UICamera", Core::Layer::SYSTEM);
+                if (uiCam)
+                {
+                    uiCam->Initialize();
+                    uiCam->Activation();
+                    m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
+                }
             }
 
             /*{
