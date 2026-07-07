@@ -16,7 +16,7 @@
 #include "game/object/Ground.h"
 #include "game/object/MainCamera.h"
 #include "game/object/Pole.h"
-#include "game/object/SunLightObject.h"
+#include "game/object/SunLight.h"
 #include "game/object/UICamera.h"
 #include "game/object/UIObject.h"
 

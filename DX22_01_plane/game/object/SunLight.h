@@ -10,11 +10,11 @@ namespace Game
         /// <summary>
         /// 太陽を表現するオブジェクト
         /// </summary>
-        class SunLightObject : public GameObject
+        class SunLight : public GameObject
         {
-            TYPE_INFO(SunLightObject, &GameObject::s_typeInfo);
+            TYPE_INFO(SunLight, &GameObject::s_typeInfo);
         public:
-            explicit SunLightObject(Core::Layer layer);
+            explicit SunLight(Core::Layer layer);
 
             void Initialize() override;
         };

@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "SunLightObject.h"
+#include "SunLight.h"
 
 #include "game/component/DirectionalLight.h"
 
@@ -11,14 +11,14 @@ namespace Game
         /// レイヤーを設定
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
-        SunLightObject::SunLightObject(Core::Layer layer) :
+        SunLight::SunLight(Core::Layer layer) :
             GameObject(layer)
         {}
 
         /// <summary>
         /// ライトコンポーネントの追加
         /// </summary>
-        void SunLightObject::Initialize()
+        void SunLight::Initialize()
         {
             AddComponent<Component::DirectionalLight>();
         }

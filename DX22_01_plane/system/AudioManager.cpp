@@ -26,97 +26,8 @@ namespace System
 {
     namespace
     {
-        /// <summary>
-        /// RIFFチャンクを検索する内部関数
-        /// </summary>
-        /// <param name="hFile">検索対象のファイルハンドル</param>
-        /// <param name="fourcc">検索するチャンクのFourCCコード</param>
-        /// <param name="dwChunkSize">見つかったチャンクのサイズを受け取る参照</param>
-        /// <param name="dwChunkDataPosition">見つかったチャンクのデータ位置を受け取る参照</param>
-        /// <returns>検索の結果</returns>
-        [[nodiscard]] HRESULT FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition)
-        {
-            HRESULT hr = S_OK;
-            if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, 0, NULL, FILE_BEGIN))
-            {
-                return HRESULT_FROM_WIN32(GetLastError());
-            }
-
-            DWORD dwChunkType;
-            DWORD dwChunkDataSize;
-            DWORD dwRIFFDataSize = 0;
-            DWORD dwFileType;
-            DWORD bytesRead = 0;
-            DWORD dwOffset  = 0;
-
-            while (hr == S_OK)
-            {
-                DWORD dwRead;
-                if (0 == ReadFile(hFile, &dwChunkType, sizeof(DWORD), &dwRead, NULL))
-                {
-                    hr = HRESULT_FROM_WIN32(GetLastError());
-                }
-                if (0 == ReadFile(hFile, &dwChunkDataSize, sizeof(DWORD), &dwRead, NULL))
-                {
-                    hr = HRESULT_FROM_WIN32(GetLastError());
-                }
-
-                switch (dwChunkType)
-                {
-                    case fourccRIFF:
-                        dwRIFFDataSize  = dwChunkDataSize;
-                        dwChunkDataSize = 4;
-                        if (0 == ReadFile(hFile, &dwFileType, sizeof(DWORD), &dwRead, NULL))
-                        {
-                            hr = HRESULT_FROM_WIN32(GetLastError());
-                        }
-                        break;
-
-                    default:
-                        if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, dwChunkDataSize, NULL, FILE_CURRENT))
-                        {
-                            return HRESULT_FROM_WIN32(GetLastError());
-                        }
-                }
-
-                dwOffset += sizeof(DWORD) * 2;
-                if (dwChunkType == fourcc)
-                {
-                    dwChunkSize         = dwChunkDataSize;
-                    dwChunkDataPosition = dwOffset;
-                    return S_OK;
-                }
-                dwOffset += dwChunkDataSize;
-                if (bytesRead >= dwRIFFDataSize)
-                {
-                    return S_FALSE;
-                }
-            }
-            return S_OK;
-        }
-
-        /// <summary>
-        /// チャンクのデータを読み込む内部関数
-        /// </summary>
-        /// <param name="hFile">読み込み対象のファイルハンドル</param>
-        /// <param name="buffer">データを受け取るバッファ</param>
-        /// <param name="buffersize">読み込むデータのサイズ</param>
-        /// <param name="bufferoffset">ファイル内の読み込み開始位置</param>
-        /// <returns>読み込みの結果</returns>
-        [[nodiscard]] HRESULT ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset)
-        {
-            HRESULT hr = S_OK;
-            if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, bufferoffset, NULL, FILE_BEGIN))
-            {
-                return HRESULT_FROM_WIN32(GetLastError());
-            }
-            DWORD dwRead;
-            if (0 == ReadFile(hFile, buffer, buffersize, &dwRead, NULL))
-            {
-                hr = HRESULT_FROM_WIN32(GetLastError());
-            }
-            return hr;
-        }
+        HRESULT FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition);
+        HRESULT ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset);
     }  // namespace
 
     /// <summary>
@@ -537,4 +448,99 @@ namespace System
             data.pSourceVoice->FlushSourceBuffers();
         }
     }
+
+    namespace
+    {
+        /// <summary>
+        /// RIFFチャンクを検索する
+        /// </summary>
+        /// <param name="hFile">検索対象のファイルハンドル</param>
+        /// <param name="fourcc">検索するチャンクのFourCCコード</param>
+        /// <param name="dwChunkSize">見つかったチャンクのサイズを受け取る参照</param>
+        /// <param name="dwChunkDataPosition">見つかったチャンクのデータ位置を受け取る参照</param>
+        /// <returns>検索の結果</returns>
+        HRESULT FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition)
+        {
+            HRESULT hr = S_OK;
+            if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, 0, NULL, FILE_BEGIN))
+            {
+                return HRESULT_FROM_WIN32(GetLastError());
+            }
+
+            DWORD dwChunkType;
+            DWORD dwChunkDataSize;
+            DWORD dwRIFFDataSize = 0;
+            DWORD dwFileType;
+            DWORD bytesRead = 0;
+            DWORD dwOffset  = 0;
+
+            while (hr == S_OK)
+            {
+                DWORD dwRead;
+                if (0 == ReadFile(hFile, &dwChunkType, sizeof(DWORD), &dwRead, NULL))
+                {
+                    hr = HRESULT_FROM_WIN32(GetLastError());
+                }
+                if (0 == ReadFile(hFile, &dwChunkDataSize, sizeof(DWORD), &dwRead, NULL))
+                {
+                    hr = HRESULT_FROM_WIN32(GetLastError());
+                }
+
+                switch (dwChunkType)
+                {
+                    case fourccRIFF:
+                        dwRIFFDataSize  = dwChunkDataSize;
+                        dwChunkDataSize = 4;
+                        if (0 == ReadFile(hFile, &dwFileType, sizeof(DWORD), &dwRead, NULL))
+                        {
+                            hr = HRESULT_FROM_WIN32(GetLastError());
+                        }
+                        break;
+
+                    default:
+                        if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, dwChunkDataSize, NULL, FILE_CURRENT))
+                        {
+                            return HRESULT_FROM_WIN32(GetLastError());
+                        }
+                }
+
+                dwOffset += sizeof(DWORD) * 2;
+                if (dwChunkType == fourcc)
+                {
+                    dwChunkSize         = dwChunkDataSize;
+                    dwChunkDataPosition = dwOffset;
+                    return S_OK;
+                }
+                dwOffset += dwChunkDataSize;
+                if (bytesRead >= dwRIFFDataSize)
+                {
+                    return S_FALSE;
+                }
+            }
+            return S_OK;
+        }
+
+        /// <summary>
+        /// チャンクのデータを読み込む
+        /// </summary>
+        /// <param name="hFile">読み込み対象のファイルハンドル</param>
+        /// <param name="buffer">データを受け取るバッファ</param>
+        /// <param name="buffersize">読み込むデータのサイズ</param>
+        /// <param name="bufferoffset">ファイル内の読み込み開始位置</param>
+        /// <returns>読み込みの結果</returns>
+        HRESULT ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset)
+        {
+            HRESULT hr = S_OK;
+            if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, bufferoffset, NULL, FILE_BEGIN))
+            {
+                return HRESULT_FROM_WIN32(GetLastError());
+            }
+            DWORD dwRead;
+            if (0 == ReadFile(hFile, buffer, buffersize, &dwRead, NULL))
+            {
+                hr = HRESULT_FROM_WIN32(GetLastError());
+            }
+            return hr;
+        }
+    }  // namespace
 }  // namespace System
