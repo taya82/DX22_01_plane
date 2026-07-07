@@ -55,7 +55,7 @@ namespace Game
 
             {
                 auto lightObj =
-                    m_container.AddGameObject<Object::SunLightObject>("SunLight", Core::Layer::WORLD_OBJECT);
+                    m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
                 if (lightObj)
                 {
                     lightObj->Initialize();

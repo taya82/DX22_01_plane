@@ -501,22 +501,13 @@
     <ClCompile Include="game\component\Rigidbody.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Rigidbody</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\DefaultCamera.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\MainCamera.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\UICamera.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClCompile>
     <ClCompile Include="game\component\Component.cpp">
       <Filter>ソース ファイル\Game\Component</Filter>
     </ClCompile>
     <ClCompile Include="game\Loop.cpp">
       <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
-    <ClCompile Include="game\object\SunLightObject.cpp">
+    <ClCompile Include="game\object\SunLight.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="game\component\MeshRenderer.cpp">
@@ -530,6 +521,18 @@
     </ClCompile>
     <ClCompile Include="game\component\SphereCollider.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
+    </ClCompile>
+    <ClCompile Include="game\object\MainCamera.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="game\object\UICamera.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="game\component\OrthographicCamera.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    </ClCompile>
+    <ClCompile Include="game\component\PerspectiveCamera.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -854,22 +857,13 @@
     <ClInclude Include="game\component\RigidbodyConstraints.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Rigidbody</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\DefaultCamera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\MainCamera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\UICamera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClInclude>
     <ClInclude Include="common\TypeInfoMacro.h">
       <Filter>ヘッダー ファイル\Common</Filter>
     </ClInclude>
     <ClInclude Include="game\Loop.h">
       <Filter>ヘッダー ファイル\Game</Filter>
     </ClInclude>
-    <ClInclude Include="game\object\SunLightObject.h">
+    <ClInclude Include="game\object\SunLight.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="game\component\BoxCollider.h">
@@ -883,6 +877,18 @@
     </ClInclude>
     <ClInclude Include="game\component\SpriteRenderer.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Renderer\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="game\object\MainCamera.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="game\object\UICamera.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="game\component\OrthographicCamera.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    </ClInclude>
+    <ClInclude Include="game\component\PerspectiveCamera.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

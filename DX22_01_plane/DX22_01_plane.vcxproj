@@ -187,7 +187,7 @@
     <ClCompile Include="game\object\LoadSceneObject.cpp" />
     <ClCompile Include="game\object\MainCamera.cpp" />
     <ClCompile Include="game\object\Pole.cpp" />
-    <ClCompile Include="game\object\SunLightObject.cpp" />
+    <ClCompile Include="game\object\SunLight.cpp" />
     <ClCompile Include="game\object\UICamera.cpp" />
     <ClCompile Include="game\object\UIObject.cpp" />
     <ClCompile Include="game\physics\PhysicsManager.cpp" />
@@ -296,7 +296,7 @@
     <ClInclude Include="game\object\LoadSceneObject.h" />
     <ClInclude Include="game\object\MainCamera.h" />
     <ClInclude Include="game\object\Pole.h" />
-    <ClInclude Include="game\object\SunLightObject.h" />
+    <ClInclude Include="game\object\SunLight.h" />
     <ClInclude Include="game\object\UICamera.h" />
     <ClInclude Include="game\object\UIObject.h" />
     <ClInclude Include="game\physics\PhysicsManager.h" />
