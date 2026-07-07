@@ -42,6 +42,7 @@ namespace Game
             void OnEnable() override;
             void OnDisable() override;
 
+            static physx::PxForceMode::Enum ToPxForceMode(ForceMode mode);
             static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
             static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
 
@@ -53,31 +54,11 @@ namespace Game
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
-            /// <summary>
-            /// 指定したフラグを追加する
-            /// </summary>
-            /// <param name="flag">追加する制約のフラグ</param>
-            void AddConstraint(RigidbodyConstraints flag)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
-                                                               | ToPxLockFlags(flag));
-                }
-            }
+            void AddConstraint(RigidbodyConstraints flag);
+            void RemoveConstraint(RigidbodyConstraints flag);
 
-            /// <summary>
-            /// 指定したフラグを解除する
-            /// </summary>
-            /// <param name="flag">解除する制約のフラグ</param>
-            void RemoveConstraint(RigidbodyConstraints flag)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
-                                                               & ~ToPxLockFlags(flag));
-                }
-            }
+            // 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
+            void RefreshMassAndInertia();
 
             /// <summary>
             /// キネマティックかどうかを判定する
@@ -88,17 +69,6 @@ namespace Game
                 return m_pxRigidDynamic ? static_cast<bool>(m_pxRigidDynamic->getRigidBodyFlags()
                                                             & physx::PxRigidBodyFlag::eKINEMATIC)
                                         : false;
-            }
-
-            /// <summary>
-            /// 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
-            /// </summary>
-            void RefreshMassAndInertia()
-            {
-                if (m_pxRigidDynamic)
-                {
-                    physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pxRigidDynamic, m_pxRigidDynamic->getMass());
-                }
             }
 
         public:

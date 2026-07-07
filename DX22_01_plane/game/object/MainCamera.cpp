@@ -26,7 +26,7 @@ namespace Game
             constexpr float TPS_LOOK_HEIGHT = 15.0f;
             constexpr float VIEW_DISTANCE   = 1000.0f;
 
-            DSMath::Vector3 GetTPSIdealPosition(const DSMath::Vector3& targetPos, float direction)
+            DSMath::Vector3 CalculationTPSIdealPosition(const DSMath::Vector3& targetPos, float direction)
             {
                 const auto forward = DSMath::Vector3(std::sin(direction), 0.0f, std::cos(direction));
 
@@ -83,7 +83,7 @@ namespace Game
                 // TPS に戻った瞬間だけワープさせる
                 if (!m_isBonnetView)
                 {
-                    const auto pos = GetTPSIdealPosition(targetPos, targetDirection);
+                    const auto pos = CalculationTPSIdealPosition(targetPos, targetDirection);
                     m_pTransform->SetPosition(pos);
                 }
             }
@@ -108,7 +108,7 @@ namespace Game
             else
             {
                 // TPS 視点の追従
-                const DSMath::Vector3 idealPos = GetTPSIdealPosition(targetPos, targetDirection);
+                const DSMath::Vector3 idealPos = CalculationTPSIdealPosition(targetPos, targetDirection);
 
                 DSMath::Vector3 pos = DSMath::Vector3::Lerp(m_pTransform->position(), idealPos, FOLLOW_SPEED * dt);
 

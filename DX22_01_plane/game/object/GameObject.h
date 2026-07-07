@@ -48,6 +48,7 @@ namespace Game
 
         public:
             explicit GameObject(Core::Layer layer);
+            ~GameObject() = 0;
 
             void Initialize() override;
             void Finalize() override;

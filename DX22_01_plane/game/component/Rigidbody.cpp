@@ -135,24 +135,7 @@ namespace Game
                 return;
             }
 
-            physx::PxForceMode::Enum pxMode = physx::PxForceMode::eFORCE;
-            switch (mode)
-            {
-                case ForceMode::FORCE:
-                    pxMode = physx::PxForceMode::eFORCE;
-                    break;
-                case ForceMode::IMPULSE:
-                    pxMode = physx::PxForceMode::eIMPULSE;
-                    break;
-                case ForceMode::VELOCITY_CHANGE:
-                    pxMode = physx::PxForceMode::eVELOCITY_CHANGE;
-                    break;
-                case ForceMode::ACCELERATION:
-                    pxMode = physx::PxForceMode::eACCELERATION;
-                    break;
-            }
-
-            m_pxRigidDynamic->addForce(physx::PxVec3(force.x, force.y, force.z), pxMode);
+            m_pxRigidDynamic->addForce(physx::PxVec3(force.x, force.y, force.z), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -167,28 +150,73 @@ namespace Game
                 return;
             }
 
-            physx::PxForceMode::Enum pxMode = physx::PxForceMode::eFORCE;
+            m_pxRigidDynamic->addTorque(physx::PxVec3(torque.x, torque.y, torque.z), ToPxForceMode(mode));
+        }
+
+        /// <summary>
+        /// 指定したフラグを追加する
+        /// </summary>
+        /// <param name="flag">追加する制約のフラグ</param>
+        void Rigidbody::AddConstraint(RigidbodyConstraints flag)
+        {
+            if (m_pxRigidDynamic)
+            {
+                m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
+                                                           | ToPxLockFlags(flag));
+            }
+        }
+
+        /// <summary>
+        /// 指定したフラグを解除する
+        /// </summary>
+        /// <param name="flag">解除する制約のフラグ</param>
+        void Rigidbody::RemoveConstraint(RigidbodyConstraints flag)
+        {
+            if (m_pxRigidDynamic)
+            {
+                m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
+                                                           & ~ToPxLockFlags(flag));
+            }
+        }
+
+        /// <summary>
+        /// 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
+        /// </summary>
+        void Rigidbody::RefreshMassAndInertia()
+        {
+            if (m_pxRigidDynamic)
+            {
+                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pxRigidDynamic, m_pxRigidDynamic->getMass());
+            }
+        }
+
+        /// <summary>
+        /// Game側の ForceMode を PhysX の PxForceMode に変換する内部関数
+        /// </summary>
+        /// <param name="mode">変換するForceMode</param>
+        /// <returns>対応するPxForceMode</returns>
+        physx::PxForceMode::Enum Rigidbody::ToPxForceMode(ForceMode mode)
+        {
             switch (mode)
             {
                 case ForceMode::FORCE:
-                    pxMode = physx::PxForceMode::eFORCE;
-                    break;
+                    return physx::PxForceMode::eFORCE;
+
                 case ForceMode::IMPULSE:
-                    pxMode = physx::PxForceMode::eIMPULSE;
-                    break;
+                    return physx::PxForceMode::eIMPULSE;
+
                 case ForceMode::VELOCITY_CHANGE:
-                    pxMode = physx::PxForceMode::eVELOCITY_CHANGE;
-                    break;
+                    return physx::PxForceMode::eVELOCITY_CHANGE;
+
                 case ForceMode::ACCELERATION:
-                    pxMode = physx::PxForceMode::eACCELERATION;
-                    break;
+                    return physx::PxForceMode::eACCELERATION;
             }
 
-            m_pxRigidDynamic->addTorque(physx::PxVec3(torque.x, torque.y, torque.z), pxMode);
+            return physx::PxForceMode::eFORCE;
         }
-        
+
         /// <summary>
-        /// Game側の Constraints を PhysX の PxRigidDynamicLockFlags に変換する
+        /// Game側の Constraints を PhysX の PxRigidDynamicLockFlags に変換する内部関数
         /// </summary>
         /// <param name="constraints">変換するConstraints</param>
         /// <returns>対応するPxRigidDynamicLockFlags</returns>
@@ -223,7 +251,7 @@ namespace Game
         }
 
         /// <summary>
-        /// PhysX の PxRigidDynamicLockFlags を Game側の Constraints に変換する
+        /// PhysX の PxRigidDynamicLockFlags を Game側の Constraints に変換する内部関数
         /// </summary>
         /// <param name="flags">変換するPxRigidDynamicLockFlags</param>
         /// <returns>対応するConstraints</returns>

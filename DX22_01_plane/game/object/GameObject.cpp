@@ -19,6 +19,11 @@ namespace Game
         {}
 
         /// <summary>
+        /// デフォルトデストラクタ
+        /// </summary>
+        GameObject::~GameObject() = default;
+
+        /// <summary>
         /// トランスフォームコンポーネントを追加する
         /// </summary>
         void GameObject::Initialize()
