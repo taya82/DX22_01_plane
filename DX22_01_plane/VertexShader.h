@@ -36,9 +36,6 @@ namespace Graphics
             // リフレクションからInputLayoutを自動生成
             [[nodiscard]] bool CreateInputLayoutFromReflection();
 
-            // ComponentTypeとMaskからDXGI_FORMATを解決する
-            [[nodiscard]] static DXGI_FORMAT ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask);
-
         public:
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit VertexShader(PassKey) {}

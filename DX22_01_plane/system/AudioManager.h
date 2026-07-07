@@ -70,9 +70,6 @@ namespace System
         void SetVolumeInternal(SoundData& data, float volume);
         void StopInternal(SoundData& data);
 
-        static HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
-        static HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);
-
     public:
         // 初期化・終了
         HRESULT OnAwake();

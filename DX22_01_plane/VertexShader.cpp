@@ -14,6 +14,81 @@ namespace Graphics
 {
     namespace Resources
     {
+        namespace
+        {
+            // <summary>
+            /// D3D_REGISTER_COMPONENT_TYPEとマスクからDXGI_FORMATを解決する内部関数
+            /// </summary>
+            /// <param name="componentType">コンポーネントの基本的な型</param>
+            /// <param name="mask">どのコンポーネントが有効かを示すビットマスク</param>
+            /// <returns>
+            /// <para>対応するDXGI_FORMAT</para>
+            /// <para>解決できない場合はDXGI_FORMAT_UNKNOWN</para>
+            /// </returns>
+            [[nodiscard]] DXGI_FORMAT ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask)
+            {
+                if (componentType == D3D_REGISTER_COMPONENT_FLOAT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_FLOAT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_FLOAT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_FLOAT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_FLOAT;
+                    }
+                }
+                if (componentType == D3D_REGISTER_COMPONENT_UINT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_UINT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_UINT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_UINT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_UINT;
+                    }
+                }
+                if (componentType == D3D_REGISTER_COMPONENT_SINT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_SINT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_SINT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_SINT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_SINT;
+                    }
+                }
+
+                return DXGI_FORMAT_UNKNOWN;
+            }
+        }  // namespace
+
         /// <summary>
         /// 頂点シェーダーの生成
         /// </summary>
@@ -101,7 +176,8 @@ namespace Graphics
             my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
             if (!pDevice)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateInputLayoutFromReflection: Device is not available");
+                System::Debug::DebugLogger::ErrorToMessageBox(
+                    "CreateInputLayoutFromReflection: Device is not available");
                 return false;
             }
 
@@ -147,7 +223,7 @@ namespace Graphics
                 if (elem.Format == DXGI_FORMAT_UNKNOWN)
                 {
                     System::Debug::DebugLogger::ErrorToMessageBox(std::string("Unknown format for semantic: ")
-                                                     + paramDesc.SemanticName);
+                                                                  + paramDesc.SemanticName);
                     return false;
                 }
 
@@ -168,78 +244,6 @@ namespace Graphics
             }
 
             return true;
-        }
-
-        /// <summary>
-        /// D3D_REGISTER_COMPONENT_TYPEとマスクからDXGI_FORMATを解決する内部関数
-        /// </summary>
-        /// <param name="componentType">コンポーネントの基本的な型</param>
-        /// <param name="mask">どのコンポーネントが有効かを示すビットマスク</param>
-        /// <returns>
-        /// <para>対応するDXGI_FORMAT</para>
-        /// <para>解決できない場合はDXGI_FORMAT_UNKNOWN</para>
-        /// </returns>
-        DXGI_FORMAT VertexShader::ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask)
-        {
-            if (componentType == D3D_REGISTER_COMPONENT_FLOAT32)
-            {
-                if (mask == 0x01)
-                {
-                    return DXGI_FORMAT_R32_FLOAT;
-                }
-                if (mask == 0x03)
-                {
-                    return DXGI_FORMAT_R32G32_FLOAT;
-                }
-                if (mask == 0x07)
-                {
-                    return DXGI_FORMAT_R32G32B32_FLOAT;
-                }
-                if (mask == 0x0F)
-                {
-                    return DXGI_FORMAT_R32G32B32A32_FLOAT;
-                }
-            }
-            if (componentType == D3D_REGISTER_COMPONENT_UINT32)
-            {
-                if (mask == 0x01)
-                {
-                    return DXGI_FORMAT_R32_UINT;
-                }
-                if (mask == 0x03)
-                {
-                    return DXGI_FORMAT_R32G32_UINT;
-                }
-                if (mask == 0x07)
-                {
-                    return DXGI_FORMAT_R32G32B32_UINT;
-                }
-                if (mask == 0x0F)
-                {
-                    return DXGI_FORMAT_R32G32B32A32_UINT;
-                }
-            }
-            if (componentType == D3D_REGISTER_COMPONENT_SINT32)
-            {
-                if (mask == 0x01)
-                {
-                    return DXGI_FORMAT_R32_SINT;
-                }
-                if (mask == 0x03)
-                {
-                    return DXGI_FORMAT_R32G32_SINT;
-                }
-                if (mask == 0x07)
-                {
-                    return DXGI_FORMAT_R32G32B32_SINT;
-                }
-                if (mask == 0x0F)
-                {
-                    return DXGI_FORMAT_R32G32B32A32_SINT;
-                }
-            }
-
-            return DXGI_FORMAT_UNKNOWN;
         }
     }  // namespace Resources
 }  // namespace Graphics
