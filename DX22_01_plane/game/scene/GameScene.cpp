@@ -6,9 +6,7 @@
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "System/Debug/DebugUI.h"
-#include "game/component/DirectionalLight.h"
 #include "game/component/MainCamera.h"
-#include "game/component/PointLight.h"
 #include "game/component/Renderer.h"
 #include "game/component/Transform.h"
 #include "game/component/UICamera.h"
@@ -17,6 +15,7 @@
 #include "game/object/GolfBall.h"
 #include "game/object/Ground.h"
 #include "game/object/Pole.h"
+#include "game/object/SunLightObject.h"
 #include "game/object/UIObject.h"
 
 // API
@@ -54,12 +53,12 @@ namespace Game
             time = 0;
 
             {
-                my::observer_ptr<GameObject> lightObj = m_container.AddGameObject<GameObject>("SunLight", Core::Layer::WORLD_OBJECT);
+                auto lightObj =
+                    m_container.AddGameObject<Game::Object::SunLightObject>("SunLight", Core::Layer::WORLD_OBJECT);
                 if (lightObj)
                 {
                     lightObj->Initialize();
                     lightObj->Activation();
-                    lightObj->AddComponent<Component::DirectionalLight>();
                 }
             }
 
