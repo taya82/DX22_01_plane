@@ -63,17 +63,19 @@ namespace Game
         /// <param name="fixedUpdateCount">このフレームで実行する固定更新の回数</param>
         void BaseScene::Update(int fixedUpdateCount)
         {
-            // シーン内の全てのオブジェクトに対して、存在していてアクティブなものだけ更新するラムダ関数
-            auto updateActiveObjects = [this](const auto& updateObject)
+            // コンテナからゲームオブジェクトを取得
+            const ObjectArrays& objects = m_container.layerArrays();
+
+            // シーン内の存在していてアクティブなオブジェクトに対して、指定された処理を実行する
+            const auto forEachActiveObject = [&objects](const auto& process)
             {
-                for (const auto& vec : m_container.layerArrays())
+                for (const auto& vec : objects)
                 {
                     for (const auto& obj : vec)
                     {
-                        // オブジェクトが存在していてアクティブなものだけ更新する
                         if (obj && obj->IsExistence() && obj->IsActive())
                         {
-                            updateObject(*obj);
+                            process(*obj);
                         }
                     }
                 }
@@ -83,7 +85,7 @@ namespace Game
 
             for (int i = 0; i < fixedUpdateCount; ++i)
             {
-                updateActiveObjects(
+                forEachActiveObject(
                     [](auto& obj)
                     {
                         obj.FixedUpdate();
@@ -93,7 +95,7 @@ namespace Game
             // --- 更新の呼び出し ---
 
             OnUpdate();
-            updateActiveObjects(
+            forEachActiveObject(
                 [](auto& obj)
                 {
                     obj.Update();
@@ -101,7 +103,7 @@ namespace Game
 
             // --- 後更新の呼び出し ---
 
-            updateActiveObjects(
+            forEachActiveObject(
                 [](auto& obj)
                 {
                     obj.LateUpdate();

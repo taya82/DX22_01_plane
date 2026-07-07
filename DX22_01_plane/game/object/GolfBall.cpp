@@ -75,7 +75,7 @@ namespace Game
                 float xOffset = (i < 2) ? -6.0f : 6.0f;         // 左右のオフセット
                 float zOffset = (i % 2 == 0) ? -10.0f : 10.0f;  // 前後のオフセット
                 wheelCollider->SetCenterOffset({xOffset, 1.0f, zOffset});
-                wheelCollider->SetRestitution(0.2f);
+                wheelCollider->SetRestitution(0.01f);
                 wheelCollider->SetDynamicFriction(0.25f);
             }
 
