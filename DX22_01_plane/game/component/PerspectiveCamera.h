@@ -10,9 +10,9 @@ namespace Game
         /// <summary>
         /// デフォルトカメラコンポーネント
         /// </summary>
-        class DefaultCamera : public Camera
+        class PerspectiveCamera : public Camera
         {
-            TYPE_INFO(DefaultCamera, &Camera::s_typeInfo);
+            TYPE_INFO(PerspectiveCamera, &Camera::s_typeInfo);
 
         private:
             // カリング用の視錐台

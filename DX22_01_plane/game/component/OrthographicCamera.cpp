@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "UICamera.h"
+#include "OrthographicCamera.h"
 
 #include "BufferWriter.h"
 #include "Transform.h"
@@ -14,7 +14,7 @@ namespace Game
         /// <summary>
         /// カメラの初期化
         /// </summary>
-        void UICamera::Initialize()
+        void OrthographicCamera::Initialize()
         {
             Camera::Initialize();
         }
@@ -24,7 +24,7 @@ namespace Game
         /// <para>平行投影の適用</para>
         /// <para>ビュー行列とプロジェクション行列の設定</para>
         /// </summary>
-        void UICamera::BeginScene()
+        void OrthographicCamera::BeginScene()
         {
             using BufferWriter = Graphics::Resources::BufferWriter;
 

@@ -4,11 +4,11 @@
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "System/Debug/DebugUI.h"
-#include "game/component/DefaultCamera.h"
+#include "game/component/OrthographicCamera.h"
 #include "game/component/Renderer.h"
-#include "game/component/UICamera.h"
 #include "game/object/GameObjectContainer.h"
 #include "game/object/LoadSceneObject.h"
+#include "game/object/UICamera.h"
 
 // API
 #include "api/AudioManagerAPI.h"
@@ -18,7 +18,6 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::LoadScene);
 
-using GameObject          = Game::Object::GameObject;
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
 
@@ -38,19 +37,19 @@ namespace Game
         /// </summary>
         void LoadScene::OnInitialize()
         {
-            // カメラ用 GameObject を生成してコンポーネントを追加
             {
                 // UICamera
-                my::observer_ptr<GameObject> uiCam = m_container.AddGameObject<GameObject>("UICamera", Core::Layer::SYSTEM);
+                my::observer_ptr<Object::UICamera> uiCam =
+                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
                 if (uiCam)
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
+                    m_cameras["ui"] = uiCam->FindComponent<Component::OrthographicCamera>();
                 }
             }
 
-            auto load = m_container.AddGameObject<Game::Object::LoadSceneObject>("loadscene", Core::Layer::UI);
+            auto load = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI);
             load->Initialize();
             load->Activation();
         }

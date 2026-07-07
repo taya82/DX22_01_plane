@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
+#include "PerspectiveCamera.h"
+
 #include "BufferWriter.h"
-#include "DefaultCamera.h"
 #include "Transform.h"
 #include "system/Window.h"
 
@@ -13,7 +14,7 @@ namespace Game
         /// <summary>
         /// カメラの初期位置を設定
         /// </summary>
-        void DefaultCamera::Initialize()
+        void PerspectiveCamera::Initialize()
         {
             Camera::Initialize();
         }
@@ -23,13 +24,13 @@ namespace Game
         /// <para>透視投影の適用</para>
         /// <para>ビュー行列とプロジェクション行列の設定、およびカメラ位置の更新を行う</para>
         /// </summary>
-        void DefaultCamera::BeginScene()
+        void PerspectiveCamera::BeginScene()
         {
             using BufferWriter = Graphics::Resources::BufferWriter;
 
             // ビュー変換後列作成
             DSMath::Vector3 up = DSMath::Vector3(0.0f, 1.0f, 0.0f);
-            
+
             m_viewMatrix = DirectX::XMMatrixLookAtLH(m_pTransform->position(), m_lookAt, up);  //左手系
 
             constexpr float fieldOfView = DirectX::XMConvertToRadians(55.0f);  // 視野角

@@ -3,13 +3,12 @@
 
 #include "SceneObjects.h"
 #include "System/Debug/DebugUI.h"
-#include "game/component/DefaultCamera.h"
+#include "game/component/PerspectiveCamera.h"
 #include "game/component/Transform.h"
 #include "game/object/GameObject.h"
 #include "utility/imgui/imgui.h"
 #include "utility/magic_enum/magic_enum.h"
 
-using GameObject          = Game::Object::GameObject;
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
 
@@ -31,24 +30,13 @@ namespace Game
         void BaseScene::Initialize()
         {
             SceneObjects::Bind(m_name, m_container);
-            
-            // デフォルトのカメラを生成する
-            my::observer_ptr<GameObject> mainCam = m_container.AddGameObject<GameObject>("DefaultCamera", Core::Layer::SYSTEM);
-            if (mainCam)
-            {
-                mainCam->Initialize();
-                mainCam->Activation();
-                m_cameras["Default"] = mainCam->AddComponent<Component::DefaultCamera>();
-            }
-
-            System::Debug::DebugUI::SetCamera(m_cameras["Default"]);
 
             std::string debugName = m_name + " Hierarchy";
             System::Debug::DebugUI::RegistDebugFunction(debugName,
-                                                [this]()
-                                                {
-                                                    DebugDrawHierarchy();
-                                                });
+                                                        [this]()
+                                                        {
+                                                            DebugDrawHierarchy();
+                                                        });
 
             OnInitialize();
         }

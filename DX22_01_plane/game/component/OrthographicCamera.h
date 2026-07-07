@@ -8,11 +8,11 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// UIカメラコンポーネント
+        /// 平行投影カメラコンポーネント
         /// </summary>
-        class UICamera : public Camera
+        class OrthographicCamera : public Camera
         {
-            TYPE_INFO(UICamera, &Camera::s_typeInfo);
+            TYPE_INFO(OrthographicCamera, &Camera::s_typeInfo);
 
         private:
             DirectX::BoundingOrientedBox m_orthoBox;

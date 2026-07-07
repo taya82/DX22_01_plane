@@ -8,12 +8,12 @@
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "System/Debug/DebugUI.h"
-#include "game/component/DefaultCamera.h"
+#include "game/component/OrthographicCamera.h"
 #include "game/component/Renderer.h"
 #include "game/component/Transform.h"
-#include "game/component/UICamera.h"
 #include "game/object/BackGround.h"
 #include "game/object/GameObjectContainer.h"
+#include "game/object/UICamera.h"
 #include "game/object/UIObject.h"
 
 // API
@@ -24,7 +24,6 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::ResultScene);
 
-using GameObject          = Game::Object::GameObject;
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
 
@@ -46,27 +45,27 @@ namespace Game
         {
             API::Audio().StopAll();
 
-            // カメラ用 GameObject を生成してコンポーネントを追加
             {
                 // UICamera
-                my::observer_ptr<GameObject> uiCam = m_container.AddGameObject<GameObject>("UICamera", Core::Layer::SYSTEM);
+                my::observer_ptr<Object::UICamera> uiCam =
+                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
                 if (uiCam)
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->AddComponent<Component::UICamera>();
+                    m_cameras["ui"] = uiCam->FindComponent<Component::OrthographicCamera>();
                 }
             }
 
             {
-                auto bg01 = m_container.AddGameObject<Game::Object::BackGround>("bg02", Core::Layer::UI);
+                auto bg01 = m_container.AddGameObject<Object::BackGround>("bg02", Core::Layer::UI);
                 bg01->Initialize();
                 bg01->Activation();
                 bg01->SetTexture("assets/texture/background2.png");
             }
 
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("mNumber_1", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("mNumber_1", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
@@ -77,7 +76,7 @@ namespace Game
                 number->SetFrame(1);
             }
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("mNumber_10", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("mNumber_10", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
@@ -89,7 +88,7 @@ namespace Game
             }
 
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("sNumber_1", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("sNumber_1", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
@@ -100,7 +99,7 @@ namespace Game
                 number->SetFrame(1);
             }
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("sNumber_10", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("sNumber_10", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
@@ -112,7 +111,7 @@ namespace Game
             }
 
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("coron", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("coron", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/coron.png");
@@ -124,7 +123,7 @@ namespace Game
             }
 
             {
-                auto number = m_container.AddGameObject<Game::Object::UIObject>("time", Core::Layer::UI);
+                auto number = m_container.AddGameObject<Object::UIObject>("time", Core::Layer::UI);
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/cleartime.png");
@@ -136,7 +135,7 @@ namespace Game
             }
 
             {
-                auto text = m_container.AddGameObject<Game::Object::UIObject>("text3", Core::Layer::UI);
+                auto text = m_container.AddGameObject<Object::UIObject>("text3", Core::Layer::UI);
                 text->Initialize();
                 text->Activation();
                 text->SetTexture("assets/texture/titletext3.png");
@@ -210,12 +209,12 @@ namespace Game
             int minutes = clearTime / 60;
             int seconds = clearTime % 60;
 
-            my::observer_ptr<Game::Object::UIObject> count[4] = {};
+            my::observer_ptr<Object::UIObject> count[4] = {};
 
-            count[0] = m_container.FindGameObjectByName<Game::Object::UIObject>("mNumber_1");
-            count[1] = m_container.FindGameObjectByName<Game::Object::UIObject>("mNumber_10");
-            count[2] = m_container.FindGameObjectByName<Game::Object::UIObject>("sNumber_1");
-            count[3] = m_container.FindGameObjectByName<Game::Object::UIObject>("sNumber_10");
+            count[0] = m_container.FindGameObjectByName<Object::UIObject>("mNumber_1");
+            count[1] = m_container.FindGameObjectByName<Object::UIObject>("mNumber_10");
+            count[2] = m_container.FindGameObjectByName<Object::UIObject>("sNumber_1");
+            count[3] = m_container.FindGameObjectByName<Object::UIObject>("sNumber_10");
 
             for (int i = 0; i < 2; i++)
             {
