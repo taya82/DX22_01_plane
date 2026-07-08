@@ -1,7 +1,6 @@
 ﻿//インクルード=================================================
 #include "BaseScene.h"
 
-#include "SceneObjects.h"
 #include "System/Debug/DebugUI.h"
 #include "game/component/PerspectiveCamera.h"
 #include "game/component/Transform.h"
@@ -29,10 +28,8 @@ namespace Game
         /// </summary>
         void BaseScene::Initialize()
         {
-            SceneObjects::Bind(m_name, m_container);
-
             std::string debugName = m_name + " Hierarchy";
-            System::Debug::DebugUI::RegistDebugFunction(debugName,
+            System::Debug::DebugUI::RegisterDebugFunction(debugName,
                                                         [this]()
                                                         {
                                                             DebugDrawHierarchy();
@@ -48,13 +45,11 @@ namespace Game
         {
             OnFinalize();
 
-            SceneObjects::Unbind(m_name, m_container);
-
             m_container.Clear();
             m_cameras.clear();
 
             std::string debugName = m_name + " Hierarchy";
-            System::Debug::DebugUI::UnregistDebugFunction(debugName);
+            System::Debug::DebugUI::UnregisterDebugFunction(debugName);
         }
 
         /// <summary>

@@ -36,8 +36,8 @@ namespace Graphics
 
         public:
             // 登録・解除
-            static void RegistShader(my::observer_ptr<Shader> shader, const std::string& cbufferName, UINT index);
-            static void UnregistShader(my::observer_ptr<Shader> shader);
+            static void RegisterShader(my::observer_ptr<Shader> shader, const std::string& cbufferName, UINT index);
+            static void UnregisterShader(my::observer_ptr<Shader> shader);
 
             /// <summary>
             /// cbuffer 名に対応する全シェーダーの定数バッファにデータを書き込む

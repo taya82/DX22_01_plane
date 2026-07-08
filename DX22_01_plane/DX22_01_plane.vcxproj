@@ -182,6 +182,7 @@
     <ClCompile Include="game\object\BackGround.cpp" />
     <ClCompile Include="game\object\GameObject.cpp" />
     <ClCompile Include="game\object\GameObjectContainer.cpp" />
+    <ClCompile Include="game\object\GameObjectRegistry.cpp" />
     <ClCompile Include="game\object\GolfBall.cpp" />
     <ClCompile Include="game\object\Ground.cpp" />
     <ClCompile Include="game\object\LoadSceneObject.cpp" />
@@ -291,6 +292,7 @@
     <ClInclude Include="game\object\BackGround.h" />
     <ClInclude Include="game\object\GameObject.h" />
     <ClInclude Include="game\object\GameObjectContainer.h" />
+    <ClInclude Include="game\object\GameObjectRegistry.h" />
     <ClInclude Include="game\object\GolfBall.h" />
     <ClInclude Include="game\object\Ground.h" />
     <ClInclude Include="game\object\LoadSceneObject.h" />
@@ -306,7 +308,6 @@
     <ClInclude Include="game\scene\ResultScene.h" />
     <ClInclude Include="game\scene\SceneFactory.h" />
     <ClInclude Include="game\scene\SceneManager.h" />
-    <ClInclude Include="game\scene\SceneObjects.h" />
     <ClInclude Include="game\scene\SceneStack.h" />
     <ClInclude Include="game\scene\SceneTypes.h" />
     <ClInclude Include="game\scene\TitleScene.h" />

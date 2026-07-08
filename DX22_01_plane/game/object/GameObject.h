@@ -23,6 +23,11 @@ namespace Game
 
     namespace Object
     {
+        class GameObject;
+
+        // GameObjectRegistry へのヘッダー依存を避けるための、GameObject::Find系用の橋渡し関数
+        [[nodiscard]] std::vector<my::observer_ptr<GameObject>> CollectRegisteredGameObjects();
+
         /// <summary>
         /// ゲームオブジェクトを表現する抽象クラス
         /// </summary>
@@ -143,6 +148,128 @@ namespace Game
                 }
 
                 return result;
+            }
+
+        public:
+            // -- ゲームオブジェクトに関するメソッド ---
+
+            /// <summary>
+            /// 条件を満たす最初のオブジェクトを取得する
+            /// </summary>
+            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
+            /// <param name="predicate">検索条件のラムダ（省略で型一致のみ）</param>
+            /// <returns>
+            /// <para>該当するオブジェクトのポインタ</para>
+            /// <para>存在しなければ nullptr を返す</para>
+            /// </returns>
+            template<typename T>
+            requires std::is_base_of_v<GameObject, T>
+            [[nodiscard]] static my::observer_ptr<T> Find(std::function<bool(my::observer_ptr<T>)> predicate = nullptr)
+            {
+                // 取得したい型の情報を取得
+                const my::type_info& targetTypeInfo = T::s_typeInfo;
+
+                for (auto obj : CollectRegisteredGameObjects())
+                {
+                    if (!obj || !obj->IsExistence())
+                    {
+                        continue;
+                    }
+
+                    // 型情報をチェック
+                    if (obj->typeInfo().is_derived_from(targetTypeInfo))
+                    {
+                        my::observer_ptr<T> casted = static_cast<T*>(obj.get());
+
+                        if (!predicate || predicate(casted))
+                        {
+                            return casted;
+                        }
+                    }
+                }
+
+                return nullptr;
+            }
+
+            /// <summary>
+            /// 条件を満たす全てのオブジェクトを取得する
+            /// </summary>
+            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
+            /// <param name="predicate">検索条件のラムダ（省略で型一致のみ）</param>
+            /// <returns>
+            /// <para>該当するオブジェクトのポインタの配列</para>
+            /// <para>存在しなければ空の配列を返す</para>
+            /// </returns>
+            template<typename T>
+            requires std::is_base_of_v<GameObject, T>
+            [[nodiscard]] static std::vector<my::observer_ptr<T>> FindAll(
+                std::function<bool(my::observer_ptr<T>)> predicate = nullptr)
+            {
+                std::vector<my::observer_ptr<T>> result;
+
+                // 取得したい型の情報を取得
+                const my::type_info& targetTypeInfo = T::s_typeInfo;
+
+                for (auto obj : CollectRegisteredGameObjects())
+                {
+                    if (!obj || !obj->IsExistence())
+                    {
+                        continue;
+                    }
+
+                    // 型情報をチェック
+                    if (obj->typeInfo().is_derived_from(targetTypeInfo))
+                    {
+                        my::observer_ptr<T> casted = static_cast<T*>(obj.get());
+
+                        if (!predicate || predicate(casted))
+                        {
+                            result.emplace_back(casted);
+                        }
+                    }
+                }
+
+                return result;
+            }
+
+            /// <summary>
+            /// 指定された名前に対応するオブジェクトを取得する
+            /// </summary>
+            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
+            /// <param name="name">検索するオブジェクトの名前</param>
+            /// <returns>
+            /// <para>該当する名前のオブジェクトのポインタ</para>
+            /// <para>存在しなければ nullptr を返す</para>
+            /// </returns>
+            template<typename T>
+            requires std::is_base_of_v<GameObject, T>
+            [[nodiscard]] static my::observer_ptr<T> FindByName(const GameObject::Name& name)
+            {
+                return Find<T>(
+                    [&name](my::observer_ptr<T> obj)
+                    {
+                        return obj && obj->name() == name;
+                    });
+            }
+
+            /// <summary>
+            /// 指定されたIDに対応するオブジェクトを取得する
+            /// </summary>
+            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
+            /// <param name="id">検索するオブジェクトのID</param>
+            /// <returns>
+            /// <para>該当するIDのオブジェクトのポインタ</para>
+            /// <para>存在しなければ nullptr を返す</para>
+            /// </returns>
+            template<typename T>
+            requires std::is_base_of_v<GameObject, T>
+            [[nodiscard]] static my::observer_ptr<T> FindByID(const GameObject::ID& id)
+            {
+                return Find<T>(
+                    [&id](my::observer_ptr<T> obj)
+                    {
+                        return obj && obj->id() == id;
+                    });
             }
 
         public:

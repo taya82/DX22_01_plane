@@ -211,10 +211,10 @@ namespace Game
 
             my::observer_ptr<Object::UIObject> count[4] = {};
 
-            count[0] = m_container.FindGameObjectByName<Object::UIObject>("mNumber_1");
-            count[1] = m_container.FindGameObjectByName<Object::UIObject>("mNumber_10");
-            count[2] = m_container.FindGameObjectByName<Object::UIObject>("sNumber_1");
-            count[3] = m_container.FindGameObjectByName<Object::UIObject>("sNumber_10");
+            count[0] = Object::GameObject::FindByName<Object::UIObject>("mNumber_1");
+            count[1] = Object::GameObject::FindByName<Object::UIObject>("mNumber_10");
+            count[2] = Object::GameObject::FindByName<Object::UIObject>("sNumber_1");
+            count[3] = Object::GameObject::FindByName<Object::UIObject>("sNumber_10");
 
             for (int i = 0; i < 2; i++)
             {

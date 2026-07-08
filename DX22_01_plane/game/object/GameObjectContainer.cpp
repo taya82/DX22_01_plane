@@ -1,12 +1,28 @@
 ﻿//インクルード=================================================
 #include "GameObjectContainer.h"
 
-#include "System/Debug/DebugLogger.h"
+#include "GameObjectRegistry.h"
 
 namespace Game
 {
     namespace Object
     {
+        /// <summary>
+        /// レジストリにコンテナを登録する
+        /// </summary>
+        GameObjectContainer::GameObjectContainer()
+        {
+            GameObjectRegistry::RegisterContainer(*this);
+        }
+
+        /// <summary>
+        /// レジストリからコンテナを登録解除する
+        /// </summary>
+        GameObjectContainer::~GameObjectContainer()
+        {
+            GameObjectRegistry::UnregisterContainer(*this);
+        }
+
         /// <summary>
         /// コンテナの後片付け
         /// </summary>
@@ -26,8 +42,8 @@ namespace Game
                 vec.clear();
             }
 
-            m_idTable.clear();
-            m_nameTable.clear();
+            m_idSet.clear();
+            m_nameSet.clear();
             m_delayCreates.clear();
         }
 
@@ -47,27 +63,6 @@ namespace Game
 
             // オブジェクトの削除
             DeleteInvalidObjects();
-        }
-
-        /// <summary>
-        /// オブジェクトのIDを名前で検索
-        /// </summary>
-        /// <param name="name">検索したいオブジェクトの名前</param>
-        /// <returns>
-        /// <para>該当する名前のオブジェクトが存在すればそのID</para>
-        /// <para>なければINVALID_IDを返す</para>
-        /// </returns>
-        GameObject::ID GameObjectContainer::FindIDByName(const GameObject::Name& name) const
-        {
-            auto it = m_nameTable.find(name);
-
-            // 該当する名前のオブジェクトがなければINVALID_IDを返す
-            if (it == m_nameTable.end())
-            {
-                return GameObject::INVALID_ID;
-            }
-
-            return it->second;
         }
 
         /// <summary>
@@ -107,8 +102,8 @@ namespace Game
                                   {
                                       if (obj)
                                       {
-                                          m_idTable.erase(obj->id());
-                                          m_nameTable.erase(obj->name());
+                                          m_idSet.erase(obj->id());
+                                          m_nameSet.erase(obj->name());
 
                                           obj->Deactivation();
                                           obj->Finalize();

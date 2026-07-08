@@ -1,14 +1,12 @@
 ﻿#pragma once
 
 #include <array>
-#include <cassert>
 #include <functional>
 #include <future>
 #include <memory>
 #include <my/observer_ptr.h>
-#include <my/type_info.h>
 #include <type_traits>
-#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "GameObject.h"
@@ -30,17 +28,17 @@ namespace Game
             static constexpr size_t LAYER_COUNT = static_cast<size_t>(Core::Layer::LAYER_MAX);
 
             using ObjectArrays = std::array<std::vector<std::unique_ptr<GameObject>>, LAYER_COUNT>;
-            using IDTable      = std::unordered_map<GameObject::ID, my::observer_ptr<GameObject>>;
-            using NameTable    = std::unordered_map<GameObject::Name, GameObject::ID>;
+            using IDSet        = std::unordered_set<GameObject::ID>;
+            using NameSet      = std::unordered_set<GameObject::Name>;
 
         private:
             // 生成したオブジェクトをレイヤーごとに格納する配列
             ObjectArrays m_objects;
 
-            // IDテーブル
-            IDTable m_idTable;
-            // 名前テーブル
-            NameTable m_nameTable;
+            // ID重複チェック用セット
+            IDSet m_idSet;
+            // 名前重複チェック用セット
+            NameSet m_nameSet;
 
             // 遅延生成リスト
             std::vector<std::function<void()>> m_delayCreates;
@@ -50,6 +48,9 @@ namespace Game
             void DeleteInvalidObjects();
 
         public:
+            GameObjectContainer();
+            ~GameObjectContainer();
+
             void Refresh();
             void Clear();
 
@@ -83,7 +84,7 @@ namespace Game
                 GameObject::ID id = obsPtr->id();
 
                 // 無効なIDまたは既に同じIDが登録されている場合はnullptrを返す
-                if (id == GameObject::INVALID_ID || m_idTable.contains(id))
+                if (id == GameObject::INVALID_ID || m_idSet.contains(id))
                 {
                     return nullptr;
                 }
@@ -92,18 +93,18 @@ namespace Game
                 if (!name.empty())
                 {
                     // 同じ名前のオブジェクトが既に存在する場合はnullptrを返す
-                    if (m_nameTable.contains(name))
+                    if (m_nameSet.contains(name))
                     {
                         return nullptr;
                     }
 
                     // 名前を登録してオブジェクトに名前をセット
-                    m_nameTable.emplace(name, id);
+                    m_nameSet.emplace(name);
                     obsPtr->SetName(name);
                 }
 
                 // IDを登録
-                m_idTable.emplace(id, obsPtr);
+                m_idSet.emplace(id);
 
                 // レイヤーを元に配列に格納
                 auto index = static_cast<size_t>(obsPtr->layer());
@@ -142,150 +143,6 @@ namespace Game
             }
 
         public:
-            // --- 検索系メソッド ---
-
-            /// <summary>
-            /// 条件を満たす最初のオブジェクトを取得します。
-            /// </summary>
-            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
-            /// <param name="predicate">検索条件のラムダ（省略で型一致のみ）</param>
-            /// <returns>
-            /// <para>該当するオブジェクトのポインタ</para>
-            /// <para>存在しなければ nullptr を返す</para>
-            /// </returns>
-            template<typename T>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] my::observer_ptr<T> FindGameObject(
-                std::function<bool(my::observer_ptr<T>)> predicate = nullptr) const
-            {
-                // 取得したい型の情報を取得
-                const my::type_info& targetTypeInfo = T::s_typeInfo;
-
-                for (const auto& vec : m_objects)
-                {
-                    for (const auto& obj : vec)
-                    {
-                        if (!obj || !obj->IsExistence())
-                        {
-                            continue;
-                        }
-
-                        // 型情報をチェック
-                        if (obj->typeInfo().is_derived_from(targetTypeInfo))
-                        {
-                            my::observer_ptr<T> casted = static_cast<T*>(obj.get());
-
-                            if (!predicate || predicate(casted))
-                            {
-                                return casted;
-                            }
-                        }
-                    }
-                }
-
-                return nullptr;
-            }
-
-            /// <summary>
-            /// 条件を満たす全てのオブジェクトを取得します。
-            /// </summary>
-            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
-            /// <param name="predicate">検索条件のラムダ（省略で型一致のみ）</param>
-            /// <returns>
-            /// <para>該当するオブジェクトのポインタの配列</para>
-            /// <para>存在しなければ空の配列を返す</para>
-            /// </returns>
-            template<typename T>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] std::vector<my::observer_ptr<T>> FindGameObjects(
-                std::function<bool(my::observer_ptr<T>)> predicate = nullptr) const
-            {
-                std::vector<my::observer_ptr<T>> result;
-
-                // 取得したい型の情報を取得
-                const my::type_info& targetTypeInfo = T::s_typeInfo;
-
-                for (const auto& vec : m_objects)
-                {
-                    for (const auto& obj : vec)
-                    {
-                        if (!obj || !obj->IsExistence())
-                        {
-                            continue;
-                        }
-
-                        // 型情報をチェック
-                        if (obj->typeInfo().is_derived_from(targetTypeInfo))
-                        {
-                            my::observer_ptr<T> casted = static_cast<T*>(obj.get());
-
-                            if (!predicate || predicate(casted))
-                            {
-                                result.emplace_back(casted);
-                            }
-                        }
-                    }
-                }
-
-                return result;
-            }
-
-            /// <summary>
-            /// 指定されたIDに対応するオブジェクトを取得します。
-            /// </summary>
-            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
-            /// <param name="id">検索するオブジェクトのID</param>
-            /// <returns>
-            /// <para>該当するIDのオブジェクトのポインタ</para>
-            /// <para>存在しなければ nullptr を返す</para>
-            /// </returns>
-            template<typename T>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] my::observer_ptr<T> FindGameObjectByID(GameObject::ID id) const
-            {
-                auto it = m_idTable.find(id);
-
-                // 該当するIDのオブジェクトがなければnullptrを返す
-                if (it == m_idTable.end())
-                {
-                    return nullptr;
-                }
-
-                my::observer_ptr<GameObject> obj = it->second;
-                if (!obj || !obj->IsExistence())
-                {
-                    return nullptr;
-                }
-
-                // 型チェック
-                if (!obj->typeInfo().is_derived_from(T::s_typeInfo))
-                {
-                    return nullptr;
-                }
-
-                my::observer_ptr<T> casted = static_cast<T*>(obj.get());
-                return casted;
-            }
-
-            /// <summary>
-            /// 指定された名前に対応するオブジェクトを取得します。
-            /// </summary>
-            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
-            /// <param name="name">検索するオブジェクトの名前</param>
-            /// <returns>
-            /// <para>該当する名前のオブジェクトのポインタ</para>
-            /// <para>存在しなければ nullptr を返す</para>
-            /// </returns>
-            template<typename T>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] my::observer_ptr<T> FindGameObjectByName(const GameObject::Name& name) const
-            {
-                return FindGameObjectByID<T>(FindIDByName(name));
-            }
-
-            // オブジェクトのIDを名前で検索
-            [[nodiscard]] auto FindIDByName(const GameObject::Name& name) const -> GameObject::ID;
-
             // 登録されている全てのゲームオブジェクトを一つの配列にまとめて取得するヘルパー関数
             [[nodiscard]] auto CollectAllGameObjects() const -> std::vector<my::observer_ptr<GameObject>>;
 

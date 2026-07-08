@@ -170,11 +170,11 @@ namespace Game
         {
             time += API::Timer().deltaTime();
 
-            auto ball = m_container.FindGameObjectByName<Object::GolfBall>("ball");
+            auto ball = Object::GameObject::FindByName<Object::GolfBall>("ball");
 
             my::observer_ptr<Object::UIObject> count[2] = {};
-            count[0] = m_container.FindGameObjectByName<Object::UIObject>("number_1");
-            count[1] = m_container.FindGameObjectByName<Object::UIObject>("number_10");
+            count[0] = Object::GameObject::FindByName<Object::UIObject>("number_1");
+            count[1] = Object::GameObject::FindByName<Object::UIObject>("number_10");
 
             if (!ball)
             {

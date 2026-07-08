@@ -21,7 +21,7 @@ namespace Graphics
         /// </summary>
         Shader::~Shader()
         {
-            BufferWriter::UnregistShader(this);
+            BufferWriter::UnregisterShader(this);
         }
 
         /// <summary>
@@ -154,7 +154,7 @@ namespace Graphics
                 }
 
                 // BufferWriterに登録
-                BufferWriter::RegistShader(this, shaderBufDesc.Name, i);
+                BufferWriter::RegisterShader(this, shaderBufDesc.Name, i);
             }
 
             return true;

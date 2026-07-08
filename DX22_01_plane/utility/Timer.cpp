@@ -32,7 +32,7 @@ namespace Utility
     {
         m_previousTime = Clock::now();
         
-        System::Debug::DebugUI::RegistDebugFunction("FPS Monitoring",
+        System::Debug::DebugUI::RegisterDebugFunction("FPS Monitoring",
                                             [this]()
                                             {
                                                 DebugFPS();

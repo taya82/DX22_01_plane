@@ -1,5 +1,7 @@
 ﻿#include "GolfBall.h"
 
+#include <iostream>
+
 #include "Pole.h"
 #include "ShaderType.h"
 #include "game/component/BoxCollider.h"
@@ -7,8 +9,7 @@
 #include "game/component/Rigidbody.h"
 #include "game/component/SphereCollider.h"
 #include "game/component/Transform.h"
-#include "game/scene/SceneObjects.h"
-#include "game/scene/SceneTypes.h"
+#include "ground.h"
 
 // API
 #include "api/AudioManagerAPI.h"
@@ -97,7 +98,7 @@ namespace Game
 
                 // 3. シーン内の Pole（カップ）をすべて取得
 
-                std::vector<my::observer_ptr<Pole>> poles = Scene::SceneObjects::FindAll<Pole>(Scene::GAME_SCENE);
+                std::vector<my::observer_ptr<Pole>> poles = FindAll<Pole>();
 
                 // アドレス比較判定
                 // 「当たった相手」が「Poleリストの中のどれか」と一致するか確認
@@ -116,6 +117,11 @@ namespace Game
                     }
                 }
             };
+
+            if (auto ground = FindByName<Ground>("ground"))
+            {
+                std::cout << "Groundが見つかった" << std::endl;
+            }
         }
 
         //=======================================

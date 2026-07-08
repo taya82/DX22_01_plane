@@ -534,6 +534,9 @@
     <ClCompile Include="game\component\PerspectiveCamera.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClCompile>
+    <ClCompile Include="game\object\GameObjectRegistry.cpp">
+      <Filter>ソース ファイル\Game\Object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -791,9 +794,6 @@
     <ClInclude Include="game\scene\SceneManager.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="game\scene\SceneObjects.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="game\scene\SceneStack.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
@@ -889,6 +889,9 @@
     </ClInclude>
     <ClInclude Include="game\component\PerspectiveCamera.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    </ClInclude>
+    <ClInclude Include="game\object\GameObjectRegistry.h">
+      <Filter>ヘッダー ファイル\Game\Object</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

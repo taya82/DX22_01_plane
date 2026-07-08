@@ -13,7 +13,7 @@ namespace Graphics
         /// <param name="shader">登録するシェーダー</param>
         /// <param name="cbufferName">HLSLのcbuffer名</param>
         /// <param name="index">定数バッファのインデックス</param>
-        void BufferWriter::RegistShader(my::observer_ptr<Shader> shader, const std::string& cbufferName, UINT index)
+        void BufferWriter::RegisterShader(my::observer_ptr<Shader> shader, const std::string& cbufferName, UINT index)
         {
             std::unique_lock lock(s_mutex);
 
@@ -24,7 +24,7 @@ namespace Graphics
         /// シェーダーの登録を解除する
         /// </summary>
         /// <param name="shader">解除するシェーダー</param>
-        void BufferWriter::UnregistShader(my::observer_ptr<Shader> shader)
+        void BufferWriter::UnregisterShader(my::observer_ptr<Shader> shader)
         {
             std::unique_lock lock(s_mutex);
 
