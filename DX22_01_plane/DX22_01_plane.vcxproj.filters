@@ -255,643 +255,637 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="engine\api\AudioManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Shader.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
+    <ClCompile Include="engine\api\InputManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="PixelShader.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    <ClCompile Include="engine\api\MeshManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="VertexShader.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    <ClCompile Include="engine\api\PhysicsManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Texture.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Texture</Filter>
+    <ClCompile Include="engine\api\SceneManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="BufferWriter.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
+    <ClCompile Include="engine\api\ShaderManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Application.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="engine\api\TimerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Material.cpp">
-      <Filter>ソース ファイル\Graphics\Assets</Filter>
+    <ClCompile Include="engine\api\TextureManagerAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Model.cpp">
-      <Filter>ソース ファイル\Graphics\Assets</Filter>
+    <ClCompile Include="engine\api\ThreadPoolAPI.cpp">
+      <Filter>ソース ファイル\API</Filter>
     </ClCompile>
-    <ClCompile Include="Sprite.cpp">
-      <Filter>ソース ファイル\Graphics\Assets</Filter>
-    </ClCompile>
-    <ClCompile Include="TextureContainer.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="TextureAsset.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="TextureManager.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="ShaderContainer.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="ShaderManager.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="ShaderAsset.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="MeshBuffer.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="StaticMesh.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Mesh\Meshes</Filter>
-    </ClCompile>
-    <ClCompile Include="MeshContainer.cpp">
-      <Filter>ソース ファイル\Graphics\Resources\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="MeshAsset.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="MeshManager.cpp">
-      <Filter>ソース ファイル\Graphics\Assets\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="system\AudioManager.cpp">
+    <ClCompile Include="engine\system\AudioManager.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="system\InputManager.cpp">
+    <ClCompile Include="engine\system\InputManager.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="system\ThreadPool.cpp">
+    <ClCompile Include="engine\system\ThreadPool.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="common\SingletonLocator.cpp">
-      <Filter>ソース ファイル\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="common\FixedStep.cpp">
-      <Filter>ソース ファイル\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\DirectWrite.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\RandomGenerator.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\stb_image.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\Timer.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\AssimpPerse.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="api\AudioManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\InputManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\MeshManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\PhysicsManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\SceneManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\ShaderManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\TextureManagerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\ThreadPoolAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="api\TimerAPI.cpp">
-      <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_demo.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_draw.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_impl_dx11.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_impl_win32.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_tables.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="utility\imgui\imgui_widgets.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="system\Window.cpp">
+    <ClCompile Include="engine\system\Window.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="common\PathUtils.cpp">
-      <Filter>ソース ファイル\Common</Filter>
+    <ClCompile Include="engine\system\debug\DebugLogger.cpp">
+      <Filter>ソース ファイル\System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="common\StringConverter.cpp">
-      <Filter>ソース ファイル\Common</Filter>
+    <ClCompile Include="engine\system\debug\DebugPrimitive.cpp">
+      <Filter>ソース ファイル\System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="system\Render\RenderSystem.cpp">
+    <ClCompile Include="engine\system\debug\DebugUI.cpp">
+      <Filter>ソース ファイル\System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\system\render\RenderPipeline.cpp">
       <Filter>ソース ファイル\System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="system\Render\RenderPipeline.cpp">
+    <ClCompile Include="engine\system\render\RenderSystem.cpp">
       <Filter>ソース ファイル\System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\Transform.cpp">
-      <Filter>ソース ファイル\Game\Component\Components</Filter>
+    <ClCompile Include="engine\utility\AssimpPerse.cpp">
+      <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\Renderer.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Renderer</Filter>
+    <ClCompile Include="engine\utility\DirectWrite.cpp">
+      <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\PointLight.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Light</Filter>
+    <ClCompile Include="engine\utility\RandomGenerator.cpp">
+      <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\Collider.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Collider</Filter>
+    <ClCompile Include="engine\utility\stb_image.cpp">
+      <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\Camera.cpp">
+    <ClCompile Include="engine\utility\Timer.cpp">
+      <Filter>ソース ファイル\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_demo.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_draw.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_impl_dx11.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_impl_win32.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_tables.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\imgui\imgui_widgets.cpp">
+      <Filter>ソース ファイル\Utility\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\Application.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\main.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\common\FixedStep.cpp">
+      <Filter>ソース ファイル\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\common\PathUtils.cpp">
+      <Filter>ソース ファイル\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\common\SingletonLocator.cpp">
+      <Filter>ソース ファイル\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\common\StringConverter.cpp">
+      <Filter>ソース ファイル\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\AnimationClip.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Animator2D.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Camera.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\AnimationClip.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
+    <ClCompile Include="engine\game\component\OrthographicCamera.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\Animator2D.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
+    <ClCompile Include="engine\game\component\PerspectiveCamera.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
     </ClCompile>
-    <ClCompile Include="game\core\Behaviour.cpp">
-      <Filter>ソース ファイル\Game\Core</Filter>
+    <ClCompile Include="engine\game\component\Collider.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Collider</Filter>
     </ClCompile>
-    <ClCompile Include="game\math\Collision.cpp">
-      <Filter>ソース ファイル\Game\Math</Filter>
+    <ClCompile Include="engine\game\component\SphereCollider.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
-    <ClCompile Include="game\physics\PhysicsManager.cpp">
-      <Filter>ソース ファイル\Game\Physics</Filter>
+    <ClCompile Include="engine\game\component\BoxCollider.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
-    <ClCompile Include="game\scene\SceneManager.cpp">
-      <Filter>ソース ファイル\Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\BaseScene.cpp">
-      <Filter>ソース ファイル\Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\SceneStack.cpp">
-      <Filter>ソース ファイル\Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\GameScene.cpp">
-      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\LoadScene.cpp">
-      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\TitleScene.cpp">
-      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="game\scene\ResultScene.cpp">
-      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\BackGround.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\GolfBall.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\Ground.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\LoadSceneObject.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\Pole.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\UIObject.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\GameObject.cpp">
-      <Filter>ソース ファイル\Game\Object</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\GameObjectContainer.cpp">
-      <Filter>ソース ファイル\Game\Object</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\DirectionalLight.cpp">
+    <ClCompile Include="engine\game\component\DirectionalLight.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Light</Filter>
     </ClCompile>
-    <ClCompile Include="system\debug\DebugLogger.cpp">
-      <Filter>ソース ファイル\System\Debug</Filter>
+    <ClCompile Include="engine\game\component\PointLight.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Light</Filter>
     </ClCompile>
-    <ClCompile Include="system\debug\DebugPrimitive.cpp">
-      <Filter>ソース ファイル\System\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="system\debug\DebugUI.cpp">
-      <Filter>ソース ファイル\System\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\Rigidbody.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Rigidbody</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\Component.cpp">
+    <ClCompile Include="engine\game\component\Component.cpp">
       <Filter>ソース ファイル\Game\Component</Filter>
     </ClCompile>
-    <ClCompile Include="game\Loop.cpp">
+    <ClCompile Include="engine\game\component\MeshRenderer.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Renderer\Renderers</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\SpriteRenderer.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Renderer\Renderers</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Renderer.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Rigidbody.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Rigidbody</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Transform.cpp">
+      <Filter>ソース ファイル\Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\core\Behaviour.cpp">
+      <Filter>ソース ファイル\Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\math\Collision.cpp">
+      <Filter>ソース ファイル\Game\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\physics\PhysicsManager.cpp">
+      <Filter>ソース ファイル\Game\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\GameScene.cpp">
+      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\LoadScene.cpp">
+      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\ResultScene.cpp">
+      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\TitleScene.cpp">
+      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\BaseScene.cpp">
+      <Filter>ソース ファイル\Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\SceneManager.cpp">
+      <Filter>ソース ファイル\Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\scene\SceneStack.cpp">
+      <Filter>ソース ファイル\Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\Loop.cpp">
       <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
-    <ClCompile Include="game\object\SunLight.cpp">
+    <ClCompile Include="engine\game\object\BackGround.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\MeshRenderer.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Renderer\Renderers</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\SpriteRenderer.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Renderer\Renderers</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\BoxCollider.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
-    </ClCompile>
-    <ClCompile Include="game\component\SphereCollider.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
-    </ClCompile>
-    <ClCompile Include="game\object\MainCamera.cpp">
+    <ClCompile Include="engine\game\object\GolfBall.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="game\object\UICamera.cpp">
+    <ClCompile Include="engine\game\object\Ground.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\OrthographicCamera.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    <ClCompile Include="engine\game\object\LoadSceneObject.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="game\component\PerspectiveCamera.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    <ClCompile Include="engine\game\object\MainCamera.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="game\object\GameObjectRegistry.cpp">
+    <ClCompile Include="engine\game\object\Pole.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\SunLight.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\UICamera.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\UIObject.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\GameObject.cpp">
       <Filter>ソース ファイル\Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\GameObjectContainer.cpp">
+      <Filter>ソース ファイル\Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\GameObjectRegistry.cpp">
+      <Filter>ソース ファイル\Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\StaticMesh.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Mesh\Meshes</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\MeshBuffer.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\MeshContainer.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\PixelShader.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\VertexShader.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\BufferWriter.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\Shader.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\ShaderContainer.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\Texture.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\TextureContainer.cpp">
+      <Filter>ソース ファイル\Graphics\Resources\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\MeshAsset.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\MeshManager.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\ShaderAsset.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\ShaderManager.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\TextureAsset.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\TextureManager.cpp">
+      <Filter>ソース ファイル\Graphics\Assets\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\Material.cpp">
+      <Filter>ソース ファイル\Graphics\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\Sprite.cpp">
+      <Filter>ソース ファイル\Graphics\Assets</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="main.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="engine\api\AudioManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Shader.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    <ClInclude Include="engine\api\InputManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="PixelShader.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    <ClInclude Include="engine\api\MeshManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="VertexShader.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    <ClInclude Include="engine\api\PhysicsManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Texture.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
+    <ClInclude Include="engine\api\SceneManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="BufferWriter.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    <ClInclude Include="engine\api\ShaderManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Application.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="engine\api\TextureManagerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Material.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
+    <ClInclude Include="engine\api\ThreadPoolAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Model.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
+    <ClInclude Include="engine\api\TimerAPI.h">
+      <Filter>ヘッダー ファイル\API</Filter>
     </ClInclude>
-    <ClInclude Include="Sprite.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureContainer.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureAsset.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureManager.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureID.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="ShaderID.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="ShaderManager.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="ShaderAsset.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="ShaderContainer.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="Subset.h">
-      <Filter>ヘッダー ファイル\Graphics\Data</Filter>
-    </ClInclude>
-    <ClInclude Include="IMesh.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="Mesh.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshBuffer.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="StaticMesh.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh\Meshes</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshContainer.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshID.h">
-      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshAsset.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshManager.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="ShaderType.h">
-      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="DefaultVertex.h">
-      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="LitVertex.h">
-      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="StandardVertex.h">
-      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="SkinnedVertex.h">
-      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="UnlitTextureVertex.h">
-      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="system\AudioManager.h">
+    <ClInclude Include="engine\system\AudioManager.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="system\InputManager.h">
+    <ClInclude Include="engine\system\InputManager.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="system\TaskHandle.h">
+    <ClInclude Include="engine\system\TaskHandle.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="system\ThreadPool.h">
+    <ClInclude Include="engine\system\ThreadPool.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="common\ISingleton.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="common\Singleton.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="common\SingletonLocator.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\AssimpPerse.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\DirectWrite.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\RandomGenerator.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\Timer.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\stb_image.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="api\AudioManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\InputManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\MeshManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\PhysicsManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\SceneManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\ShaderManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\TextureManagerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\ThreadPoolAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="api\TimerAPI.h">
-      <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imconfig.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imgui.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imgui_impl_dx11.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imgui_impl_win32.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imgui_internal.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imstb_rectpack.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imstb_textedit.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\imgui\imstb_truetype.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="common\Noncopyable.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="system\Window.h">
+    <ClInclude Include="engine\system\Window.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="common\FixedStep.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
+    <ClInclude Include="engine\system\debug\DebugLogger.h">
+      <Filter>ヘッダー ファイル\System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="common\PathUtils.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
+    <ClInclude Include="engine\system\debug\DebugPrimitive.h">
+      <Filter>ヘッダー ファイル\System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="common\StringConverter.h">
-      <Filter>ヘッダー ファイル\Common</Filter>
+    <ClInclude Include="engine\system\debug\DebugUI.h">
+      <Filter>ヘッダー ファイル\System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="system\Render\RenderPipeline.h">
+    <ClInclude Include="engine\system\render\RenderPipeline.h">
       <Filter>ヘッダー ファイル\System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="system\Render\RenderSystem.h">
+    <ClInclude Include="engine\system\render\RenderSystem.h">
       <Filter>ヘッダー ファイル\System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Component.h">
-      <Filter>ヘッダー ファイル\Game\Component</Filter>
+    <ClInclude Include="engine\utility\AssimpPerse.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Transform.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components</Filter>
+    <ClInclude Include="engine\utility\DirectWrite.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Renderer.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer</Filter>
+    <ClInclude Include="engine\utility\RandomGenerator.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\PointLight.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Light</Filter>
+    <ClInclude Include="engine\utility\stb_image.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Collider.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Collider</Filter>
+    <ClInclude Include="engine\utility\Timer.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Camera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\AnimationClip.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\Animator2D.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
-    </ClInclude>
-    <ClInclude Include="game\core\Behaviour.h">
-      <Filter>ヘッダー ファイル\Game\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="game\core\Layer.h">
-      <Filter>ヘッダー ファイル\Game\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="game\math\Bounds.h">
-      <Filter>ヘッダー ファイル\Game\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="game\math\Collision.h">
-      <Filter>ヘッダー ファイル\Game\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="game\physics\PhysicsManager.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\BaseScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\SceneFactory.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\SceneManager.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\SceneStack.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\SceneTypes.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\GameScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\LoadScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\ResultScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="game\scene\TitleScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\GameObject.h">
-      <Filter>ヘッダー ファイル\Game\Object</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\GameObjectContainer.h">
-      <Filter>ヘッダー ファイル\Game\Object</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\BackGround.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\GolfBall.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\Ground.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\LoadSceneObject.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\Pole.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\UIObject.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\DirectionalLight.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Light</Filter>
-    </ClInclude>
-    <ClInclude Include="utility\magic_enum\magic_enum.h">
+    <ClInclude Include="engine\utility\magic_enum\magic_enum.h">
       <Filter>ヘッダー ファイル\Utility\MagicEnum</Filter>
     </ClInclude>
-    <ClInclude Include="system\debug\DebugLogger.h">
-      <Filter>ヘッダー ファイル\System\Debug</Filter>
+    <ClInclude Include="engine\utility\imgui\imconfig.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="system\debug\DebugPrimitive.h">
-      <Filter>ヘッダー ファイル\System\Debug</Filter>
+    <ClInclude Include="engine\utility\imgui\imgui.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="system\debug\DebugUI.h">
-      <Filter>ヘッダー ファイル\System\Debug</Filter>
+    <ClInclude Include="engine\utility\imgui\imgui_impl_dx11.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\Rigidbody.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Rigidbody</Filter>
+    <ClInclude Include="engine\utility\imgui\imgui_impl_win32.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="game\component\RigidbodyConstraints.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Rigidbody</Filter>
+    <ClInclude Include="engine\utility\imgui\imgui_internal.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="common\TypeInfoMacro.h">
+    <ClInclude Include="engine\utility\imgui\imstb_rectpack.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\imgui\imstb_textedit.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\imgui\imstb_truetype.h">
+      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Application.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\main.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\FixedStep.h">
       <Filter>ヘッダー ファイル\Common</Filter>
     </ClInclude>
-    <ClInclude Include="game\Loop.h">
+    <ClInclude Include="engine\common\ISingleton.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\Noncopyable.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\PathUtils.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\Singleton.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\SingletonLocator.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\StringConverter.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\common\TypeInfoMacro.h">
+      <Filter>ヘッダー ファイル\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\AnimationClip.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Animator2D.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Camera.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\PerspectiveCamera.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\OrthographicCamera.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Collider.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\BoxCollider.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Collider\Colliders</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\SphereCollider.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Collider\Colliders</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\DirectionalLight.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\PointLight.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Component.h">
+      <Filter>ヘッダー ファイル\Game\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Renderer.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\MeshRenderer.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\SpriteRenderer.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Rigidbody.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Rigidbody</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\RigidbodyConstraints.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Rigidbody</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Transform.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\core\Behaviour.h">
+      <Filter>ヘッダー ファイル\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\core\Layer.h">
+      <Filter>ヘッダー ファイル\Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\math\Bounds.h">
+      <Filter>ヘッダー ファイル\Game\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\math\Collision.h">
+      <Filter>ヘッダー ファイル\Game\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\physics\PhysicsManager.h">
+      <Filter>ヘッダー ファイル\Game\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\BaseScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\SceneFactory.h">
+      <Filter>ヘッダー ファイル\Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\SceneManager.h">
+      <Filter>ヘッダー ファイル\Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\SceneStack.h">
+      <Filter>ヘッダー ファイル\Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\SceneTypes.h">
+      <Filter>ヘッダー ファイル\Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\GameScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\LoadScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\ResultScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\TitleScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\Loop.h">
       <Filter>ヘッダー ファイル\Game</Filter>
     </ClInclude>
-    <ClInclude Include="game\object\SunLight.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\BoxCollider.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Collider\Colliders</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\SphereCollider.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Collider\Colliders</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\MeshRenderer.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer\Renderers</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\SpriteRenderer.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Renderer\Renderers</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\MainCamera.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\UICamera.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\OrthographicCamera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClInclude>
-    <ClInclude Include="game\component\PerspectiveCamera.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Camera\Cameras</Filter>
-    </ClInclude>
-    <ClInclude Include="game\object\GameObjectRegistry.h">
+    <ClInclude Include="engine\game\object\GameObject.h">
       <Filter>ヘッダー ファイル\Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\GameObjectContainer.h">
+      <Filter>ヘッダー ファイル\Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\GameObjectRegistry.h">
+      <Filter>ヘッダー ファイル\Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\BackGround.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\GolfBall.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\Ground.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\LoadSceneObject.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\MainCamera.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\Pole.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\SunLight.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\UICamera.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\UIObject.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\StaticMesh.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh\Meshes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\MeshBuffer.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\MeshContainer.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Mesh.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\IMesh.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\MeshID.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\VertexShader.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\PixelShader.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader\Shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\BufferWriter.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Shader.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ShaderContainer.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\TextureContainer.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\TextureID.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Texture.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Subset.h">
+      <Filter>ヘッダー ファイル\Graphics\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\UnlitTextureVertex.h">
+      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\DefaultVertex.h">
+      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\LitVertex.h">
+      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\SkinnedVertex.h">
+      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\StandardVertex.h">
+      <Filter>ヘッダー ファイル\Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\MeshAsset.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\MeshManager.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ShaderAsset.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ShaderType.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ShaderID.h">
+      <Filter>ヘッダー ファイル\Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\ShaderManager.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\TextureAsset.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\TextureManager.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Material.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\Sprite.h">
+      <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

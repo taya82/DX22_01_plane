@@ -1,0 +1,41 @@
+﻿#pragma once
+
+#include "GameObject.h"
+#include "engine/common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Component
+    {
+        class PerspectiveCamera;
+        class Transform;
+    }  // namespace Component
+
+    namespace Object
+    {
+        /// <summary>
+        /// メインカメラ
+        /// </summary>
+        class MainCamera : public GameObject
+        {
+            TYPE_INFO(MainCamera, &GameObject::s_typeInfo);
+
+        private:
+            my::observer_ptr<Component::PerspectiveCamera> m_camera;
+            my::observer_ptr<Component::Transform> m_targetTransform;
+
+            bool m_isBonnetView;
+
+        public:
+            explicit MainCamera(Core::Layer layer);
+
+            void Initialize() override;
+            void LateUpdate() override;
+
+            void SetTarget(my::observer_ptr<Component::Transform> target)
+            {
+                m_targetTransform = target;
+            }
+        };
+    }  // namespace Object
+}  // namespace Game
