@@ -47,9 +47,9 @@ namespace Game
 
             // メッシュとマテリアルをセット
             m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "shader/VS_Standard.hlsl"));
+                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
             m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "shader/PS_PhongShading.hlsl"));
+                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
 
             auto collider = AddComponent<Component::BoxCollider>();

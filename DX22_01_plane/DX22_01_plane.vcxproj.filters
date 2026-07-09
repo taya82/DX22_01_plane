@@ -889,40 +889,40 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="shader\VS_Standard.hlsl">
-      <Filter>リソース ファイル\Shader\VertexShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\PS_PhongShading.hlsl">
-      <Filter>リソース ファイル\Shader\PixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\common.hlsl">
+    <FxCompile Include="assets\shader\common.hlsl">
       <Filter>リソース ファイル\Shader</Filter>
     </FxCompile>
-    <FxCompile Include="shader\VS_GouraudShading.hlsl">
+    <FxCompile Include="assets\shader\vs\VS_Default.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="shader\PS_GouraudShading.hlsl">
-      <Filter>リソース ファイル\Shader\PixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\PS_Standard.hlsl">
-      <Filter>リソース ファイル\Shader\PixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\VS_Default.hlsl">
+    <FxCompile Include="assets\shader\vs\VS_GouraudShading.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="shader\PS_Default.hlsl">
-      <Filter>リソース ファイル\Shader\PixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\VS_Lit.hlsl">
+    <FxCompile Include="assets\shader\vs\VS_Lit.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="shader\PS_Lit.hlsl">
-      <Filter>リソース ファイル\Shader\PixelShader</Filter>
-    </FxCompile>
-    <FxCompile Include="shader\VS_UnlitTexture.hlsl">
+    <FxCompile Include="assets\shader\vs\VS_Standard.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="shader\PS_UnlitTexture.hlsl">
+    <FxCompile Include="assets\shader\vs\VS_UnlitTexture.hlsl">
+      <Filter>リソース ファイル\Shader\VertexShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_Default.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_GouraudShading.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_Lit.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_PhongShading.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_Standard.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_UnlitTexture.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
   </ItemGroup>
