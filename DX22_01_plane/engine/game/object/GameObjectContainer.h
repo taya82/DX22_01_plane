@@ -58,16 +58,16 @@ namespace Game
             // --- 登録系メソッド ---
 
             /// <summary>
-            /// <para>オブジェクトの登録</para>
+            /// <para>ゲームオブジェクトの登録</para>
             /// <para>呼び出し元で必ず明示的に初期化すること（AddGameObject内では呼ばない）</para>
             /// </summary>
-            /// <typeparam name="T">登録するオブジェクトの型</typeparam>
+            /// <typeparam name="T">登録するゲームオブジェクトの型</typeparam>
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
-            /// <param name="name">登録するオブジェクトの名前</param>
-            /// <param name="layer">登録するオブジェクトのレイヤー</param>
+            /// <param name="name">登録するゲームオブジェクトの名前</param>
+            /// <param name="layer">登録するゲームオブジェクトのレイヤー</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
             /// <returns>
-            /// <para>登録に成功した場合はオブジェクトのポインタ</para>
+            /// <para>登録に成功した場合はゲームオブジェクトのポインタ</para>
             /// <para>失敗した場合はnullptrを返す</para>
             /// </returns>
             template<typename T, typename... Args>
@@ -76,11 +76,10 @@ namespace Game
                                                             Core::Layer layer,
                                                             Args&&... args)
             {
-                // オブジェクト生成（完全転送）
                 auto obj = std::make_unique<T>(layer, std::forward<Args>(args)...);
                 my::observer_ptr<T> obsPtr(obj);
 
-                // オブジェクトのIDを取得
+                // ゲームオブジェクトのIDを取得
                 GameObject::ID id = obsPtr->id();
 
                 // 無効なIDまたは既に同じIDが登録されている場合はnullptrを返す
@@ -92,13 +91,13 @@ namespace Game
                 // 名前が空でない場合は名前を登録
                 if (!name.empty())
                 {
-                    // 同じ名前のオブジェクトが既に存在する場合はnullptrを返す
+                    // 同じ名前のゲームオブジェクトが既に存在する場合はnullptrを返す
                     if (m_nameSet.contains(name))
                     {
                         return nullptr;
                     }
 
-                    // 名前を登録してオブジェクトに名前をセット
+                    // 名前を登録してゲームオブジェクトに名前をセット
                     m_nameSet.emplace(name);
                     obsPtr->SetName(name);
                 }
@@ -114,13 +113,13 @@ namespace Game
             }
 
             /// <summary>
-            /// <para>オブジェクトを遅延登録</para>
+            /// <para>ゲームオブジェクトを遅延登録</para>
             /// <para>呼び出し元で必ずstd::futureからポインタを取得し明示的に初期化すること（AddGameObject内では呼ばない）</para>
             /// </summary>
-            /// <typeparam name="T">登録するオブジェクトの型</typeparam>
+            /// <typeparam name="T">登録するゲームオブジェクトの型</typeparam>
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
-            /// <param name="name">登録するオブジェクトの名前</param>
-            /// <param name="layer">登録するオブジェクトのレイヤー</param>
+            /// <param name="name">登録するゲームオブジェクトの名前</param>
+            /// <param name="layer">登録するゲームオブジェクトのレイヤー</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
             /// <returns>Refresh()後にポインタを取得できるstd::future</returns>
             template<typename T, typename... Args>
