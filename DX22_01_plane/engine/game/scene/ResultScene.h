@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "BaseScene.h"
+#include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -8,6 +9,8 @@ namespace Game
     {
         class ResultScene : public BaseScene
         {
+            TYPE_INFO(ResultScene, &BaseScene::s_typeInfo);
+
         private:
             void OnInitialize() override;
             void OnFinalize() override;

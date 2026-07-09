@@ -7,6 +7,7 @@
 #include <string_view>
 #include <unordered_map>
 
+#include "engine/common/TypeInfoMacro.h"
 #include "engine/game/object/GameObjectContainer.h"
 
 namespace Game
@@ -25,6 +26,8 @@ namespace Game
         /// </summary>
         class BaseScene
         {
+            TYPE_INFO(BaseScene);
+
         private:
             void DebugDrawHierarchy();
 

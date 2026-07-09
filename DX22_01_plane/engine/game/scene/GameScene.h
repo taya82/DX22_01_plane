@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "BaseScene.h"
+#include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -8,6 +9,8 @@ namespace Game
     {
         class GameScene : public BaseScene
         {
+            TYPE_INFO(GameScene, &BaseScene::s_typeInfo);
+
         private:
             inline static float time = 0;
             int poleCount            = 0;
