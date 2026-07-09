@@ -46,7 +46,7 @@ namespace System
             if (FAILED(hr))
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: "
-                                                      + std::to_string(hr));
+                                                              + std::to_string(hr));
                 return false;
             }
 

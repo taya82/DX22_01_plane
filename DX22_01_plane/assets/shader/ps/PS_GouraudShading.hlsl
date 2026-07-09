@@ -12,7 +12,7 @@ cbuffer MaterialBuffer : register(b0)
     Material material;
 }
 
-Texture2D    g_Texture      : register(t0);
+Texture2D g_Texture : register(t0);
 SamplerState g_SamplerState : register(s0);
 
 float4 main(in PS_IN input) : SV_Target

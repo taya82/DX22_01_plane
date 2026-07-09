@@ -1,9 +1,9 @@
 ﻿//インクルード=================================================
 #include "main.h"
 
-#include "Application.h"
-
 #include <PxPhysicsAPI.h>
+
+#include "Application.h"
 
 // メンバ変数として保持する主要オブジェクト
 physx::PxDefaultAllocator gAllocator;

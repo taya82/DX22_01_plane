@@ -1,10 +1,10 @@
 ﻿//インクルード=================================================
 #include "BaseScene.h"
 
-#include "engine/system/debug/DebugUI.h"
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObject.h"
+#include "engine/system/debug/DebugUI.h"
 #include "engine/utility/imgui/imgui.h"
 #include "engine/utility/magic_enum/magic_enum.h"
 
@@ -30,10 +30,10 @@ namespace Game
         {
             std::string debugName = m_name + " Hierarchy";
             System::Debug::DebugUI::RegisterDebugFunction(debugName,
-                                                        [this]()
-                                                        {
-                                                            DebugDrawHierarchy();
-                                                        });
+                                                          [this]()
+                                                          {
+                                                              DebugDrawHierarchy();
+                                                          });
 
             OnInitialize();
         }

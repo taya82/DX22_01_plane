@@ -552,19 +552,19 @@ HRESULT DirectWrite::DrawString(const std::string& textUtf8,
                                                    rect.bottom + m_setting.shadowOffset.y);
 
         m_renderTarget->DrawText(text.c_str(),
-                                  static_cast<UINT32>(text.size()),
-                                  m_textFormat.Get(),
-                                  shadowRect,
-                                  m_shadowBrush.Get(),
-                                  options);
+                                 static_cast<UINT32>(text.size()),
+                                 m_textFormat.Get(),
+                                 shadowRect,
+                                 m_shadowBrush.Get(),
+                                 options);
     }
 
     m_renderTarget->DrawText(text.c_str(),
-                              static_cast<UINT32>(text.size()),
-                              m_textFormat.Get(),
-                              rect,
-                              m_textBrush.Get(),
-                              options);
+                             static_cast<UINT32>(text.size()),
+                             m_textFormat.Get(),
+                             rect,
+                             m_textBrush.Get(),
+                             options);
 
     return m_renderTarget->EndDraw();
 }

@@ -1,11 +1,11 @@
 ﻿#pragma once
 
+#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <mutex>
-#include <SimpleMath.h>
-#include <vector>
 #include <my/observer_ptr.h>
+#include <vector>
 #include <wrl/client.h>
 
 #include "Component.h"

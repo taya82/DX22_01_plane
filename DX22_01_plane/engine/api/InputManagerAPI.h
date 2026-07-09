@@ -8,4 +8,4 @@ namespace API
     /// インプットマネージャーにアクセスするAPI
     /// </summary>
     System::InputManager& Input();
-}
+}  // namespace API

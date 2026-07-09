@@ -14,5 +14,5 @@ namespace Graphics
             DirectX::SimpleMath::Vector3 position;
             DirectX::SimpleMath::Color color;
         };
-    }
+    }  // namespace Data
 }  // namespace Graphics

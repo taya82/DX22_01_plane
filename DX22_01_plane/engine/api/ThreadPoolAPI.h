@@ -8,4 +8,4 @@ namespace API
     /// スレッドプールにアクセスするAPI
     /// </summary>
     System::ThreadPool& ThreadPool();
-}
+}  // namespace API

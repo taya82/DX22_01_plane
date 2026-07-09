@@ -8,4 +8,4 @@ namespace API
     /// シーンマネージャーにアクセスするAPI
     /// </summary>
     Game::Scene::SceneManager& Scene();
-}
+}  // namespace API

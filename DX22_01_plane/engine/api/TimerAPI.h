@@ -8,4 +8,4 @@ namespace API
     /// ゲームタイマーにアクセスするAPI
     /// </summary>
     Utility::Timer& Timer();
-}
+}  // namespace API

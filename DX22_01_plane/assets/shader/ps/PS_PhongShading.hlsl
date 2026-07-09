@@ -53,8 +53,8 @@ float4 main(in PS_IN input) :
     // 平行光源
     // --------------------------------------------------
 
-    float3 ambient  = float3(0, 0, 0);
-    float3 diffuse  = float3(0, 0, 0);
+    float3 ambient = float3(0, 0, 0);
+    float3 diffuse = float3(0, 0, 0);
     float3 specular = float3(0, 0, 0);
 
     if (directionalLight.enable)
@@ -71,7 +71,7 @@ float4 main(in PS_IN input) :
         // 鏡面反射
         if (diffuseFactor > 0.0f)
         {
-            float3 R          = reflect(-L, N);
+            float3 R = reflect(-L, N);
             float safeShiness = max(material.shininess, 1.0f);
 
             float specularFactor = pow(saturate(dot(V, R)), safeShiness);
@@ -83,7 +83,7 @@ float4 main(in PS_IN input) :
     // 点光源（複数対応）
     // --------------------------------------------------
 
-    float3 diffuse_point  = float3(0, 0, 0);
+    float3 diffuse_point = float3(0, 0, 0);
     float3 specular_point = float3(0, 0, 0);
 
     [unroll]
@@ -132,7 +132,7 @@ float4 main(in PS_IN input) :
     float4 finalColor;
 
     finalColor.rgb = (ambient + totalDiffuse) * baseColor.rgb + totalSpecular + material.emission.rgb;
-    finalColor.a   = baseColor.a * material.diffuse.a;
+    finalColor.a = baseColor.a * material.diffuse.a;
 
     return finalColor;
 }

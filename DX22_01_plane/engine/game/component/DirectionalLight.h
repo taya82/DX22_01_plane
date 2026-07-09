@@ -40,7 +40,7 @@ namespace Game
 
         public:
             void Initialize() override;
-            
+
             void Update() override;
 
         public:

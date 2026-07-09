@@ -41,4 +41,4 @@ namespace System
             return future.wait_for(timeout_duration);
         }
     };
-}
+}  // namespace System

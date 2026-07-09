@@ -8,4 +8,4 @@ namespace API
     /// オーディオマネージャーにアクセスするAPI
     /// </summary>
     System::AudioManager& Audio();
-}
+}  // namespace API

@@ -8,4 +8,4 @@ namespace API
     /// シェーダーマネージャーにアクセスするAPI
     /// </summary>
     Graphics::Assets::ShaderManager& Shader();
-}
+}  // namespace API

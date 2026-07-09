@@ -31,12 +31,12 @@ namespace Utility
     void Timer::OnAwake()
     {
         m_previousTime = Clock::now();
-        
+
         System::Debug::DebugUI::RegisterDebugFunction("FPS Monitoring",
-                                            [this]()
-                                            {
-                                                DebugFPS();
-                                            });
+                                                      [this]()
+                                                      {
+                                                          DebugFPS();
+                                                      });
     }
 
     /// <summary>
@@ -56,13 +56,13 @@ namespace Utility
         m_totalTime += static_cast<double>(m_deltaTime);
         m_previousTime = currentTime;
 
-        // --- FPS最小・最大を更新 --- 
+        // --- FPS最小・最大を更新 ---
         if (elapsedSec > 0.0f)
         {
             float fps = 1.0f / elapsedSec;
             m_minFps  = std::min(m_minFps, fps);
             m_maxFps  = std::max(m_maxFps, fps);
-        }  
+        }
     }
 
     /// <summary>

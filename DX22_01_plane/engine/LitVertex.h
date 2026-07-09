@@ -15,5 +15,5 @@ namespace Graphics
             DirectX::SimpleMath::Vector3 normal;
             DirectX::SimpleMath::Color color;
         };
-    }
+    }  // namespace Data
 }  // namespace Graphics

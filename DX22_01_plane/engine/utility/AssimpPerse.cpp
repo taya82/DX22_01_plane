@@ -89,7 +89,7 @@ namespace Utility
                 v.meshName      = meshname;
                 v.pos           = mesh->mVertices[vidx];
                 v.materialIndex = mesh->mMaterialIndex;
-                v.materialName = m_materials[mesh->mMaterialIndex].materialName;
+                v.materialName  = m_materials[mesh->mMaterialIndex].materialName;
                 v.normal        = mesh->HasNormals() ? mesh->mNormals[vidx] : aiVector3D(0, 0, 0);
                 v.color         = mesh->HasVertexColors(0) ? mesh->mColors[0][vidx] : aiColor4D(1, 1, 1, 1);
                 v.texCoord      = mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][vidx] : aiVector3D(0, 0, 0);
@@ -212,7 +212,7 @@ namespace Utility
             mtrl.shininess    = shininess;
 
             std::vector<std::string> texpaths;
-            
+
             // ディフューズテクスチャの取得
             for (unsigned int t = 0; t < material->GetTextureCount(aiTextureType_DIFFUSE); t++)
             {
@@ -235,8 +235,9 @@ namespace Utility
                     {
                         std::string uniqueKey = filename + "::" + path.C_Str();
 
-                        auto texture =
-                            API::Texture().LoadFromMemory(reinterpret_cast<unsigned char*>(tex->pcData), tex->mWidth, uniqueKey);
+                        auto texture = API::Texture().LoadFromMemory(reinterpret_cast<unsigned char*>(tex->pcData),
+                                                                     tex->mWidth,
+                                                                     uniqueKey);
                         if (texture)
                         {
                             m_textures[m] = texture;

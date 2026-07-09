@@ -49,7 +49,8 @@ namespace Graphics
         {
             if (!m_desc.isWrite)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer: Cannot write to a buffer with isWrite=false.");
+                System::Debug::DebugLogger::ErrorToMessageBox(
+                    "MeshBuffer: Cannot write to a buffer with isWrite=false.");
                 return false;
             }
 
@@ -90,8 +91,8 @@ namespace Graphics
             // トポロジーのセット（プリミティブタイプ）
             pContext->IASetPrimitiveTopology(m_desc.topology);
 
-            UINT stride        = m_desc.vertexSize;
-            UINT offset        = 0;
+            UINT stride = m_desc.vertexSize;
+            UINT offset = 0;
             pContext->IASetVertexBuffers(0, 1, m_pVertexBuffer.GetAddressOf(), &stride, &offset);
 
             if (m_pIndexBuffer && m_desc.indexCount > 0)
@@ -129,7 +130,8 @@ namespace Graphics
             // 静的バッファで初期データがない場合はエラー
             if (pVertex == nullptr && !isWrite)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer: Static buffer requires initial vertex data.");
+                System::Debug::DebugLogger::ErrorToMessageBox(
+                    "MeshBuffer: Static buffer requires initial vertex data.");
                 return false;
             }
 
@@ -167,7 +169,7 @@ namespace Graphics
             subResource.pSysMem = pIndex.get();
 
             my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
-            HRESULT hr            = pDevice->CreateBuffer(&bufDesc, &subResource, m_pIndexBuffer.GetAddressOf());
+            HRESULT hr = pDevice->CreateBuffer(&bufDesc, &subResource, m_pIndexBuffer.GetAddressOf());
 
             return SUCCEEDED(hr);
         }

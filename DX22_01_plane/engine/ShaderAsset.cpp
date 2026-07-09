@@ -15,10 +15,10 @@ namespace Graphics
         /// <param name="entryPoint">シェーダーのエントリーポイント</param>
         /// <param name="manager">シェーダーマネージャーの参照</param>
         ShaderAsset::ShaderAsset(PassKey,
-                                   Graphics::Resources::ShaderID id,
-                                   const std::string& name,
-                                   const std::string& entryPoint,
-                                   ShaderManager& manager) :
+                                 Graphics::Resources::ShaderID id,
+                                 const std::string& name,
+                                 const std::string& entryPoint,
+                                 ShaderManager& manager) :
             m_shaderID(id),
             m_name(name),
             m_entryPoint(entryPoint),

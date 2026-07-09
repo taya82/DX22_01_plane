@@ -13,7 +13,7 @@ using Microsoft::WRL::ComPtr;
 namespace System
 {
     /// <summary>
-    /// 音声出力を管理するクラス 
+    /// 音声出力を管理するクラス
     /// </summary>
     class AudioManager : public Common::Singleton<AudioManager>
     {

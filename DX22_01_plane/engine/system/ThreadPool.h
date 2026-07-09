@@ -12,9 +12,8 @@
 #include <type_traits>
 #include <vector>
 
-#include "engine/common/Singleton.h"
-
 #include "TaskHandle.h"
+#include "engine/common/Singleton.h"
 
 namespace System
 {

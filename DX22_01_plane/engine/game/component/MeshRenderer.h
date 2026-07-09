@@ -29,7 +29,7 @@ namespace Game
         private:
             // メッシュ情報
             std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
-            
+
             // ボーン行列
             std::vector<DirectX::SimpleMath::Matrix> m_boneMatrices;
 

@@ -30,9 +30,9 @@ namespace Graphics
             }
 
             HRESULT hr = pDevice->CreatePixelShader(m_pBlob->GetBufferPointer(),
-                                                   m_pBlob->GetBufferSize(),
-                                                   nullptr,
-                                                   m_pPixelShader.ReleaseAndGetAddressOf());
+                                                    m_pBlob->GetBufferSize(),
+                                                    nullptr,
+                                                    m_pPixelShader.ReleaseAndGetAddressOf());
 
             if (FAILED(hr))
             {

@@ -22,7 +22,7 @@ namespace Game
         struct SceneTransition
         {
             static constexpr std::string_view NONE = "";
-            std::string_view transitionScene = NONE;
+            std::string_view transitionScene       = NONE;
 
             [[nodiscard]]
             bool HasTransitionScene() const

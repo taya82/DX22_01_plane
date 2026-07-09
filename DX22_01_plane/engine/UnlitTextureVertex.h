@@ -15,5 +15,5 @@ namespace Graphics
             DirectX::SimpleMath::Color color;
             DirectX::SimpleMath::Vector2 uv;
         };
-    }
+    }  // namespace Data
 }  // namespace Graphics

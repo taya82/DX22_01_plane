@@ -13,6 +13,7 @@ namespace Game
         class SunLight : public GameObject
         {
             TYPE_INFO(SunLight, &GameObject::s_typeInfo);
+
         public:
             explicit SunLight(Core::Layer layer);
 

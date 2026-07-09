@@ -32,7 +32,7 @@ namespace Game
 
             // --- セッター ---
 
-            void SetSize(const DirectX::SimpleMath::Vector3& size) ;
+            void SetSize(const DirectX::SimpleMath::Vector3& size);
         };
     }  // namespace Component
 }  // namespace Game

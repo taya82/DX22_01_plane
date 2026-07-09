@@ -21,5 +21,5 @@ namespace Graphics
             float boneWeight[4] = {0.f, 0.f, 0.f, 0.f};
             int boneCount       = 0;
         };
-    }
+    }  // namespace Data
 }  // namespace Graphics

@@ -18,5 +18,5 @@ namespace Graphics
             unsigned int vertexBase    = 0;  // 頂点の開始位置
             unsigned int materialIndex = 0;  // マテリアル配列のインデックス
         };
-    }
+    }  // namespace Data
 }  // namespace Graphics

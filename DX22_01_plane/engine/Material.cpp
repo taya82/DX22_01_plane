@@ -34,7 +34,7 @@ namespace Graphics
             // セットしたマテリアルデータがテクスチャの描画を有効にしている場合はテクスチャをセット
             if (texture.pTexture && IsTextureEnable())
             {
-                m_texture.pTexture = std::move(texture.pTexture);
+                m_texture.pTexture    = std::move(texture.pTexture);
                 m_texture.textureName = std::move(texture.textureName);
             }
 
@@ -55,5 +55,5 @@ namespace Graphics
                 API::Texture().Bind(m_texture.pTexture);
             }
         }
-    }
+    }  // namespace Assets
 }  // namespace Graphics

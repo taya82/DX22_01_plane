@@ -8,4 +8,4 @@ namespace API
     /// テクスチャマネージャーにアクセスするAPI
     /// </summary>
     Graphics::Assets::TextureManager& Texture();
-}
+}  // namespace API

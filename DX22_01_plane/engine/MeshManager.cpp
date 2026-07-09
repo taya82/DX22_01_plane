@@ -4,8 +4,8 @@
 #include "IMesh.h"
 #include "MeshAsset.h"
 #include "StaticMesh.h"
-#include "system/debug/DebugLogger.h"
 #include "game/math/Bounds.h"
+#include "system/debug/DebugLogger.h"
 
 // API
 #include "api/ThreadPoolAPI.h"

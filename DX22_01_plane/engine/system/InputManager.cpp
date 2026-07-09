@@ -139,7 +139,7 @@ namespace System
         BYTE t = controllerState.Gamepad.bLeftTrigger;  // 0～255
         return t / 255.0f;
     }
-    
+
     /// <summary>
     /// 右トリガーの入力の取得
     /// </summary>

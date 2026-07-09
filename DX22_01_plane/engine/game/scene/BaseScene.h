@@ -34,7 +34,7 @@ namespace Game
             virtual void OnFinalize() {}
 
             virtual void OnUpdate() {}
-            
+
             virtual void OnResume() {}
 
         protected:

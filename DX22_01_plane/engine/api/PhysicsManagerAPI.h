@@ -8,4 +8,4 @@ namespace API
     /// フィジックスマネージャーにアクセスするAPI
     /// </summary>
     Game::Physics::PhysicsManager& Physics();
-}
+}  // namespace API

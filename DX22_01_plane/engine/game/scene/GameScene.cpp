@@ -54,8 +54,7 @@ namespace Game
             time = 0;
 
             {
-                auto lightObj =
-                    m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
+                auto lightObj = m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
                 if (lightObj)
                 {
                     lightObj->Initialize();
@@ -173,8 +172,8 @@ namespace Game
             auto ball = Object::GameObject::FindByName<Object::GolfBall>("ball");
 
             my::observer_ptr<Object::UIObject> count[2] = {};
-            count[0] = Object::GameObject::FindByName<Object::UIObject>("number_1");
-            count[1] = Object::GameObject::FindByName<Object::UIObject>("number_10");
+            count[0]                                    = Object::GameObject::FindByName<Object::UIObject>("number_1");
+            count[1]                                    = Object::GameObject::FindByName<Object::UIObject>("number_10");
 
             if (!ball)
             {

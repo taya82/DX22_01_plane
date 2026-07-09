@@ -4,8 +4,8 @@
 #include <cmath>
 
 #include "SpriteRenderer.h"
-#include "engine/system/Debug/DebugLogger.h"
 #include "engine/game/object/GameObject.h"
+#include "engine/system/Debug/DebugLogger.h"
 
 // API
 #include "engine/api/TimerAPI.h"
