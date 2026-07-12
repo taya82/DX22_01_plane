@@ -160,7 +160,6 @@ namespace Game
                                                                            MAX_STEPS,
                                                                            s_accumulator);
 
-            API::Physics().Update(fixedUpdateCount);
             API::Scene().Update(fixedUpdateCount);
         }
     }

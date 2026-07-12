@@ -31,14 +31,12 @@ namespace Game
             PhysicsManager()  = default;
             ~PhysicsManager() = default;
 
-            // 固定タイムステップで実際に走る物理処理
-            void FixedUpdate();
-
         public:
             void OnAwake();
             void OnDispose();
 
-            void Update(int fixedUpdateCount = 0);
+            // 固定タイムステップで物理シミュレーションを1回進める
+            void Step();
 
         public:
             // --- ゲッター--

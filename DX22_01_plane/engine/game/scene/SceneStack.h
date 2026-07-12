@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <memory>
 #include <my/observer_ptr.h>
 #include <string_view>
@@ -38,6 +39,9 @@ namespace Game
         private:
             std::vector<SceneEntry> m_stack;
 
+        private:
+            [[nodiscard]] size_t UpdateBeginIndex() const;
+
         public:
             SceneStack();
 
@@ -46,7 +50,11 @@ namespace Game
 
             void Clear();
 
-            void Update(int fixedUpdateCount = 0);
+            void FixedUpdate();
+            void EndFixedStep();
+            void FrameUpdate();
+            void LateUpdate();
+            void Refresh();
 
             void DrawAll();
 

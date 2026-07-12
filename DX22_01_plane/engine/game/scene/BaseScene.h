@@ -19,6 +19,8 @@ namespace Game
 
     namespace Scene
     {
+        class SceneStack;
+
         /// <summary>
         /// <para>シーンの基底クラス</para>
         /// <para>このクラスを派生してシーンを作る</para>
@@ -28,8 +30,16 @@ namespace Game
         {
             TYPE_INFO(BaseScene);
 
+            friend class SceneStack;
+
         private:
             void DebugDrawHierarchy();
+
+            void FixedUpdate();
+            void EndFixedStep();
+            void Update();
+            void LateUpdate();
+            void Refresh();
 
             // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
 
@@ -54,8 +64,6 @@ namespace Game
 
             void Initialize();
             void Finalize();
-
-            void Update(int fixedUpdateCount = 0);
 
             virtual void Draw() = 0;
 

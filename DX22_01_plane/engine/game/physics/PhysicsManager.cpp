@@ -52,18 +52,10 @@ namespace Game
             }
         }
 
-        void PhysicsManager::Update(int fixedUpdateCount)
+        void PhysicsManager::Step()
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            for (int i = 0; i < fixedUpdateCount; ++i)
-            {
-                FixedUpdate();
-            }
-        }
-
-        void PhysicsManager::FixedUpdate()
-        {
             if (m_scene)
             {
                 // シミュレーションを進める

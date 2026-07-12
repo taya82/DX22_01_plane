@@ -2,6 +2,7 @@
 #include "BaseScene.h"
 
 #include "engine/game/component/PerspectiveCamera.h"
+#include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
@@ -53,59 +54,92 @@ namespace Game
         }
 
         /// <summary>
-        /// シーン内の更新処理を呼び出す
+        /// シーン内の固定更新処理を呼び出す
         /// </summary>
-        /// <param name="fixedUpdateCount">このフレームで実行する固定更新の回数</param>
-        void BaseScene::Update(int fixedUpdateCount)
+        void BaseScene::FixedUpdate()
         {
-            // コンテナからゲームオブジェクトを取得
             const ObjectArrays& objects = m_container.layerArrays();
-
-            // シーン内の存在していてアクティブなオブジェクトに対して、指定された処理を実行する
-            const auto forEachActiveObject = [&objects](const auto& process)
+            for (const auto& vec : objects)
             {
-                for (const auto& vec : objects)
+                for (const auto& obj : vec)
                 {
-                    for (const auto& obj : vec)
+                    if (obj && obj->IsExistence() && obj->IsActive())
                     {
-                        if (obj && obj->IsExistence() && obj->IsActive())
+                        obj->FixedUpdate();
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 固定ステップで発生した結果を反映
+        /// </summary>
+        void BaseScene::EndFixedStep()
+        {
+            const ObjectArrays& objects = m_container.layerArrays();
+            for (const auto& vec : objects)
+            {
+                for (const auto& obj : vec)
+                {
+                    if (!obj || !obj->IsExistence() || !obj->IsActive())
+                    {
+                        continue;
+                    }
+
+                    for (auto rigidbody : obj->FindComponents<Component::Rigidbody>())
+                    {
+                        if (rigidbody && rigidbody->IsExistence() && rigidbody->IsActiveInHierarchy())
                         {
-                            process(*obj);
+                            rigidbody->SyncTransformFromPhysics();
                         }
                     }
                 }
-            };
-
-            // --- 固定更新の呼び出し ---
-
-            for (int i = 0; i < fixedUpdateCount; ++i)
-            {
-                forEachActiveObject(
-                    [](auto& obj)
-                    {
-                        obj.FixedUpdate();
-                    });
             }
+        }
 
-            // --- 更新の呼び出し ---
-
+        /// <summary>
+        /// シーン内の更新処理を呼び出す
+        /// </summary>
+        void BaseScene::Update()
+        {
+            const ObjectArrays& objects = m_container.layerArrays();
             OnUpdate();
-            forEachActiveObject(
-                [](auto& obj)
+
+            for (const auto& vec : objects)
+            {
+                for (const auto& obj : vec)
                 {
-                    obj.Update();
-                });
+                    if (obj && obj->IsExistence() && obj->IsActive())
+                    {
+                        obj->Update();
+                    }
+                }
+            }
+        }
 
-            // --- 後更新の呼び出し ---
-
-            forEachActiveObject(
-                [](auto& obj)
+        /// <summary>
+        /// シーン内の後更新処理を呼び出す
+        /// </summary>
+        void BaseScene::LateUpdate()
+        {
+            const ObjectArrays& objects = m_container.layerArrays();
+            for (const auto& vec : objects)
+            {
+                for (const auto& obj : vec)
                 {
-                    obj.LateUpdate();
-                });
+                    if (obj && obj->IsExistence() && obj->IsActive())
+                    {
+                        obj->LateUpdate();
+                    }
+                }
+            }
+        }
 
-            // --- コンテナの更新 ---
-
+        /// <summary>
+        /// 遅延生成や削除予約をシーン内コンテナへ反映する
+        /// </summary>
+        void BaseScene::Refresh()
+        {
             m_container.Refresh();
         }
 

@@ -105,9 +105,9 @@ namespace Game
         }
 
         /// <summary>
-        /// 物理演算の結果を Transform に同期する
+        /// PhysX側の計算結果をTransformに同期する
         /// </summary>
-        void Rigidbody::Update()
+        void Rigidbody::SyncTransformFromPhysics()
         {
             // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
             // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。

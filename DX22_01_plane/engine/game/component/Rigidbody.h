@@ -49,7 +49,9 @@ namespace Game
         public:
             void Initialize() override;
             void Finalize() override;
-            void Update() override;
+            
+            // PhysX側の計算結果をTransformへ同期する
+            void SyncTransformFromPhysics();
 
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);

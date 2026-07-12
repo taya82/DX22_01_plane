@@ -10,6 +10,7 @@
 #include "engine/System/Debug/DebugLogger.h"
 
 // API
+#include "engine/api/PhysicsManagerAPI.h"
 #include "engine/api/ThreadPoolAPI.h"
 
 namespace Game
@@ -156,7 +157,16 @@ namespace Game
 
             ProcessLoadCompletion();
 
-            m_sceneStack.Update(fixedUpdateCount);
+            for (int i = 0; i < fixedUpdateCount; ++i)
+            {
+                m_sceneStack.FixedUpdate();
+                API::Physics().Step();
+                m_sceneStack.EndFixedStep();
+            }
+
+            m_sceneStack.FrameUpdate();
+            m_sceneStack.LateUpdate();
+            m_sceneStack.Refresh();
         }
 
         /// <summary>

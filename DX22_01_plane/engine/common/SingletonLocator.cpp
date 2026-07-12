@@ -31,8 +31,8 @@ namespace Common
         SingletonLocator::Regist(API::Texture());
         SingletonLocator::Regist(API::Shader());
         SingletonLocator::Regist(API::Mesh());
-        SingletonLocator::Regist(API::Scene());
         SingletonLocator::Regist(API::Physics());
+        SingletonLocator::Regist(API::Scene());
     }
 
     /// <summary>

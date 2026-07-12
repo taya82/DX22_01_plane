@@ -72,27 +72,76 @@ namespace Game
         }
 
         /// <summary>
-        /// 対象のシーンを更新する
+        /// 固定更新を行う
         /// </summary>
-        /// <param name="fixedUpdateCount">固定更新の回数</param>
-        void SceneStack::Update(int fixedUpdateCount)
+        void SceneStack::FixedUpdate()
         {
-            if (m_stack.empty())
-            {
-                return;
-            }
-
-            size_t begin = m_stack.size() - 1;
-            while (begin > 0 && m_stack[begin].mode == SceneMode::Additive)
-            {
-                --begin;
-            }
-
+            const size_t begin = UpdateBeginIndex();
             for (size_t i = begin; i < m_stack.size(); ++i)
             {
                 if (m_stack[i].scene)
                 {
-                    m_stack[i].scene->Update(fixedUpdateCount);
+                    m_stack[i].scene->FixedUpdate();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 固定ステップで発生した結果を反映
+        /// </summary>
+        void SceneStack::EndFixedStep()
+        {
+            const size_t begin = UpdateBeginIndex();
+            for (size_t i = begin; i < m_stack.size(); ++i)
+            {
+                if (m_stack[i].scene)
+                {
+                    m_stack[i].scene->EndFixedStep();
+                }
+            }
+        }
+
+        /// <summary>
+        /// フレーム更新を行う
+        /// </summary>
+        void SceneStack::FrameUpdate()
+        {
+            const size_t begin = UpdateBeginIndex();
+            for (size_t i = begin; i < m_stack.size(); ++i)
+            {
+                if (m_stack[i].scene)
+                {
+                    m_stack[i].scene->Update();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 後処理の更新を行う
+        /// </summary>
+        void SceneStack::LateUpdate()
+        {
+            const size_t begin = UpdateBeginIndex();
+            for (size_t i = begin; i < m_stack.size(); ++i)
+            {
+                if (m_stack[i].scene)
+                {
+                    m_stack[i].scene->LateUpdate();
+                }
+            }
+        }
+
+        /// <summary>
+        /// シーンの状態を更新する
+        /// </summary>
+        void SceneStack::Refresh()
+        {
+            const size_t begin = UpdateBeginIndex();
+            for (size_t i = begin; i < m_stack.size(); ++i)
+            {
+                if (m_stack[i].scene)
+                {
+                    m_stack[i].scene->Refresh();
                 }
             }
         }
@@ -127,6 +176,26 @@ namespace Game
             }
 
             return nullptr;
+        }
+
+        /// <summary>
+        /// 更新を開始するインデックスを取得する内部関数
+        /// </summary>
+        /// <returns>更新を開始するインデックス</returns>
+        size_t SceneStack::UpdateBeginIndex() const
+        {
+            if (m_stack.empty())
+            {
+                return m_stack.size();
+            }
+
+            size_t begin = m_stack.size() - 1;
+            while (begin > 0 && m_stack[begin].mode == SceneMode::Additive)
+            {
+                --begin;
+            }
+
+            return begin;
         }
     }  // namespace Scene
 }  // namespace Game
