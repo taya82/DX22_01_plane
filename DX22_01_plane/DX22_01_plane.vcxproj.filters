@@ -534,6 +534,9 @@
     <ClCompile Include="engine\Sprite.cpp">
       <Filter>ソース ファイル\Graphics\Assets</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp">
+      <Filter>ソース ファイル\Game\Physics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -886,6 +889,9 @@
     </ClInclude>
     <ClInclude Include="engine\Sprite.h">
       <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\physics\PhysicsEventCallback.h">
+      <Filter>ヘッダー ファイル\Game\Physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

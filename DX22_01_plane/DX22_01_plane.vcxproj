@@ -191,6 +191,7 @@
     <ClCompile Include="engine\game\object\SunLight.cpp" />
     <ClCompile Include="engine\game\object\UICamera.cpp" />
     <ClCompile Include="engine\game\object\UIObject.cpp" />
+    <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="engine\game\physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\game\scene\BaseScene.cpp" />
     <ClCompile Include="engine\game\scene\GameScene.cpp" />
@@ -294,6 +295,7 @@
     <ClInclude Include="engine\game\object\SunLight.h" />
     <ClInclude Include="engine\game\object\UICamera.h" />
     <ClInclude Include="engine\game\object\UIObject.h" />
+    <ClInclude Include="engine\game\physics\PhysicsEventCallback.h" />
     <ClInclude Include="engine\game\physics\PhysicsManager.h" />
     <ClInclude Include="engine\game\scene\BaseScene.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />

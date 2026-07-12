@@ -44,6 +44,7 @@ namespace Game
 
             physx::PxShape* m_pxShape       = nullptr;
             physx::PxMaterial* m_pxMaterial = nullptr;
+            bool m_isTrigger                = false;
 
         protected:
             void AttachShape();
@@ -64,7 +65,7 @@ namespace Game
             /// <returns>トリガーモードであればtrue、そうでなければfalse</returns>
             [[nodiscard]] bool IsTrigger() const
             {
-                return m_pxShape && m_pxShape->getFlags().isSet(physx::PxShapeFlag::eTRIGGER_SHAPE);
+                return m_isTrigger;
             }
 
         public:
@@ -104,6 +105,8 @@ namespace Game
 
             void SetTrigger(bool isTrigger)
             {
+                m_isTrigger = isTrigger;
+
                 if (m_pxShape)
                 {
                     m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, !isTrigger);

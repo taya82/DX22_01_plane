@@ -54,6 +54,8 @@ namespace Game
             // アクター（剛体）からShapeを取り外す
             if (m_pxShape)
             {
+                m_pxShape->userData = nullptr;
+
                 if (physx::PxRigidActor* actor = m_pxShape->getActor())
                 {
                     actor->detachShape(*m_pxShape);
@@ -78,7 +80,8 @@ namespace Game
             if (m_pxShape)
             {
                 // 物理演算とレイキャストの対象に復帰
-                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);
+                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, !m_isTrigger);
+                m_pxShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, m_isTrigger);
                 m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true);
             }
         }
@@ -92,6 +95,7 @@ namespace Game
             {
                 // 物理演算（衝突判定）から除外
                 m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
+                m_pxShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
                 // レイキャスト（Raycast）などのシーンクエリから除外
                 m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
             }
@@ -114,6 +118,7 @@ namespace Game
                 return;
             }
 
+            m_pxShape->userData = this;
             actor->attachShape(*m_pxShape);
 
             // 形状が増えたことで質量分布が変わるため、現在の質量を維持したまま慣性テンソルを再計算する

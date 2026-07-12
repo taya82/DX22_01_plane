@@ -8,6 +8,28 @@ namespace Game
 {
     namespace Physics
     {
+        namespace
+        {
+            physx::PxFilterFlags CollisionFilterShader(physx::PxFilterObjectAttributes attributes0,
+                                                       physx::PxFilterData filterData0,
+                                                       physx::PxFilterObjectAttributes attributes1,
+                                                       physx::PxFilterData filterData1,
+                                                       physx::PxPairFlags& pairFlags,
+                                                       const void* constantBlock,
+                                                       physx::PxU32 constantBlockSize)
+            {
+                if (physx::PxFilterObjectIsTrigger(attributes0) || physx::PxFilterObjectIsTrigger(attributes1))
+                {
+                    pairFlags = physx::PxPairFlag::eTRIGGER_DEFAULT;
+                    return physx::PxFilterFlag::eDEFAULT;
+                }
+
+                pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT;
+                pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND;
+                return physx::PxFilterFlag::eDEFAULT;
+            }
+        }  // namespace
+
         void PhysicsManager::OnAwake()
         {
             // --- PhysXの初期化 ---
@@ -18,10 +40,11 @@ namespace Game
 
             // シーン（物理空間）の設定
             physx::PxSceneDesc sceneDesc(m_physics->getTolerancesScale());
-            sceneDesc.gravity       = physx::PxVec3(0.0f, -9.81f, 0.0f);       // 重力
-            m_dispatcher            = physx::PxDefaultCpuDispatcherCreate(1);  // 1スレッド
-            sceneDesc.cpuDispatcher = m_dispatcher;
-            sceneDesc.filterShader  = physx::PxDefaultSimulationFilterShader;  // デフォルトの衝突判定
+            sceneDesc.gravity                 = physx::PxVec3(0.0f, -9.81f, 0.0f);       // 重力
+            m_dispatcher                      = physx::PxDefaultCpuDispatcherCreate(1);  // 1スレッド
+            sceneDesc.cpuDispatcher           = m_dispatcher;
+            sceneDesc.filterShader            = CollisionFilterShader;
+            sceneDesc.simulationEventCallback = &m_eventCallback;
 
             // シーン作成
             m_scene = m_physics->createScene(sceneDesc);

@@ -4,6 +4,7 @@
 #include <mutex>
 #include <vector>
 
+#include "PhysicsEventCallback.h"
 #include "engine/common/Singleton.h"
 
 namespace Game
@@ -24,6 +25,7 @@ namespace Game
             physx::PxPhysics* m_physics                 = nullptr;
             physx::PxDefaultCpuDispatcher* m_dispatcher = nullptr;
             physx::PxScene* m_scene                     = nullptr;
+            PhysicsEventCallback m_eventCallback;
 
             mutable std::recursive_mutex m_mtx;
 
