@@ -61,7 +61,7 @@ namespace Game
             float num2 = Utility::RandomGenerator::RandomFloat(-1000.0f, 1000.0f);
 
             //SetPosition(num1, -15.0f, num2);
-            m_pTransform->SetPosition(num1, -18.0f, num2);
+            //m_pTransform->SetPosition(num1, -18.0f, num2);
         }
 
         //=======================================
