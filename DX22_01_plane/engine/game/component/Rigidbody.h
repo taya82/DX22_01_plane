@@ -34,6 +34,8 @@ namespace Game
 
         private:
             physx::PxRigidDynamic* m_pxRigidDynamic = nullptr;
+            physx::PxTransform m_kinematicTarget;
+            bool m_hasKinematicTarget = false;
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
@@ -50,17 +52,19 @@ namespace Game
             void Initialize() override;
             void Finalize() override;
             
-            // PhysX側の計算結果をTransformへ同期する
-            void SyncTransformFromPhysics();
-
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
             void AddConstraint(RigidbodyConstraints flag);
             void RemoveConstraint(RigidbodyConstraints flag);
 
+            // PhysX側の計算結果をTransformへ同期する
+            void SyncTransformFromPhysics();
             // 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
             void RefreshMassAndInertia();
+
+            void MovePosition(const DirectX::SimpleMath::Vector3& position);
+            void MoveRotation(const DirectX::SimpleMath::Quaternion& rotation);
 
             /// <summary>
             /// キネマティックかどうかを判定する
@@ -125,6 +129,10 @@ namespace Game
 
             // --- セッター ---
 
+            void SetPosition(const DirectX::SimpleMath::Vector3& position);
+
+            void SetRotation(const DirectX::SimpleMath::Quaternion& rotation);
+
             void SetVelocity(const DirectX::SimpleMath::Vector3& velocity)
             {
                 if (m_pxRigidDynamic)
@@ -180,6 +188,10 @@ namespace Game
                 if (m_pxRigidDynamic)
                 {
                     m_pxRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, isKinematic);
+                    if (!isKinematic)
+                    {
+                        m_hasKinematicTarget = false;
+                    }
                 }
             }
         };

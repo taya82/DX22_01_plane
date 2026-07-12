@@ -38,6 +38,7 @@ namespace Game
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
             m_pxRigidDynamic = physics->createRigidDynamic(pxPose);
+            m_kinematicTarget = pxPose;
         }
 
         /// <summary>
@@ -78,6 +79,8 @@ namespace Game
                                            physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
 
             m_pxRigidDynamic->setGlobalPose(currentPose);
+            m_kinematicTarget    = currentPose;
+            m_hasKinematicTarget = false;
 
             // 物理シーンにアクターを追加してシミュレーションを開始
             scene->addActor(*m_pxRigidDynamic);
@@ -101,25 +104,6 @@ namespace Game
                     // 物理シミュレーションから離脱（メモリは解放しない）
                     scene->removeActor(*m_pxRigidDynamic);
                 }
-            }
-        }
-
-        /// <summary>
-        /// PhysX側の計算結果をTransformに同期する
-        /// </summary>
-        void Rigidbody::SyncTransformFromPhysics()
-        {
-            // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
-            // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。
-
-            if (m_pxRigidDynamic && m_pTransform)
-            {
-                physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
-
-                // 位置の同期
-                m_pTransform->SetPosition(DSMath::Vector3(pxPose.p.x, pxPose.p.y, pxPose.p.z));
-                // 回転の同期
-                m_pTransform->SetRotation(DSMath::Quaternion(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w));
             }
         }
 
@@ -180,6 +164,27 @@ namespace Game
         }
 
         /// <summary>
+        /// PhysX側の計算結果をTransformに同期する
+        /// </summary>
+        void Rigidbody::SyncTransformFromPhysics()
+        {
+            // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
+            // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。
+
+            if (m_pxRigidDynamic && m_pTransform)
+            {
+                physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
+
+                // 位置の同期
+                m_pTransform->SetPosition(DSMath::Vector3(pxPose.p.x, pxPose.p.y, pxPose.p.z));
+                // 回転の同期
+                m_pTransform->SetRotation(DSMath::Quaternion(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w));
+            }
+
+            m_hasKinematicTarget = false;
+        }
+
+        /// <summary>
         /// 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
         /// </summary>
         void Rigidbody::RefreshMassAndInertia()
@@ -187,6 +192,102 @@ namespace Game
             if (m_pxRigidDynamic)
             {
                 physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pxRigidDynamic, m_pxRigidDynamic->getMass());
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyを指定位置へ移動させる
+        /// </summary>
+        /// <param name="position">移動先の位置</param>
+        void Rigidbody::MovePosition(const DSMath::Vector3& position)
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
+            pose.p                  = physx::PxVec3(position.x, position.y, position.z);
+
+            if (IsKinematic() && m_pxRigidDynamic->getScene())
+            {
+                m_pxRigidDynamic->setKinematicTarget(pose);
+                m_kinematicTarget    = pose;
+                m_hasKinematicTarget = true;
+                return;
+            }
+
+            SetPosition(position);
+        }
+
+        /// <summary>
+        /// Rigidbodyを指定回転へ回転させる
+        /// </summary>
+        /// <param name="rotation">移動先の回転</param>
+        void Rigidbody::MoveRotation(const DSMath::Quaternion& rotation)
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
+            pose.q                  = physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w);
+
+            if (IsKinematic() && m_pxRigidDynamic->getScene())
+            {
+                m_pxRigidDynamic->setKinematicTarget(pose);
+                m_kinematicTarget    = pose;
+                m_hasKinematicTarget = true;
+                return;
+            }
+
+            SetRotation(rotation);
+        }
+
+        /// <summary>
+        /// Rigidbodyの位置を即時に変更する
+        /// </summary>
+        /// <param name="position">変更後の位置</param>
+        void Rigidbody::SetPosition(const DSMath::Vector3& position)
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
+            pose.p                  = physx::PxVec3(position.x, position.y, position.z);
+            m_pxRigidDynamic->setGlobalPose(pose);
+            m_kinematicTarget    = pose;
+            m_hasKinematicTarget = false;
+
+            if (m_pTransform)
+            {
+                m_pTransform->SetPosition(position);
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの回転を即時に変更する
+        /// </summary>
+        /// <param name="rotation">変更後の回転</param>
+        void Rigidbody::SetRotation(const DSMath::Quaternion& rotation)
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
+            pose.q                  = physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w);
+            m_pxRigidDynamic->setGlobalPose(pose);
+            m_kinematicTarget    = pose;
+            m_hasKinematicTarget = false;
+
+            if (m_pTransform)
+            {
+                m_pTransform->SetRotation(rotation);
             }
         }
 
