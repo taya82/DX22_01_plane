@@ -157,6 +157,8 @@ namespace Game
 
             ProcessLoadCompletion();
 
+            m_sceneStack.BeginUpdateCycle();
+
             for (int i = 0; i < fixedUpdateCount; ++i)
             {
                 m_sceneStack.FixedUpdate();
@@ -167,6 +169,8 @@ namespace Game
             m_sceneStack.FrameUpdate();
             m_sceneStack.LateUpdate();
             m_sceneStack.Refresh();
+
+            m_sceneStack.EndUpdateCycle();
         }
 
         /// <summary>

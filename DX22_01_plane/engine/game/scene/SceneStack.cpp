@@ -23,19 +23,23 @@ namespace Game
         /// <param name="isInitialized">シーンが既に初期化されているかどうか</param>
         void SceneStack::Push(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized)
         {
-            if (scene)
+            if (!scene)
             {
-                SceneEntry entry;
-                entry.scene = std::move(scene);
-                entry.mode  = mode;
-
-                m_stack.emplace_back(std::move(entry));
-
-                if (!isInitialized)
-                {
-                    m_stack.back().scene->Initialize();
-                }
+                return;
             }
+
+            if (m_isUpdateCycleActive)
+            {
+                PendingOperation operation;
+                operation.type        = PendingOperationType::Push;
+                operation.scene       = std::move(scene);
+                operation.mode        = mode;
+                operation.initialized = isInitialized;
+                m_pendingOperations.emplace_back(std::move(operation));
+                return;
+            }
+
+            PushImmediate(std::move(scene), mode, isInitialized);
         }
 
         /// <summary>
@@ -43,16 +47,15 @@ namespace Game
         /// </summary>
         void SceneStack::Pop()
         {
-            if (!m_stack.empty())
+            if (m_isUpdateCycleActive)
             {
-                m_stack.back().scene->Finalize();
-                m_stack.pop_back();
-
-                if (!m_stack.empty())
-                {
-                    m_stack.back().scene->Resume();
-                }
+                PendingOperation operation;
+                operation.type = PendingOperationType::Pop;
+                m_pendingOperations.emplace_back(std::move(operation));
+                return;
             }
+
+            PopImmediate();
         }
 
         /// <summary>
@@ -60,15 +63,58 @@ namespace Game
         /// </summary>
         void SceneStack::Clear()
         {
-            for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
+            if (m_isUpdateCycleActive)
             {
-                if (it->scene)
+                PendingOperation operation;
+                operation.type = PendingOperationType::Clear;
+                m_pendingOperations.emplace_back(std::move(operation));
+                return;
+            }
+
+            ClearImmediate();
+        }
+
+        /// <summary>
+        /// 更新サイクルの開始
+        /// </summary>
+        void SceneStack::BeginUpdateCycle()
+        {
+            m_isUpdateCycleActive = true;
+        }
+
+        /// <summary>
+        /// 更新サイクルの終了
+        /// </summary>
+        void SceneStack::EndUpdateCycle()
+        {
+            if (!m_isUpdateCycleActive)
+            {
+                return;
+            }
+
+            // 保留中の操作を順次実行
+            while (!m_pendingOperations.empty())
+            {
+                PendingOperation operation = std::move(m_pendingOperations.front());
+                m_pendingOperations.pop_front();
+
+                switch (operation.type)
                 {
-                    it->scene->Finalize();
+                    case PendingOperationType::Push:
+                        PushImmediate(std::move(operation.scene), operation.mode, operation.initialized);
+                        break;
+
+                    case PendingOperationType::Pop:
+                        PopImmediate();
+                        break;
+
+                    case PendingOperationType::Clear:
+                        ClearImmediate();
+                        break;
                 }
             }
 
-            m_stack.clear();
+            m_isUpdateCycleActive = false;
         }
 
         /// <summary>
@@ -176,6 +222,61 @@ namespace Game
             }
 
             return nullptr;
+        }
+
+        /// <summary>
+        /// シーンを即座にスタックに追加する内部関数
+        /// </summary>
+        /// <param name="scene">追加するシーン</param>
+        /// <param name="mode">シーンの追加モード</param>
+        /// <param name="isInitialized">シーンが既に初期化されているかどうか</param>
+        void SceneStack::PushImmediate(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized)
+        {
+            SceneEntry entry;
+            entry.scene = std::move(scene);
+            entry.mode  = mode;
+
+            m_stack.emplace_back(std::move(entry));
+
+            if (!isInitialized)
+            {
+                m_stack.back().scene->Initialize();
+            }
+        }
+
+        /// <summary>
+        /// シーンを即座にスタックから削除する内部関数
+        /// </summary>
+        void SceneStack::PopImmediate()
+        {
+            if (m_stack.empty())
+            {
+                return;
+            }
+
+            m_stack.back().scene->Finalize();
+            m_stack.pop_back();
+
+            if (!m_stack.empty())
+            {
+                m_stack.back().scene->Resume();
+            }
+        }
+
+        /// <summary>
+        /// スタック内の全てのシーンを即座に削除する内部関数
+        /// </summary>
+        void SceneStack::ClearImmediate()
+        {
+            for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
+            {
+                if (it->scene)
+                {
+                    it->scene->Finalize();
+                }
+            }
+
+            m_stack.clear();
         }
 
         /// <summary>
