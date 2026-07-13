@@ -248,6 +248,17 @@ namespace Game
                 return;
             }
 
+            if (!newScene)
+            {
+                if (m_onLoadComplete)
+                {
+                    m_onLoadComplete(nullptr);
+                    m_onLoadComplete = nullptr;
+                }
+
+                return;
+            }
+
             newScene->Initialize();
 
             if (m_onLoadComplete)
