@@ -2,8 +2,9 @@
 
 #include <PxPhysicsAPI.h>
 #include <mutex>
-#include <vector>
+#include <unordered_set>
 
+#include "IPhysicsResultReceiver.h"
 #include "PhysicsEventCallback.h"
 #include "engine/common/Singleton.h"
 
@@ -21,24 +22,27 @@ namespace Game
         private:
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
-            physx::PxFoundation* m_foundation           = nullptr;
-            physx::PxPhysics* m_physics                 = nullptr;
-            physx::PxDefaultCpuDispatcher* m_dispatcher = nullptr;
-            physx::PxScene* m_scene                     = nullptr;
+            physx::PxFoundation* m_foundation;
+            physx::PxPhysics* m_physics;
+            physx::PxDefaultCpuDispatcher* m_dispatcher;
+            physx::PxScene* m_scene;
             PhysicsEventCallback m_eventCallback;
+            std::unordered_set<IPhysicsResultReceiver*> m_resultReceivers;
 
             mutable std::recursive_mutex m_mtx;
 
         private:
-            PhysicsManager()  = default;
+            PhysicsManager();
             ~PhysicsManager() = default;
 
         public:
             void OnAwake();
             void OnDispose();
 
-            // 固定タイムステップで物理シミュレーションを1回進める
             void Step();
+
+            void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
+            void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
 
         public:
             // --- ゲッター--

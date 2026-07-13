@@ -133,21 +133,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 固定ステップで発生した結果を反映
-        /// </summary>
-        void SceneStack::EndFixedStep()
-        {
-            const size_t begin = UpdateBeginIndex();
-            for (size_t i = begin; i < m_stack.size(); ++i)
-            {
-                if (m_stack[i].scene)
-                {
-                    m_stack[i].scene->EndFixedStep();
-                }
-            }
-        }
-
-        /// <summary>
         /// フレーム更新を行う
         /// </summary>
         void SceneStack::FrameUpdate()

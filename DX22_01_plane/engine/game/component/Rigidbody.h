@@ -8,6 +8,7 @@
 #include "Component.h"
 #include "RigidbodyConstraints.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/physics/IPhysicsResultReceiver.h"
 
 namespace Game
 {
@@ -28,7 +29,7 @@ namespace Game
         /// パラメータは保持せず、すべてPhysX側(PxRigidDynamic)を正として扱う
         /// 摩擦・反発係数は接触面(Collider)の性質のため、ここでは持たない
         /// </summary>
-        class Rigidbody : public Component
+        class Rigidbody : public Component, public Physics::IPhysicsResultReceiver
         {
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
@@ -44,6 +45,8 @@ namespace Game
             void OnEnable() override;
             void OnDisable() override;
 
+            void ApplyPhysicsResult() override;
+
             static physx::PxForceMode::Enum ToPxForceMode(ForceMode mode);
             static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
             static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
@@ -51,15 +54,13 @@ namespace Game
         public:
             void Initialize() override;
             void Finalize() override;
-            
+
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
             void AddConstraint(RigidbodyConstraints flag);
             void RemoveConstraint(RigidbodyConstraints flag);
 
-            // PhysX側の計算結果をTransformへ同期する
-            void SyncTransformFromPhysics();
             // 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
             void RefreshMassAndInertia();
 

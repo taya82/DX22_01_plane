@@ -893,6 +893,9 @@
     <ClInclude Include="engine\game\physics\PhysicsEventCallback.h">
       <Filter>ヘッダー ファイル\Game\Physics</Filter>
     </ClInclude>
+    <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h">
+      <Filter>ヘッダー ファイル\Game\Physics</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\common.hlsl">

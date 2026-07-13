@@ -167,7 +167,6 @@ namespace Game
                 if (shouldStepPhysics)
                 {
                     API::Physics().Step();
-                    m_sceneStack.EndFixedStep();
                 }
             }
 

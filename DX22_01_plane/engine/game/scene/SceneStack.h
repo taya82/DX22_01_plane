@@ -76,7 +76,6 @@ namespace Game
             void EndUpdateCycle();
 
             void FixedUpdate();
-            void EndFixedStep();
             void FrameUpdate();
             void LateUpdate();
             void Refresh();

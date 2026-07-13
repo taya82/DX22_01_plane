@@ -1,6 +1,8 @@
 ﻿//インクルード=================================================
 #include "PhysicsManager.h"
 
+#include <vector>
+
 // API
 #include "engine/api/TimerAPI.h"
 
@@ -10,6 +12,9 @@ namespace Game
     {
         namespace
         {
+            /// <summary>
+            /// 衝突フィルターシェーダー
+            /// </summary>
             physx::PxFilterFlags CollisionFilterShader(physx::PxFilterObjectAttributes attributes0,
                                                        physx::PxFilterData filterData0,
                                                        physx::PxFilterObjectAttributes attributes1,
@@ -30,6 +35,19 @@ namespace Game
             }
         }  // namespace
 
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        PhysicsManager::PhysicsManager() :
+            m_foundation(nullptr),
+            m_physics(nullptr),
+            m_dispatcher(nullptr),
+            m_scene(nullptr)
+        {}
+
+        /// <summary>
+        /// PhysXの初期化処理
+        /// </summary>
         void PhysicsManager::OnAwake()
         {
             // --- PhysXの初期化 ---
@@ -50,8 +68,13 @@ namespace Game
             m_scene = m_physics->createScene(sceneDesc);
         }
 
+        /// <summary>
+        /// PhysXの解放処理
+        /// </summary>
         void PhysicsManager::OnDispose()
         {
+            m_resultReceivers.clear();
+
             // --- PhysXの解放（作成と逆順） ---
             if (m_scene)
             {
@@ -75,6 +98,9 @@ namespace Game
             }
         }
 
+        /// <summary>
+        /// 固定タイムステップで物理シミュレーションを1回進める
+        /// </summary>
         void PhysicsManager::Step()
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
@@ -86,7 +112,47 @@ namespace Game
 
                 // 計算が完了するのを待つ
                 m_scene->fetchResults(true);
+
+                const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(),
+                                                                      m_resultReceivers.end());
+                for (IPhysicsResultReceiver* receiver : receivers)
+                {
+                    if (receiver && m_resultReceivers.contains(receiver))
+                    {
+                        receiver->ApplyPhysicsResult();
+                    }
+                }
             }
+        }
+
+        /// <summary>
+        /// 物理シミュレーション結果の受信対象を登録する
+        /// </summary>
+        /// <param name="receiver">登録する受信対象</param>
+        void PhysicsManager::RegisterResultReceiver(IPhysicsResultReceiver* receiver)
+        {
+            if (!receiver)
+            {
+                return;
+            }
+
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+            m_resultReceivers.emplace(receiver);
+        }
+
+        /// <summary>
+        /// 物理シミュレーション結果の受信対象を解除する
+        /// </summary>
+        /// <param name="receiver">解除する受信対象</param>
+        void PhysicsManager::UnregisterResultReceiver(IPhysicsResultReceiver* receiver)
+        {
+            if (!receiver)
+            {
+                return;
+            }
+
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+            m_resultReceivers.erase(receiver);
         }
     }  // namespace Physics
 }  // namespace Game

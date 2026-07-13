@@ -46,6 +46,8 @@ namespace Game
         /// </summary>
         void Rigidbody::Finalize()
         {
+            API::Physics().UnregisterResultReceiver(this);
+
             if (!m_pxRigidDynamic)
             {
                 return;
@@ -84,6 +86,8 @@ namespace Game
 
             // 物理シーンにアクターを追加してシミュレーションを開始
             scene->addActor(*m_pxRigidDynamic);
+
+            API::Physics().RegisterResultReceiver(this);
         }
 
         /// <summary>
@@ -91,6 +95,8 @@ namespace Game
         /// </summary>
         void Rigidbody::OnDisable()
         {
+            API::Physics().UnregisterResultReceiver(this);
+
             if (!m_pxRigidDynamic)
             {
                 return;
@@ -161,27 +167,6 @@ namespace Game
                 m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
                                                            & ~ToPxLockFlags(flag));
             }
-        }
-
-        /// <summary>
-        /// PhysX側の計算結果をTransformに同期する
-        /// </summary>
-        void Rigidbody::SyncTransformFromPhysics()
-        {
-            // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
-            // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。
-
-            if (m_pxRigidDynamic && m_pTransform)
-            {
-                physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
-
-                // 位置の同期
-                m_pTransform->SetPosition(DSMath::Vector3(pxPose.p.x, pxPose.p.y, pxPose.p.z));
-                // 回転の同期
-                m_pTransform->SetRotation(DSMath::Quaternion(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w));
-            }
-
-            m_hasKinematicTarget = false;
         }
 
         /// <summary>
@@ -289,6 +274,28 @@ namespace Game
             {
                 m_pTransform->SetRotation(rotation);
             }
+        }
+
+        /// <summary>
+        /// <para>PhysX側の計算結果をTransformへ反映する</para>
+        /// <para>PhysicsManagerでインターフェースを通じて呼び出される</para>
+        /// </summary>
+        void Rigidbody::ApplyPhysicsResult()
+        {
+            // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
+            // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。
+
+            if (m_pxRigidDynamic && m_pTransform)
+            {
+                physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
+
+                // 位置の同期
+                m_pTransform->SetPosition(DSMath::Vector3(pxPose.p.x, pxPose.p.y, pxPose.p.z));
+                // 回転の同期
+                m_pTransform->SetRotation(DSMath::Quaternion(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w));
+            }
+
+            m_hasKinematicTarget = false;
         }
 
         /// <summary>

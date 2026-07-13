@@ -2,7 +2,6 @@
 #include "BaseScene.h"
 
 #include "engine/game/component/PerspectiveCamera.h"
-#include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
@@ -66,32 +65,6 @@ namespace Game
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->FixedUpdate();
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// 固定ステップで発生した結果を反映
-        /// </summary>
-        void BaseScene::EndFixedStep()
-        {
-            const ObjectArrays& objects = m_container.layerArrays();
-            for (const auto& vec : objects)
-            {
-                for (const auto& obj : vec)
-                {
-                    if (!obj || !obj->IsExistence() || !obj->IsActive())
-                    {
-                        continue;
-                    }
-
-                    for (auto rigidbody : obj->FindComponents<Component::Rigidbody>())
-                    {
-                        if (rigidbody && rigidbody->IsExistence() && rigidbody->IsActiveInHierarchy())
-                        {
-                            rigidbody->SyncTransformFromPhysics();
-                        }
                     }
                 }
             }

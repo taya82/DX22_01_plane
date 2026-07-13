@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <cassert>
 #include <future>
 #include <my/observer_ptr.h>
 #include <string>
@@ -19,8 +18,6 @@ namespace Game
 
     namespace Scene
     {
-        class SceneStack;
-
         /// <summary>
         /// <para>シーンの基底クラス</para>
         /// <para>このクラスを派生してシーンを作る</para>
@@ -30,16 +27,8 @@ namespace Game
         {
             TYPE_INFO(BaseScene);
 
-            friend class SceneStack;
-
         private:
             void DebugDrawHierarchy();
-
-            void FixedUpdate();
-            void EndFixedStep();
-            void Update();
-            void LateUpdate();
-            void Refresh();
 
             // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
 
@@ -64,6 +53,11 @@ namespace Game
 
             void Initialize();
             void Finalize();
+
+            void FixedUpdate();
+            void Update();
+            void LateUpdate();
+            void Refresh();
 
             virtual void Draw() = 0;
 
