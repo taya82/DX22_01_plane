@@ -14,7 +14,6 @@ namespace Game
     namespace Scene
     {
         class BaseScene;
-        class SceneManager;
 
         /// <summary>
         /// シーンの追加の仕方を表す列挙型
@@ -85,6 +84,15 @@ namespace Game
             void DrawAll();
 
             [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<BaseScene>;
+
+            /// <summary>
+            /// Overlayによって更新が停止しているシーンがあるか判定する
+            /// </summary>
+            /// <returns>更新が停止しているシーンがある場合はtrue</returns>
+            [[nodiscard]] bool HasSuspendedScenes() const
+            {
+                return !m_stack.empty() && UpdateBeginIndex() > 0;
+            }
         };
     }  // namespace Scene
 }  // namespace Game
