@@ -78,7 +78,6 @@ namespace Game
             void FixedUpdate();
             void FrameUpdate();
             void LateUpdate();
-            void Refresh();
 
             void DrawAll();
 

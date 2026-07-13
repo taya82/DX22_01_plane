@@ -75,9 +75,9 @@ namespace Game
         /// </summary>
         void BaseScene::Update()
         {
-            const ObjectArrays& objects = m_container.layerArrays();
             OnUpdate();
 
+            const ObjectArrays& objects = m_container.layerArrays();
             for (const auto& vec : objects)
             {
                 for (const auto& obj : vec)

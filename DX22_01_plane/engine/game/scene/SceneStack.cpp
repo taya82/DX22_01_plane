@@ -92,6 +92,16 @@ namespace Game
                 return;
             }
 
+            // シーンの状態を更新する
+            const size_t begin = UpdateBeginIndex();
+            for (size_t i = begin; i < m_stack.size(); ++i)
+            {
+                if (m_stack[i].scene)
+                {
+                    m_stack[i].scene->Refresh();
+                }
+            }
+
             // 保留中の操作を順次実行
             while (!m_pendingOperations.empty())
             {
@@ -158,21 +168,6 @@ namespace Game
                 if (m_stack[i].scene)
                 {
                     m_stack[i].scene->LateUpdate();
-                }
-            }
-        }
-
-        /// <summary>
-        /// シーンの状態を更新する
-        /// </summary>
-        void SceneStack::Refresh()
-        {
-            const size_t begin = UpdateBeginIndex();
-            for (size_t i = begin; i < m_stack.size(); ++i)
-            {
-                if (m_stack[i].scene)
-                {
-                    m_stack[i].scene->Refresh();
                 }
             }
         }

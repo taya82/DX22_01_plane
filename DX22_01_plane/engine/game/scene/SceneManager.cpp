@@ -158,6 +158,7 @@ namespace Game
             ProcessLoadCompletion();
 
             m_sceneStack.BeginUpdateCycle();
+
             const bool shouldStepPhysics = !m_sceneStack.HasSuspendedScenes();
 
             for (int i = 0; i < fixedUpdateCount; ++i)
@@ -172,7 +173,6 @@ namespace Game
 
             m_sceneStack.FrameUpdate();
             m_sceneStack.LateUpdate();
-            m_sceneStack.Refresh();
 
             m_sceneStack.EndUpdateCycle();
         }

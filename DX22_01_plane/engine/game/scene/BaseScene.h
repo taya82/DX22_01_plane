@@ -34,9 +34,7 @@ namespace Game
 
             virtual void OnInitialize() {}
             virtual void OnFinalize() {}
-
             virtual void OnUpdate() {}
-
             virtual void OnResume() {}
 
         protected:
@@ -57,10 +55,10 @@ namespace Game
             void FixedUpdate();
             void Update();
             void LateUpdate();
-            void Refresh();
 
             virtual void Draw() = 0;
 
+            void Refresh();
             void Resume();
 
         public:
