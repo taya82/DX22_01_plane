@@ -3,6 +3,7 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 
@@ -16,9 +17,9 @@ namespace Game
 
     namespace Object
     {
-        class GolfBall : public GameObject
+        class Car : public GameObject
         {
-            TYPE_INFO(GolfBall, &GameObject::s_typeInfo);
+            TYPE_INFO(Car, &GameObject::s_typeInfo);
 
         private:
             enum class State
@@ -39,15 +40,25 @@ namespace Game
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
 
+            // タイヤ上下動テスト用の経過時間
+            float m_wheelTestTime = 0.0f;
+
             int m_state     = 0;
             int m_stopCount = 0;
 
             State m_moveState          = State::IDLE;
             LeftRightState m_turnState = LeftRightState::IDLE;
 
+        private:
+            // タイヤのサブセット名を確認する
+            void InitializeWheelTest();
+
+            // タイヤを上下させるテスト処理
+            void UpdateWheelTest(float deltaTime);
+
         public:
-            explicit GolfBall(Core::Layer layer);
-            ~GolfBall();
+            explicit Car(Core::Layer layer);
+            ~Car();
 
             void Initialize() override;
             void Finalize() override;

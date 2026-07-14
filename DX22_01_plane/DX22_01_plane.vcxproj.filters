@@ -447,7 +447,7 @@
     <ClCompile Include="engine\game\object\BackGround.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\GolfBall.cpp">
+    <ClCompile Include="engine\game\object\Car.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\Ground.cpp">
@@ -779,7 +779,7 @@
     <ClInclude Include="engine\game\object\BackGround.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\object\GolfBall.h">
+    <ClInclude Include="engine\game\object\Car.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Ground.h">

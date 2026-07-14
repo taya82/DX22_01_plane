@@ -1,6 +1,9 @@
-﻿#include "GolfBall.h"
+﻿#include "Car.h"
 
+#include <array>
+#include <cmath>
 #include <iostream>
+#include <string_view>
 
 #include "Pole.h"
 #include "engine/ShaderType.h"
@@ -20,20 +23,30 @@
 
 namespace DSMath = DirectX::SimpleMath;
 
+namespace
+{
+    constexpr std::array<std::string_view, 4> kWheelMeshNames = {
+        "Monster Truck wheel front right",
+        "Monster Truck wheel rear right",
+        "Monster Truck wheel front left",
+        "Monster Truck wheel rear left",
+    };
+}
+
 namespace Game
 {
     namespace Object
     {
-        GolfBall::GolfBall(Core::Layer layer) :
+        Car::Car(Core::Layer layer) :
             GameObject(layer)
         {}
 
-        GolfBall::~GolfBall() = default;
+        Car::~Car() = default;
 
         //=======================================
         //初期化処理
         //=======================================
-        void GolfBall::Initialize()
+        void Car::Initialize()
         {
             GameObject::Initialize();
 
@@ -58,11 +71,14 @@ namespace Game
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
 
+            // タイヤのサブセット番号を取得する
+            InitializeWheelTest();
+
             // 2. Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
             m_pRigidbody->SetMass(500.0f);  // ゴルフボールの質量(kg)
             m_pRigidbody->SetDrag(0.1f);    // 空気抵抗+転がり抵抗（調整が必要）
-            m_pRigidbody->SetUseGravity(true);
+            m_pRigidbody->SetUseGravity(false);
 
             // 3. Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
@@ -97,7 +113,6 @@ namespace Game
                 }
 
                 // 3. シーン内の Pole（カップ）をすべて取得
-
                 std::vector<my::observer_ptr<Pole>> poles = FindAll<Pole>();
 
                 // アドレス比較判定
@@ -127,12 +142,64 @@ namespace Game
         //=======================================
         //終了処理
         //=======================================
-        void GolfBall::Finalize()
+        void Car::Finalize()
         {
             GameObject::Finalize();
         }
 
-        void GolfBall::Update()
+        /// <summary>
+        /// タイヤのサブセット名を確認する
+        /// </summary>
+        void Car::InitializeWheelTest()
+        {
+            if (!m_pMeshRenderer)
+            {
+                return;
+            }
+
+            for (const std::string_view wheelName : kWheelMeshNames)
+            {
+                // 名前指定版は、同じノード名を持つすべてのサブセットへ適用する。
+                if (!m_pMeshRenderer->SetSubsetLocalMatrix(
+                        wheelName,
+                        DSMath::Matrix::Identity))
+                {
+                    std::cout << "タイヤのサブセットが見つかりません: "
+                              << wheelName
+                              << std::endl;
+                }
+            }
+        }
+
+        /// <summary>
+        /// タイヤをサイン波で上下させるテスト処理
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔</param>
+        void Car::UpdateWheelTest(float deltaTime)
+        {
+            if (!m_pMeshRenderer)
+            {
+                return;
+            }
+
+            m_wheelTestTime += deltaTime;
+
+            // モデル空間上での移動量。
+            // CarのScaleが0.07なので、実際のワールド移動量はこの値の0.07倍になる。
+            constexpr float kAmplitude    = 10.0f;
+            constexpr float kAngularSpeed = 2.0f;
+
+            const float offsetY = std::sin(m_wheelTestTime * kAngularSpeed) * kAmplitude;
+            const DSMath::Matrix wheelLocal =
+                DSMath::Matrix::CreateTranslation(0.0f, offsetY, 0.0f);
+
+            for (const std::string_view wheelName : kWheelMeshNames)
+            {
+                (void)m_pMeshRenderer->SetSubsetLocalMatrix(wheelName, wheelLocal);
+            }
+        }
+
+        void Car::Update()
         {
             m_moveState = State::IDLE;
             m_turnState = LeftRightState::IDLE;
@@ -158,12 +225,17 @@ namespace Game
             GameObject::Update();
         }
 
-        void GolfBall::FixedUpdate()
+        void Car::FixedUpdate()
         {
-            if (!m_pTransform)
+            if (!m_pTransform || !m_pRigidbody)
             {
                 return;
             }
+
+            const float dt = Utility::Timer::FIXED_DELTA_TIME;
+
+            // タイヤだけを上下させる描画テスト
+            UpdateWheelTest(dt);
 
             // 速度情報はRigidbodyから取得
             DSMath::Vector3 velocity = m_pRigidbody->velocity();
@@ -174,8 +246,6 @@ namespace Game
                 velocity.Normalize();
                 velocity *= maxSpeed;
             }
-
-            float dt = Utility::Timer::FIXED_DELTA_TIME;
 
             // ---------------------------------------------------------
             // アクセル / ブレーキ (W / S)
@@ -223,7 +293,6 @@ namespace Game
 
             // 横滑りを打ち消す力を加える
             // 横に滑っている速度の逆方向に力を加えることでグリップさせる
-
             constexpr float gripFactor = 2000.0f;  // グリップ力の調整用定数
 
             DSMath::Vector3 frictionForce = -right * driftSpeed * gripFactor;

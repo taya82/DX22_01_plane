@@ -11,7 +11,7 @@
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/BackGround.h"
 #include "engine/game/object/GameObjectContainer.h"
-#include "engine/game/object/GolfBall.h"
+#include "engine/game/object/Car.h"
 #include "engine/game/object/Ground.h"
 #include "engine/game/object/MainCamera.h"
 #include "engine/game/object/Pole.h"
@@ -113,7 +113,7 @@ namespace Game
                 ground->Activation();
             }
 
-            auto ball = m_container.AddGameObject<Object::GolfBall>("ball", Core::Layer::WORLD_OBJECT);
+            auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
             ball->Initialize();
             ball->Activation();
             ball->SetState(0);
@@ -168,7 +168,7 @@ namespace Game
         {
             time += API::Timer().deltaTime();
 
-            auto ball = Object::GameObject::FindByName<Object::GolfBall>("ball");
+            auto ball = Object::GameObject::FindByName<Object::Car>("ball");
 
             my::observer_ptr<Object::UIObject> count[2] = {};
             count[0]                                    = Object::GameObject::FindByName<Object::UIObject>("number_1");

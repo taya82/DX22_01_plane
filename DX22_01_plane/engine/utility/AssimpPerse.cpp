@@ -54,6 +54,7 @@ namespace Utility
         // ノード階層から各メッシュのモデル空間変換を取得
         // -------------------------------------------------------
         std::vector<aiMatrix4x4> meshTransforms(pScene->mNumMeshes);
+        std::vector<std::string> meshNodeNames(pScene->mNumMeshes);
         std::vector<bool> transformAssigned(pScene->mNumMeshes, false);
 
         if (pScene->mRootNode != nullptr)
@@ -61,6 +62,7 @@ namespace Utility
             CollectMeshTransforms(pScene->mRootNode,
                                   aiMatrix4x4(),
                                   meshTransforms,
+                                  meshNodeNames,
                                   transformAssigned);
         }
 
@@ -90,8 +92,14 @@ namespace Utility
 
         for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
         {
-            const aiMesh* mesh   = pScene->mMeshes[m];
-            std::string meshname = mesh->mName.C_Str();
+            const aiMesh* mesh = pScene->mMeshes[m];
+
+            // aiMesh::mName は、DCCツール内部のメッシュデータ名になることがある。
+            // 描画パーツの識別には、メッシュを所有しているノード名を優先して使用する。
+            const std::string meshname =
+                !meshNodeNames[m].empty()
+                    ? meshNodeNames[m]
+                    : std::string(mesh->mName.C_Str());
 
             m_vertices[m].reserve(mesh->mNumVertices);
             m_indices[m].reserve(mesh->mNumFaces * 3);
@@ -199,10 +207,12 @@ namespace Utility
     /// <param name="node">現在のノード</param>
     /// <param name="parentTransform">親までの累積変換</param>
     /// <param name="outTransforms">メッシュごとの累積変換</param>
+    /// <param name="outNodeNames">メッシュを所有するノード名</param>
     /// <param name="outAssigned">変換を取得済みかどうか</param>
     void AssimpParser::CollectMeshTransforms(const aiNode* node,
                                              const aiMatrix4x4& parentTransform,
                                              std::vector<aiMatrix4x4>& outTransforms,
+                                             std::vector<std::string>& outNodeNames,
                                              std::vector<bool>& outAssigned) const
     {
         if (node == nullptr)
@@ -225,6 +235,7 @@ namespace Utility
             if (!outAssigned[meshIndex])
             {
                 outTransforms[meshIndex] = globalTransform;
+                outNodeNames[meshIndex]  = node->mName.C_Str();
                 outAssigned[meshIndex]   = true;
             }
         }
@@ -234,6 +245,7 @@ namespace Utility
             CollectMeshTransforms(node->mChildren[i],
                                   globalTransform,
                                   outTransforms,
+                                  outNodeNames,
                                   outAssigned);
         }
     }

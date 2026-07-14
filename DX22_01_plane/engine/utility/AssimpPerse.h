@@ -105,6 +105,7 @@ namespace Utility
         void CollectMeshTransforms(const aiNode* node,
                                    const aiMatrix4x4& parentTransform,
                                    std::vector<aiMatrix4x4>& outTransforms,
+                                   std::vector<std::string>& outNodeNames,
                                    std::vector<bool>& outAssigned) const;
 
     public:
