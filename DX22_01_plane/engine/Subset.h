@@ -11,6 +11,7 @@ namespace Graphics
         /// </summary>
         struct Subset
         {
+            std::string meshName;
             std::string materialName;        // マテリアル名
             unsigned int indexNum      = 0;  // インデックス数
             unsigned int vertexNum     = 0;  // 頂点数

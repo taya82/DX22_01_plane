@@ -5,6 +5,7 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <my/observer_ptr.h>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -48,12 +49,12 @@ namespace Utility
         struct Subset
         {
             std::string meshName;      // メッシュ名
+            std::string materialName;  // マテリアル名
             int materialIndex;         // マテリアルインデックス
             unsigned int vertexBase;   // 頂点バッファのベース
             unsigned int vertexNum;    // 頂点数
             unsigned int indexBase;    // インデックスバッファのベース
             unsigned int indexNum;     // インデックス数
-            std::string materialName;  // マテリアル名
         };
 
         struct Material
@@ -97,8 +98,14 @@ namespace Utility
         // マテリアル情報の取得
         void ParseMaterialData(const aiScene* pScene, const std::string& texturedirectory, const std::string& filename);
 
-        //指定メッシュのボーン情報の取得
+        // 指定メッシュのボーン情報の取得
         void ParseBoneData(const aiMesh* mesh);
+
+        // ノード階層を走査し、各メッシュのモデル空間変換を取得
+        void CollectMeshTransforms(const aiNode* node,
+                                   const aiMatrix4x4& parentTransform,
+                                   std::vector<aiMatrix4x4>& outTransforms,
+                                   std::vector<bool>& outAssigned) const;
 
     public:
         // モデル読み込み

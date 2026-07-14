@@ -51,6 +51,20 @@ namespace Utility
         ParseMaterialData(pScene, texturedirectory, filename);
 
         // -------------------------------------------------------
+        // ノード階層から各メッシュのモデル空間変換を取得
+        // -------------------------------------------------------
+        std::vector<aiMatrix4x4> meshTransforms(pScene->mNumMeshes);
+        std::vector<bool> transformAssigned(pScene->mNumMeshes, false);
+
+        if (pScene->mRootNode != nullptr)
+        {
+            CollectMeshTransforms(pScene->mRootNode,
+                                  aiMatrix4x4(),
+                                  meshTransforms,
+                                  transformAssigned);
+        }
+
+        // -------------------------------------------------------
         // 全メッシュのボーン名を先に収集し、インデックスを割り当てる
         // -------------------------------------------------------
         for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
@@ -76,23 +90,48 @@ namespace Utility
 
         for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
         {
-            aiMesh* mesh         = pScene->mMeshes[m];
+            const aiMesh* mesh   = pScene->mMeshes[m];
             std::string meshname = mesh->mName.C_Str();
 
             m_vertices[m].reserve(mesh->mNumVertices);
             m_indices[m].reserve(mesh->mNumFaces * 3);
 
+            // ボーン付きメッシュはスキニング時にノード変換を扱うため、
+            // ここでは静的メッシュにだけノード変換を焼き込む。
+            const bool applyNodeTransform = !mesh->HasBones() && transformAssigned[m];
+            const aiMatrix4x4& meshTransform = meshTransforms[m];
+
+            aiMatrix3x3 normalTransform;
+            if (applyNodeTransform)
+            {
+                normalTransform = aiMatrix3x3(meshTransform);
+                normalTransform.Inverse().Transpose();
+            }
+
             // 頂点データの取得
             for (unsigned int vidx = 0; vidx < mesh->mNumVertices; vidx++)
             {
                 Vertex v {};
-                v.meshName      = meshname;
-                v.pos           = mesh->mVertices[vidx];
+                v.meshName = meshname;
+
+                v.pos = mesh->mVertices[vidx];
+                if (applyNodeTransform)
+                {
+                    v.pos = meshTransform * v.pos;
+                }
+
                 v.materialIndex = mesh->mMaterialIndex;
                 v.materialName  = m_materials[mesh->mMaterialIndex].materialName;
-                v.normal        = mesh->HasNormals() ? mesh->mNormals[vidx] : aiVector3D(0, 0, 0);
-                v.color         = mesh->HasVertexColors(0) ? mesh->mColors[0][vidx] : aiColor4D(1, 1, 1, 1);
-                v.texCoord      = mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][vidx] : aiVector3D(0, 0, 0);
+
+                v.normal = mesh->HasNormals() ? mesh->mNormals[vidx] : aiVector3D(0, 0, 0);
+                if (applyNodeTransform && mesh->HasNormals())
+                {
+                    v.normal = normalTransform * v.normal;
+                    v.normal.Normalize();
+                }
+
+                v.color    = mesh->HasVertexColors(0) ? mesh->mColors[0][vidx] : aiColor4D(1, 1, 1, 1);
+                v.texCoord = mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][vidx] : aiVector3D(0, 0, 0);
                 m_vertices[m].emplace_back(v);
             }
 
@@ -152,6 +191,51 @@ namespace Utility
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// ノード階層を走査し、各メッシュのモデル空間変換を取得する
+    /// </summary>
+    /// <param name="node">現在のノード</param>
+    /// <param name="parentTransform">親までの累積変換</param>
+    /// <param name="outTransforms">メッシュごとの累積変換</param>
+    /// <param name="outAssigned">変換を取得済みかどうか</param>
+    void AssimpParser::CollectMeshTransforms(const aiNode* node,
+                                             const aiMatrix4x4& parentTransform,
+                                             std::vector<aiMatrix4x4>& outTransforms,
+                                             std::vector<bool>& outAssigned) const
+    {
+        if (node == nullptr)
+        {
+            return;
+        }
+
+        const aiMatrix4x4 globalTransform = parentTransform * node->mTransformation;
+
+        for (unsigned int i = 0; i < node->mNumMeshes; ++i)
+        {
+            const unsigned int meshIndex = node->mMeshes[i];
+            if (meshIndex >= outTransforms.size())
+            {
+                continue;
+            }
+
+            // 現在のデータ構造では1メッシュにつき1変換のみ保持する。
+            // 同じaiMeshが複数ノードから参照される場合は最初の変換を使用する。
+            if (!outAssigned[meshIndex])
+            {
+                outTransforms[meshIndex] = globalTransform;
+                outAssigned[meshIndex]   = true;
+            }
+        }
+
+        for (unsigned int i = 0; i < node->mNumChildren; ++i)
+        {
+            CollectMeshTransforms(node->mChildren[i],
+                                  globalTransform,
+                                  outTransforms,
+                                  outAssigned);
+        }
     }
 
     /// <summary>

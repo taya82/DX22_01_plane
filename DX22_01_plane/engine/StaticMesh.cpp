@@ -61,10 +61,8 @@ namespace Graphics
                 {
                     Data::StandardVertex vertex {};
 
-                    // +zが前側になるように、xとzを反転させる
-                    vertex.position = DirectX::SimpleMath::Vector3(-v.pos.x, v.pos.y, -v.pos.z);
-                    vertex.normal   = DirectX::SimpleMath::Vector3(-v.normal.x, v.normal.y, -v.normal.z);
-
+                    vertex.position = DirectX::SimpleMath::Vector3(v.pos.x, v.pos.y, v.pos.z);
+                    vertex.normal   = DirectX::SimpleMath::Vector3(v.normal.x, v.normal.y, v.normal.z);
                     vertex.uv    = DirectX::SimpleMath::Vector2(v.texCoord.x, v.texCoord.y);
                     vertex.color = DirectX::SimpleMath::Color(v.color.r, v.color.g, v.color.b, v.color.a);
 
@@ -109,11 +107,12 @@ namespace Graphics
             for (const auto& sub : assimpSubsets)
             {
                 Data::Subset subset {};
+                subset.meshName      = sub.meshName;       // メッシュ名
+                subset.materialName  = sub.materialName;   // マテリアル名
                 subset.vertexBase    = sub.vertexBase;     // 頂点の開始位置
                 subset.vertexNum     = sub.vertexNum;      // サブセット内の頂点数
                 subset.indexBase     = sub.indexBase;      // インデックスの開始位置
                 subset.indexNum      = sub.indexNum;       // サブセット内のインデックス数
-                subset.materialName  = sub.materialName;   // マテリアル名
                 subset.materialIndex = sub.materialIndex;  // マテリアル配列のインデックス
                 outSubsets.emplace_back(subset);
             }

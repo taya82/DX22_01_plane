@@ -40,16 +40,16 @@ namespace Game
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
             m_pTransform->SetPosition(0.0f, 100.0f, 0.0f);
-            m_pTransform->SetScale(7.0f, 7.0f, 7.0f);
+            m_pTransform->SetScale(0.07f, 0.07f, 0.07f);
 
             //3Dモデルデータ
-            std::u8string modelFile = u8"assets/model/car/Car.obj";
+            std::u8string modelFile = u8"assets/model/car/MonsterTruck.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/car";
 
             std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
-                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
+                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory);
 
             // メッシュとマテリアルをセット
             m_pMeshRenderer->SetShader(
