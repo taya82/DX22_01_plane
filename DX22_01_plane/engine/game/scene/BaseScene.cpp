@@ -3,6 +3,7 @@
 
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
+#include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
 #include "engine/utility/imgui/imgui.h"
@@ -28,14 +29,23 @@ namespace Game
         /// </summary>
         void BaseScene::Initialize()
         {
+            my::observer_ptr<Object::DefaultCamera> cam =
+                m_container.AddGameObject<Object::DefaultCamera>("DefaultCamera", Core::Layer::SYSTEM);
+            if (cam)
+            {
+                cam->Initialize();
+                cam->Activation();
+                m_cameras["default"] = cam->FindComponent<Component::PerspectiveCamera>();
+            }
+
+            OnInitialize();
+
             std::string debugName = m_name + " Hierarchy";
             System::Debug::DebugUI::RegisterDebugFunction(debugName,
                                                           [this]()
                                                           {
                                                               DebugDrawHierarchy();
                                                           });
-
-            OnInitialize();
         }
 
         /// <summary>
@@ -43,13 +53,13 @@ namespace Game
         /// </summary>
         void BaseScene::Finalize()
         {
+            std::string debugName = m_name + " Hierarchy";
+            System::Debug::DebugUI::UnregisterDebugFunction(debugName);
+
             OnFinalize();
 
             m_container.Clear();
             m_cameras.clear();
-
-            std::string debugName = m_name + " Hierarchy";
-            System::Debug::DebugUI::UnregisterDebugFunction(debugName);
         }
 
         /// <summary>
@@ -109,7 +119,8 @@ namespace Game
         }
 
         /// <summary>
-        /// 遅延生成や削除予約をシーン内コンテナへ反映する
+        /// <para>遅延生成や削除予約をシーン内コンテナへ反映する</para>
+        /// <para>デフォルトのカメラを適応する</para>
         /// </summary>
         void BaseScene::Refresh()
         {

@@ -20,7 +20,7 @@ namespace Game
         public:
             void Initialize() override;
 
-            void BeginScene() override;
+            void Adapt() override;
 
             [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override
             {

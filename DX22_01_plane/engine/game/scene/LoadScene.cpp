@@ -4,7 +4,7 @@
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
-#include "engine/game/component/OrthographicCamera.h"
+#include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/LoadSceneObject.h"
@@ -45,7 +45,7 @@ namespace Game
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->FindComponent<Component::OrthographicCamera>();
+                    m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
                 }
             }
 
@@ -73,7 +73,7 @@ namespace Game
             const ObjectArrays& objects = m_container.layerArrays();
 
             // カメラをセット
-            m_cameras["ui"]->BeginScene();
+            m_cameras["ui"]->Adapt();
 
             // UIオブジェクトの描画
             for (const auto& obj : objects[static_cast<size_t>(Core::Layer::UI)])

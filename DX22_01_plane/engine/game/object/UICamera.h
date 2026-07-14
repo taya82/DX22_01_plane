@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#pragma once
-
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 

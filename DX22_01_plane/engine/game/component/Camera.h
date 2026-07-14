@@ -35,7 +35,7 @@ namespace Game
 
             void Initialize() override;
 
-            virtual void BeginScene() = 0;
+            virtual void Adapt() = 0;
 
             [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
 

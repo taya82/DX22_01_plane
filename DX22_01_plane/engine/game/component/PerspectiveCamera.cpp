@@ -20,11 +20,11 @@ namespace Game
         }
 
         /// <summary>
-        /// <para>シーン開始前の処理を行う</para>
+        /// <para>カメラを適応する</para>
         /// <para>透視投影の適用</para>
         /// <para>ビュー行列とプロジェクション行列の設定、およびカメラ位置の更新を行う</para>
         /// </summary>
-        void PerspectiveCamera::BeginScene()
+        void PerspectiveCamera::Adapt()
         {
             using BufferWriter = Graphics::Resources::BufferWriter;
 

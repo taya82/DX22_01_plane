@@ -6,8 +6,7 @@
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
-#include "engine/game/component/OrthographicCamera.h"
-#include "engine/game/component/PerspectiveCamera.h"
+#include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/BackGround.h"
@@ -128,7 +127,7 @@ namespace Game
                     mainCam->Initialize();
                     mainCam->Activation();
                     mainCam->SetTarget(ball->transform());  // カメラのターゲットを車に設定
-                    m_cameras["car"] = mainCam->FindComponent<Component::PerspectiveCamera>();
+                    m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
                 }
 
                 // UICamera
@@ -138,7 +137,7 @@ namespace Game
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->FindComponent<Component::OrthographicCamera>();
+                    m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
                 }
             }
 
@@ -208,7 +207,7 @@ namespace Game
             const ObjectArrays& objects = m_container.layerArrays();
 
             // カメラをセット
-            m_cameras["car"]->BeginScene();
+            m_cameras["car"]->Adapt();
 
             // 通常オブジェクトの描画
             for (size_t i = 0; i < GameObjectContainer::LAYER_COUNT; ++i)
@@ -240,7 +239,7 @@ namespace Game
             }
 
             // カメラをセット
-            m_cameras["ui"]->BeginScene();
+            m_cameras["ui"]->Adapt();
 
             // UIオブジェクトの描画
             for (const auto& obj : objects[static_cast<size_t>(Core::Layer::UI)])

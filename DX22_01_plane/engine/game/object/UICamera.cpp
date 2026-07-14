@@ -20,6 +20,8 @@ namespace Game
         /// </summary>
         void UICamera::Initialize()
         {
+            GameObject::Initialize();
+
             AddComponent<Component::OrthographicCamera>();
         }
     }  // namespace Object

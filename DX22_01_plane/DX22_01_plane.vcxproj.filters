@@ -537,6 +537,9 @@
     <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp">
       <Filter>ソース ファイル\Game\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\object\DefaultCamera.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -895,6 +898,9 @@
     </ClInclude>
     <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h">
       <Filter>ヘッダー ファイル\Game\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\DefaultCamera.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

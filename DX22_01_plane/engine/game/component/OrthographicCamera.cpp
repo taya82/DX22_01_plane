@@ -20,11 +20,11 @@ namespace Game
         }
 
         /// <summary>
-        /// <para>シーン開始前の処理を行う</para>
+        /// <para>カメラを適応する</para>
         /// <para>平行投影の適用</para>
         /// <para>ビュー行列とプロジェクション行列の設定</para>
         /// </summary>
-        void OrthographicCamera::BeginScene()
+        void OrthographicCamera::Adapt()
         {
             using BufferWriter = Graphics::Resources::BufferWriter;
 
