@@ -30,29 +30,45 @@ namespace Game
         }
 
         /// <summary>
-        /// メッシュをセットする
+        /// メッシュを描画する
         /// </summary>
-        /// <param name="mesh">参照するメッシュの情報</param>
-        void MeshRenderer::SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
+        void MeshRenderer::Draw()
         {
-            m_pMesh = std::move(mesh);
-            m_subsetLocalMatrices.clear();
-
-            if (!m_pMesh)
+            // メッシュがなければ描画できない
+            if (!m_pMesh || !m_pTransform)
             {
-                m_localBounds = Game::Math::Bounds();
                 return;
             }
 
-            SetMaterials(m_pMesh->materials());
+            BeforeDraw();
 
-            // サブセットごとの追加変換は、初期状態では何も適用しない
-            m_subsetLocalMatrices.assign(
-                m_pMesh->subsets().size(),
-                DSMath::Matrix::Identity);
+            const DSMath::Matrix objectWorld = m_pTransform->worldMatrix(false);
+            const auto& subsets              = m_pMesh->subsets();
 
-            // メッシュのローカル空間でのBoundsを保存
-            m_localBounds = m_pMesh->bounds();
+            // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
+            for (std::size_t i = 0; i < subsets.size(); ++i)
+            {
+                const auto& subset = subsets[i];
+
+                // サブセットの追加ローカル変換をGameObjectのワールド変換へ合成する
+                const DSMath::Matrix subsetLocal =
+                    i < m_subsetLocalMatrices.size() ? m_subsetLocalMatrices[i] : DSMath::Matrix::Identity;
+
+                const DSMath::Matrix subsetWorld = subsetLocal * objectWorld;
+                WriteWorldBuffer(subsetWorld);
+
+                // マテリアル（シェーダーとテクスチャ等）のセット
+                if (subset.materialIndex < m_materials.size() && m_materials[subset.materialIndex])
+                {
+                    m_materials[subset.materialIndex]->Bind();
+                }
+
+                // 描画実行
+                Render::RenderSystem::deviceContext()->DrawIndexed(
+                    subset.indexNum,     // 描画するインデックス数
+                    subset.indexBase,    // 最初のインデックスバッファの位置
+                    subset.vertexBase);  // 頂点バッファの最初の要素番号
+            }
         }
 
         /// <summary>
@@ -106,6 +122,40 @@ namespace Game
         }
 
         /// <summary>
+        /// 全サブセットの追加ローカル行列を単位行列へ戻す
+        /// </summary>
+        void MeshRenderer::ResetSubsetLocalMatrices()
+        {
+            std::fill(m_subsetLocalMatrices.begin(), m_subsetLocalMatrices.end(), DSMath::Matrix::Identity);
+        }
+
+        /// <summary>
+        /// メッシュをセットする
+        /// </summary>
+        /// <param name="mesh">参照するメッシュの情報</param>
+        void MeshRenderer::SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
+        {
+            m_pMesh = std::move(mesh);
+            m_subsetLocalMatrices.clear();
+
+            if (!m_pMesh)
+            {
+                m_localBounds = Game::Math::Bounds();
+                return;
+            }
+
+            SetMaterials(m_pMesh->materials());
+
+            // サブセットごとの追加変換は、初期状態では何も適用しない
+            m_subsetLocalMatrices.assign(
+                m_pMesh->subsets().size(),
+                DSMath::Matrix::Identity);
+
+            // メッシュのローカル空間でのBoundsを保存
+            m_localBounds = m_pMesh->bounds();
+        }
+
+        /// <summary>
         /// 指定したサブセットへ追加のローカル行列を設定する
         /// </summary>
         /// <param name="subsetIndex">サブセットのインデックス</param>
@@ -154,62 +204,6 @@ namespace Game
             }
 
             return found;
-        }
-
-        /// <summary>
-        /// 全サブセットの追加ローカル行列を単位行列へ戻す
-        /// </summary>
-        void MeshRenderer::ResetSubsetLocalMatrices()
-        {
-            std::fill(
-                m_subsetLocalMatrices.begin(),
-                m_subsetLocalMatrices.end(),
-                DSMath::Matrix::Identity);
-        }
-
-        /// <summary>
-        /// メッシュを描画する
-        /// </summary>
-        void MeshRenderer::Draw()
-        {
-            // メッシュがなければ描画できない
-            if (!m_pMesh || !m_pTransform)
-            {
-                return;
-            }
-
-            // サブセットに依存しない描画設定
-            BeforeDraw();
-
-            const DSMath::Matrix objectWorld = m_pTransform->worldMatrix(false);
-            const auto& subsets               = m_pMesh->subsets();
-
-            // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
-            for (std::size_t i = 0; i < subsets.size(); ++i)
-            {
-                const auto& subset = subsets[i];
-
-                // サブセットの追加ローカル変換をGameObjectのワールド変換へ合成する
-                const DSMath::Matrix subsetLocal =
-                    i < m_subsetLocalMatrices.size()
-                        ? m_subsetLocalMatrices[i]
-                        : DSMath::Matrix::Identity;
-
-                const DSMath::Matrix subsetWorld = subsetLocal * objectWorld;
-                WriteWorldBuffer(subsetWorld);
-
-                // マテリアル（シェーダーとテクスチャ等）のセット
-                if (subset.materialIndex < m_materials.size() && m_materials[subset.materialIndex])
-                {
-                    m_materials[subset.materialIndex]->Bind();
-                }
-
-                // 描画実行
-                Render::RenderSystem::deviceContext()->DrawIndexed(
-                    subset.indexNum,     // 描画するインデックス数
-                    subset.indexBase,    // 最初のインデックスバッファの位置
-                    subset.vertexBase);  // 頂点バッファの最初の要素番号
-            }
         }
 
         /// <summary>

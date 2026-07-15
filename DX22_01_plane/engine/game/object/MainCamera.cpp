@@ -16,14 +16,14 @@ namespace Game
     {
         namespace
         {
-            constexpr float TPS_DISTANCE = 45.0f;
-            constexpr float TPS_HEIGHT   = 20.0f;
+            constexpr float TPS_DISTANCE = 8.0f;
+            constexpr float TPS_HEIGHT   = 4.0f;
             constexpr float FOLLOW_SPEED = 6.0f;
 
             constexpr float BONNET_OFFSET_FWD = 5.5f;
             constexpr float BONNET_OFFSET_UP  = 11.0f;
 
-            constexpr float TPS_LOOK_HEIGHT = 15.0f;
+            constexpr float TPS_LOOK_HEIGHT = 3.0f;
             constexpr float VIEW_DISTANCE   = 1000.0f;
 
             DSMath::Vector3 CalculationTPSIdealPosition(const DSMath::Vector3& targetPos, float direction)

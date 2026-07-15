@@ -43,7 +43,7 @@ namespace Game
             rigidbody->SetKinematic(true);
 
             auto collider = AddComponent<Component::BoxCollider>();
-            collider->SetSize({2500.0f, 10.0f, 2500.0f});
+            collider->SetSize({2500.0f, 5.0f, 2500.0f});
 
             //3Dモデルデータ
             std::u8string modelFile = u8"assets/model/terrain/terrain.obj";

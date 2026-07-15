@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -52,42 +51,20 @@ namespace Game
 
             void Draw() override;
 
-        public:
-            // --- 検索 ---
-
-            /// <summary>
-            /// メッシュ名から最初に一致したサブセットのインデックスを取得する
-            /// </summary>
             [[nodiscard]] std::optional<std::size_t> FindSubsetIndex(std::string_view meshName) const;
-
-            /// <summary>
-            /// メッシュ名に一致するすべてのサブセットのインデックスを取得する
-            /// </summary>
             [[nodiscard]] std::vector<std::size_t> FindSubsetIndices(std::string_view meshName) const;
+
+            void ResetSubsetLocalMatrices();
 
         public:
             // --- セッター ---
 
             void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
 
-            /// <summary>
-            /// 指定したサブセットへ追加のローカル行列を設定する
-            /// </summary>
-            [[nodiscard]] bool SetSubsetLocalMatrix(
-                std::size_t subsetIndex,
-                const DirectX::SimpleMath::Matrix& matrix);
+            [[nodiscard]] bool SetSubsetLocalMatrix(std::size_t subsetIndex, const DirectX::SimpleMath::Matrix& matrix);
 
-            /// <summary>
-            /// メッシュ名に一致するすべてのサブセットへ追加のローカル行列を設定する
-            /// </summary>
-            [[nodiscard]] bool SetSubsetLocalMatrix(
-                std::string_view meshName,
-                const DirectX::SimpleMath::Matrix& matrix);
-
-            /// <summary>
-            /// 全サブセットの追加ローカル行列を単位行列へ戻す
-            /// </summary>
-            void ResetSubsetLocalMatrices();
+            [[nodiscard]] bool SetSubsetLocalMatrix(std::string_view meshName,
+                                                    const DirectX::SimpleMath::Matrix& matrix);
 
             void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
             {

@@ -39,6 +39,11 @@ namespace Game
     /// </summary>
     namespace Scene
     {
+        namespace
+        {
+            bool g_isDefaultCamera = false;
+        }
+
         GameScene::GameScene() :
             BaseScene(GAME_SCENE)
         {}
@@ -196,6 +201,11 @@ namespace Game
                 API::Scene().ChangeScene(RESULT_SCENE, {LOAD_SCENE});
                 //API::Scene().AddScene(LOAD_SCENE);
             }
+
+            if (API::Input().GetKeyTrigger(VK_L))
+            {
+                g_isDefaultCamera = !g_isDefaultCamera;
+            }
         }
 
         /// <summary>
@@ -206,9 +216,16 @@ namespace Game
             // コンテナからゲームオブジェクトを取得
             const ObjectArrays& objects = m_container.layerArrays();
 
-            // カメラをセット
-            m_cameras["car"]->Adapt();
-
+            if (g_isDefaultCamera)
+            {
+                // デフォルトカメラを使う場合は、カメラをセット
+                m_cameras["default"]->Adapt();
+            }
+            else
+            {
+                // デフォルトカメラを使わない場合は、MainCameraをセット
+                m_cameras["car"]->Adapt();
+            }
             // 通常オブジェクトの描画
             for (size_t i = 0; i < GameObjectContainer::LAYER_COUNT; ++i)
             {

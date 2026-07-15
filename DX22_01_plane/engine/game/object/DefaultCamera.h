@@ -1,10 +1,18 @@
 ﻿#pragma once
 
+#include <SimpleMath.h>
+#include <my/observer_ptr.h>
+
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {
+    namespace Component
+    {
+        class PerspectiveCamera;
+    }
+
     namespace Object
     {
         /// <summary>
@@ -14,10 +22,33 @@ namespace Game
         {
             TYPE_INFO(DefaultCamera, &GameObject::s_typeInfo);
 
+        private:
+            static constexpr float MOVE_SPEED        = 10.0f;
+            static constexpr float MOUSE_SENSITIVITY = 0.0025f;
+
+            float m_yaw   = 0.0f;
+            float m_pitch = 0.0f;
+
+            DirectX::SimpleMath::Vector3 m_forward = DirectX::SimpleMath::Vector3::UnitZ;
+            DirectX::SimpleMath::Vector3 m_right   = DirectX::SimpleMath::Vector3::UnitX;
+
+            my::observer_ptr<Component::PerspectiveCamera> m_pCamera;
+
+            bool m_wasWindowActive = false;
+
+        private:
+            void RotateByMouseInput();
+
+            void UpdateLookDirection();
+
+            void MoveByKeyInput(float deltaTime);
+
         public:
             explicit DefaultCamera(Core::Layer layer);
 
             void Initialize() override;
+
+            void Update() override;
         };
     }  // namespace Object
 }  // namespace Game

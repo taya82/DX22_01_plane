@@ -3,7 +3,6 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
-
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 
@@ -43,6 +42,12 @@ namespace Game
             // タイヤ上下動テスト用の経過時間
             float m_wheelTestTime = 0.0f;
 
+            // タイヤの累積回転角（ラジアン）
+            float m_wheelRotationAngle = 0.0f;
+
+            // タイヤへ追加するサスペンションのローカル移動量
+            float m_wheelSuspensionOffset = 0.0f;
+
             int m_state     = 0;
             int m_stopCount = 0;
 
@@ -55,6 +60,12 @@ namespace Game
 
             // タイヤを上下させるテスト処理
             void UpdateWheelTest(float deltaTime);
+
+            // 車体前方の移動速度に合わせてタイヤの回転角を更新する
+            void UpdateWheelRotation(float deltaTime, float forwardSpeed);
+
+            // 回転とサスペンション移動を合成して各タイヤへ適用する
+            void ApplyWheelTransforms();
 
         public:
             explicit Car(Core::Layer layer);

@@ -40,6 +40,13 @@ namespace Game
             [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
 
         public:
+            // --- ゲッター ---
+
+            [[nodiscard]] auto lookAt() const -> const DirectX::SimpleMath::Vector3&
+            {
+                return m_lookAt;
+            }
+
             // --- セッター ---
 
             void SetLookAt(const DirectX::SimpleMath::Vector3& position)
