@@ -2,6 +2,7 @@
 #include "AssimpPerse.h"
 
 #include <cassert>
+#include <utility>
 
 #include "engine/system/debug/DebugLogger.h"
 
@@ -24,11 +25,13 @@ namespace Utility
         // 再読み込み用にクリア
         m_vertices.clear();
         m_indices.clear();
+        m_nodes.clear();
         m_subsets.clear();
         m_materials.clear();
         m_textures.clear();
         m_bones.clear();
         m_boneIndexMap.clear();
+        m_rootNodeIndex = INVALID_NODE_INDEX;
 
         Assimp::Importer importer;
 
@@ -49,22 +52,6 @@ namespace Utility
 
         // マテリアル情報取得
         ParseMaterialData(pScene, texturedirectory, filename);
-
-        // -------------------------------------------------------
-        // ノード階層から各メッシュのモデル空間変換を取得
-        // -------------------------------------------------------
-        std::vector<aiMatrix4x4> meshTransforms(pScene->mNumMeshes);
-        std::vector<std::string> meshNodeNames(pScene->mNumMeshes);
-        std::vector<bool> transformAssigned(pScene->mNumMeshes, false);
-
-        if (pScene->mRootNode != nullptr)
-        {
-            CollectMeshTransforms(pScene->mRootNode,
-                                  aiMatrix4x4(),
-                                  meshTransforms,
-                                  meshNodeNames,
-                                  transformAssigned);
-        }
 
         // -------------------------------------------------------
         // 全メッシュのボーン名を先に収集し、インデックスを割り当てる
@@ -88,33 +75,17 @@ namespace Utility
         // -------------------------------------------------------
         m_vertices.resize(pScene->mNumMeshes);
         m_indices.resize(pScene->mNumMeshes);
-        m_subsets.resize(pScene->mNumMeshes);
 
         for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
         {
             const aiMesh* mesh = pScene->mMeshes[m];
 
-            // aiMesh::mName は、DCCツール内部のメッシュデータ名になることがある。
-            // 描画パーツの識別には、メッシュを所有しているノード名を優先して使用する。
-            const std::string meshname =
-                !meshNodeNames[m].empty()
-                    ? meshNodeNames[m]
-                    : std::string(mesh->mName.C_Str());
+            // 頂点データ自体はノード変換を焼き込まず、
+            // DCCツール上のメッシュローカル空間のまま保持する。
+            const std::string meshname = mesh->mName.C_Str();
 
             m_vertices[m].reserve(mesh->mNumVertices);
             m_indices[m].reserve(mesh->mNumFaces * 3);
-
-            // ボーン付きメッシュはスキニング時にノード変換を扱うため、
-            // ここでは静的メッシュにだけノード変換を焼き込む。
-            const bool applyNodeTransform = !mesh->HasBones() && transformAssigned[m];
-            const aiMatrix4x4& meshTransform = meshTransforms[m];
-
-            aiMatrix3x3 normalTransform;
-            if (applyNodeTransform)
-            {
-                normalTransform = aiMatrix3x3(meshTransform);
-                normalTransform.Inverse().Transpose();
-            }
 
             // 頂点データの取得
             for (unsigned int vidx = 0; vidx < mesh->mNumVertices; vidx++)
@@ -122,21 +93,14 @@ namespace Utility
                 Vertex v {};
                 v.meshName = meshname;
 
+                // ノード変換はModelNode側へ保存するため、頂点へは適用しない。
                 v.pos = mesh->mVertices[vidx];
-                if (applyNodeTransform)
-                {
-                    v.pos = meshTransform * v.pos;
-                }
 
                 v.materialIndex = mesh->mMaterialIndex;
                 v.materialName  = m_materials[mesh->mMaterialIndex].materialName;
 
+                // 法線もメッシュローカル空間のまま保持する。
                 v.normal = mesh->HasNormals() ? mesh->mNormals[vidx] : aiVector3D(0, 0, 0);
-                if (applyNodeTransform && mesh->HasNormals())
-                {
-                    v.normal = normalTransform * v.normal;
-                    v.normal.Normalize();
-                }
 
                 v.color    = mesh->HasVertexColors(0) ? mesh->mColors[0][vidx] : aiColor4D(1, 1, 1, 1);
                 v.texCoord = mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][vidx] : aiVector3D(0, 0, 0);
@@ -177,77 +141,166 @@ namespace Utility
                     m_indices[m].emplace_back(face.mIndices[i]);
                 }
             }
-
-            // サブセット情報
-            m_subsets[m].indexNum      = static_cast<unsigned int>(m_indices[m].size());
-            m_subsets[m].vertexNum     = static_cast<unsigned int>(m_vertices[m].size());
-            m_subsets[m].meshName      = meshname;
-            m_subsets[m].materialName  = m_vertices[m][0].materialName;
-            m_subsets[m].materialIndex = m_vertices[m][0].materialIndex;
         }
 
-        // サブセットのベース位置を計算
-        for (int m = 0; m < static_cast<int>(m_subsets.size()); m++)
+        // -------------------------------------------------------
+        // 結合後の頂点・インデックスバッファにおける各メッシュのベース位置を計算
+        // -------------------------------------------------------
+        std::vector<unsigned int> vertexBases(pScene->mNumMeshes, 0);
+        std::vector<unsigned int> indexBases(pScene->mNumMeshes, 0);
+
+        unsigned int currentVertexBase = 0;
+        unsigned int currentIndexBase  = 0;
+
+        for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
         {
-            m_subsets[m].vertexBase = 0;
-            m_subsets[m].indexBase  = 0;
-            for (int i = m - 1; i >= 0; i--)
+            vertexBases[m] = currentVertexBase;
+            indexBases[m]  = currentIndexBase;
+
+            currentVertexBase += static_cast<unsigned int>(m_vertices[m].size());
+            currentIndexBase += static_cast<unsigned int>(m_indices[m].size());
+        }
+
+        // -------------------------------------------------------
+        // ノード階層と、各ノードが参照するサブセット情報を取得
+        // -------------------------------------------------------
+        m_subsets.reserve(pScene->mNumMeshes);
+        std::vector<bool> referencedMeshes(pScene->mNumMeshes, false);
+
+        if (pScene->mRootNode != nullptr)
+        {
+            m_rootNodeIndex = CollectNodeHierarchy(
+                pScene,
+                pScene->mRootNode,
+                INVALID_NODE_INDEX,
+                vertexBases,
+                indexBases,
+                referencedMeshes);
+        }
+
+        // 通常はすべてのメッシュがノードから参照されるが、
+        // 未参照メッシュが存在する場合はノード変換を適用しないサブセットとして保持する。
+        for (unsigned int m = 0; m < pScene->mNumMeshes; m++)
+        {
+            if (referencedMeshes[m])
             {
-                m_subsets[m].vertexBase += m_subsets[i].vertexNum;
-                m_subsets[m].indexBase += m_subsets[i].indexNum;
+                continue;
             }
+
+            const aiMesh* mesh = pScene->mMeshes[m];
+
+            Subset subset {};
+            subset.meshName =
+                mesh->mName.length > 0
+                    ? std::string(mesh->mName.C_Str())
+                    : std::string("UnnamedMesh");
+            subset.materialName    = m_materials[mesh->mMaterialIndex].materialName;
+            subset.nodeIndex       = INVALID_NODE_INDEX;
+            subset.useNodeTransform = false;
+            subset.materialIndex   = static_cast<int>(mesh->mMaterialIndex);
+            subset.vertexBase      = vertexBases[m];
+            subset.vertexNum       = static_cast<unsigned int>(m_vertices[m].size());
+            subset.indexBase       = indexBases[m];
+            subset.indexNum        = static_cast<unsigned int>(m_indices[m].size());
+
+            m_subsets.emplace_back(std::move(subset));
         }
 
         return true;
     }
 
     /// <summary>
-    /// ノード階層を走査し、各メッシュのモデル空間変換を取得する
+    /// ノード階層を走査し、ノード情報とノードが参照するサブセット情報を生成する
     /// </summary>
+    /// <param name="pScene">読み込んだシーン</param>
     /// <param name="node">現在のノード</param>
-    /// <param name="parentTransform">親までの累積変換</param>
-    /// <param name="outTransforms">メッシュごとの累積変換</param>
-    /// <param name="outNodeNames">メッシュを所有するノード名</param>
-    /// <param name="outAssigned">変換を取得済みかどうか</param>
-    void AssimpParser::CollectMeshTransforms(const aiNode* node,
-                                             const aiMatrix4x4& parentTransform,
-                                             std::vector<aiMatrix4x4>& outTransforms,
-                                             std::vector<std::string>& outNodeNames,
-                                             std::vector<bool>& outAssigned) const
+    /// <param name="parentIndex">親ノードのインデックス</param>
+    /// <param name="vertexBases">メッシュごとの頂点バッファのベース位置</param>
+    /// <param name="indexBases">メッシュごとのインデックスバッファのベース位置</param>
+    /// <param name="outReferencedMeshes">ノードから参照されたメッシュかどうか</param>
+    /// <returns>登録したノードのインデックス</returns>
+    std::size_t AssimpParser::CollectNodeHierarchy(
+        const aiScene* pScene,
+        const aiNode* node,
+        std::size_t parentIndex,
+        const std::vector<unsigned int>& vertexBases,
+        const std::vector<unsigned int>& indexBases,
+        std::vector<bool>& outReferencedMeshes)
     {
-        if (node == nullptr)
+        if (pScene == nullptr || node == nullptr)
         {
-            return;
+            return INVALID_NODE_INDEX;
         }
 
-        const aiMatrix4x4 globalTransform = parentTransform * node->mTransformation;
+        // aiNode::mTransformationは、親ノードから見た初期ローカル変換として保存する。
+        const std::size_t nodeIndex = m_nodes.size();
 
+        ModelNode modelNode {};
+        modelNode.name =
+            node->mName.length > 0
+                ? std::string(node->mName.C_Str())
+                : std::string("UnnamedNode");
+        modelNode.initialLocalTransform = node->mTransformation;
+        modelNode.parentIndex           = parentIndex;
+        modelNode.childIndices.reserve(node->mNumChildren);
+
+        m_nodes.emplace_back(std::move(modelNode));
+
+        // 現在のノードが参照しているメッシュをサブセットとして登録する。
         for (unsigned int i = 0; i < node->mNumMeshes; ++i)
         {
             const unsigned int meshIndex = node->mMeshes[i];
-            if (meshIndex >= outTransforms.size())
+            if (meshIndex >= pScene->mNumMeshes)
             {
                 continue;
             }
 
-            // 現在のデータ構造では1メッシュにつき1変換のみ保持する。
-            // 同じaiMeshが複数ノードから参照される場合は最初の変換を使用する。
-            if (!outAssigned[meshIndex])
+            const aiMesh* mesh = pScene->mMeshes[meshIndex];
+
+            Subset subset {};
+            subset.meshName =
+                mesh->mName.length > 0
+                    ? std::string(mesh->mName.C_Str())
+                    : std::string("UnnamedMesh");
+            subset.materialName = m_materials[mesh->mMaterialIndex].materialName;
+            subset.nodeIndex    = nodeIndex;
+
+            // ボーン付きメッシュはスキニング側でノード変換を扱うため、
+            // 所属ノードの変換を描画時に二重適用しない。
+            subset.useNodeTransform = !mesh->HasBones();
+
+            subset.materialIndex = static_cast<int>(mesh->mMaterialIndex);
+            subset.vertexBase    = vertexBases[meshIndex];
+            subset.vertexNum     = static_cast<unsigned int>(m_vertices[meshIndex].size());
+            subset.indexBase     = indexBases[meshIndex];
+            subset.indexNum      = static_cast<unsigned int>(m_indices[meshIndex].size());
+
+            // 同じaiMeshが複数ノードから参照されている場合も、
+            // ノードごとに別サブセットとして保持する。
+            m_subsets.emplace_back(std::move(subset));
+            outReferencedMeshes[meshIndex] = true;
+        }
+
+        // 子ノードを再帰的に登録し、親子関係をインデックスで保持する。
+        for (unsigned int i = 0; i < node->mNumChildren; ++i)
+        {
+            const std::size_t childIndex = CollectNodeHierarchy(
+                pScene,
+                node->mChildren[i],
+                nodeIndex,
+                vertexBases,
+                indexBases,
+                outReferencedMeshes);
+
+            if (childIndex != INVALID_NODE_INDEX)
             {
-                outTransforms[meshIndex] = globalTransform;
-                outNodeNames[meshIndex]  = node->mName.C_Str();
-                outAssigned[meshIndex]   = true;
+                // 再帰処理中にm_nodesが再配置される可能性があるため、
+                // ModelNodeへの参照ではなくインデックスでアクセスする。
+                m_nodes[nodeIndex].childIndices.emplace_back(childIndex);
             }
         }
 
-        for (unsigned int i = 0; i < node->mNumChildren; ++i)
-        {
-            CollectMeshTransforms(node->mChildren[i],
-                                  globalTransform,
-                                  outTransforms,
-                                  outNodeNames,
-                                  outAssigned);
-        }
+        return nodeIndex;
     }
 
     /// <summary>

@@ -34,14 +34,20 @@ namespace Game
             // メッシュ情報
             std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
 
-            // サブセットごとに追加適用するローカル行列
-            std::vector<DirectX::SimpleMath::Matrix> m_subsetLocalMatrices;
+            // ノードごとに追加適用するローカル行列
+            std::vector<DirectX::SimpleMath::Matrix> m_nodeLocalMatrices;
+
+            // 親子階層を反映したノードごとの現在グローバル行列
+            std::vector<DirectX::SimpleMath::Matrix> m_nodeGlobalMatrices;
 
             // ボーン行列
             std::vector<DirectX::SimpleMath::Matrix> m_boneMatrices;
 
         private:
             void BeforeDraw();
+
+            // ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
+            void UpdateNodeMatrices();
 
             // 指定したワールド行列を定数バッファへ書き込む
             void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;
@@ -51,20 +57,21 @@ namespace Game
 
             void Draw() override;
 
-            [[nodiscard]] std::optional<std::size_t> FindSubsetIndex(std::string_view meshName) const;
-            [[nodiscard]] std::vector<std::size_t> FindSubsetIndices(std::string_view meshName) const;
+            [[nodiscard]] std::optional<std::size_t> FindNodeIndex(std::string_view nodeName) const;
+            [[nodiscard]] std::vector<std::size_t> FindNodeIndices(std::string_view nodeName) const;
 
-            void ResetSubsetLocalMatrices();
+            void ResetNodeLocalMatrices();
 
         public:
             // --- セッター ---
 
             void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
 
-            [[nodiscard]] bool SetSubsetLocalMatrix(std::size_t subsetIndex, const DirectX::SimpleMath::Matrix& matrix);
+            [[nodiscard]] bool SetNodeLocalMatrix(std::size_t nodeIndex,
+                                                  const DirectX::SimpleMath::Matrix& matrix);
 
-            [[nodiscard]] bool SetSubsetLocalMatrix(std::string_view meshName,
-                                                    const DirectX::SimpleMath::Matrix& matrix);
+            [[nodiscard]] bool SetNodeLocalMatrix(std::string_view nodeName,
+                                                  const DirectX::SimpleMath::Matrix& matrix);
 
             void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
             {

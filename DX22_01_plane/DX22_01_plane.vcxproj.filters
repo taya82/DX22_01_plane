@@ -902,6 +902,9 @@
     <ClInclude Include="engine\game\object\DefaultCamera.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
+    <ClInclude Include="engine\ModelNode.h">
+      <Filter>ヘッダー ファイル\Graphics\Data</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\common.hlsl">

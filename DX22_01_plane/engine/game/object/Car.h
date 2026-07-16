@@ -1,6 +1,9 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
+#include <array>
+#include <cstddef>
+#include <limits>
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
@@ -35,15 +38,29 @@ namespace Game
             };
 
         private:
+            static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
+
+        private:
             // コンポーネント
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
+
+            // 各タイヤノードのインデックス
+            std::array<std::size_t, 4> m_wheelNodeIndices = {
+                INVALID_NODE_INDEX,
+                INVALID_NODE_INDEX,
+                INVALID_NODE_INDEX,
+                INVALID_NODE_INDEX,
+            };
 
             // タイヤ上下動テスト用の経過時間
             float m_wheelTestTime = 0.0f;
 
             // タイヤの累積回転角（ラジアン）
             float m_wheelRotationAngle = 0.0f;
+
+            // 前輪のステアリング角（ラジアン）
+            float m_wheelSteeringAngle = 0.0f;
 
             // タイヤへ追加するサスペンションのローカル移動量
             float m_wheelSuspensionOffset = 0.0f;
@@ -55,8 +72,8 @@ namespace Game
             LeftRightState m_turnState = LeftRightState::IDLE;
 
         private:
-            // タイヤのサブセット名を確認する
-            void InitializeWheelTest();
+            // タイヤノードのインデックスを取得する
+            void InitializeWheelNodes();
 
             // タイヤを上下させるテスト処理
             void UpdateWheelTest(float deltaTime);
@@ -64,7 +81,10 @@ namespace Game
             // 車体前方の移動速度に合わせてタイヤの回転角を更新する
             void UpdateWheelRotation(float deltaTime, float forwardSpeed);
 
-            // 回転とサスペンション移動を合成して各タイヤへ適用する
+            // 左右の旋回入力に合わせて前輪のステアリング角を更新する
+            void UpdateWheelSteering(float deltaTime);
+
+            // 回転、ステアリング、サスペンション移動を合成して各タイヤへ適用する
             void ApplyWheelTransforms();
 
         public:

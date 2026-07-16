@@ -7,6 +7,7 @@
 #include "engine/BufferWriter.h"
 #include "engine/Material.h"
 #include "engine/MeshAsset.h"
+#include "engine/ModelNode.h"
 #include "engine/Subset.h"
 #include "engine/system/render/RenderSystem.h"
 
@@ -41,20 +42,26 @@ namespace Game
             }
 
             BeforeDraw();
+            UpdateNodeMatrices();
 
             const DSMath::Matrix objectWorld = m_pTransform->worldMatrix(false);
             const auto& subsets              = m_pMesh->subsets();
 
             // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
-            for (std::size_t i = 0; i < subsets.size(); ++i)
+            for (const auto& subset : subsets)
             {
-                const auto& subset = subsets[i];
+                DSMath::Matrix nodeGlobal = DSMath::Matrix::Identity;
 
-                // サブセットの追加ローカル変換をGameObjectのワールド変換へ合成する
-                const DSMath::Matrix subsetLocal =
-                    i < m_subsetLocalMatrices.size() ? m_subsetLocalMatrices[i] : DSMath::Matrix::Identity;
+                // 静的メッシュは、所属ノードの現在グローバル行列を使用して
+                // メッシュローカル空間からモデル空間へ配置する。
+                if (subset.useNodeTransform &&
+                    subset.nodeIndex < m_nodeGlobalMatrices.size())
+                {
+                    nodeGlobal = m_nodeGlobalMatrices[subset.nodeIndex];
+                }
 
-                const DSMath::Matrix subsetWorld = subsetLocal * objectWorld;
+                const DSMath::Matrix subsetWorld =
+                    nodeGlobal * objectWorld;
                 WriteWorldBuffer(subsetWorld);
 
                 // マテリアル（シェーダーとテクスチャ等）のセット
@@ -72,21 +79,21 @@ namespace Game
         }
 
         /// <summary>
-        /// メッシュ名からサブセットのインデックスを取得する
+        /// ノード名からノードのインデックスを取得する
         /// </summary>
-        /// <param name="meshName">検索するメッシュ名</param>
-        /// <returns>見つかったサブセットのインデックス</returns>
-        std::optional<std::size_t> MeshRenderer::FindSubsetIndex(std::string_view meshName) const
+        /// <param name="nodeName">検索するノード名</param>
+        /// <returns>見つかったノードのインデックス</returns>
+        std::optional<std::size_t> MeshRenderer::FindNodeIndex(std::string_view nodeName) const
         {
             if (!m_pMesh)
             {
                 return std::nullopt;
             }
 
-            const auto& subsets = m_pMesh->subsets();
-            for (std::size_t i = 0; i < subsets.size(); ++i)
+            const auto& nodes = m_pMesh->nodes();
+            for (std::size_t i = 0; i < nodes.size(); ++i)
             {
-                if (std::string_view(subsets[i].meshName) == meshName)
+                if (std::string_view(nodes[i].name) == nodeName)
                 {
                     return i;
                 }
@@ -96,11 +103,11 @@ namespace Game
         }
 
         /// <summary>
-        /// メッシュ名に一致するすべてのサブセットのインデックスを取得する
+        /// ノード名に一致するすべてのノードのインデックスを取得する
         /// </summary>
-        /// <param name="meshName">検索するメッシュ名</param>
-        /// <returns>一致したサブセットのインデックス一覧</returns>
-        std::vector<std::size_t> MeshRenderer::FindSubsetIndices(std::string_view meshName) const
+        /// <param name="nodeName">検索するノード名</param>
+        /// <returns>一致したノードのインデックス一覧</returns>
+        std::vector<std::size_t> MeshRenderer::FindNodeIndices(std::string_view nodeName) const
         {
             std::vector<std::size_t> result;
 
@@ -109,10 +116,10 @@ namespace Game
                 return result;
             }
 
-            const auto& subsets = m_pMesh->subsets();
-            for (std::size_t i = 0; i < subsets.size(); ++i)
+            const auto& nodes = m_pMesh->nodes();
+            for (std::size_t i = 0; i < nodes.size(); ++i)
             {
-                if (std::string_view(subsets[i].meshName) == meshName)
+                if (std::string_view(nodes[i].name) == nodeName)
                 {
                     result.emplace_back(i);
                 }
@@ -122,11 +129,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 全サブセットの追加ローカル行列を単位行列へ戻す
+        /// 全ノードの追加ローカル行列を単位行列へ戻す
         /// </summary>
-        void MeshRenderer::ResetSubsetLocalMatrices()
+        void MeshRenderer::ResetNodeLocalMatrices()
         {
-            std::fill(m_subsetLocalMatrices.begin(), m_subsetLocalMatrices.end(), DSMath::Matrix::Identity);
+            std::fill(m_nodeLocalMatrices.begin(), m_nodeLocalMatrices.end(), DSMath::Matrix::Identity);
         }
 
         /// <summary>
@@ -136,7 +143,8 @@ namespace Game
         void MeshRenderer::SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
         {
             m_pMesh = std::move(mesh);
-            m_subsetLocalMatrices.clear();
+            m_nodeLocalMatrices.clear();
+            m_nodeGlobalMatrices.clear();
 
             if (!m_pMesh)
             {
@@ -146,9 +154,13 @@ namespace Game
 
             SetMaterials(m_pMesh->materials());
 
-            // サブセットごとの追加変換は、初期状態では何も適用しない
-            m_subsetLocalMatrices.assign(
-                m_pMesh->subsets().size(),
+            // ノードごとの追加変換は、初期状態では何も適用しない。
+            const std::size_t nodeCount = m_pMesh->nodes().size();
+            m_nodeLocalMatrices.assign(
+                nodeCount,
+                DSMath::Matrix::Identity);
+            m_nodeGlobalMatrices.assign(
+                nodeCount,
                 DSMath::Matrix::Identity);
 
             // メッシュのローカル空間でのBoundsを保存
@@ -156,32 +168,32 @@ namespace Game
         }
 
         /// <summary>
-        /// 指定したサブセットへ追加のローカル行列を設定する
+        /// 指定したノードへ追加のローカル行列を設定する
         /// </summary>
-        /// <param name="subsetIndex">サブセットのインデックス</param>
+        /// <param name="nodeIndex">ノードのインデックス</param>
         /// <param name="matrix">設定するローカル行列</param>
         /// <returns>設定できたかどうか</returns>
-        bool MeshRenderer::SetSubsetLocalMatrix(
-            std::size_t subsetIndex,
+        bool MeshRenderer::SetNodeLocalMatrix(
+            std::size_t nodeIndex,
             const DSMath::Matrix& matrix)
         {
-            if (subsetIndex >= m_subsetLocalMatrices.size())
+            if (nodeIndex >= m_nodeLocalMatrices.size())
             {
                 return false;
             }
 
-            m_subsetLocalMatrices[subsetIndex] = matrix;
+            m_nodeLocalMatrices[nodeIndex] = matrix;
             return true;
         }
 
         /// <summary>
-        /// メッシュ名に一致するすべてのサブセットへ追加のローカル行列を設定する
+        /// ノード名に一致するすべてのノードへ追加のローカル行列を設定する
         /// </summary>
-        /// <param name="meshName">対象のメッシュ名</param>
+        /// <param name="nodeName">対象のノード名</param>
         /// <param name="matrix">設定するローカル行列</param>
-        /// <returns>1つ以上のサブセットへ設定できたかどうか</returns>
-        bool MeshRenderer::SetSubsetLocalMatrix(
-            std::string_view meshName,
+        /// <returns>1つ以上のノードへ設定できたかどうか</returns>
+        bool MeshRenderer::SetNodeLocalMatrix(
+            std::string_view nodeName,
             const DSMath::Matrix& matrix)
         {
             if (!m_pMesh)
@@ -190,20 +202,70 @@ namespace Game
             }
 
             bool found = false;
-            const auto& subsets = m_pMesh->subsets();
+            const auto& nodes = m_pMesh->nodes();
 
-            for (std::size_t i = 0; i < subsets.size(); ++i)
+            for (std::size_t i = 0; i < nodes.size(); ++i)
             {
-                if (std::string_view(subsets[i].meshName) != meshName)
+                if (std::string_view(nodes[i].name) != nodeName)
                 {
                     continue;
                 }
 
-                m_subsetLocalMatrices[i] = matrix;
+                m_nodeLocalMatrices[i] = matrix;
                 found = true;
             }
 
             return found;
+        }
+
+        /// <summary>
+        /// ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
+        /// </summary>
+        void MeshRenderer::UpdateNodeMatrices()
+        {
+            if (!m_pMesh)
+            {
+                return;
+            }
+
+            const auto& nodes = m_pMesh->nodes();
+            if (m_nodeLocalMatrices.size() != nodes.size() ||
+                m_nodeGlobalMatrices.size() != nodes.size())
+            {
+                return;
+            }
+
+            // AssimpParserは親ノードを子ノードより先に登録するため、
+            // 先頭から順番に計算すれば親の現在グローバル行列を参照できる。
+            for (std::size_t i = 0; i < nodes.size(); ++i)
+            {
+                const auto& node = nodes[i];
+
+                // 追加変換をノード自身のローカル空間で適用した後、
+                // モデルファイル内の初期ローカル変換を適用する。
+                const DSMath::Matrix currentLocal =
+                    m_nodeLocalMatrices[i] * node.initialLocalTransform;
+
+                if (node.parentIndex == Graphics::Data::INVALID_NODE_INDEX)
+                {
+                    m_nodeGlobalMatrices[i] = currentLocal;
+                    continue;
+                }
+
+                // 親が配列外、または子より後ろに登録されている場合は、
+                // 不正な階層として現在ノードのローカル行列だけを使用する。
+                if (node.parentIndex >= nodes.size() ||
+                    node.parentIndex >= i)
+                {
+                    m_nodeGlobalMatrices[i] = currentLocal;
+                    continue;
+                }
+
+                // SimpleMathの行ベクトル方式では、現在ノードのローカル変換の後ろに
+                // 親ノードの現在グローバル変換を掛ける。
+                m_nodeGlobalMatrices[i] =
+                    currentLocal * m_nodeGlobalMatrices[node.parentIndex];
+            }
         }
 
         /// <summary>

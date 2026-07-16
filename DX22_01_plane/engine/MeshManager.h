@@ -1,10 +1,9 @@
 ﻿#pragma once
 
-#pragma once
-
 #include <memory>
-#include <my/observer_ptr.h>
+#include <mutex>
 #include <shared_mutex>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -15,11 +14,8 @@
 
 namespace Graphics
 {
-    struct Subset;
-
     namespace Assets
     {
-        class Material;
         class MeshAsset;
 
         /// <summary>

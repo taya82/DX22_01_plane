@@ -1,7 +1,7 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <memory>
-#include <my/observer_ptr.h>
 #include <string>
 #include <vector>
 
@@ -20,6 +20,7 @@ namespace Graphics
 {
     namespace Data
     {
+        struct ModelNode;
         struct Subset;
     }
 
@@ -59,6 +60,8 @@ namespace Graphics
             [[nodiscard]] bool Load(const std::string& filename,
                                     const std::string& textureDirectory,
                                     bool flip,
+                                    std::vector<Graphics::Data::ModelNode>& outNodes,
+                                    std::size_t& outRootNodeIndex,
                                     std::vector<Graphics::Data::Subset>& outSubsets,
                                     std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
                                     Game::Math::Bounds& outBounds);

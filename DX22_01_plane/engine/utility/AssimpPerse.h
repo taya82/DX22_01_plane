@@ -5,6 +5,8 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <my/observer_ptr.h>
+#include <cstddef>
+#include <limits>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -46,10 +48,21 @@ namespace Utility
             int boneCount       = 0;
         };
 
+        // モデル内のノード階層情報
+        struct ModelNode
+        {
+            std::string name;                         // ノード名
+            aiMatrix4x4 initialLocalTransform;        // 親ノードから見た初期ローカル行列
+            std::size_t parentIndex;                  // 親ノードのインデックス
+            std::vector<std::size_t> childIndices;    // 子ノードのインデックス一覧
+        };
+
         struct Subset
         {
             std::string meshName;      // メッシュ名
             std::string materialName;  // マテリアル名
+            std::size_t nodeIndex;     // このサブセットを所有するノードのインデックス
+            bool useNodeTransform;     // 描画時に所属ノードの変換を適用するかどうか
             int materialIndex;         // マテリアルインデックス
             unsigned int vertexBase;   // 頂点バッファのベース
             unsigned int vertexNum;    // 頂点数
@@ -84,15 +97,21 @@ namespace Utility
             std::vector<BoneWeight> weights;  // このボーンが影響する頂点リスト
         };
 
+        static constexpr std::size_t INVALID_NODE_INDEX =
+            (std::numeric_limits<std::size_t>::max)();
+
     private:
         std::vector<std::vector<Vertex>> m_vertices;
         std::vector<std::vector<unsigned int>> m_indices;
+        std::vector<ModelNode> m_nodes;
         std::vector<Subset> m_subsets;
         std::vector<Material> m_materials;
         std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>> m_textures;
 
         std::unordered_map<std::string, BoneData> m_bones;
         std::unordered_map<std::string, int> m_boneIndexMap;
+
+        std::size_t m_rootNodeIndex = INVALID_NODE_INDEX;
 
     private:
         // マテリアル情報の取得
@@ -101,12 +120,14 @@ namespace Utility
         // 指定メッシュのボーン情報の取得
         void ParseBoneData(const aiMesh* mesh);
 
-        // ノード階層を走査し、各メッシュのモデル空間変換を取得
-        void CollectMeshTransforms(const aiNode* node,
-                                   const aiMatrix4x4& parentTransform,
-                                   std::vector<aiMatrix4x4>& outTransforms,
-                                   std::vector<std::string>& outNodeNames,
-                                   std::vector<bool>& outAssigned) const;
+        // ノード階層を走査し、ノード情報とノードが参照するサブセット情報を生成
+        [[nodiscard]] std::size_t CollectNodeHierarchy(
+            const aiScene* pScene,
+            const aiNode* node,
+            std::size_t parentIndex,
+            const std::vector<unsigned int>& vertexBases,
+            const std::vector<unsigned int>& indexBases,
+            std::vector<bool>& outReferencedMeshes);
 
     public:
         // モデル読み込み
@@ -131,6 +152,16 @@ namespace Utility
         [[nodiscard]] auto indices() const -> const std::vector<std::vector<unsigned int>>&
         {
             return m_indices;
+        }
+
+        [[nodiscard]] auto nodes() const -> const std::vector<ModelNode>&
+        {
+            return m_nodes;
+        }
+
+        [[nodiscard]] std::size_t rootNodeIndex() const
+        {
+            return m_rootNodeIndex;
         }
 
         [[nodiscard]] auto subsets() const -> const std::vector<Subset>&

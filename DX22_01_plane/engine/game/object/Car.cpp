@@ -1,5 +1,6 @@
 ﻿#include "Car.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <iostream>
@@ -27,17 +28,16 @@ namespace
 {
     struct WheelVisualInfo
     {
-        std::string_view meshName;
-        DSMath::Vector3 pivot;
+        std::string_view nodeName;
     };
 
-    // Assimpでノード変換を頂点へ焼き込んだ後のモデル空間におけるタイヤ中心。
-    // MonsterTruck.fbxの各タイヤメッシュのBounds中心から取得している。
-    const std::array<WheelVisualInfo, 4> WHEELS = {
-        WheelVisualInfo {"Monster Truck wheel front right", {-171.39072f, 85.62137f, 174.36406f}},
-        WheelVisualInfo {"Monster Truck wheel rear right", {-171.39072f, 85.62132f, -145.63594f}},
-        WheelVisualInfo {"Monster Truck wheel front left", {171.39072f, 85.62137f, 174.36406f}},
-        WheelVisualInfo {"Monster Truck wheel rear left", {171.39072f, 85.62132f, -145.63594f}},
+    // ノード変換を頂点へ焼き込まないため、
+    // モデルツール側で設定した各タイヤノードの原点を回転中心として使用する。
+    constexpr std::array<WheelVisualInfo, 4> WHEELS = {
+        WheelVisualInfo {"Monster Truck wheel front right"},
+        WheelVisualInfo {"Monster Truck wheel rear right"},
+        WheelVisualInfo {"Monster Truck wheel front left"},
+        WheelVisualInfo {"Monster Truck wheel rear left"},
     };
 }  // namespace
 
@@ -60,7 +60,7 @@ namespace Game
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
-            m_pTransform->SetPosition(0.0f, 100.0f, 0.0f);
+            m_pTransform->SetPosition(0.0f, 15.0f, 0.0f);
             m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
 
             //3Dモデルデータ
@@ -69,7 +69,7 @@ namespace Game
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/car";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory);
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             // メッシュとマテリアルをセット
             m_pMeshRenderer->SetShader(
@@ -78,14 +78,14 @@ namespace Game
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
 
-            // タイヤのサブセット番号を取得する
-            InitializeWheelTest();
+            // タイヤノードのインデックスを取得する
+            InitializeWheelNodes();
 
             // 2. Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
             m_pRigidbody->SetMass(50.0f);  // ゴルフボールの質量(kg)
             m_pRigidbody->SetDrag(0.1f);   // 空気抵抗+転がり抵抗（調整が必要）
-            m_pRigidbody->SetUseGravity(true);
+            m_pRigidbody->SetUseGravity(false);
 
             // 3. Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
@@ -155,22 +155,31 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤのサブセット名を確認する
+        /// タイヤノードのインデックスを取得する
         /// </summary>
-        void Car::InitializeWheelTest()
+        void Car::InitializeWheelNodes()
         {
+            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
+
             if (!m_pMeshRenderer)
             {
                 return;
             }
 
-            for (const WheelVisualInfo& wheel : WHEELS)
+            for (std::size_t i = 0; i < WHEELS.size(); ++i)
             {
-                // 名前指定版は、同じノード名を持つすべてのサブセットへ適用する。
-                if (!m_pMeshRenderer->SetSubsetLocalMatrix(wheel.meshName, DSMath::Matrix::Identity))
+                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(WHEELS[i].nodeName);
+
+                if (!nodeIndex)
                 {
-                    std::cout << "タイヤのサブセットが見つかりません: " << wheel.meshName << std::endl;
+                    std::cout << "タイヤのノードが見つかりません: " << WHEELS[i].nodeName << std::endl;
+                    continue;
                 }
+
+                m_wheelNodeIndices[i] = *nodeIndex;
+
+                // ゲーム開始時は追加のローカル変換を適用しない。
+                (void)m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
             }
         }
 
@@ -182,9 +191,9 @@ namespace Game
         {
             m_wheelTestTime += deltaTime;
 
-            // モデル空間上での移動量。
-            // CarのScaleが0.01なので、10.0移動するとワールド空間では0.1移動する。
-            constexpr float AMPLITUDE    = 10.0f;
+            // タイヤノードのローカル空間上での移動量。
+            // 初期ノード変換のスケールも反映されるため、モデルツール側の単位で指定する。
+            constexpr float AMPLITUDE      = 30.0f;
             constexpr float ANGULAR_SPEED = 2.0f;
 
             m_wheelSuspensionOffset = std::sin(m_wheelTestTime * ANGULAR_SPEED) * AMPLITUDE;
@@ -200,14 +209,41 @@ namespace Game
             // 角速度 = 移動速度 / タイヤ半径
             // 前進時にモデルのタイヤが転がる向きになるよう符号を反転する。
             constexpr float WHEEL_RADIUS = 0.9f;
-            constexpr float TWO_PI      = 6.28318530717958647692f;
+            constexpr float TWO_PI       = 6.28318530717958647692f;
 
             m_wheelRotationAngle += (forwardSpeed / WHEEL_RADIUS) * deltaTime;
             m_wheelRotationAngle = std::remainder(m_wheelRotationAngle, TWO_PI);
         }
 
         /// <summary>
-        /// タイヤ中心を基準に回転させ、サスペンション移動も同時に適用する
+        /// 左右の旋回入力に合わせて前輪のステアリング角を更新する
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔</param>
+        void Car::UpdateWheelSteering(float deltaTime)
+        {
+            constexpr float MAX_STEERING_ANGLE = DirectX::XMConvertToRadians(30.0f);
+            constexpr float STEERING_SPEED     = DirectX::XMConvertToRadians(120.0f);
+
+            float targetAngle = 0.0f;
+
+            if (m_turnState == LeftRightState::LEFT)
+            {
+                targetAngle = -MAX_STEERING_ANGLE;
+            }
+            else if (m_turnState == LeftRightState::RIGHT)
+            {
+                targetAngle = MAX_STEERING_ANGLE;
+            }
+
+            const float maxAngleChange  = STEERING_SPEED * deltaTime;
+            const float angleDifference = targetAngle - m_wheelSteeringAngle;
+
+            m_wheelSteeringAngle += std::clamp(angleDifference, -maxAngleChange, maxAngleChange);
+        }
+
+        /// <summary>
+        /// タイヤノードのローカル原点を基準に回転させ、
+        /// 前輪のステアリングとサスペンション移動も同時に適用する
         /// </summary>
         void Car::ApplyWheelTransforms()
         {
@@ -216,17 +252,29 @@ namespace Game
                 return;
             }
 
-            for (const WheelVisualInfo& wheel : WHEELS)
-            {
-                // 頂点は既に車体内の位置へ焼き込まれているため、
-                // 一度タイヤ中心を原点へ移してから回転し、元の位置へ戻す。
-                const DSMath::Matrix wheelLocal =
-                    DSMath::Matrix::CreateTranslation(-wheel.pivot)
-                    * DSMath::Matrix::CreateRotationX(m_wheelRotationAngle)
-                    * DSMath::Matrix::CreateTranslation(wheel.pivot)
-                    * DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffset, 0.0f);
+            // 頂点へノード変換を焼き込んでいないため、
+            // モデルツール側で設定したタイヤノードの原点を中心にそのまま回転できる。
+            const DSMath::Matrix rearWheelLocal =
+                DSMath::Matrix::CreateRotationX(m_wheelRotationAngle)
+                * DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffset, 0.0f);
 
-                (void)m_pMeshRenderer->SetSubsetLocalMatrix(wheel.meshName, wheelLocal);
+            const DSMath::Matrix frontWheelLocal =
+                DSMath::Matrix::CreateRotationX(m_wheelRotationAngle)
+                * DSMath::Matrix::CreateRotationY(m_wheelSteeringAngle)
+                * DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffset, 0.0f);
+
+            for (std::size_t i = 0; i < m_wheelNodeIndices.size(); ++i)
+            {
+                const std::size_t nodeIndex = m_wheelNodeIndices[i];
+
+                if (nodeIndex == INVALID_NODE_INDEX)
+                {
+                    continue;
+                }
+
+                // WHEELSの0番と2番が前輪。
+                const bool isFrontWheel = (i == 0 || i == 2);
+                (void)m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, isFrontWheel ? frontWheelLocal : rearWheelLocal);
             }
         }
 
@@ -266,7 +314,7 @@ namespace Game
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
             // タイヤだけを上下させる描画テスト
-            //UpdateWheelTest(dt);
+            UpdateWheelTest(dt);
 
             // 速度情報はRigidbodyから取得
             DSMath::Vector3 velocity = m_pRigidbody->velocity();
@@ -274,6 +322,7 @@ namespace Game
             // 入力ではなく実際の前後速度を使うため、惰性走行でも回転する。
             DSMath::Vector3 forward = m_pTransform->forward();
             UpdateWheelRotation(dt, velocity.Dot(forward));
+            UpdateWheelSteering(dt);
             ApplyWheelTransforms();
 
             constexpr float MAX_SPEED = 10.0f;

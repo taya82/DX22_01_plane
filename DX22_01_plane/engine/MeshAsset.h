@@ -1,13 +1,12 @@
 ﻿#pragma once
 
-#pragma once
-
+#include <cstddef>
 #include <memory>
-#include <my/observer_ptr.h>
 #include <string>
 #include <vector>
 
 #include "MeshID.h"
+#include "ModelNode.h"
 #include "Subset.h"
 #include "game/math/Bounds.h"
 
@@ -38,6 +37,9 @@ namespace Graphics
         private:
             Graphics::Resources::MeshID m_meshID;
             std::string m_name;
+
+            std::vector<Graphics::Data::ModelNode> m_nodes;
+            std::size_t m_rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
             std::vector<Graphics::Data::Subset> m_subsets;
             std::vector<std::shared_ptr<const Assets::Material>> m_materials;
             Game::Math::Bounds m_bounds;  // バウンディングボックス（ローカル）
@@ -47,10 +49,12 @@ namespace Graphics
         public:
             MeshAsset(PassKey,
                       Graphics::Resources::MeshID id,
-                      const std::string& name,
-                      const std::vector<Graphics::Data::Subset>& subsets,
-                      const std::vector<std::shared_ptr<const Assets::Material>>& materials,
-                      const Game::Math::Bounds& bounds,
+                      std::string name,
+                      std::vector<Graphics::Data::ModelNode> nodes,
+                      std::size_t rootNodeIndex,
+                      std::vector<Graphics::Data::Subset> subsets,
+                      std::vector<std::shared_ptr<const Assets::Material>> materials,
+                      Game::Math::Bounds bounds,
                       MeshManager& manager);
             ~MeshAsset();
 
@@ -65,6 +69,16 @@ namespace Graphics
             [[nodiscard]] auto name() const -> const std::string&
             {
                 return m_name;
+            }
+
+            [[nodiscard]] auto nodes() const -> const std::vector<Graphics::Data::ModelNode>&
+            {
+                return m_nodes;
+            }
+
+            [[nodiscard]] std::size_t rootNodeIndex() const
+            {
+                return m_rootNodeIndex;
             }
 
             [[nodiscard]] auto subsets() const -> const std::vector<Graphics::Data::Subset>&

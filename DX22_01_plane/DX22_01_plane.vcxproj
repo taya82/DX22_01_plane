@@ -319,6 +319,7 @@
     <ClInclude Include="engine\MeshContainer.h" />
     <ClInclude Include="engine\MeshID.h" />
     <ClInclude Include="engine\MeshManager.h" />
+    <ClInclude Include="engine\ModelNode.h" />
     <ClInclude Include="engine\PixelShader.h" />
     <ClInclude Include="engine\Shader.h" />
     <ClInclude Include="engine\ShaderAsset.h" />

@@ -3,7 +3,9 @@
 
 #include "IMesh.h"
 #include "MeshAsset.h"
+#include "ModelNode.h"
 #include "StaticMesh.h"
+#include "Subset.h"
 #include "game/math/Bounds.h"
 #include "system/debug/DebugLogger.h"
 
@@ -14,8 +16,6 @@ namespace Graphics
 {
     namespace Assets
     {
-        class Material;
-
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -46,6 +46,7 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">メッシュのファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
+        /// <param name="flip">座標系を左手系に変換するかどうか</param>
         /// <returns>
         /// <para>ロードしたメッシュのアセットのポインタ</para>
         /// <para>失敗したら nullptr を返す</para>
@@ -56,8 +57,9 @@ namespace Graphics
         {
             using StaticMesh = Graphics::Resources::StaticMesh;
 
-            // fileName と textureDirectory を組み合わせたキーを使う
-            const std::string cacheKey = fileName + "@" + textureDirectory;
+            // 同じファイルでも座標系変換の有無で内容が異なるため、flipもキャッシュキーへ含める。
+            const std::string cacheKey =
+                fileName + "@" + textureDirectory + (flip ? "@flip" : "@no_flip");
 
             {
                 std::shared_lock<std::shared_mutex> lock(m_mtx);
@@ -87,13 +89,22 @@ namespace Graphics
             }
 
             // メッシュアセット用のデータを格納する変数
+            std::vector<Graphics::Data::ModelNode> nodes;
+            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
             std::vector<Graphics::Data::Subset> subsets;
             std::vector<std::shared_ptr<const Assets::Material>> materials;
             Game::Math::Bounds bounds;
 
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result = mesh->Load(fileName, textureDirectory, flip, subsets, materials, bounds);
+            if (const bool result = mesh->Load(fileName,
+                                               textureDirectory,
+                                               flip,
+                                               nodes,
+                                               rootNodeIndex,
+                                               subsets,
+                                               materials,
+                                               bounds);
                 result == false)
             {
                 return nullptr;
@@ -105,13 +116,16 @@ namespace Graphics
             m_container.AddMesh(m_id, std::move(mesh));
 
             // アセットの作成
-            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(MeshAsset::PassKey(),
-                                                                                       m_id,
-                                                                                       cacheKey,
-                                                                                       std::move(subsets),
-                                                                                       std::move(materials),
-                                                                                       bounds,
-                                                                                       *this);
+            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(
+                MeshAsset::PassKey(),
+                m_id,
+                cacheKey,
+                std::move(nodes),
+                rootNodeIndex,
+                std::move(subsets),
+                std::move(materials),
+                std::move(bounds),
+                *this);
             m_meshAssets.emplace(cacheKey, asset);
 
             return asset;

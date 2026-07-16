@@ -1,11 +1,73 @@
 ﻿//インクルード=================================================
 #include "StaticMesh.h"
 
+#include <utility>
+
 #include "Material.h"
+#include "ModelNode.h"
 #include "Subset.h"
 #include "System/Debug/DebugLogger.h"
 #include "game/math/Bounds.h"
 #include "utility/AssimpPerse.h"
+
+namespace
+{
+    namespace DSMath = DirectX::SimpleMath;
+
+    /// <summary>
+    /// Assimpの行列をSimpleMathの行列へ変換する
+    /// </summary>
+    /// <param name="matrix">変換するAssimp行列</param>
+    /// <returns>SimpleMath形式へ変換した行列</returns>
+    [[nodiscard]] DSMath::Matrix ToSimpleMathMatrix(const aiMatrix4x4& matrix)
+    {
+        // Assimpは列ベクトル、SimpleMathは行ベクトルとして扱うため転置して格納する。
+        return DSMath::Matrix(
+            matrix.a1, matrix.b1, matrix.c1, matrix.d1,
+            matrix.a2, matrix.b2, matrix.c2, matrix.d2,
+            matrix.a3, matrix.b3, matrix.c3, matrix.d3,
+            matrix.a4, matrix.b4, matrix.c4, matrix.d4);
+    }
+
+    /// <summary>
+    /// 初期ローカル行列と親子関係から、各ノードの初期グローバル行列を計算する
+    /// </summary>
+    /// <param name="nodes">モデル内のノード階層</param>
+    /// <returns>ノードごとの初期グローバル行列</returns>
+    [[nodiscard]] std::vector<DSMath::Matrix> CreateInitialGlobalMatrices(
+        const std::vector<Graphics::Data::ModelNode>& nodes)
+    {
+        std::vector<DSMath::Matrix> globalMatrices(
+            nodes.size(),
+            DSMath::Matrix::Identity);
+
+        // AssimpParserは親ノードを子ノードより先に登録するため、
+        // 先頭から順番に計算すれば親のグローバル行列を参照できる。
+        for (std::size_t i = 0; i < nodes.size(); ++i)
+        {
+            const auto& node = nodes[i];
+
+            if (node.parentIndex == Graphics::Data::INVALID_NODE_INDEX)
+            {
+                globalMatrices[i] = node.initialLocalTransform;
+                continue;
+            }
+
+            if (node.parentIndex >= i)
+            {
+                // 不正な親インデックスの場合は、現在ノードのローカル行列だけを使用する。
+                globalMatrices[i] = node.initialLocalTransform;
+                continue;
+            }
+
+            // SimpleMathの行ベクトル方式では、ローカル変換の後ろに親変換を掛ける。
+            globalMatrices[i] =
+                node.initialLocalTransform * globalMatrices[node.parentIndex];
+        }
+
+        return globalMatrices;
+    }
+}  // namespace
 
 namespace Graphics
 {
@@ -17,6 +79,8 @@ namespace Graphics
         /// <param name="filename">ファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
         /// <param name="flip">座標系を左手系に変換するかどうか</param>
+        /// <param name="outNodes">出力用のノード階層を格納するベクター</param>
+        /// <param name="outRootNodeIndex">出力用のルートノードインデックス</param>
         /// <param name="outSubsets">出力用のサブセット情報を格納するベクター</param>
         /// <param name="outMaterials">出力用のマテリアル情報を格納するベクター</param>
         /// <param name="outBounds">出力用のメッシュの境界情報を格納する構造体</param>
@@ -24,6 +88,8 @@ namespace Graphics
         bool StaticMesh::Load(const std::string& filename,
                               const std::string& textureDirectory,
                               bool flip,
+                              std::vector<Graphics::Data::ModelNode>& outNodes,
+                              std::size_t& outRootNodeIndex,
                               std::vector<Graphics::Data::Subset>& outSubsets,
                               std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
                               Game::Math::Bounds& outBounds)
@@ -39,10 +105,18 @@ namespace Graphics
 
             const auto& assimpVertices  = parser.vertices();
             const auto& assimpIndices   = parser.indices();
+            const auto& assimpNodes     = parser.nodes();
             const auto& assimpSubsets   = parser.subsets();
             const auto& assimpMaterials = parser.materials();
 
             TextureContainer textures = parser.textures();  // テクスチャ情報取得
+
+            m_vertices.clear();
+            m_indices.clear();
+            outNodes.clear();
+            outRootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
+            outSubsets.clear();
+            outMaterials.clear();
 
             std::vector<DirectX::SimpleMath::Vector3> positions;
 
@@ -57,18 +131,18 @@ namespace Graphics
 
             for (const auto& mv : assimpVertices)
             {
-                for (auto& v : mv)
+                for (const auto& v : mv)
                 {
                     Data::StandardVertex vertex {};
 
                     vertex.position = DirectX::SimpleMath::Vector3(v.pos.x, v.pos.y, v.pos.z);
                     vertex.normal   = DirectX::SimpleMath::Vector3(v.normal.x, v.normal.y, v.normal.z);
-                    vertex.uv    = DirectX::SimpleMath::Vector2(v.texCoord.x, v.texCoord.y);
-                    vertex.color = DirectX::SimpleMath::Color(v.color.r, v.color.g, v.color.b, v.color.a);
+                    vertex.uv       = DirectX::SimpleMath::Vector2(v.texCoord.x, v.texCoord.y);
+                    vertex.color    = DirectX::SimpleMath::Color(v.color.r, v.color.g, v.color.b, v.color.a);
 
+                    // ノード変換はModelNode側で描画時に適用するため、
+                    // 頂点はメッシュローカル空間のまま保持する。
                     m_vertices.emplace_back(vertex);
-
-                    positions.emplace_back(vertex.position);
                 }
             }
 
@@ -81,7 +155,7 @@ namespace Graphics
             m_indices.reserve(totalIdx);
             for (const auto& mi : assimpIndices)
             {
-                for (auto& index : mi)
+                for (const auto index : mi)
                 {
                     m_indices.emplace_back(index);
                 }
@@ -102,19 +176,61 @@ namespace Graphics
                 return false;
             }
 
+            // ノード階層データ作成
+            outNodes.reserve(assimpNodes.size());
+            for (const auto& sourceNode : assimpNodes)
+            {
+                Data::ModelNode node {};
+                node.name                  = sourceNode.name;
+                node.initialLocalTransform = ToSimpleMathMatrix(sourceNode.initialLocalTransform);
+                node.parentIndex           = sourceNode.parentIndex;
+                node.childIndices          = sourceNode.childIndices;
+                outNodes.emplace_back(std::move(node));
+            }
+            outRootNodeIndex = parser.rootNodeIndex();
+
+            // Bounds計算で使用する、初期状態のノードグローバル行列を作成する。
+            const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices =
+                CreateInitialGlobalMatrices(outNodes);
+
             // サブセットデータ作成
             outSubsets.reserve(assimpSubsets.size());
             for (const auto& sub : assimpSubsets)
             {
                 Data::Subset subset {};
-                subset.meshName      = sub.meshName;       // メッシュ名
-                subset.materialName  = sub.materialName;   // マテリアル名
-                subset.vertexBase    = sub.vertexBase;     // 頂点の開始位置
-                subset.vertexNum     = sub.vertexNum;      // サブセット内の頂点数
-                subset.indexBase     = sub.indexBase;      // インデックスの開始位置
-                subset.indexNum      = sub.indexNum;       // サブセット内のインデックス数
-                subset.materialIndex = sub.materialIndex;  // マテリアル配列のインデックス
+                subset.meshName         = sub.meshName;          // メッシュ名
+                subset.materialName     = sub.materialName;      // マテリアル名
+                subset.nodeIndex        = sub.nodeIndex;         // 所属ノードのインデックス
+                subset.useNodeTransform = sub.useNodeTransform;  // ノード変換を適用するかどうか
+                subset.vertexBase       = sub.vertexBase;        // 頂点の開始位置
+                subset.vertexNum        = sub.vertexNum;         // サブセット内の頂点数
+                subset.indexBase        = sub.indexBase;         // インデックスの開始位置
+                subset.indexNum         = sub.indexNum;          // サブセット内のインデックス数
+                subset.materialIndex    = sub.materialIndex;     // マテリアル配列のインデックス
                 outSubsets.emplace_back(subset);
+
+                // Boundsだけは、初期ノード階層を適用したモデル空間上の位置から計算する。
+                DirectX::SimpleMath::Matrix initialNodeGlobal =
+                    DirectX::SimpleMath::Matrix::Identity;
+
+                if (sub.useNodeTransform &&
+                    sub.nodeIndex < initialGlobalMatrices.size())
+                {
+                    initialNodeGlobal = initialGlobalMatrices[sub.nodeIndex];
+                }
+
+                const size_t vertexBegin = static_cast<size_t>(sub.vertexBase);
+                const size_t vertexEnd   = vertexBegin + static_cast<size_t>(sub.vertexNum);
+
+                if (vertexEnd <= m_vertices.size())
+                {
+                    for (size_t vertexIndex = vertexBegin; vertexIndex < vertexEnd; ++vertexIndex)
+                    {
+                        positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(
+                            m_vertices[vertexIndex].position,
+                            initialNodeGlobal));
+                    }
+                }
             }
 
             // マテリアルデータ作成

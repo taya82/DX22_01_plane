@@ -1,6 +1,9 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <string>
+
+#include "ModelNode.h"
 
 namespace Graphics
 {
@@ -11,8 +14,15 @@ namespace Graphics
         /// </summary>
         struct Subset
         {
-            std::string meshName;
-            std::string materialName;        // マテリアル名
+            std::string meshName;      // メッシュ名
+            std::string materialName;  // マテリアル名
+
+            // このサブセットを所有するノードのインデックス
+            std::size_t nodeIndex = INVALID_NODE_INDEX;
+
+            // 描画時に所属ノードの変換を適用するかどうか
+            bool useNodeTransform = false;
+
             unsigned int indexNum      = 0;  // インデックス数
             unsigned int vertexNum     = 0;  // 頂点数
             unsigned int indexBase     = 0;  // インデックスの開始位置
