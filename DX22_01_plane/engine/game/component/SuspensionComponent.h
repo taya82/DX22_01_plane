@@ -1,0 +1,95 @@
+﻿#pragma once
+
+#include <SimpleMath.h>
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <my/observer_ptr.h>
+
+#include "Component.h"
+#include "engine/common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Component
+    {
+        class Rigidbody;
+        class Transform;
+
+        /// <summary>
+        /// サスペンションホイールの設定
+        /// </summary>
+        struct SuspensionWheelSettings
+        {
+            DirectX::SimpleMath::Vector3 localAnchor =
+                DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
+            float restLength        = 0.8f;          // サスペンションの自然長
+            float wheelRadius       = 0.9f;          // タイヤの半径
+            float springStiffness   = 1200.0f;       // スプリングの剛性（バネ定数）
+            float damperCoefficient = 170.0f;        // ダンパー係数
+            float maxForce          = 5000.0f;       // 最大支持力
+        };
+
+        /// <summary>
+        /// サスペンションホイールの状態
+        /// </summary>
+        struct SuspensionWheelState
+        {
+            bool grounded       = false;  // 地面に接地しているかどうか
+            float currentLength = 0.0f;   // 現在のサスペンションの長さ
+            float compression   = 0.0f;   // サスペンションの圧縮量
+            DirectX::SimpleMath::Vector3 hitPosition =
+                DirectX::SimpleMath::Vector3::Zero;                                     // 接地している場合のヒット位置
+            DirectX::SimpleMath::Vector3 hitNormal = DirectX::SimpleMath::Vector3::Up;  // 接地している場合のヒット法線
+        };
+
+        /// <summary>
+        /// サスペンションコンポーネント
+        /// </summary>
+        class SuspensionComponent : public Component
+        {
+            TYPE_INFO(SuspensionComponent, &Component::s_typeInfo);
+
+        public:
+            static constexpr std::size_t WHEEL_COUNT = 4;
+            using SettingsArray                      = std::array<SuspensionWheelSettings, WHEEL_COUNT>;
+            using StateArray                         = std::array<SuspensionWheelState, WHEEL_COUNT>;
+
+        private:
+            SettingsArray m_settings;
+            StateArray m_states;
+
+            my::observer_ptr<Transform> m_pTransform;
+            my::observer_ptr<Rigidbody> m_pRigidbody;
+
+        public:
+            explicit SuspensionComponent(const SettingsArray& settings);
+
+            void Initialize() override;
+            void FixedUpdate() override;
+
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] const SuspensionWheelState& state(std::size_t wheelIndex) const
+            {
+                return m_states.at(wheelIndex);
+            }
+
+            [[nodiscard]] const StateArray& states() const
+            {
+                return m_states;
+            }
+
+            [[nodiscard]] std::size_t groundedWheelCount() const
+            {
+                return static_cast<std::size_t>(std::count_if(m_states.begin(),
+                                                              m_states.end(),
+                                                              [](const SuspensionWheelState& state)
+                                                              {
+                                                                  return state.grounded;
+                                                              }));
+            }
+        };
+    }  // namespace Component
+}  // namespace Game

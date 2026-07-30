@@ -1,7 +1,9 @@
 ﻿#pragma once
 
 #include <PxPhysicsAPI.h>
+#include <SimpleMath.h>
 #include <mutex>
+#include <optional>
 #include <unordered_set>
 
 #include "IPhysicsResultReceiver.h"
@@ -12,6 +14,16 @@ namespace Game
 {
     namespace Physics
     {
+        /// <summary>
+        /// レイキャストのヒット情報
+        /// </summary>
+        struct RaycastHit
+        {
+            DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
+            DirectX::SimpleMath::Vector3 normal   = DirectX::SimpleMath::Vector3::Up;
+            float distance                        = 0.0f;
+        };
+
         /// <summary>
         /// 当たり判定を統括するクラス
         /// </summary>
@@ -43,6 +55,13 @@ namespace Game
 
             void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
             void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
+
+            // シーン内へレイを飛ばし、最も近い接触結果を取得する
+            [[nodiscard]] std::optional<RaycastHit> Raycast(
+                const DirectX::SimpleMath::Vector3& origin,
+                const DirectX::SimpleMath::Vector3& direction,
+                float maxDistance,
+                const physx::PxRigidActor* ignoredActor = nullptr) const;
 
         public:
             // --- ゲッター--

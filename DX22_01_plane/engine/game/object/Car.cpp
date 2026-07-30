@@ -11,7 +11,7 @@
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/SphereCollider.h"
+#include "engine/game/component/SuspensionComponent.h"
 #include "engine/game/component/Transform.h"
 #include "ground.h"
 
@@ -39,6 +39,8 @@ namespace
         WheelVisualInfo {"Monster Truck wheel front left"},
         WheelVisualInfo {"Monster Truck wheel rear left"},
     };
+
+    constexpr float MODEL_SCALE = 0.01f;
 }  // namespace
 
 namespace Game
@@ -60,8 +62,8 @@ namespace Game
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
-            m_pTransform->SetPosition(0.0f, 15.0f, 0.0f);
-            m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
+            m_pTransform->SetPosition(0.0f, 55.0f, 0.0f);
+            m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             //3Dモデルデータ
             std::u8string modelFile = u8"assets/model/car/MonsterTruck.fbx";
@@ -83,25 +85,24 @@ namespace Game
 
             // 2. Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
-            m_pRigidbody->SetMass(50.0f);  // ゴルフボールの質量(kg)
+            m_pRigidbody->SetMass(50.0f);
             m_pRigidbody->SetDrag(0.1f);   // 空気抵抗+転がり抵抗（調整が必要）
-            m_pRigidbody->SetUseGravity(false);
+            m_pRigidbody->SetUseGravity(true);
 
             // 3. Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
             mainCollider->SetSize({3.0f, 2.0f, 5.5f});
             mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
 
-            for (int i = 0; i < 4; i++)
-            {
-                my::observer_ptr<Component::SphereCollider> wheelCollider = AddComponent<Component::SphereCollider>();
-                wheelCollider->SetRadius(0.9f);
-                float xOffset = (i < 2) ? -1.5f : 1.5f;       // 左右のオフセット
-                float zOffset = (i % 2 == 0) ? -1.4f : 1.7f;  // 前後のオフセット
-                wheelCollider->SetCenterOffset({xOffset, 0.7f, zOffset});
-                wheelCollider->SetRestitution(0.0f);
-                wheelCollider->SetDynamicFriction(0.25f);
-            }
+            // 4輪のレイキャスト式サスペンション。
+            // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
+            const Component::SuspensionComponent::SettingsArray suspensionSettings = {
+                Component::SuspensionWheelSettings {{-1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 170.0f, 5000.0f},
+                Component::SuspensionWheelSettings {{-1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 170.0f, 5000.0f},
+                Component::SuspensionWheelSettings {{1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 170.0f, 5000.0f},
+                Component::SuspensionWheelSettings {{1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 170.0f, 5000.0f},
+            };
+            m_pSuspension = AddComponent<Component::SuspensionComponent>(suspensionSettings);
 
             // トリガーの設定
             mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
@@ -184,22 +185,6 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤをサイン波で上下させるテスト処理
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔</param>
-        void Car::UpdateWheelTest(float deltaTime)
-        {
-            m_wheelTestTime += deltaTime;
-
-            // タイヤノードのローカル空間上での移動量。
-            // 初期ノード変換のスケールも反映されるため、モデルツール側の単位で指定する。
-            constexpr float AMPLITUDE      = 30.0f;
-            constexpr float ANGULAR_SPEED = 2.0f;
-
-            m_wheelSuspensionOffset = std::sin(m_wheelTestTime * ANGULAR_SPEED) * AMPLITUDE;
-        }
-
-        /// <summary>
         /// 車体前方の移動速度に合わせてタイヤを回転させる
         /// </summary>
         /// <param name="deltaTime">固定更新間隔</param>
@@ -254,15 +239,6 @@ namespace Game
 
             // 頂点へノード変換を焼き込んでいないため、
             // モデルツール側で設定したタイヤノードの原点を中心にそのまま回転できる。
-            const DSMath::Matrix rearWheelLocal =
-                DSMath::Matrix::CreateRotationX(m_wheelRotationAngle)
-                * DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffset, 0.0f);
-
-            const DSMath::Matrix frontWheelLocal =
-                DSMath::Matrix::CreateRotationX(m_wheelRotationAngle)
-                * DSMath::Matrix::CreateRotationY(m_wheelSteeringAngle)
-                * DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffset, 0.0f);
-
             for (std::size_t i = 0; i < m_wheelNodeIndices.size(); ++i)
             {
                 const std::size_t nodeIndex = m_wheelNodeIndices[i];
@@ -274,7 +250,17 @@ namespace Game
 
                 // WHEELSの0番と2番が前輪。
                 const bool isFrontWheel = (i == 0 || i == 2);
-                (void)m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, isFrontWheel ? frontWheelLocal : rearWheelLocal);
+                DSMath::Matrix wheelLocal = DSMath::Matrix::CreateRotationX(m_wheelRotationAngle);
+                if (isFrontWheel)
+                {
+                    wheelLocal *= DSMath::Matrix::CreateRotationY(m_wheelSteeringAngle);
+                }
+                wheelLocal *= DSMath::Matrix::CreateTranslation(
+                    0.0f,
+                    m_wheelSuspensionOffsets[i],
+                    0.0f);
+
+                (void)m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, wheelLocal);
             }
         }
 
@@ -313,9 +299,6 @@ namespace Game
 
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
-            // タイヤだけを上下させる描画テスト
-            UpdateWheelTest(dt);
-
             // 速度情報はRigidbodyから取得
             DSMath::Vector3 velocity = m_pRigidbody->velocity();
 
@@ -323,13 +306,13 @@ namespace Game
             DSMath::Vector3 forward = m_pTransform->forward();
             UpdateWheelRotation(dt, velocity.Dot(forward));
             UpdateWheelSteering(dt);
-            ApplyWheelTransforms();
 
             constexpr float MAX_SPEED = 10.0f;
             if (velocity.LengthSquared() > MAX_SPEED * MAX_SPEED)
             {
                 velocity.Normalize();
                 velocity *= MAX_SPEED;
+                m_pRigidbody->SetVelocity(velocity);
             }
 
             // ---------------------------------------------------------
@@ -349,7 +332,7 @@ namespace Game
             // ---------------------------------------------------------
             // ステアリング操作 (A / D で回転)
             // ---------------------------------------------------------
-            float turnSpeed = 400.0f;  // 旋回速度
+            float turnSpeed = 150.0f;  // 旋回速度
 
             if (m_pRigidbody->horizontalVelocity().Length() > 1.6f)
             {
@@ -383,6 +366,17 @@ namespace Game
             m_pRigidbody->AddForce(frictionForce);
 
             GameObject::FixedUpdate();
+
+            // 物理空間の圧縮量(m)を、0.01倍で描画しているモデルのローカル単位へ変換する。
+            if (m_pSuspension)
+            {
+                for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
+                {
+                    m_wheelSuspensionOffsets[i] =
+                        m_pSuspension->state(i).compression / MODEL_SCALE;
+                }
+            }
+            ApplyWheelTransforms();
         }
     }  // namespace Object
 }  // namespace Game

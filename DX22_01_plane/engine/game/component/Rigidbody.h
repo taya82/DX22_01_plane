@@ -58,6 +58,19 @@ namespace Game
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
+            /// <summary>
+            /// ワールド座標系の力を、アクターのローカル座標で指定した位置へ加える
+            /// </summary>
+            void AddForceAtLocalPosition(
+                const DirectX::SimpleMath::Vector3& force,
+                const DirectX::SimpleMath::Vector3& localPosition);
+
+            /// <summary>
+            /// ワールド座標上の指定位置における剛体の速度を取得する
+            /// </summary>
+            [[nodiscard]] DirectX::SimpleMath::Vector3 VelocityAtPosition(
+                const DirectX::SimpleMath::Vector3& worldPosition) const;
+
             void AddConstraint(RigidbodyConstraints flag);
             void RemoveConstraint(RigidbodyConstraints flag);
 

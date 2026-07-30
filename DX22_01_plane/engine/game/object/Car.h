@@ -15,6 +15,7 @@ namespace Game
     {
         class MeshRenderer;
         class Rigidbody;
+        class SuspensionComponent;
     }  // namespace Component
 
     namespace Object
@@ -44,6 +45,7 @@ namespace Game
             // コンポーネント
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
+            my::observer_ptr<Component::SuspensionComponent> m_pSuspension;
 
             // 各タイヤノードのインデックス
             std::array<std::size_t, 4> m_wheelNodeIndices = {
@@ -53,17 +55,14 @@ namespace Game
                 INVALID_NODE_INDEX,
             };
 
-            // タイヤ上下動テスト用の経過時間
-            float m_wheelTestTime = 0.0f;
-
             // タイヤの累積回転角（ラジアン）
             float m_wheelRotationAngle = 0.0f;
 
             // 前輪のステアリング角（ラジアン）
             float m_wheelSteeringAngle = 0.0f;
 
-            // タイヤへ追加するサスペンションのローカル移動量
-            float m_wheelSuspensionOffset = 0.0f;
+            // 各タイヤへ追加するサスペンションのローカル移動量
+            std::array<float, 4> m_wheelSuspensionOffsets = {};
 
             int m_state     = 0;
             int m_stopCount = 0;
@@ -74,9 +73,6 @@ namespace Game
         private:
             // タイヤノードのインデックスを取得する
             void InitializeWheelNodes();
-
-            // タイヤを上下させるテスト処理
-            void UpdateWheelTest(float deltaTime);
 
             // 車体前方の移動速度に合わせてタイヤの回転角を更新する
             void UpdateWheelRotation(float deltaTime, float forwardSpeed);

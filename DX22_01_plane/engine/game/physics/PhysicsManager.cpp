@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "PhysicsManager.h"
 
+#include <cmath>
 #include <vector>
 
 // API
@@ -12,6 +13,45 @@ namespace Game
     {
         namespace
         {
+            class RaycastQueryFilter final : public physx::PxQueryFilterCallback
+            {
+            private:
+                const physx::PxRigidActor* m_ignoredActor;
+
+            public:
+                explicit RaycastQueryFilter(const physx::PxRigidActor* ignoredActor) :
+                    m_ignoredActor(ignoredActor)
+                {}
+
+                physx::PxQueryHitType::Enum preFilter(
+                    const physx::PxFilterData&,
+                    const physx::PxShape* shape,
+                    const physx::PxRigidActor* actor,
+                    physx::PxHitFlags&) override
+                {
+                    if (actor == m_ignoredActor)
+                    {
+                        return physx::PxQueryHitType::eNONE;
+                    }
+
+                    if (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
+                    {
+                        return physx::PxQueryHitType::eNONE;
+                    }
+
+                    return physx::PxQueryHitType::eBLOCK;
+                }
+
+                physx::PxQueryHitType::Enum postFilter(
+                    const physx::PxFilterData&,
+                    const physx::PxQueryHit&,
+                    const physx::PxShape*,
+                    const physx::PxRigidActor*) override
+                {
+                    return physx::PxQueryHitType::eBLOCK;
+                }
+            };
+
             /// <summary>
             /// 衝突フィルターシェーダー
             /// </summary>
@@ -153,6 +193,66 @@ namespace Game
 
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
             m_resultReceivers.erase(receiver);
+        }
+
+        /// <summary>
+        /// シーン内へレイを飛ばし、最も近い接触結果を取得する
+        /// </summary>
+        /// <param name="origin">レイの開始位置</param>
+        /// <param name="direction">レイの方向（正規化されている必要があります）</param>
+        /// <param name="maxDistance">レイの最大距離</param>
+        /// <param name="ignoredActor">無視するアクター</param>
+        /// <returns>最も近い接触結果、接触がなければstd::nullopt</returns>
+        std::optional<RaycastHit> PhysicsManager::Raycast(
+            const DirectX::SimpleMath::Vector3& origin,
+            const DirectX::SimpleMath::Vector3& direction,
+            float maxDistance,
+            const physx::PxRigidActor* ignoredActor) const
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+
+            if (!m_scene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
+            {
+                return std::nullopt;
+            }
+
+            physx::PxVec3 unitDirection(direction.x, direction.y, direction.z);
+            if (unitDirection.magnitudeSquared() <= 0.000001f)
+            {
+                return std::nullopt;
+            }
+            unitDirection.normalize();
+
+            const physx::PxVec3 rayOrigin(origin.x, origin.y, origin.z);
+            physx::PxRaycastBuffer hitBuffer;
+            RaycastQueryFilter queryFilter(ignoredActor);
+            physx::PxQueryFilterData filterData;
+            filterData.flags |= physx::PxQueryFlag::ePREFILTER;
+
+            const physx::PxHitFlags hitFlags =
+                physx::PxHitFlag::ePOSITION |
+                physx::PxHitFlag::eNORMAL;
+
+            if (!m_scene->raycast(
+                    rayOrigin,
+                    unitDirection,
+                    maxDistance,
+                    hitBuffer,
+                    hitFlags,
+                    filterData,
+                    &queryFilter) ||
+                !hitBuffer.hasBlock)
+            {
+                return std::nullopt;
+            }
+
+            const physx::PxRaycastHit& hit = hitBuffer.block;
+
+            RaycastHit result;
+            result.position = DirectX::SimpleMath::Vector3(hit.position.x, hit.position.y, hit.position.z);
+            result.normal   = DirectX::SimpleMath::Vector3(hit.normal.x, hit.normal.y, hit.normal.z);
+            result.distance = hit.distance;
+            return result;
         }
     }  // namespace Physics
 }  // namespace Game
