@@ -62,7 +62,7 @@ namespace Game
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
-            m_pTransform->SetPosition(0.0f, 55.0f, 0.0f);
+            m_pTransform->SetPosition(0.0f, 25.0f, 0.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             //3Dモデルデータ
@@ -332,23 +332,40 @@ namespace Game
             // ---------------------------------------------------------
             // ステアリング操作 (A / D で回転)
             // ---------------------------------------------------------
-            float turnSpeed = 150.0f;  // 旋回速度
+            constexpr float MIN_STEERING_SPEED = 1.6f;
+            constexpr float MAX_YAW_SPEED      = DirectX::XMConvertToRadians(85.0f);
+            constexpr float YAW_RESPONSE       = 400.0f;
+            constexpr float MAX_YAW_TORQUE     = 600.0f;
 
-            if (m_pRigidbody->horizontalVelocity().Length() > 1.6f)
+            float steeringInput = 0.0f;
+            if (m_turnState == LeftRightState::LEFT)
             {
-                // 前進 / 後退を判定する
-                float dot     = forward.Dot(velocity);
-                float dirSign = (dot >= 0.0f) ? 1.0f : -1.0f;
-
-                if (m_turnState == LeftRightState::LEFT)
-                {
-                    m_pRigidbody->AddTorque(DSMath::Vector3::Up * -turnSpeed * dirSign);
-                }
-                if (m_turnState == LeftRightState::RIGHT)
-                {
-                    m_pRigidbody->AddTorque(DSMath::Vector3::Up * turnSpeed * dirSign);
-                }
+                steeringInput = -1.0f;
             }
+            else if (m_turnState == LeftRightState::RIGHT)
+            {
+                steeringInput = 1.0f;
+            }
+
+            const float horizontalSpeed = m_pRigidbody->horizontalVelocity().Length();
+            float targetYawSpeed        = 0.0f;
+
+            if (horizontalSpeed > MIN_STEERING_SPEED)
+            {
+                // 後退時は同じハンドル入力でも旋回方向を反転する。
+                const float dirSign = (forward.Dot(velocity) >= 0.0f) ? 1.0f : -1.0f;
+                targetYawSpeed      = steeringInput * MAX_YAW_SPEED * dirSign;
+            }
+
+            const DSMath::Vector3 up = m_pTransform->up();
+            const float currentYawSpeed = m_pRigidbody->angularVelocity().Dot(up);
+            const float yawSpeedError   = targetYawSpeed - currentYawSpeed;
+            const float yawTorque = std::clamp(
+                yawSpeedError * YAW_RESPONSE,
+                -MAX_YAW_TORQUE,
+                MAX_YAW_TORQUE);
+
+            m_pRigidbody->AddTorque(up * yawTorque);
 
             // ---------------------------------------------------------
             // 車の横滑りを抑える

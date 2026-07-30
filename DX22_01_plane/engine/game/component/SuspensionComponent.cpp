@@ -100,7 +100,7 @@ namespace Game
                     settings.restLength);
                 state.compression = settings.restLength - state.currentLength;
 
-                const DSMath::Vector3 pointVelocity = m_pRigidbody->VelocityAtPosition(anchorWorld);
+                const DSMath::Vector3 pointVelocity = m_pRigidbody->velocityAtPosition(anchorWorld);
                 const float velocityAlongUp         = pointVelocity.Dot(up);
 
                 // F = kx - cv. Clamp at zero so the suspension never pulls the ground.

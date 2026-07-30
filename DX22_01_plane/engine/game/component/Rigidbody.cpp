@@ -163,23 +163,6 @@ namespace Game
         }
 
         /// <summary>
-        /// ワールド座標上の指定位置における剛体の速度を取得する
-        /// </summary>
-        DSMath::Vector3 Rigidbody::VelocityAtPosition(const DSMath::Vector3& worldPosition) const
-        {
-            if (!m_pxRigidDynamic)
-            {
-                return DSMath::Vector3::Zero;
-            }
-
-            const physx::PxVec3 velocity = physx::PxRigidBodyExt::getVelocityAtPos(
-                *m_pxRigidDynamic,
-                physx::PxVec3(worldPosition.x, worldPosition.y, worldPosition.z));
-
-            return DSMath::Vector3(velocity.x, velocity.y, velocity.z);
-        }
-
-        /// <summary>
         /// 指定したフラグを追加する
         /// </summary>
         /// <param name="flag">追加する制約のフラグ</param>

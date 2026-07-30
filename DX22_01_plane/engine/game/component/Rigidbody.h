@@ -56,20 +56,11 @@ namespace Game
             void Finalize() override;
 
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
-            void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
-
-            /// <summary>
-            /// ワールド座標系の力を、アクターのローカル座標で指定した位置へ加える
-            /// </summary>
             void AddForceAtLocalPosition(
                 const DirectX::SimpleMath::Vector3& force,
                 const DirectX::SimpleMath::Vector3& localPosition);
 
-            /// <summary>
-            /// ワールド座標上の指定位置における剛体の速度を取得する
-            /// </summary>
-            [[nodiscard]] DirectX::SimpleMath::Vector3 VelocityAtPosition(
-                const DirectX::SimpleMath::Vector3& worldPosition) const;
+            void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
             void AddConstraint(RigidbodyConstraints flag);
             void RemoveConstraint(RigidbodyConstraints flag);
@@ -118,6 +109,21 @@ namespace Game
             {
                 DirectX::SimpleMath::Vector3 v = velocity();
                 return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
+            }
+
+            [[nodiscard]] DirectX::SimpleMath::Vector3 velocityAtPosition(
+                const DirectX::SimpleMath::Vector3& worldPosition) const
+            {
+                if (!m_pxRigidDynamic)
+                {
+                    return DirectX::SimpleMath::Vector3::Zero;
+                }
+
+                const physx::PxVec3 velocity = physx::PxRigidBodyExt::getVelocityAtPos(
+                    *m_pxRigidDynamic,
+                    physx::PxVec3(worldPosition.x, worldPosition.y, worldPosition.z));
+
+                return DirectX::SimpleMath::Vector3(velocity.x, velocity.y, velocity.z);
             }
 
             [[nodiscard]] auto mass() const -> float
