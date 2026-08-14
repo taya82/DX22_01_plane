@@ -25,9 +25,12 @@ namespace Game
                 DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
             float restLength        = 0.8f;          // サスペンションの自然長
             float wheelRadius       = 0.9f;          // タイヤの半径
-            float springStiffness   = 1200.0f;       // スプリングの剛性（バネ定数）
-            float damperCoefficient = 170.0f;        // ダンパー係数
-            float maxForce          = 5000.0f;       // 最大支持力
+            float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
+            float compressionDamperCoefficient = 140.0f;   // 縮み側のダンパー係数
+            float reboundDamperCoefficient     = 220.0f;   // 伸び側のダンパー係数
+            float bumpStopStartRatio           = 0.75f;    // バンプストップが効き始める圧縮率
+            float bumpStopMaxForce             = 3000.0f;  // 完全圧縮時の追加支持力
+            float maxForce                     = 5000.0f;  // 1輪あたりの最大支持力
         };
 
         /// <summary>

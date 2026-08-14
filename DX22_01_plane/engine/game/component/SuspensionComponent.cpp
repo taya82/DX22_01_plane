@@ -24,9 +24,15 @@ namespace Game
                 auto& wheel = m_settings[i];
                 wheel.restLength          = (std::max)(wheel.restLength, 0.0f);
                 wheel.wheelRadius         = (std::max)(wheel.wheelRadius, 0.0f);
-                wheel.springStiffness     = (std::max)(wheel.springStiffness, 0.0f);
-                wheel.damperCoefficient   = (std::max)(wheel.damperCoefficient, 0.0f);
-                wheel.maxForce            = (std::max)(wheel.maxForce, 0.0f);
+                wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.compressionDamperCoefficient =
+                    (std::max)(wheel.compressionDamperCoefficient, 0.0f);
+                wheel.reboundDamperCoefficient =
+                    (std::max)(wheel.reboundDamperCoefficient, 0.0f);
+                // 1.0ではバンプストップ区間の幅が0になるため、1.0未満に制限する
+                wheel.bumpStopStartRatio = std::clamp(wheel.bumpStopStartRatio, 0.0f, 0.999f);
+                wheel.bumpStopMaxForce   = (std::max)(wheel.bumpStopMaxForce, 0.0f);
+                wheel.maxForce           = (std::max)(wheel.maxForce, 0.0f);
                 m_states[i].currentLength = wheel.restLength;
             }
         }
@@ -121,18 +127,53 @@ namespace Game
                 // 自然長のときは0、地面に押し込まれるほど正の値が大きくなる
                 state.compression = settings.restLength - state.currentLength;
 
+                // 圧縮量を自然長で割り、0～1の圧縮率へ変換する
+                // 自然長が0の場合は0除算を避けるため、圧縮率を0のままにする
+                float compressionRatio = 0.0f;
+                if (settings.restLength > 0.0001f)
+                {
+                    compressionRatio = std::clamp(
+                        state.compression / settings.restLength,
+                        0.0f,
+                        1.0f);
+                }
+
+                // 指定した圧縮率を超えた区間だけ、バンプストップの進行度を0～1で求める
+                // 二乗することで、効き始めは滑らかで、完全圧縮へ近づくほど急激に硬くなる
+                const float bumpStopRange = 1.0f - settings.bumpStopStartRatio;
+                const float bumpStopProgress = std::clamp(
+                    (compressionRatio - settings.bumpStopStartRatio) / bumpStopRange,
+                    0.0f,
+                    1.0f);
+                const float bumpStopForce =
+                    settings.bumpStopMaxForce * bumpStopProgress * bumpStopProgress;
+
+                // 通常の線形ばね力 kx に、終端付近だけ働く非線形な
+                // バンプストップ力を加えて、サスペンションの底突きを防ぐ
+                const float springForce =
+                    settings.springStiffness * state.compression + bumpStopForce;
+
                 // 剛体の並進速度と回転速度を含めた、サスペンション取付位置の速度を取得
                 // その速度をup方向へ射影し、サスペンション軸方向の速度だけを取り出す
                 const DSMath::Vector3 pointVelocity = m_pRigidbody->velocityAtPosition(anchorWorld);
                 const float velocityAlongUp         = pointVelocity.Dot(up);
 
-                // フックの法則と減衰力から支持力を求める
-                //   F = kx - cv
-                //   k: ばね定数、x: 圧縮量、c: ダンパー係数、v: 軸方向速度
+                // up方向速度の符号を反転し、正なら縮み、負なら伸びを表す速度にする
+                const float compressionVelocity = -velocityAlongUp;
+
+                // 縮み時と伸び時で異なるダンパー係数を選ぶ
+                // 縮み側を弱めて衝撃を吸収し、伸び側を強めて跳ね返りを抑える
+                const float damperCoefficient =
+                    compressionVelocity >= 0.0f
+                        ? settings.compressionDamperCoefficient
+                        : settings.reboundDamperCoefficient;
+                const float damperForce = damperCoefficient * compressionVelocity;
+
+                // 非線形ばね力と非対称ダンパー力を合成して最終的な支持力を求める
+                //   F = (kx + F_bump) + cv_compression
                 // 下限を0にして地面を引っ張る力を防ぎ、上限で過大な力を抑える
                 const float forceMagnitude = std::clamp(
-                    settings.springStiffness * state.compression
-                        - settings.damperCoefficient * velocityAlongUp,
+                    springForce + damperForce,
                     0.0f,
                     settings.maxForce);
 
