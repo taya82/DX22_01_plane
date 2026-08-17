@@ -62,7 +62,9 @@ namespace Game
                 m_pxMaterial = physics->createMaterial(0.5f, 0.5f, 0.5f);
             }
 
+#ifdef _DEBUG
             RegisterDebugDraw();
+#endif
         }
 
         /// <summary>
@@ -70,7 +72,9 @@ namespace Game
         /// </summary>
         void Collider::Finalize()
         {
+#ifdef _DEBUG
             UnregisterDebugDraw();
+#endif
 
             // アクター（剛体）からShapeを取り外す
             if (m_pxShape)
@@ -146,6 +150,7 @@ namespace Game
             m_pRigidbody->RefreshMassAndInertia();
         }
 
+#ifdef _DEBUG
         /// <summary>
         /// 生存中Colliderの集合に自身を登録する。
         /// 最初のCollider登録時だけDebugUIへ関数を登録する。
@@ -278,5 +283,6 @@ namespace Game
                 System::Debug::DebugPrimitive::DrawWireSphere(false);
             }
         }
+#endif
     }  // namespace Component
 }  // namespace Game

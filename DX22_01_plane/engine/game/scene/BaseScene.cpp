@@ -40,12 +40,14 @@ namespace Game
 
             OnInitialize();
 
-            std::string debugName = m_name + " Hierarchy";
-            System::Debug::DebugUI::RegisterDebugFunction(debugName,
+#ifdef _DEBUG
+            m_debugName = m_name + " Hierarchy";
+            System::Debug::DebugUI::RegisterDebugFunction(m_debugName,
                                                           [this]()
                                                           {
                                                               DebugDrawHierarchy();
                                                           });
+#endif
         }
 
         /// <summary>
@@ -53,8 +55,9 @@ namespace Game
         /// </summary>
         void BaseScene::Finalize()
         {
-            std::string debugName = m_name + " Hierarchy";
-            System::Debug::DebugUI::UnregisterDebugFunction(debugName);
+#ifdef _DEBUG
+            System::Debug::DebugUI::UnregisterDebugFunction(m_debugName);
+#endif
 
             OnFinalize();
 
@@ -135,6 +138,7 @@ namespace Game
             OnResume();
         }
 
+#ifdef _DEBUG
         /// <summary>
         /// 現在のシーンに存在するゲームオブジェクトのリストをImGuiで表示する
         /// </summary>
@@ -222,5 +226,6 @@ namespace Game
 
             ImGui::End();
         }
+#endif
     }  // namespace Scene
 }  // namespace Game

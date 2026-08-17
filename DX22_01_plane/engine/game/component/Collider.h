@@ -36,11 +36,13 @@ namespace Game
             void OnEnable() override;
             void OnDisable() override;
 
+#ifdef _DEBUG
             // 生存中のColliderを一括表示するデバッグ機能
             void RegisterDebugDraw();
             void UnregisterDebugDraw();
             void DebugDraw() const;
             static void DebugDrawMenu();
+#endif
 
         protected:
             Type m_type;

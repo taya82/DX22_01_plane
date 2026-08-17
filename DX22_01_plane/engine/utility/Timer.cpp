@@ -32,11 +32,13 @@ namespace Utility
     {
         m_previousTime = Clock::now();
 
+#ifdef _DEBUG
         System::Debug::DebugUI::RegisterDebugFunction("FPS Monitoring",
                                                       [this]()
                                                       {
                                                           DebugFPS();
                                                       });
+#endif
     }
 
     /// <summary>
@@ -93,6 +95,7 @@ namespace Utility
         }
     }
 
+#ifdef _DEBUG
     /// <summary>
     /// デバッグ用のFPS表示関数
     /// </summary>
@@ -122,4 +125,5 @@ namespace Utility
 
         ImGui::End();
     }
+#endif
 }  // namespace Utility

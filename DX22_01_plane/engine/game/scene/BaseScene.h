@@ -28,7 +28,14 @@ namespace Game
             TYPE_INFO(BaseScene);
 
         private:
+#ifdef _DEBUG
+            std::string m_debugName;
+#endif
+
+        private:
+#ifdef _DEBUG
             void DebugDrawHierarchy();
+#endif
 
             // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
 

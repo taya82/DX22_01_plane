@@ -34,7 +34,9 @@ namespace Utility
         Timer();
         ~Timer() = default;
 
+#ifdef _DEBUG
         void DebugFPS();
+#endif
 
     public:
         static constexpr float FIXED_DELTA_TIME = 1.0f / 60.0f;  // 固定デルタタイム

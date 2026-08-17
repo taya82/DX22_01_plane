@@ -2,6 +2,7 @@
 #include "Loop.h"
 
 #include "engine/System/Debug/DebugLogger.h"
+#include "engine/System/Debug/DebugPrimitive.h"
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
@@ -132,6 +133,7 @@ namespace Game
     /// </summary>
     void Loop::InitializeDebug()
     {
+        DebugPrimitive::Init();
         DebugLogger::StartCommandLineListener();
         DebugUI::InitializeImGui(Window::window(), RenderSystem::device(), RenderSystem::deviceContext());
     }
@@ -143,6 +145,7 @@ namespace Game
     {
         DebugUI::FinalizeImGui();
         DebugLogger::ShutdownAndSaveLog();
+        DebugPrimitive::Uninit();
     }
 
     /// <summary>
