@@ -293,6 +293,11 @@ namespace Game
                 m_turnState = LeftRightState::RIGHT;
             }
 
+            if (API::Input().GetKeyTrigger(VK_O))
+            {
+                m_pRigidbody->SetPosition({0.0f, 25.0f, 0.0f});
+            }
+
             GameObject::Update();
         }
 

@@ -5,6 +5,11 @@
 #include "engine/api/PhysicsManagerAPI.h"
 #include "engine/game/object/GameObject.h"
 
+#ifdef _DEBUG
+#include "engine/system/debug/DebugUI.h"
+#include "engine/utility/imgui/imgui.h"
+#endif
+
 namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
@@ -44,6 +49,12 @@ namespace Game
                 (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
             m_antiRollSettings.maxForce =
                 (std::max)(m_antiRollSettings.maxForce, 0.0f);
+
+#ifdef _DEBUG
+            // Resetボタンで復元できるよう、補正後の起動時設定を保存する。
+            m_defaultSettings         = m_settings;
+            m_defaultAntiRollSettings = m_antiRollSettings;
+#endif
         }
 
         /// <summary>
@@ -58,6 +69,31 @@ namespace Game
 
             m_pTransform = m_owner->transform();
             m_pRigidbody = m_owner->FindComponent<Rigidbody>();
+
+#ifdef _DEBUG
+            // 複数の車が存在しても登録名が衝突しないよう、BehaviourのIDを使用する。
+            m_debugFunctionName = "Suspension Debug##" + std::to_string(id());
+            System::Debug::DebugUI::RegisterDebugFunction(
+                m_debugFunctionName,
+                [this]()
+                {
+                    DrawDebugUI();
+                });
+#endif
+        }
+
+        /// <summary>
+        /// デバッグUIの登録を解除する
+        /// </summary>
+        void SuspensionComponent::Finalize()
+        {
+#ifdef _DEBUG
+            if (!m_debugFunctionName.empty())
+            {
+                System::Debug::DebugUI::UnregisterDebugFunction(m_debugFunctionName);
+                m_debugFunctionName.clear();
+            }
+#endif
         }
 
         /// <summary>
@@ -96,6 +132,12 @@ namespace Game
                 state.grounded     = false;
                 state.currentLength = settings.restLength;
                 state.compression   = 0.0f;
+                state.compressionRatio = 0.0f;
+                state.springForce      = 0.0f;
+                state.damperForce      = 0.0f;
+                state.suspensionForce  = 0.0f;
+                state.antiRollForce    = 0.0f;
+                state.totalForce       = 0.0f;
                 state.hitNormal     = up;
 
                 // 車体ローカル座標で設定されたサスペンション取付位置を、車体の現在位置と回転を使ってワールド座標へ変換
@@ -146,6 +188,7 @@ namespace Game
                         0.0f,
                         1.0f);
                 }
+                state.compressionRatio = compressionRatio;
 
                 // 指定した圧縮率を超えた区間だけ、バンプストップの進行度を0～1で求める
                 // 二乗することで、効き始めは滑らかで、完全圧縮へ近づくほど急激に硬くなる
@@ -161,6 +204,7 @@ namespace Game
                 // バンプストップ力を加えて、サスペンションの底突きを防ぐ
                 const float springForce =
                     settings.springStiffness * state.compression + bumpStopForce;
+                state.springForce = springForce;
 
                 // 剛体の並進速度と回転速度を含めた、サスペンション取付位置の速度を取得
                 // その速度をup方向へ射影し、サスペンション軸方向の速度だけを取り出す
@@ -177,6 +221,7 @@ namespace Game
                         ? settings.compressionDamperCoefficient
                         : settings.reboundDamperCoefficient;
                 const float damperForce = damperCoefficient * compressionVelocity;
+                state.damperForce = damperForce;
 
                 // 非線形ばね力と非対称ダンパー力を合成して最終的な支持力を求める
                 //   F = (kx + F_bump) + cv_compression
@@ -185,6 +230,8 @@ namespace Game
                     springForce + damperForce,
                     0.0f,
                     settings.maxForce);
+                state.suspensionForce = forceMagnitude;
+                state.totalForce      = forceMagnitude;
 
                 if (forceMagnitude > 0.0f)
                 {
@@ -201,6 +248,11 @@ namespace Game
             // 車輪順は「前右、後右、前左、後左」。
             ApplyAntiRollForce(2, 0, m_antiRollSettings.frontStiffness, up);
             ApplyAntiRollForce(3, 1, m_antiRollSettings.rearStiffness, up);
+
+#ifdef _DEBUG
+            // ImGuiの描画フレーム数ではなく、固定物理更新ごとに1サンプル記録する。
+            RecordTelemetry();
+#endif
         }
 
         /// <summary>
@@ -220,8 +272,8 @@ namespace Game
                 return;
             }
 
-            const SuspensionWheelState& leftState  = m_states[leftWheelIndex];
-            const SuspensionWheelState& rightState = m_states[rightWheelIndex];
+            SuspensionWheelState& leftState  = m_states[leftWheelIndex];
+            SuspensionWheelState& rightState = m_states[rightWheelIndex];
 
             // レイキャストタイヤには実体となるタイヤ質量がないため、
             // 片輪が浮いている場合は不自然な下向き力を発生させない。
@@ -237,6 +289,11 @@ namespace Game
                 -m_antiRollSettings.maxForce,
                 m_antiRollSettings.maxForce);
 
+            leftState.antiRollForce += antiRollForce;
+            rightState.antiRollForce -= antiRollForce;
+            leftState.totalForce = leftState.suspensionForce + leftState.antiRollForce;
+            rightState.totalForce = rightState.suspensionForce + rightState.antiRollForce;
+
             if (antiRollForce == 0.0f)
             {
                 return;
@@ -251,5 +308,233 @@ namespace Game
                 -up * antiRollForce,
                 m_settings[rightWheelIndex].localAnchor);
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// 4輪の圧縮率と最終荷重をリングバッファへ記録する
+        /// </summary>
+        void SuspensionComponent::RecordTelemetry()
+        {
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                m_compressionHistory[i][m_telemetryWriteIndex] = m_states[i].compressionRatio;
+                m_forceHistory[i][m_telemetryWriteIndex]       = m_states[i].totalForce;
+            }
+
+            m_telemetryWriteIndex = (m_telemetryWriteIndex + 1) % TELEMETRY_HISTORY_SIZE;
+            m_telemetrySampleCount =
+                (std::min)(m_telemetrySampleCount + 1, TELEMETRY_HISTORY_SIZE);
+        }
+
+        /// <summary>
+        /// テレメトリ履歴を消去する
+        /// </summary>
+        void SuspensionComponent::ClearTelemetry()
+        {
+            for (auto& history : m_compressionHistory)
+            {
+                history.fill(0.0f);
+            }
+            for (auto& history : m_forceHistory)
+            {
+                history.fill(0.0f);
+            }
+
+            m_telemetryWriteIndex  = 0;
+            m_telemetrySampleCount = 0;
+        }
+
+        /// <summary>
+        /// 4輪テレメトリとリアルタイム調整用のImGuiウィンドウを描画する
+        /// </summary>
+        void SuspensionComponent::DrawDebugUI()
+        {
+            static constexpr std::array<const char*, WHEEL_COUNT> WHEEL_NAMES = {
+                "Front Right",
+                "Rear Right",
+                "Front Left",
+                "Rear Left",
+            };
+
+            ImGui::SetNextWindowSize(ImVec2(520.0f, 720.0f), ImGuiCond_FirstUseEver);
+            if (!ImGui::Begin(m_debugFunctionName.c_str()))
+            {
+                ImGui::End();
+                return;
+            }
+
+            ImGui::Text("Samples: %zu / %zu (60 Hz, %.1f sec)",
+                        m_telemetrySampleCount,
+                        TELEMETRY_HISTORY_SIZE,
+                        static_cast<float>(m_telemetrySampleCount) / 60.0f);
+            ImGui::Text("Grounded Wheels: %zu / %zu", groundedWheelCount(), WHEEL_COUNT);
+            ImGui::TextDisabled("Runtime values only. Reset restores startup settings.");
+
+            if (ImGui::CollapsingHeader("Current State", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+                {
+                    const SuspensionWheelState& wheelState = m_states[i];
+                    ImGui::Text("%s: %s | Stroke %.1f%% | Load %.1f N",
+                                WHEEL_NAMES[i],
+                                wheelState.grounded ? "Grounded" : "Air",
+                                wheelState.compressionRatio * 100.0f,
+                                wheelState.totalForce);
+                }
+            }
+
+            const int plotValueCount = static_cast<int>(m_telemetrySampleCount);
+            const int plotOffset =
+                m_telemetrySampleCount == TELEMETRY_HISTORY_SIZE
+                    ? static_cast<int>(m_telemetryWriteIndex)
+                    : 0;
+
+            if (ImGui::CollapsingHeader("Stroke History", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                if (plotValueCount == 0)
+                {
+                    ImGui::TextDisabled("Waiting for physics samples...");
+                }
+                else
+                {
+                    for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+                    {
+                        ImGui::PushID(static_cast<int>(i));
+                        ImGui::Text("%s", WHEEL_NAMES[i]);
+                        ImGui::PlotLines("##Stroke",
+                                         m_compressionHistory[i].data(),
+                                         plotValueCount,
+                                         plotOffset,
+                                         nullptr,
+                                         0.0f,
+                                         1.0f,
+                                         ImVec2(0.0f, 60.0f));
+                        ImGui::PopID();
+                    }
+                }
+            }
+
+            if (ImGui::CollapsingHeader("Load History", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                if (plotValueCount == 0)
+                {
+                    ImGui::TextDisabled("Waiting for physics samples...");
+                }
+                else
+                {
+                    float forceScaleMax = 1.0f;
+                    for (const auto& wheelSettings : m_settings)
+                    {
+                        forceScaleMax = (std::max)(
+                            forceScaleMax,
+                            wheelSettings.maxForce + m_antiRollSettings.maxForce);
+                    }
+
+                    for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+                    {
+                        ImGui::PushID(static_cast<int>(i));
+                        ImGui::Text("%s", WHEEL_NAMES[i]);
+                        ImGui::PlotLines("##Load",
+                                         m_forceHistory[i].data(),
+                                         plotValueCount,
+                                         plotOffset,
+                                         nullptr,
+                                         -m_antiRollSettings.maxForce,
+                                         forceScaleMax,
+                                         ImVec2(0.0f, 60.0f));
+                        ImGui::PopID();
+                    }
+                }
+            }
+
+            // 4輪へ同じ値を適用し、調整操作によって意図しない左右差が生まれるのを防ぐ。
+            const auto applyToAllWheels =
+                [this](float SuspensionWheelSettings::*member, float value)
+                {
+                    for (auto& wheelSettings : m_settings)
+                    {
+                        wheelSettings.*member = value;
+                    }
+                };
+
+            if (ImGui::CollapsingHeader("Spring / Damper", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                float springStiffness = m_settings[0].springStiffness;
+                if (ImGui::SliderFloat("Spring Stiffness", &springStiffness, 100.0f, 5000.0f, "%.0f N/m"))
+                {
+                    applyToAllWheels(&SuspensionWheelSettings::springStiffness, springStiffness);
+                }
+
+                float compressionDamping = m_settings[0].compressionDamperCoefficient;
+                if (ImGui::SliderFloat("Compression Damping", &compressionDamping, 0.0f, 1000.0f, "%.0f Ns/m"))
+                {
+                    applyToAllWheels(
+                        &SuspensionWheelSettings::compressionDamperCoefficient,
+                        compressionDamping);
+                }
+
+                float reboundDamping = m_settings[0].reboundDamperCoefficient;
+                if (ImGui::SliderFloat("Rebound Damping", &reboundDamping, 0.0f, 1500.0f, "%.0f Ns/m"))
+                {
+                    applyToAllWheels(
+                        &SuspensionWheelSettings::reboundDamperCoefficient,
+                        reboundDamping);
+                }
+            }
+
+            if (ImGui::CollapsingHeader("Bump Stop", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                float bumpStart = m_settings[0].bumpStopStartRatio;
+                if (ImGui::SliderFloat("Start Ratio", &bumpStart, 0.5f, 0.95f, "%.2f"))
+                {
+                    applyToAllWheels(&SuspensionWheelSettings::bumpStopStartRatio, bumpStart);
+                }
+
+                float bumpForce = m_settings[0].bumpStopMaxForce;
+                if (ImGui::SliderFloat("Bump Stop Force", &bumpForce, 0.0f, 10000.0f, "%.0f N"))
+                {
+                    applyToAllWheels(&SuspensionWheelSettings::bumpStopMaxForce, bumpForce);
+                }
+
+                float maximumForce = m_settings[0].maxForce;
+                if (ImGui::SliderFloat("Wheel Max Force", &maximumForce, 100.0f, 20000.0f, "%.0f N"))
+                {
+                    applyToAllWheels(&SuspensionWheelSettings::maxForce, maximumForce);
+                }
+            }
+
+            if (ImGui::CollapsingHeader("Anti-Roll", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                ImGui::SliderFloat("Front Stiffness",
+                                   &m_antiRollSettings.frontStiffness,
+                                   0.0f,
+                                   2000.0f,
+                                   "%.0f N/m");
+                ImGui::SliderFloat("Rear Stiffness",
+                                   &m_antiRollSettings.rearStiffness,
+                                   0.0f,
+                                   2000.0f,
+                                   "%.0f N/m");
+                ImGui::SliderFloat("Anti-Roll Max Force",
+                                   &m_antiRollSettings.maxForce,
+                                   0.0f,
+                                   5000.0f,
+                                   "%.0f N");
+            }
+
+            if (ImGui::Button("Reset to Defaults"))
+            {
+                m_settings         = m_defaultSettings;
+                m_antiRollSettings = m_defaultAntiRollSettings;
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Clear Graphs"))
+            {
+                ClearTelemetry();
+            }
+
+            ImGui::End();
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

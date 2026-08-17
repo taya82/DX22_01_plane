@@ -5,6 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <my/observer_ptr.h>
+#include <string>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -51,6 +52,12 @@ namespace Game
             bool grounded       = false;  // 地面に接地しているかどうか
             float currentLength = 0.0f;   // 現在のサスペンションの長さ
             float compression   = 0.0f;   // サスペンションの圧縮量
+            float compressionRatio = 0.0f;  // 自然長に対する圧縮率（0～1）
+            float springForce      = 0.0f;  // バンプストップを含むばね力
+            float damperForce      = 0.0f;  // 縮み・伸び方向を含むダンパー力
+            float suspensionForce  = 0.0f;  // 通常サスペンションが加えた支持力
+            float antiRollForce    = 0.0f;  // アンチロールバーが加えた符号付きの力
+            float totalForce       = 0.0f;  // 支持力とアンチロール力の合計
             DirectX::SimpleMath::Vector3 hitPosition =
                 DirectX::SimpleMath::Vector3::Zero;                                     // 接地している場合のヒット位置
             DirectX::SimpleMath::Vector3 hitNormal = DirectX::SimpleMath::Vector3::Up;  // 接地している場合のヒット法線
@@ -76,6 +83,19 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
             my::observer_ptr<Rigidbody> m_pRigidbody;
 
+#ifdef _DEBUG
+            static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
+            using TelemetryHistory = std::array<float, TELEMETRY_HISTORY_SIZE>;
+
+            SettingsArray m_defaultSettings;
+            AntiRollSettings m_defaultAntiRollSettings;
+            std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
+            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory = {};
+            std::size_t m_telemetryWriteIndex = 0;
+            std::size_t m_telemetrySampleCount = 0;
+            std::string m_debugFunctionName;
+#endif
+
         private:
             // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
             void ApplyAntiRollForce(std::size_t leftWheelIndex,
@@ -83,11 +103,18 @@ namespace Game
                                     float stiffness,
                                     const DirectX::SimpleMath::Vector3& up);
 
+#ifdef _DEBUG
+            void RecordTelemetry();
+            void DrawDebugUI();
+            void ClearTelemetry();
+#endif
+
         public:
             explicit SuspensionComponent(const SettingsArray& settings,
                                          const AntiRollSettings& antiRollSettings = {});
 
             void Initialize() override;
+            void Finalize() override;
             void FixedUpdate() override;
 
         public:
