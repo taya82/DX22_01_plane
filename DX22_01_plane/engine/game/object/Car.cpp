@@ -106,49 +106,51 @@ namespace Game
                 Component::SuspensionWheelSettings {
                     {1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
             };
-            m_pSuspension = AddComponent<Component::SuspensionComponent>(suspensionSettings);
-
-            // トリガーの設定
-            mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
-            {
-                // 相手がトリガー（IsTrigger == true）でなければ無視
-                if (!other->IsTrigger())
-                {
-                    return;
-                }
-
-                // 相手の親オブジェクトを取得
-                my::observer_ptr<GameObject> hitObject = other->owner();
-                if (!hitObject)
-                {
-                    return;
-                }
-
-                // 3. シーン内の Pole（カップ）をすべて取得
-                std::vector<my::observer_ptr<Pole>> poles = FindAll<Pole>();
-
-                // アドレス比較判定
-                // 「当たった相手」が「Poleリストの中のどれか」と一致するか確認
-                for (const auto& pole : poles)
-                {
-                    if (hitObject == pole)
-                    {
-                        // 一致した = カップに当たった！
-                        this->m_state++;
-                        pole->Destroy();
-
-                        API::Audio().Play("GetSE01");
-
-                        // 見つかったのでループ終了
-                        return;
-                    }
-                }
+            const Component::AntiRollSettings antiRollSettings {
+                500.0f,   // 前輪側の剛性
+                400.0f,   // 後輪側の剛性
+                1000.0f,  // 1輪あたりの最大復元力
             };
+            m_pSuspension = AddComponent<Component::SuspensionComponent>(
+                suspensionSettings,
+                antiRollSettings);
 
-            if (auto ground = FindByName<Ground>("ground"))
-            {
-                std::cout << "Groundが見つかった" << std::endl;
-            }
+            //// トリガーの設定
+            //mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
+            //{
+            //    // 相手がトリガー（IsTrigger == true）でなければ無視
+            //    if (!other->IsTrigger())
+            //    {
+            //        return;
+            //    }
+
+            //    // 相手の親オブジェクトを取得
+            //    my::observer_ptr<GameObject> hitObject = other->owner();
+            //    if (!hitObject)
+            //    {
+            //        return;
+            //    }
+
+            //    // 3. シーン内の Pole（カップ）をすべて取得
+            //    std::vector<my::observer_ptr<Pole>> poles = FindAll<Pole>();
+
+            //    // アドレス比較判定
+            //    // 「当たった相手」が「Poleリストの中のどれか」と一致するか確認
+            //    for (const auto& pole : poles)
+            //    {
+            //        if (hitObject == pole)
+            //        {
+            //            // 一致した = カップに当たった！
+            //            this->m_state++;
+            //            pole->Destroy();
+
+            //            API::Audio().Play("GetSE01");
+
+            //            // 見つかったのでループ終了
+            //            return;
+            //        }
+            //    }
+            //};
         }
 
         //=======================================

@@ -34,6 +34,16 @@ namespace Game
         };
 
         /// <summary>
+        /// 前後アクスルのアンチロールバー設定
+        /// </summary>
+        struct AntiRollSettings
+        {
+            float frontStiffness = 500.0f;   // 前輪側のアンチロール剛性
+            float rearStiffness  = 400.0f;   // 後輪側のアンチロール剛性
+            float maxForce       = 1000.0f;  // 左右それぞれへ加える力の上限
+        };
+
+        /// <summary>
         /// サスペンションホイールの状態
         /// </summary>
         struct SuspensionWheelState
@@ -61,12 +71,21 @@ namespace Game
         private:
             SettingsArray m_settings;
             StateArray m_states;
+            AntiRollSettings m_antiRollSettings;
 
             my::observer_ptr<Transform> m_pTransform;
             my::observer_ptr<Rigidbody> m_pRigidbody;
 
+        private:
+            // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
+            void ApplyAntiRollForce(std::size_t leftWheelIndex,
+                                    std::size_t rightWheelIndex,
+                                    float stiffness,
+                                    const DirectX::SimpleMath::Vector3& up);
+
         public:
-            explicit SuspensionComponent(const SettingsArray& settings);
+            explicit SuspensionComponent(const SettingsArray& settings,
+                                         const AntiRollSettings& antiRollSettings = {});
 
             void Initialize() override;
             void FixedUpdate() override;

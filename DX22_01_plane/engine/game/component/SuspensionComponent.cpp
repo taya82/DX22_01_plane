@@ -15,8 +15,10 @@ namespace Game
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
         /// <param name="settings">サスペンションホイールの設定配列</param>
-        SuspensionComponent::SuspensionComponent(const SettingsArray& settings) :
-            m_settings(settings)
+        SuspensionComponent::SuspensionComponent(const SettingsArray& settings,
+                                                 const AntiRollSettings& antiRollSettings) :
+            m_settings(settings),
+            m_antiRollSettings(antiRollSettings)
         {
             // 設定値の妥当性をチェックし、必要に応じて補正する
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
@@ -24,7 +26,7 @@ namespace Game
                 auto& wheel = m_settings[i];
                 wheel.restLength          = (std::max)(wheel.restLength, 0.0f);
                 wheel.wheelRadius         = (std::max)(wheel.wheelRadius, 0.0f);
-                wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.springStiffness     = (std::max)(wheel.springStiffness, 0.0f);
                 wheel.compressionDamperCoefficient =
                     (std::max)(wheel.compressionDamperCoefficient, 0.0f);
                 wheel.reboundDamperCoefficient =
@@ -35,6 +37,13 @@ namespace Game
                 wheel.maxForce           = (std::max)(wheel.maxForce, 0.0f);
                 m_states[i].currentLength = wheel.restLength;
             }
+
+            m_antiRollSettings.frontStiffness =
+                (std::max)(m_antiRollSettings.frontStiffness, 0.0f);
+            m_antiRollSettings.rearStiffness =
+                (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
+            m_antiRollSettings.maxForce =
+                (std::max)(m_antiRollSettings.maxForce, 0.0f);
         }
 
         /// <summary>
@@ -186,6 +195,61 @@ namespace Game
                         settings.localAnchor);
                 }
             }
+
+            // 4輪すべての接地状態と圧縮量が更新された後で、
+            // 前後アクスルごとに左右ストローク差を使った復元力を加える。
+            // 車輪順は「前右、後右、前左、後左」。
+            ApplyAntiRollForce(2, 0, m_antiRollSettings.frontStiffness, up);
+            ApplyAntiRollForce(3, 1, m_antiRollSettings.rearStiffness, up);
+        }
+
+        /// <summary>
+        /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える
+        /// </summary>
+        void SuspensionComponent::ApplyAntiRollForce(
+            std::size_t leftWheelIndex,
+            std::size_t rightWheelIndex,
+            float stiffness,
+            const DSMath::Vector3& up)
+        {
+            if (!m_pRigidbody ||
+                leftWheelIndex >= WHEEL_COUNT ||
+                rightWheelIndex >= WHEEL_COUNT ||
+                stiffness <= 0.0f)
+            {
+                return;
+            }
+
+            const SuspensionWheelState& leftState  = m_states[leftWheelIndex];
+            const SuspensionWheelState& rightState = m_states[rightWheelIndex];
+
+            // レイキャストタイヤには実体となるタイヤ質量がないため、
+            // 片輪が浮いている場合は不自然な下向き力を発生させない。
+            if (!leftState.grounded || !rightState.grounded)
+            {
+                return;
+            }
+
+            // 左が多く縮んでいれば正、右が多く縮んでいれば負になる。
+            const float strokeDifference = leftState.compression - rightState.compression;
+            const float antiRollForce = std::clamp(
+                stiffness * strokeDifference,
+                -m_antiRollSettings.maxForce,
+                m_antiRollSettings.maxForce);
+
+            if (antiRollForce == 0.0f)
+            {
+                return;
+            }
+
+            // 左右へ等しい反対向きの力を加えることで、合計の上下力を増やさず、
+            // 車体を水平へ戻すロール方向のトルクだけを発生させる。
+            m_pRigidbody->AddForceAtLocalPosition(
+                up * antiRollForce,
+                m_settings[leftWheelIndex].localAnchor);
+            m_pRigidbody->AddForceAtLocalPosition(
+                -up * antiRollForce,
+                m_settings[rightWheelIndex].localAnchor);
         }
     }  // namespace Component
 }  // namespace Game
