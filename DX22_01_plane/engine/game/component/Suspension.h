@@ -67,9 +67,9 @@ namespace Game
         /// <summary>
         /// サスペンションコンポーネント
         /// </summary>
-        class SuspensionComponent : public Component
+        class Suspension : public Component
         {
-            TYPE_INFO(SuspensionComponent, &Component::s_typeInfo);
+            TYPE_INFO(Suspension, &Component::s_typeInfo);
 
         public:
             static constexpr std::size_t WHEEL_COUNT = 4;
@@ -109,7 +109,7 @@ namespace Game
 #endif
 
         public:
-            explicit SuspensionComponent(const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
+            explicit Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
 
             void Initialize() override;
             void Finalize() override;

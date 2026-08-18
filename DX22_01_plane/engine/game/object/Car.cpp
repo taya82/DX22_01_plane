@@ -11,7 +11,7 @@
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/SuspensionComponent.h"
+#include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "ground.h"
 
@@ -96,7 +96,7 @@ namespace Game
 
             // 4輪のレイキャスト式サスペンション。
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
-            const Component::SuspensionComponent::SettingsArray suspensionSettings = {
+            const Component::Suspension::SettingsArray suspensionSettings = {
                 Component::SuspensionWheelSettings {
                     {-1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
@@ -111,7 +111,7 @@ namespace Game
                 400.0f,   // 後輪側の剛性
                 1000.0f,  // 1輪あたりの最大復元力
             };
-            m_pSuspension = AddComponent<Component::SuspensionComponent>(
+            m_pSuspension = AddComponent<Component::Suspension>(
                 suspensionSettings,
                 antiRollSettings);
 

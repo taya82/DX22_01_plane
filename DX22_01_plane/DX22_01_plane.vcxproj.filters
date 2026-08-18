@@ -546,7 +546,7 @@
     <ClCompile Include="engine\game\object\DefaultCamera.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\component\SuspensionComponent.cpp">
+    <ClCompile Include="engine\game\component\Suspension.cpp">
       <Filter>ソース ファイル\Game\Component\Components</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp">
@@ -923,7 +923,7 @@
     <ClInclude Include="engine\ModelNode.h">
       <Filter>ヘッダー ファイル\Graphics\Data</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\component\SuspensionComponent.h">
+    <ClInclude Include="engine\game\component\Suspension.h">
       <Filter>ヘッダー ファイル\Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h">

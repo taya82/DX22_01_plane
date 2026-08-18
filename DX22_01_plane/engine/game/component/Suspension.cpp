@@ -1,4 +1,5 @@
-﻿#include "SuspensionComponent.h"
+﻿//インクルード=================================================
+#include "Suspension.h"
 
 #include "Rigidbody.h"
 #include "Transform.h"
@@ -20,7 +21,7 @@ namespace Game
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
         /// <param name="settings">サスペンションホイールの設定配列</param>
-        SuspensionComponent::SuspensionComponent(const SettingsArray& settings,
+        Suspension::Suspension(const SettingsArray& settings,
                                                  const AntiRollSettings& antiRollSettings) :
             m_settings(settings),
             m_antiRollSettings(antiRollSettings)
@@ -49,7 +50,7 @@ namespace Game
         /// <summary>
         /// コンポーネントの初期化
         /// </summary>
-        void SuspensionComponent::Initialize()
+        void Suspension::Initialize()
         {
             if (!m_owner)
             {
@@ -73,7 +74,7 @@ namespace Game
         /// <summary>
         /// デバッグUIの登録を解除する
         /// </summary>
-        void SuspensionComponent::Finalize()
+        void Suspension::Finalize()
         {
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
@@ -87,7 +88,7 @@ namespace Game
         /// <summary>
         /// サスペンション設定一式を検証して反映する
         /// </summary>
-        void SuspensionComponent::ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings)
+        void Suspension::ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings)
         {
             m_settings         = settings;
             m_antiRollSettings = antiRollSettings;
@@ -112,7 +113,7 @@ namespace Game
         /// <summary>
         /// プレイヤー調整項目を前後の各車輪へ反映する
         /// </summary>
-        void SuspensionComponent::ApplyTuningProfile(const Data::SuspensionTuningProfile& profile)
+        void Suspension::ApplyTuningProfile(const Data::SuspensionTuningProfile& profile)
         {
             SettingsArray updatedSettings = m_settings;
 
@@ -143,7 +144,7 @@ namespace Game
         /// <summary>
         /// 現在適用されている設定を保存用プロフィールとして取得する
         /// </summary>
-        Data::SuspensionTuningProfile SuspensionComponent::tuningProfile() const
+        Data::SuspensionTuningProfile Suspension::tuningProfile() const
         {
             Data::SuspensionTuningProfile profile;
 
@@ -168,7 +169,7 @@ namespace Game
         /// <summary>
         /// サスペンションの物理計算を行う
         /// </summary>
-        void SuspensionComponent::FixedUpdate()
+        void Suspension::FixedUpdate()
         {
             if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->pxRigidDynamic())
             {
@@ -306,7 +307,7 @@ namespace Game
         /// <summary>
         /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える
         /// </summary>
-        void SuspensionComponent::ApplyAntiRollForce(std::size_t leftWheelIndex,
+        void Suspension::ApplyAntiRollForce(std::size_t leftWheelIndex,
                                                      std::size_t rightWheelIndex,
                                                      float stiffness,
                                                      const DSMath::Vector3& up)
@@ -351,7 +352,7 @@ namespace Game
         /// <summary>
         /// 4輪の圧縮率と最終荷重をリングバッファへ記録する
         /// </summary>
-        void SuspensionComponent::RecordTelemetry()
+        void Suspension::RecordTelemetry()
         {
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -366,7 +367,7 @@ namespace Game
         /// <summary>
         /// テレメトリ履歴を消去する
         /// </summary>
-        void SuspensionComponent::ClearTelemetry()
+        void Suspension::ClearTelemetry()
         {
             for (auto& history : m_compressionHistory)
             {
@@ -384,7 +385,7 @@ namespace Game
         /// <summary>
         /// 4輪テレメトリとリアルタイム調整用のImGuiウィンドウを描画する
         /// </summary>
-        void SuspensionComponent::DrawDebugUI()
+        void Suspension::DrawDebugUI()
         {
             static constexpr std::array<const char*, WHEEL_COUNT> WHEEL_NAMES = {
                 "Front Right",

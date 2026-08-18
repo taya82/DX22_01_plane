@@ -5,7 +5,7 @@
 #include <utility>
 
 #include "engine/api/InputManagerAPI.h"
-#include "engine/game/component/SuspensionComponent.h"
+#include "engine/game/component/Suspension.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/system/ui/ImGuiLayer.h"
 #include "engine/utility/imgui/imgui.h"
@@ -19,7 +19,7 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="suspension">サスペンションコンポーネントへの参照</param>
-        SuspensionUI::SuspensionUI(Core::Layer layer, my::observer_ptr<Component::SuspensionComponent> suspension) :
+        SuspensionUI::SuspensionUI(Core::Layer layer, my::observer_ptr<Component::Suspension> suspension) :
             GameObject(layer),
             m_pSuspension(suspension)
         {}

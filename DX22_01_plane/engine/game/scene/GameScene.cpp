@@ -8,7 +8,7 @@
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
-#include "engine/game/component/SuspensionComponent.h"
+#include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/game/object/BackGround.h"
@@ -122,7 +122,7 @@ namespace Game
 
             auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
             ball->Initialize();
-            if (const auto suspension = ball->FindComponent<Component::SuspensionComponent>())
+            if (const auto suspension = ball->FindComponent<Component::Suspension>())
             {
                 const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
                 const Data::SuspensionPresetCollection& presets = result.collection;

@@ -12,7 +12,7 @@ namespace Game
 {
     namespace Component
     {
-        class SuspensionComponent;
+        class Suspension;
     }
 
     namespace Object
@@ -25,7 +25,7 @@ namespace Game
             TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
 
         private:
-            my::observer_ptr<Component::SuspensionComponent> m_pSuspension;
+            my::observer_ptr<Component::Suspension> m_pSuspension;
             Data::SuspensionPresetCollection m_presets;
             Data::SuspensionTuningProfile m_tuningProfile;
             std::size_t m_selectedPresetIndex = 0;
@@ -50,7 +50,7 @@ namespace Game
 
         public:
             SuspensionUI(Core::Layer layer,
-                         my::observer_ptr<Component::SuspensionComponent> suspension);
+                         my::observer_ptr<Component::Suspension> suspension);
             ~SuspensionUI() override;
 
             void Initialize() override;

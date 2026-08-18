@@ -5,7 +5,7 @@
 #include "SceneTypes.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
-#include "engine/game/component/SuspensionComponent.h"
+#include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/Car.h"
 #include "engine/game/object/GameObjectContainer.h"
@@ -70,7 +70,7 @@ namespace Game
             car->SetState(0);
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
-            const auto suspension = car->FindComponent<Component::SuspensionComponent>();
+            const auto suspension = car->FindComponent<Component::Suspension>();
             m_pSuspensionUI =
                 m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, suspension);
             if (m_pSuspensionUI)

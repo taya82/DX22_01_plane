@@ -15,7 +15,7 @@ namespace Game
     {
         class MeshRenderer;
         class Rigidbody;
-        class SuspensionComponent;
+        class Suspension;
     }  // namespace Component
 
     namespace Object
@@ -45,7 +45,7 @@ namespace Game
             // コンポーネント
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
-            my::observer_ptr<Component::SuspensionComponent> m_pSuspension;
+            my::observer_ptr<Component::Suspension> m_pSuspension;
 
             // 各タイヤノードのインデックス
             std::array<std::size_t, 4> m_wheelNodeIndices = {
