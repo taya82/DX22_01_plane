@@ -4,11 +4,13 @@
 #include <algorithm>
 #include <utility>
 
-#include "engine/api/InputManagerAPI.h"
 #include "engine/game/component/Suspension.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/system/ui/ImGuiLayer.h"
 #include "engine/utility/imgui/imgui.h"
+
+// API
+#include "engine/api/InputManagerAPI.h"
 
 namespace Game
 {
@@ -250,16 +252,35 @@ namespace Game
             const HelpContent* help = nullptr;
             switch (m_selectedHelpItem)
             {
-                case TuningHelpItem::SPRING_STIFFNESS: help = &SPRING_STIFFNESS_HELP; break;
-                case TuningHelpItem::COMPRESSION_DAMPING: help = &COMPRESSION_DAMPING_HELP; break;
-                case TuningHelpItem::REBOUND_DAMPING: help = &REBOUND_DAMPING_HELP; break;
-                case TuningHelpItem::BUMP_STOP_START_RATIO: help = &BUMP_START_HELP; break;
-                case TuningHelpItem::BUMP_STOP_MAX_FORCE: help = &BUMP_FORCE_HELP; break;
-                case TuningHelpItem::WHEEL_MAX_FORCE: help = &WHEEL_MAX_FORCE_HELP; break;
-                case TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS: help = &FRONT_ANTI_ROLL_HELP; break;
-                case TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS: help = &REAR_ANTI_ROLL_HELP; break;
-                case TuningHelpItem::ANTI_ROLL_MAX_FORCE: help = &ANTI_ROLL_MAX_FORCE_HELP; break;
-                case TuningHelpItem::NONE: break;
+                case TuningHelpItem::SPRING_STIFFNESS:
+                    help = &SPRING_STIFFNESS_HELP;
+                    break;
+                case TuningHelpItem::COMPRESSION_DAMPING:
+                    help = &COMPRESSION_DAMPING_HELP;
+                    break;
+                case TuningHelpItem::REBOUND_DAMPING:
+                    help = &REBOUND_DAMPING_HELP;
+                    break;
+                case TuningHelpItem::BUMP_STOP_START_RATIO:
+                    help = &BUMP_START_HELP;
+                    break;
+                case TuningHelpItem::BUMP_STOP_MAX_FORCE:
+                    help = &BUMP_FORCE_HELP;
+                    break;
+                case TuningHelpItem::WHEEL_MAX_FORCE:
+                    help = &WHEEL_MAX_FORCE_HELP;
+                    break;
+                case TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS:
+                    help = &FRONT_ANTI_ROLL_HELP;
+                    break;
+                case TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS:
+                    help = &REAR_ANTI_ROLL_HELP;
+                    break;
+                case TuningHelpItem::ANTI_ROLL_MAX_FORCE:
+                    help = &ANTI_ROLL_MAX_FORCE_HELP;
+                    break;
+                case TuningHelpItem::NONE:
+                    break;
             }
 
             if (!help)
@@ -268,8 +289,9 @@ namespace Game
             }
 
             ImGui::SetNextWindowSize(ImVec2(520.0f, 430.0f), ImGuiCond_Appearing);
-            if (!ImGui::BeginPopupModal(
-                    "調整項目の説明##SuspensionUI", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
+            if (!ImGui::BeginPopupModal("調整項目の説明##SuspensionUI",
+                                        nullptr,
+                                        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
             {
                 return;
             }
@@ -438,7 +460,7 @@ namespace Game
 
             bool changed                = false;
             bool openHelpPopupRequested = false;
-            const auto drawTuningRow = [this, &changed, &openHelpPopupRequested](const char* label,
+            const auto drawTuningRow    = [this, &changed, &openHelpPopupRequested](const char* label,
                                                                                  float& value,
                                                                                  float minimum,
                                                                                  float maximum,
@@ -459,7 +481,7 @@ namespace Game
                 ImGui::TableSetColumnIndex(2);
                 if (ImGui::Button("説明", ImVec2(56.0f, 0.0f)))
                 {
-                    m_selectedHelpItem    = helpItem;
+                    m_selectedHelpItem     = helpItem;
                     openHelpPopupRequested = true;
                 }
                 ImGui::PopID();
@@ -480,8 +502,8 @@ namespace Game
                 return began;
             };
 
-            const auto drawAxle = [&drawTuningRow, &beginTuningTable](const char* label,
-                                                                      Data::SuspensionAxleTuning& tuning)
+            const auto drawAxle =
+                [&drawTuningRow, &beginTuningTable](const char* label, Data::SuspensionAxleTuning& tuning)
             {
                 if (!ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen))
                 {

@@ -25,17 +25,6 @@ namespace System
     {
         friend class Common::Singleton<ThreadPool>;
 
-    private:
-        std::vector<std::jthread> m_workers;        // ワーカースレッド（タスクを処理するスレッドの配列）
-        std::queue<std::function<void()>> m_tasks;  // 実行待ちタスクのキュー
-        std::condition_variable_any m_condition;    // タスク追加・終了をワーカーに通知する条件変数
-        std::mutex m_mtx;                           // キューとフラグへのアクセスを保護するミューテックス
-        bool m_stop;                                // OnDispose() 呼び出し時に true になる終了フラグ
-
-    private:
-        ThreadPool();
-        ~ThreadPool() = default;
-
     public:
         void OnAwake(size_t threads);
         void OnDispose();
@@ -181,5 +170,16 @@ namespace System
             m_condition.notify_one();
             return TaskHandle<return_type> {std::move(res), std::move(ss)};
         }
+
+    private:
+        std::vector<std::jthread> m_workers;        // ワーカースレッド（タスクを処理するスレッドの配列）
+        std::queue<std::function<void()>> m_tasks;  // 実行待ちタスクのキュー
+        std::condition_variable_any m_condition;    // タスク追加・終了をワーカーに通知する条件変数
+        std::mutex m_mtx;                           // キューとフラグへのアクセスを保護するミューテックス
+        bool m_stop;                                // OnDispose() 呼び出し時に true になる終了フラグ
+
+    private:
+        ThreadPool();
+        ~ThreadPool() = default;
     };
 }  // namespace System

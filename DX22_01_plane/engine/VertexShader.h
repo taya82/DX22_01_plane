@@ -28,14 +28,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            ComPtr<ID3D11VertexShader> m_pVertexShader;
-            ComPtr<ID3D11InputLayout> m_pInputLayout;
-
-        private:
-            // リフレクションからInputLayoutを自動生成
-            [[nodiscard]] bool CreateInputLayoutFromReflection();
-
         public:
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit VertexShader(PassKey) {}
@@ -46,6 +38,14 @@ namespace Graphics
 
             void Bind() const override;
             static void Unbind();
+
+        private:
+            ComPtr<ID3D11VertexShader> m_pVertexShader;
+            ComPtr<ID3D11InputLayout> m_pInputLayout;
+
+        private:
+            // リフレクションからInputLayoutを自動生成
+            [[nodiscard]] bool CreateInputLayoutFromReflection();
         };
     }  // namespace Resources
 }  // namespace Graphics

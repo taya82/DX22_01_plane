@@ -20,20 +20,6 @@ namespace Graphics
         /// </summary>
         class BufferWriter : private Common::NonCopyable
         {
-        private:
-            using CBufferName = std::string;
-            using ShaderInfo  = std::pair<my::observer_ptr<Shader>, UINT>;  // シェーダーとバッファインデックスのペア
-
-        private:
-            static inline std::unordered_map<CBufferName, std::vector<ShaderInfo>> s_bufferMap;
-
-            static inline std::shared_mutex s_mutex;
-
-        private:
-            BufferWriter() = delete;
-
-            static void WriteBufferInternal(const std::string& name, const void* data);
-
         public:
             // 登録・解除
             static void RegisterShader(my::observer_ptr<Shader> shader, const std::string& cbufferName, UINT index);
@@ -51,6 +37,20 @@ namespace Graphics
                 //実際の処理は内部関数で行う
                 WriteBufferInternal(name, &data);
             }
+
+        private:
+            using CBufferName = std::string;
+            using ShaderInfo  = std::pair<my::observer_ptr<Shader>, UINT>;  // シェーダーとバッファインデックスのペア
+
+        private:
+            static inline std::unordered_map<CBufferName, std::vector<ShaderInfo>> s_bufferMap;
+
+            static inline std::shared_mutex s_mutex;
+
+        private:
+            BufferWriter() = delete;
+
+            static void WriteBufferInternal(const std::string& name, const void* data);
         };
     }  // namespace Resources
 }  // namespace Graphics

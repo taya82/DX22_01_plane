@@ -22,12 +22,6 @@ namespace Game
         {
             TYPE_INFO(Pole, &GameObject::s_typeInfo);
 
-        private:
-            // 描画の機能
-            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
-
-            bool m_collisionFg;
-
         public:
             explicit Pole(Core::Layer layer);
             ~Pole();
@@ -48,6 +42,12 @@ namespace Game
             {
                 return m_collisionFg;
             }
+
+        private:
+            // 描画の機能
+            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
+
+            bool m_collisionFg;
         };
     }  // namespace Object
 }  // namespace Game

@@ -14,9 +14,6 @@ namespace Game
         {
             TYPE_INFO(OrthographicCamera, &Camera::s_typeInfo);
 
-        private:
-            DirectX::BoundingOrientedBox m_orthoBox;
-
         public:
             void Initialize() override;
 
@@ -26,6 +23,9 @@ namespace Game
             {
                 return m_orthoBox.Intersects(bounds);
             }
+
+        private:
+            DirectX::BoundingOrientedBox m_orthoBox;
         };
     }  // namespace Component
 }  // namespace Game

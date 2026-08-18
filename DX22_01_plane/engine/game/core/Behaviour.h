@@ -24,21 +24,6 @@ namespace Game
 
             static constexpr ID INVALID_ID = 0;
 
-        private:
-            ID m_id;
-            Name m_name;
-            bool m_isExistence;
-            bool m_isActive;
-
-            // 次に割り振るIDを管理する変数
-            static inline std::atomic<ID> s_nextID {1};
-
-        protected:
-            virtual void OnEnable() {}
-            virtual void OnDisable() {}
-
-            virtual void OnActiveChanged();
-
         public:
             Behaviour() :
                 m_id(s_nextID.fetch_add(1)),
@@ -113,6 +98,21 @@ namespace Game
             {
                 m_name = n;
             }
+
+        protected:
+            virtual void OnEnable() {}
+            virtual void OnDisable() {}
+
+            virtual void OnActiveChanged();
+
+        private:
+            ID m_id;
+            Name m_name;
+            bool m_isExistence;
+            bool m_isActive;
+
+            // 次に割り振るIDを管理する変数
+            static inline std::atomic<ID> s_nextID {1};
         };
     }  // namespace Core
 }  // namespace Game

@@ -76,38 +76,6 @@ namespace Game
             using SettingsArray                      = std::array<SuspensionWheelSettings, WHEEL_COUNT>;
             using StateArray                         = std::array<SuspensionWheelState, WHEEL_COUNT>;
 
-        private:
-            SettingsArray m_settings;
-            StateArray m_states;
-            AntiRollSettings m_antiRollSettings;
-
-            my::observer_ptr<Transform> m_pTransform;
-            my::observer_ptr<Rigidbody> m_pRigidbody;
-
-#ifdef _DEBUG
-            static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
-            using TelemetryHistory                              = std::array<float, TELEMETRY_HISTORY_SIZE>;
-
-            std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
-            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory       = {};
-            std::size_t m_telemetryWriteIndex                              = 0;
-            std::size_t m_telemetrySampleCount                             = 0;
-            std::string m_debugFunctionName;
-#endif
-
-        private:
-            // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
-            void ApplyAntiRollForce(std::size_t leftWheelIndex,
-                                    std::size_t rightWheelIndex,
-                                    float stiffness,
-                                    const DirectX::SimpleMath::Vector3& up);
-
-#ifdef _DEBUG
-            void RecordTelemetry();
-            void DrawDebugUI();
-            void ClearTelemetry();
-#endif
-
         public:
             explicit Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
 
@@ -155,6 +123,38 @@ namespace Game
                                                                   return state.grounded;
                                                               }));
             }
+
+        private:
+            SettingsArray m_settings;
+            StateArray m_states;
+            AntiRollSettings m_antiRollSettings;
+
+            my::observer_ptr<Transform> m_pTransform;
+            my::observer_ptr<Rigidbody> m_pRigidbody;
+
+#ifdef _DEBUG
+            static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
+            using TelemetryHistory                              = std::array<float, TELEMETRY_HISTORY_SIZE>;
+
+            std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
+            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory       = {};
+            std::size_t m_telemetryWriteIndex                              = 0;
+            std::size_t m_telemetrySampleCount                             = 0;
+            std::string m_debugFunctionName;
+#endif
+
+        private:
+            // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
+            void ApplyAntiRollForce(std::size_t leftWheelIndex,
+                                    std::size_t rightWheelIndex,
+                                    float stiffness,
+                                    const DirectX::SimpleMath::Vector3& up);
+
+#ifdef _DEBUG
+            void RecordTelemetry();
+            void DrawDebugUI();
+            void ClearTelemetry();
+#endif
         };
     }  // namespace Component
 }  // namespace Game

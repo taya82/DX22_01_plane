@@ -27,31 +27,6 @@ namespace Game
         {
             TYPE_INFO(BaseScene);
 
-        private:
-#ifdef _DEBUG
-            std::string m_debugName;
-#endif
-
-        private:
-#ifdef _DEBUG
-            void DebugDrawHierarchy();
-#endif
-
-            // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
-
-            virtual void OnInitialize() {}
-            virtual void OnFinalize() {}
-            virtual void OnUpdate() {}
-            virtual void OnResume() {}
-
-        protected:
-            std::string m_name;
-
-            // ゲームオブジェクトを格納するコンテナ
-            Game::Object::GameObjectContainer m_container;
-            // カメラ
-            std::unordered_map<std::string, my::observer_ptr<Component::Camera>> m_cameras;
-
         public:
             BaseScene(std::string_view name = "BaseScene");
             virtual ~BaseScene() = default;
@@ -95,6 +70,31 @@ namespace Game
             {
                 return m_name;
             }
+
+        protected:
+            std::string m_name;
+
+            // ゲームオブジェクトを格納するコンテナ
+            Game::Object::GameObjectContainer m_container;
+            // カメラ
+            std::unordered_map<std::string, my::observer_ptr<Component::Camera>> m_cameras;
+
+        private:
+#ifdef _DEBUG
+            std::string m_debugName;
+#endif
+
+        private:
+#ifdef _DEBUG
+            void DebugDrawHierarchy();
+#endif
+
+            // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
+
+            virtual void OnInitialize() {}
+            virtual void OnFinalize() {}
+            virtual void OnUpdate() {}
+            virtual void OnResume() {}
         };
     }  // namespace Scene
 }  // namespace Game

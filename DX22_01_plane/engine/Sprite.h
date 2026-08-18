@@ -19,15 +19,6 @@ namespace Graphics
         /// </summary>
         class Sprite
         {
-        private:
-            // メッシュ・マテリアル
-            Resources::MeshBuffer m_meshBuffer;
-            std::shared_ptr<Material> m_pMaterial;
-
-            //テクスチャが縦横に何分割されているか
-            int m_splitX;
-            int m_splitY;
-
         public:
             Sprite();
             ~Sprite();
@@ -66,6 +57,15 @@ namespace Graphics
 
             // --- セッター ---
             void SetTexture(std::shared_ptr<const TextureAsset> texture);
+
+        private:
+            // メッシュ・マテリアル
+            Resources::MeshBuffer m_meshBuffer;
+            std::shared_ptr<Material> m_pMaterial;
+
+            //テクスチャが縦横に何分割されているか
+            int m_splitX;
+            int m_splitY;
         };
     }  // namespace Assets
 }  // namespace Graphics

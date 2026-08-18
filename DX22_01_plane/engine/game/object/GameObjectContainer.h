@@ -31,22 +31,6 @@ namespace Game
             using IDSet        = std::unordered_set<GameObject::ID>;
             using NameSet      = std::unordered_set<GameObject::Name>;
 
-        private:
-            // 生成したオブジェクトをレイヤーごとに格納する配列
-            ObjectArrays m_objects;
-
-            // ID重複チェック用セット
-            IDSet m_idSet;
-            // 名前重複チェック用セット
-            NameSet m_nameSet;
-
-            // 遅延生成リスト
-            std::vector<std::function<void()>> m_delayCreates;
-
-        private:
-            // 無効なオブジェクトを削除する
-            void DeleteInvalidObjects();
-
         public:
             GameObjectContainer();
             ~GameObjectContainer();
@@ -152,6 +136,22 @@ namespace Game
             {
                 return m_objects;
             }
+
+        private:
+            // 生成したオブジェクトをレイヤーごとに格納する配列
+            ObjectArrays m_objects;
+
+            // ID重複チェック用セット
+            IDSet m_idSet;
+            // 名前重複チェック用セット
+            NameSet m_nameSet;
+
+            // 遅延生成リスト
+            std::vector<std::function<void()>> m_delayCreates;
+
+        private:
+            // 無効なオブジェクトを削除する
+            void DeleteInvalidObjects();
         };
     }  // namespace Object
 }  // namespace Game

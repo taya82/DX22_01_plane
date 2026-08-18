@@ -33,32 +33,13 @@ namespace Game
         {
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
-        private:
-            physx::PxRigidDynamic* m_pxRigidDynamic = nullptr;
-            physx::PxTransform m_kinematicTarget;
-            bool m_hasKinematicTarget = false;
-
-            // トランスフォーム
-            my::observer_ptr<Transform> m_pTransform;
-
-        private:
-            void OnEnable() override;
-            void OnDisable() override;
-
-            void ApplyPhysicsResult() override;
-
-            static physx::PxForceMode::Enum ToPxForceMode(ForceMode mode);
-            static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
-            static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
-
         public:
             void Initialize() override;
             void Finalize() override;
 
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
-            void AddForceAtLocalPosition(
-                const DirectX::SimpleMath::Vector3& force,
-                const DirectX::SimpleMath::Vector3& localPosition);
+            void AddForceAtLocalPosition(const DirectX::SimpleMath::Vector3& force,
+                                         const DirectX::SimpleMath::Vector3& localPosition);
 
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
@@ -214,6 +195,24 @@ namespace Game
                     }
                 }
             }
+
+        private:
+            physx::PxRigidDynamic* m_pxRigidDynamic = nullptr;
+            physx::PxTransform m_kinematicTarget;
+            bool m_hasKinematicTarget = false;
+
+            // トランスフォーム
+            my::observer_ptr<Transform> m_pTransform;
+
+        private:
+            void OnEnable() override;
+            void OnDisable() override;
+
+            void ApplyPhysicsResult() override;
+
+            static physx::PxForceMode::Enum ToPxForceMode(ForceMode mode);
+            static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
+            static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
         };
     }  // namespace Component
 }  // namespace Game

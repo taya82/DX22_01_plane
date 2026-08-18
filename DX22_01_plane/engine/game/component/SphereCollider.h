@@ -16,9 +16,6 @@ namespace Game
         {
             TYPE_INFO(SphereCollider, &Collider::s_typeInfo);
 
-        private:
-            float m_radius;  // 半径
-
         public:
             SphereCollider();
 
@@ -35,6 +32,9 @@ namespace Game
             // --- セッター ---
 
             void SetRadius(float radius);
+
+        private:
+            float m_radius;  // 半径
         };
     }  // namespace Component
 }  // namespace Game

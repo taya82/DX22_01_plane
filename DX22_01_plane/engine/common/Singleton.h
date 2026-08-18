@@ -13,16 +13,6 @@ namespace Common
     template<typename T>
     class Singleton : public ISingleton
     {
-    protected:
-        Singleton()          = default;
-        virtual ~Singleton() = default;
-
-        // 必要なら派生クラスで実装する
-        template<typename... Args>
-        void OnAwake(Args&&... args)
-        {}
-        void OnDispose() {}
-
     public:
         /// <summary>
         /// シングルトンインスタンスを初期化する関数
@@ -58,5 +48,15 @@ namespace Common
         Singleton& operator=(const Singleton&) = delete;
         Singleton(Singleton&&)                 = delete;
         Singleton& operator=(Singleton&&)      = delete;
+
+    protected:
+        Singleton()          = default;
+        virtual ~Singleton() = default;
+
+        // 必要なら派生クラスで実装する
+        template<typename... Args>
+        void OnAwake(Args&&... args)
+        {}
+        void OnDispose() {}
     };
 }  // namespace Common

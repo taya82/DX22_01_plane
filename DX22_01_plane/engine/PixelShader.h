@@ -28,9 +28,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            ComPtr<ID3D11PixelShader> m_pPixelShader;
-
         public:
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit PixelShader(PassKey) {}
@@ -41,6 +38,9 @@ namespace Graphics
 
             void Bind() const override;
             static void Unbind();
+
+        private:
+            ComPtr<ID3D11PixelShader> m_pPixelShader;
         };
     }  // namespace Resources
 }  // namespace Graphics

@@ -48,10 +48,6 @@ namespace Graphics
                 std::string textureName;                       // テクスチャの名前
             };
 
-        private:
-            Data m_data;
-            TextureData m_texture;
-
         public:
             [[nodiscard]] bool Create(const Data& mtrl);
             [[nodiscard]] bool Create(const Data& mtrl, TextureData texture);
@@ -117,6 +113,10 @@ namespace Graphics
             {
                 m_texture.textureName = textureName;
             }
+
+        private:
+            Data m_data;
+            TextureData m_texture;
         };
     }  // namespace Assets
 }  // namespace Graphics

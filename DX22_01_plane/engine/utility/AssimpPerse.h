@@ -4,10 +4,10 @@
 #include <assimp/cimport.h>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
-#include <my/observer_ptr.h>
 #include <cstddef>
 #include <limits>
 #include <memory>
+#include <my/observer_ptr.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -51,10 +51,10 @@ namespace Utility
         // モデル内のノード階層情報
         struct ModelNode
         {
-            std::string name;                         // ノード名
-            aiMatrix4x4 initialLocalTransform;        // 親ノードから見た初期ローカル行列
-            std::size_t parentIndex;                  // 親ノードのインデックス
-            std::vector<std::size_t> childIndices;    // 子ノードのインデックス一覧
+            std::string name;                       // ノード名
+            aiMatrix4x4 initialLocalTransform;      // 親ノードから見た初期ローカル行列
+            std::size_t parentIndex;                // 親ノードのインデックス
+            std::vector<std::size_t> childIndices;  // 子ノードのインデックス一覧
         };
 
         struct Subset
@@ -97,37 +97,7 @@ namespace Utility
             std::vector<BoneWeight> weights;  // このボーンが影響する頂点リスト
         };
 
-        static constexpr std::size_t INVALID_NODE_INDEX =
-            (std::numeric_limits<std::size_t>::max)();
-
-    private:
-        std::vector<std::vector<Vertex>> m_vertices;
-        std::vector<std::vector<unsigned int>> m_indices;
-        std::vector<ModelNode> m_nodes;
-        std::vector<Subset> m_subsets;
-        std::vector<Material> m_materials;
-        std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>> m_textures;
-
-        std::unordered_map<std::string, BoneData> m_bones;
-        std::unordered_map<std::string, int> m_boneIndexMap;
-
-        std::size_t m_rootNodeIndex = INVALID_NODE_INDEX;
-
-    private:
-        // マテリアル情報の取得
-        void ParseMaterialData(const aiScene* pScene, const std::string& texturedirectory, const std::string& filename);
-
-        // 指定メッシュのボーン情報の取得
-        void ParseBoneData(const aiMesh* mesh);
-
-        // ノード階層を走査し、ノード情報とノードが参照するサブセット情報を生成
-        [[nodiscard]] std::size_t CollectNodeHierarchy(
-            const aiScene* pScene,
-            const aiNode* node,
-            std::size_t parentIndex,
-            const std::vector<unsigned int>& vertexBases,
-            const std::vector<unsigned int>& indexBases,
-            std::vector<bool>& outReferencedMeshes);
+        static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
 
     public:
         // モデル読み込み
@@ -188,5 +158,33 @@ namespace Utility
         {
             return m_boneIndexMap;
         }
+
+    private:
+        std::vector<std::vector<Vertex>> m_vertices;
+        std::vector<std::vector<unsigned int>> m_indices;
+        std::vector<ModelNode> m_nodes;
+        std::vector<Subset> m_subsets;
+        std::vector<Material> m_materials;
+        std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>> m_textures;
+
+        std::unordered_map<std::string, BoneData> m_bones;
+        std::unordered_map<std::string, int> m_boneIndexMap;
+
+        std::size_t m_rootNodeIndex = INVALID_NODE_INDEX;
+
+    private:
+        // マテリアル情報の取得
+        void ParseMaterialData(const aiScene* pScene, const std::string& texturedirectory, const std::string& filename);
+
+        // 指定メッシュのボーン情報の取得
+        void ParseBoneData(const aiMesh* mesh);
+
+        // ノード階層を走査し、ノード情報とノードが参照するサブセット情報を生成
+        [[nodiscard]] std::size_t CollectNodeHierarchy(const aiScene* pScene,
+                                                       const aiNode* node,
+                                                       std::size_t parentIndex,
+                                                       const std::vector<unsigned int>& vertexBases,
+                                                       const std::vector<unsigned int>& indexBases,
+                                                       std::vector<bool>& outReferencedMeshes);
     };
 }  // namespace Utility

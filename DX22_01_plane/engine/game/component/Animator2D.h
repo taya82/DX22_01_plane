@@ -21,18 +21,6 @@ namespace Game
         {
             TYPE_INFO(Animator2D, &Component::s_typeInfo);
 
-        private:
-            using ClipMap = std::unordered_map<std::string, AnimationClip>;
-
-        private:
-            ClipMap m_clips;                                // 登録されたすべてのアニメーションクリップを保持する
-            my::observer_ptr<AnimationClip> m_currentClip;  // 現在再生中のクリップを指す
-            float m_currentTime;                            // 現在のアニメーション再生時間
-            bool m_isPlaying;                               // 現在アニメーションが再生中かどうか
-
-            // アニメーションを再生するスプライトレンダラーへのポインタ
-            my::observer_ptr<SpriteRenderer> m_pRenderer;
-
         public:
             Animator2D();
 
@@ -69,6 +57,18 @@ namespace Game
             {
                 return m_currentClip ? m_currentClip->IsFinishedClip(m_currentTime) : true;
             }
+
+        private:
+            using ClipMap = std::unordered_map<std::string, AnimationClip>;
+
+        private:
+            ClipMap m_clips;                                // 登録されたすべてのアニメーションクリップを保持する
+            my::observer_ptr<AnimationClip> m_currentClip;  // 現在再生中のクリップを指す
+            float m_currentTime;                            // 現在のアニメーション再生時間
+            bool m_isPlaying;                               // 現在アニメーションが再生中かどうか
+
+            // アニメーションを再生するスプライトレンダラーへのポインタ
+            my::observer_ptr<SpriteRenderer> m_pRenderer;
         };
     }  // namespace Component
 }  // namespace Game

@@ -32,31 +32,6 @@ namespace Game
                 Box,
             };
 
-        private:
-            void OnEnable() override;
-            void OnDisable() override;
-
-#ifdef _DEBUG
-            // 生存中のColliderを一括表示するデバッグ機能
-            void RegisterDebugDraw();
-            void UnregisterDebugDraw();
-            void DebugDraw() const;
-            static void DebugDrawMenu();
-#endif
-
-        protected:
-            Type m_type;
-
-            my::observer_ptr<Transform> m_pTransform;
-            my::observer_ptr<Rigidbody> m_pRigidbody;
-
-            physx::PxShape* m_pxShape       = nullptr;
-            physx::PxMaterial* m_pxMaterial = nullptr;
-            bool m_isTrigger                = false;
-
-        protected:
-            void AttachShape();
-
         public:
             explicit Collider(Type type);
 
@@ -156,6 +131,31 @@ namespace Game
                     m_pxMaterial->setRestitution(std::max(restitution, 0.0f));
                 }
             }
+
+        protected:
+            Type m_type;
+
+            my::observer_ptr<Transform> m_pTransform;
+            my::observer_ptr<Rigidbody> m_pRigidbody;
+
+            physx::PxShape* m_pxShape       = nullptr;
+            physx::PxMaterial* m_pxMaterial = nullptr;
+            bool m_isTrigger                = false;
+
+        protected:
+            void AttachShape();
+
+        private:
+            void OnEnable() override;
+            void OnDisable() override;
+
+#ifdef _DEBUG
+            // 生存中のColliderを一括表示するデバッグ機能
+            void RegisterDebugDraw();
+            void UnregisterDebugDraw();
+            void DebugDraw() const;
+            static void DebugDrawMenu();
+#endif
         };
     }  // namespace Component
 }  // namespace Game

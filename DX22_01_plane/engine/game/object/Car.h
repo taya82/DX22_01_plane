@@ -24,6 +24,25 @@ namespace Game
         {
             TYPE_INFO(Car, &GameObject::s_typeInfo);
 
+        public:
+            explicit Car(Core::Layer layer);
+            ~Car();
+
+            void Initialize() override;
+            void Finalize() override;
+
+            void Update() override;
+            void FixedUpdate() override;
+
+            void SetState(int s)
+            {
+                m_state = s;
+            }
+            int GetState() const
+            {
+                return m_state;
+            }
+
         private:
             enum class State
             {
@@ -82,25 +101,6 @@ namespace Game
 
             // 回転、ステアリング、サスペンション移動を合成して各タイヤへ適用する
             void ApplyWheelTransforms();
-
-        public:
-            explicit Car(Core::Layer layer);
-            ~Car();
-
-            void Initialize() override;
-            void Finalize() override;
-
-            void Update() override;
-            void FixedUpdate() override;
-
-            void SetState(int s)
-            {
-                m_state = s;
-            }
-            int GetState() const
-            {
-                return m_state;
-            }
         };
     }  // namespace Object
 }  // namespace Game

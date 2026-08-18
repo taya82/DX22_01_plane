@@ -11,6 +11,16 @@ namespace Game
         {
             TYPE_INFO(GameScene, &BaseScene::s_typeInfo);
 
+        public:
+            GameScene();
+
+            void Draw() override;
+
+            static float GetScore()
+            {
+                return time;
+            }
+
         private:
             inline static float time = 0;
             int poleCount            = 0;
@@ -22,16 +32,6 @@ namespace Game
             void OnFinalize() override;
 
             void OnUpdate() override;
-
-        public:
-            GameScene();
-
-            void Draw() override;
-
-            static float GetScore()
-            {
-                return time;
-            }
         };
     }  // namespace Scene
 }  // namespace Game

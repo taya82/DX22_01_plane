@@ -31,22 +31,6 @@ namespace Game
         {
             TYPE_INFO(Renderer, &Component::s_typeInfo);
 
-        protected:
-            // マテリアル情報
-            std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_materials;
-            // シェーダー情報
-            std::vector<std::shared_ptr<const Graphics::Assets::ShaderAsset>> m_shaders;
-
-            // UV変換行列
-            DirectX::SimpleMath::Matrix m_uvMatrix;
-
-            // Boundsのキャッシュ
-            // 派生クラスで計算する
-            Game::Math::Bounds m_localBounds;
-
-            // トランスフォーム
-            my::observer_ptr<Transform> m_pTransform;
-
         public:
             void Initialize() override;
             virtual void Draw() = 0;
@@ -75,6 +59,22 @@ namespace Game
             {
                 m_uvMatrix = uvMatrix;
             }
+
+        protected:
+            // マテリアル情報
+            std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_materials;
+            // シェーダー情報
+            std::vector<std::shared_ptr<const Graphics::Assets::ShaderAsset>> m_shaders;
+
+            // UV変換行列
+            DirectX::SimpleMath::Matrix m_uvMatrix;
+
+            // Boundsのキャッシュ
+            // 派生クラスで計算する
+            Game::Math::Bounds m_localBounds;
+
+            // トランスフォーム
+            my::observer_ptr<Transform> m_pTransform;
         };
     }  // namespace Component
 }  // namespace Game

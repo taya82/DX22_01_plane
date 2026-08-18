@@ -24,6 +24,19 @@ namespace Graphics
         {
             friend class Common::Singleton<TextureManager>;
 
+        public:
+            void OnDispose();
+
+            // テクスチャをロード
+            [[nodiscard]] std::shared_ptr<const TextureAsset> Load(const std::string& fileName);
+            [[nodiscard]] std::shared_ptr<const TextureAsset>
+                LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
+
+            // テクスチャの解放依頼
+            void Release(Graphics::Resources::TextureID id, const std::string& key);
+
+            void Bind(const std::shared_ptr<const TextureAsset>& asset) const;
+
         private:
             using TextureAssetCache = std::unordered_map<std::string, std::weak_ptr<const TextureAsset>>;
 
@@ -44,19 +57,6 @@ namespace Graphics
         private:
             TextureManager();
             ~TextureManager() = default;
-
-        public:
-            void OnDispose();
-
-            // テクスチャをロード
-            [[nodiscard]] std::shared_ptr<const TextureAsset> Load(const std::string& fileName);
-            [[nodiscard]] std::shared_ptr<const TextureAsset>
-                LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
-
-            // テクスチャの解放依頼
-            void Release(Graphics::Resources::TextureID id, const std::string& key);
-
-            void Bind(const std::shared_ptr<const TextureAsset>& asset) const;
         };
     }  // namespace Assets
 }  // namespace Graphics

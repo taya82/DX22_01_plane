@@ -27,10 +27,6 @@ namespace Game
         {
             TYPE_INFO(LoadSceneObject, &GameObject::s_typeInfo);
 
-        private:
-            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
-            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
-
         public:
             explicit LoadSceneObject(Core::Layer layer);
             ~LoadSceneObject() override;
@@ -39,6 +35,10 @@ namespace Game
             void Finalize() override;
 
             void Update() override;
+
+        private:
+            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
+            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
         };
     }  // namespace Object
 }  // namespace Game

@@ -18,11 +18,6 @@ namespace Graphics
         template<typename TVertex>
         class Mesh : public IMesh
         {
-        protected:
-            std::vector<TVertex> m_vertices;  // 頂点座標群
-            std::vector<uint32_t> m_indices;  // インデックスデータ群
-            MeshBuffer m_meshBuffer;          // メッシュバッファ
-
         public:
             /// <summary>
             /// バッファをバインドする
@@ -59,6 +54,11 @@ namespace Graphics
             {
                 return m_meshBuffer.desc();
             }
+
+        protected:
+            std::vector<TVertex> m_vertices;  // 頂点座標群
+            std::vector<uint32_t> m_indices;  // インデックスデータ群
+            MeshBuffer m_meshBuffer;          // メッシュバッファ
         };
     }  // namespace Resources
 }  // namespace Graphics

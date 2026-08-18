@@ -27,13 +27,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            Graphics::Resources::ShaderID m_shaderID;
-            std::string m_name;
-            std::string m_entryPoint;
-
-            ShaderManager& m_manager;
-
         public:
             ShaderAsset(PassKey,
                         Graphics::Resources::ShaderID id,
@@ -59,6 +52,13 @@ namespace Graphics
             {
                 return m_entryPoint;
             }
+
+        private:
+            Graphics::Resources::ShaderID m_shaderID;
+            std::string m_name;
+            std::string m_entryPoint;
+
+            ShaderManager& m_manager;
         };
     }  // namespace Assets
 }  // namespace Graphics

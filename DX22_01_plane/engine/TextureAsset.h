@@ -27,14 +27,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            Graphics::Resources::TextureID m_textureID;
-            std::string m_name;
-            int m_width;
-            int m_height;
-
-            TextureManager& m_manager;
-
         public:
             TextureAsset(PassKey,
                          Graphics::Resources::TextureID id,
@@ -66,6 +58,14 @@ namespace Graphics
             {
                 return m_height;
             }
+
+        private:
+            Graphics::Resources::TextureID m_textureID;
+            std::string m_name;
+            int m_width;
+            int m_height;
+
+            TextureManager& m_manager;
         };
     }  // namespace Assets
 }  // namespace Graphics

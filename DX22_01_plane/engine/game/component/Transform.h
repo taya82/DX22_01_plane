@@ -16,20 +16,6 @@ namespace Game
         {
             TYPE_INFO(Transform, &Component::s_typeInfo);
 
-        private:
-            //座標
-            DirectX::SimpleMath::Vector3 m_position;
-            //大きさ
-            DirectX::SimpleMath::Vector3 m_scale;
-            //角度
-            DirectX::SimpleMath::Quaternion m_rotationQ;   // 計算用（マスター）
-            DirectX::SimpleMath::Vector3 m_rotationEuler;  // 管理・取得用（度数法）
-
-        private:
-            // クォータニオンをオイラー角（度数法）に変換する
-            static DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(
-                const DirectX::SimpleMath::Quaternion& quaternion);
-
         public:
             Transform();
             Transform(const DirectX::SimpleMath::Vector3& position,
@@ -127,6 +113,20 @@ namespace Game
             {
                 SetRotation({x, y, z});
             }
+
+        private:
+            //座標
+            DirectX::SimpleMath::Vector3 m_position;
+            //大きさ
+            DirectX::SimpleMath::Vector3 m_scale;
+            //角度
+            DirectX::SimpleMath::Quaternion m_rotationQ;   // 計算用（マスター）
+            DirectX::SimpleMath::Vector3 m_rotationEuler;  // 管理・取得用（度数法）
+
+        private:
+            // クォータニオンをオイラー角（度数法）に変換する
+            static DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(
+                const DirectX::SimpleMath::Quaternion& quaternion);
         };
     }  // namespace Component
 }  // namespace Game

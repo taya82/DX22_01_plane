@@ -28,10 +28,6 @@ namespace Game
         {
             TYPE_INFO(BackGround, &GameObject::s_typeInfo);
 
-        private:
-            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
-            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
-
         public:
             explicit BackGround(Core::Layer layer);
             ~BackGround() override;
@@ -42,6 +38,10 @@ namespace Game
             void Update() override;
 
             void SetTexture(const std::string& texPath);
+
+        private:
+            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
+            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
         };
     }  // namespace Object
 }  // namespace Game

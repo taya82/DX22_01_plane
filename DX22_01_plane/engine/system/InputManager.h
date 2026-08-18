@@ -71,24 +71,6 @@ namespace System
     {
         friend class Common::Singleton<InputManager>;
 
-    private:
-        //キー入力情報を保存する変数
-        BYTE keyState[256] {};
-        BYTE keyState_old[256] {};
-
-        //コントローラー入力情報を保存する変数
-        XINPUT_STATE controllerState {};
-        XINPUT_STATE controllerState_old {};
-
-        int VibrationTime;  //振動継続時間をカウントする変数
-        bool m_gameplayInputBlocked = false;
-
-        mutable std::shared_mutex m_mtx;
-
-    private:
-        InputManager();   //コンストラクタ
-        ~InputManager();  //デストラクタ
-
     public:
         void Update();  //更新
 
@@ -121,5 +103,23 @@ namespace System
         //flame：振動を継続する時間(単位：フレーム)
         //powoe：振動の強さ(0～1)
         void SetVibration(int frame = 1, float powor = 1);
+
+    private:
+        //キー入力情報を保存する変数
+        BYTE keyState[256] {};
+        BYTE keyState_old[256] {};
+
+        //コントローラー入力情報を保存する変数
+        XINPUT_STATE controllerState {};
+        XINPUT_STATE controllerState_old {};
+
+        int VibrationTime;  //振動継続時間をカウントする変数
+        bool m_gameplayInputBlocked = false;
+
+        mutable std::shared_mutex m_mtx;
+
+    private:
+        InputManager();   //コンストラクタ
+        ~InputManager();  //デストラクタ
     };
 }  // namespace System

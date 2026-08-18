@@ -28,10 +28,6 @@ namespace Game
         {
             TYPE_INFO(UIObject, &GameObject::s_typeInfo);
 
-        private:
-            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
-            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
-
         public:
             explicit UIObject(Core::Layer layer);
             ~UIObject() override;
@@ -45,6 +41,10 @@ namespace Game
 
             void SetTexture(const std::string& texPath);
             void SetFrame(int frame);
+
+        private:
+            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
+            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
         };
     }  // namespace Object
 }  // namespace Game

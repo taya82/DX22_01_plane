@@ -7,10 +7,10 @@ namespace Common
     /// </summary>
     class ISingleton
     {
-    protected:
-        virtual ~ISingleton() = default;
-
     public:
         virtual void Dispose() = 0;  // 後片付け用の純粋仮想関数
+
+    protected:
+        virtual ~ISingleton() = default;
     };
 }  // namespace Common

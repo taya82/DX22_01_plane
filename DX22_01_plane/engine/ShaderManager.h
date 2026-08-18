@@ -25,6 +25,20 @@ namespace Graphics
         {
             friend class Common::Singleton<ShaderManager>;
 
+        public:
+            void OnDispose();
+
+            // シェーダーのロード
+            [[nodiscard]]
+            std::shared_ptr<const ShaderAsset> Load(ShaderType type,
+                                                    const std::string& filePath,
+                                                    const std::string& entryPoint = "main");
+
+            // シェーダーの解放依頼
+            void Release(Graphics::Resources::ShaderID id, const std::string& key);
+
+            void Bind(const std::shared_ptr<const ShaderAsset>& asset) const;
+
         private:
             using ShaderAssetCache = std::unordered_map<std::string, std::weak_ptr<const ShaderAsset>>;
 
@@ -100,20 +114,6 @@ namespace Graphics
 
                 return asset;
             }
-
-        public:
-            void OnDispose();
-
-            // シェーダーのロード
-            [[nodiscard]]
-            std::shared_ptr<const ShaderAsset> Load(ShaderType type,
-                                                    const std::string& filePath,
-                                                    const std::string& entryPoint = "main");
-
-            // シェーダーの解放依頼
-            void Release(Graphics::Resources::ShaderID id, const std::string& key);
-
-            void Bind(const std::shared_ptr<const ShaderAsset>& asset) const;
         };
     }  // namespace Assets
 }  // namespace Graphics

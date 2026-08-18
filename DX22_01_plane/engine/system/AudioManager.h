@@ -19,6 +19,31 @@ namespace System
     {
         friend class Common::Singleton<AudioManager>;
 
+    public:
+        // 初期化・終了
+        HRESULT OnAwake();
+        void OnDispose();
+
+        // 更新
+        void Update(float dt);
+
+        // 音声データの読み込み
+        void LoadSound(const std::string& key, const std::string& filename, bool isLoop = false);
+
+        // 再生制御
+        void Play(const std::string& key);
+        void Stop(const std::string& key);
+        void StopAll();  // 全停止
+        void Resume(const std::string& key);
+
+        // 音量制御 (0.0f ～ 1.0f)
+        void SetMasterVolume(float volume);
+        void SetVolume(const std::string& key, float volume);
+
+        // フェードアウト関数
+        void FadeOutMaster(float time);
+        void FadeOut(const std::string& key, float time);
+
     private:
         // 1つのサウンドに関連するデータをすべてまとめた構造体
         struct SoundData
@@ -69,30 +94,5 @@ namespace System
         void SetMasterVolumeInternal(float volume);
         void SetVolumeInternal(SoundData& data, float volume);
         void StopInternal(SoundData& data);
-
-    public:
-        // 初期化・終了
-        HRESULT OnAwake();
-        void OnDispose();
-
-        // 更新
-        void Update(float dt);
-
-        // 音声データの読み込み
-        void LoadSound(const std::string& key, const std::string& filename, bool isLoop = false);
-
-        // 再生制御
-        void Play(const std::string& key);
-        void Stop(const std::string& key);
-        void StopAll();  // 全停止
-        void Resume(const std::string& key);
-
-        // 音量制御 (0.0f ～ 1.0f)
-        void SetMasterVolume(float volume);
-        void SetVolume(const std::string& key, float volume);
-
-        // フェードアウト関数
-        void FadeOutMaster(float time);
-        void FadeOut(const std::string& key, float time);
     };
 }  // namespace System

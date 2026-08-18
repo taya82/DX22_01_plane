@@ -26,6 +26,19 @@ namespace Graphics
         {
             friend class Common::Singleton<MeshManager>;
 
+        public:
+            void OnDispose();
+
+            // メッシュをロード
+            [[nodiscard]] std::shared_ptr<const MeshAsset> LoadStaticMesh(const std::string& fileName,
+                                                                          const std::string& textureDirectory = "",
+                                                                          bool flip                           = false);
+
+            // メッシュの解放依頼
+            void Release(Graphics::Resources::MeshID id, const std::string& key);
+
+            void Bind(const std::shared_ptr<const MeshAsset>& asset) const;
+
         private:
             using MeshAssetCache = std::unordered_map<std::string, std::weak_ptr<const MeshAsset>>;
 
@@ -46,19 +59,6 @@ namespace Graphics
         private:
             MeshManager();
             ~MeshManager() = default;
-
-        public:
-            void OnDispose();
-
-            // メッシュをロード
-            [[nodiscard]] std::shared_ptr<const MeshAsset> LoadStaticMesh(const std::string& fileName,
-                                                                          const std::string& textureDirectory = "",
-                                                                          bool flip                           = false);
-
-            // メッシュの解放依頼
-            void Release(Graphics::Resources::MeshID id, const std::string& key);
-
-            void Bind(const std::shared_ptr<const MeshAsset>& asset) const;
         };
     }  // namespace Assets
 }  // namespace Graphics

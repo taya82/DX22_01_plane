@@ -36,30 +36,6 @@ namespace System
         /// </summary>
         class RenderPipeline : private Common::NonCopyable
         {
-        private:
-            using BlendStateArray =
-                std::array<ComPtr<ID3D11BlendState>, static_cast<size_t>(BlendState::MAX_BLENDSTATE)>;
-
-        private:
-            // レンダーターゲット・デプスステンシル
-            static inline ComPtr<ID3D11RenderTargetView> m_pRenderTargetView;
-            static inline ComPtr<ID3D11DepthStencilView> m_pDepthStencilView;
-
-            // デプスステンシルステート
-            static inline ComPtr<ID3D11DepthStencilState> m_pDepthStateEnable;
-            static inline ComPtr<ID3D11DepthStencilState> m_pDepthStateDisable;
-
-            // ブレンドステート配列
-            static inline BlendStateArray m_pBlendState;
-            // ATC 用ブレンドステート
-            static inline ComPtr<ID3D11BlendState> m_pBlendStateATC;
-
-            static inline std::recursive_mutex m_mtx;
-
-        private:
-            [[nodiscard]] static HRESULT CreateRenderAndDepthResources(my::observer_ptr<ID3D11Device> pDevice,
-                                                                       my::observer_ptr<IDXGISwapChain> pSwapChain);
-
         public:
             RenderPipeline() = delete;
 
@@ -85,6 +61,30 @@ namespace System
             static void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV,
                                         my::observer_ptr<ID3D11DepthStencilView> pDSV);
             static void ResetRenderTarget();
+
+        private:
+            using BlendStateArray =
+                std::array<ComPtr<ID3D11BlendState>, static_cast<size_t>(BlendState::MAX_BLENDSTATE)>;
+
+        private:
+            // レンダーターゲット・デプスステンシル
+            static inline ComPtr<ID3D11RenderTargetView> m_pRenderTargetView;
+            static inline ComPtr<ID3D11DepthStencilView> m_pDepthStencilView;
+
+            // デプスステンシルステート
+            static inline ComPtr<ID3D11DepthStencilState> m_pDepthStateEnable;
+            static inline ComPtr<ID3D11DepthStencilState> m_pDepthStateDisable;
+
+            // ブレンドステート配列
+            static inline BlendStateArray m_pBlendState;
+            // ATC 用ブレンドステート
+            static inline ComPtr<ID3D11BlendState> m_pBlendStateATC;
+
+            static inline std::recursive_mutex m_mtx;
+
+        private:
+            [[nodiscard]] static HRESULT CreateRenderAndDepthResources(my::observer_ptr<ID3D11Device> pDevice,
+                                                                       my::observer_ptr<IDXGISwapChain> pSwapChain);
         };
     }  // namespace Render
 }  // namespace System

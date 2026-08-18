@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <my/observer_ptr.h>
 
@@ -18,6 +18,11 @@ namespace Game
         {
             TYPE_INFO(FreeRunScene, &BaseScene::s_typeInfo);
 
+        public:
+            FreeRunScene();
+
+            void Draw() override;
+
         private:
             my::observer_ptr<Object::SuspensionUI> m_pSuspensionUI;
 
@@ -25,11 +30,6 @@ namespace Game
             void OnInitialize() override;
             void OnFinalize() override;
             void OnUpdate() override;
-
-        public:
-            FreeRunScene();
-
-            void Draw() override;
         };
     }  // namespace Scene
 }  // namespace Game

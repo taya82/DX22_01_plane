@@ -17,9 +17,6 @@ namespace Graphics
         /// </summary>
         class TextureContainer
         {
-        private:
-            std::unordered_map<TextureID, std::unique_ptr<Texture>> m_storage;
-
         public:
             // 追加と削除
             void AddTexture(TextureID id, std::unique_ptr<Texture> texture);
@@ -27,6 +24,9 @@ namespace Graphics
 
             // 取得
             [[nodiscard]] my::observer_ptr<Texture> FindTexture(TextureID id) const;
+
+        private:
+            std::unordered_map<TextureID, std::unique_ptr<Texture>> m_storage;
         };
     }  // namespace Resources
 }  // namespace Graphics

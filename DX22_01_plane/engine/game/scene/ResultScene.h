@@ -11,18 +11,18 @@ namespace Game
         {
             TYPE_INFO(ResultScene, &BaseScene::s_typeInfo);
 
-        private:
-            void OnInitialize() override;
-            void OnFinalize() override;
-
-            void OnUpdate() override;
-
         public:
             ResultScene();
 
             void Draw() override;
 
             void SetScore();
+
+        private:
+            void OnInitialize() override;
+            void OnFinalize() override;
+
+            void OnUpdate() override;
         };
     }  // namespace Scene
 }  // namespace Game

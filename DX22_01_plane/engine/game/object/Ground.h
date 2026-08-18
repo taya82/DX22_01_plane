@@ -27,14 +27,6 @@ namespace Game
         {
             TYPE_INFO(Ground, &GameObject::s_typeInfo);
 
-        private:
-            int m_sizeX;
-            int m_sizeY;
-
-        private:
-            // 描画の機能
-            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
-
         public:
             explicit Ground(Core::Layer layer);
             ~Ground();
@@ -45,6 +37,14 @@ namespace Game
             void Update() override;
 
             std::vector<Graphics::Data::StandardVertex> GetVertices();
+
+        private:
+            int m_sizeX;
+            int m_sizeY;
+
+        private:
+            // 描画の機能
+            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
         };
     }  // namespace Object
 }  // namespace Game

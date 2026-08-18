@@ -35,22 +35,6 @@ namespace Game
         {
             TYPE_INFO(GameObject, &Core::Behaviour::s_typeInfo);
 
-        private:
-            using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
-
-        private:
-            void DeleteInvalidComponents();
-
-        protected:
-            Core::Layer m_layer;
-            ComponentContainer m_components;
-
-            my::observer_ptr<Game::Component::Transform> m_pTransform;
-
-        protected:
-            void OnEnable() override;
-            void OnDisable() override;
-
         public:
             explicit GameObject(Core::Layer layer);
             ~GameObject() = 0;
@@ -284,6 +268,22 @@ namespace Game
             {
                 return my::observer_ptr(self.m_pTransform);
             }
+
+        protected:
+            using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
+
+        protected:
+            Core::Layer m_layer;
+            ComponentContainer m_components;
+
+            my::observer_ptr<Game::Component::Transform> m_pTransform;
+
+        protected:
+            void OnEnable() override;
+            void OnDisable() override;
+
+        private:
+            void DeleteInvalidComponents();
         };
     }  // namespace Object
 }  // namespace Game

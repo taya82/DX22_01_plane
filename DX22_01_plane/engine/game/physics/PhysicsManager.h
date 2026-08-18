@@ -31,6 +31,34 @@ namespace Game
         {
             friend class Common::Singleton<PhysicsManager>;
 
+        public:
+            void OnAwake();
+            void OnDispose();
+
+            void Step();
+
+            void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
+            void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
+
+            // シーン内へレイを飛ばし、最も近い接触結果を取得する
+            [[nodiscard]] std::optional<RaycastHit> Raycast(const DirectX::SimpleMath::Vector3& origin,
+                                                            const DirectX::SimpleMath::Vector3& direction,
+                                                            float maxDistance,
+                                                            const physx::PxRigidActor* ignoredActor = nullptr) const;
+
+        public:
+            // --- ゲッター--
+
+            [[nodiscard]] physx::PxPhysics* physics() const
+            {
+                return m_physics;
+            }
+
+            [[nodiscard]] physx::PxScene* scene() const
+            {
+                return m_scene;
+            }
+
         private:
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
@@ -46,35 +74,6 @@ namespace Game
         private:
             PhysicsManager();
             ~PhysicsManager() = default;
-
-        public:
-            void OnAwake();
-            void OnDispose();
-
-            void Step();
-
-            void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
-            void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
-
-            // シーン内へレイを飛ばし、最も近い接触結果を取得する
-            [[nodiscard]] std::optional<RaycastHit> Raycast(
-                const DirectX::SimpleMath::Vector3& origin,
-                const DirectX::SimpleMath::Vector3& direction,
-                float maxDistance,
-                const physx::PxRigidActor* ignoredActor = nullptr) const;
-
-        public:
-            // --- ゲッター--
-
-            [[nodiscard]] physx::PxPhysics* physics() const
-            {
-                return m_physics;
-            }
-
-            [[nodiscard]] physx::PxScene* scene() const
-            {
-                return m_scene;
-            }
         };
     }  // namespace Physics
 }  // namespace Game

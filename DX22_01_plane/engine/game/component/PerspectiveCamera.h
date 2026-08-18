@@ -14,18 +14,6 @@ namespace Game
         {
             TYPE_INFO(PerspectiveCamera, &Camera::s_typeInfo);
 
-        private:
-            // カリング用の視錐台
-            DirectX::BoundingFrustum m_frustum;
-
-        private:
-            // 定数バッファ用の構造体
-            struct CameraBufferData
-            {
-                DirectX::SimpleMath::Vector3 position;
-                BOOL dummy = FALSE;
-            };
-
         public:
             void Initialize() override;
 
@@ -43,6 +31,18 @@ namespace Game
             {
                 return m_frustum;
             }
+
+        private:
+            // 定数バッファ用の構造体
+            struct CameraBufferData
+            {
+                DirectX::SimpleMath::Vector3 position;
+                BOOL dummy = FALSE;
+            };
+
+        private:
+            // カリング用の視錐台
+            DirectX::BoundingFrustum m_frustum;
         };
     }  // namespace Component
 }  // namespace Game

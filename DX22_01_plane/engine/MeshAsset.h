@@ -34,18 +34,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            Graphics::Resources::MeshID m_meshID;
-            std::string m_name;
-
-            std::vector<Graphics::Data::ModelNode> m_nodes;
-            std::size_t m_rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> m_subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> m_materials;
-            Game::Math::Bounds m_bounds;  // バウンディングボックス（ローカル）
-
-            MeshManager& m_manager;
-
         public:
             MeshAsset(PassKey,
                       Graphics::Resources::MeshID id,
@@ -95,6 +83,18 @@ namespace Graphics
             {
                 return m_bounds;
             }
+
+        private:
+            Graphics::Resources::MeshID m_meshID;
+            std::string m_name;
+
+            std::vector<Graphics::Data::ModelNode> m_nodes;
+            std::size_t m_rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
+            std::vector<Graphics::Data::Subset> m_subsets;
+            std::vector<std::shared_ptr<const Assets::Material>> m_materials;
+            Game::Math::Bounds m_bounds;  // バウンディングボックス（ローカル）
+
+            MeshManager& m_manager;
         };
     }  // namespace Assets
 }  // namespace Graphics

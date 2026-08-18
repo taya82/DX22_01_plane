@@ -20,12 +20,6 @@ namespace Game
         {
             TYPE_INFO(MainCamera, &GameObject::s_typeInfo);
 
-        private:
-            my::observer_ptr<Component::PerspectiveCamera> m_camera;
-            my::observer_ptr<Component::Transform> m_targetTransform;
-
-            bool m_isBonnetView;
-
         public:
             explicit MainCamera(Core::Layer layer);
 
@@ -36,6 +30,12 @@ namespace Game
             {
                 m_targetTransform = target;
             }
+
+        private:
+            my::observer_ptr<Component::PerspectiveCamera> m_camera;
+            my::observer_ptr<Component::Transform> m_targetTransform;
+
+            bool m_isBonnetView;
         };
     }  // namespace Object
 }  // namespace Game

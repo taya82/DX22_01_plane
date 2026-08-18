@@ -37,16 +37,6 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
-        private:
-            ComPtr<ID3D11ShaderResourceView> m_pSRV;
-            ComPtr<ID3D11Texture2D> m_pTexture2D;
-
-            int m_bpp;
-
-        private:
-            // 共通リソース作成
-            bool CreateTextureResource(my::observer_ptr<const unsigned char> pPixels, int width, int height);
-
         public:
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit Texture(PassKey);
@@ -61,6 +51,16 @@ namespace Graphics
 
             // GPUにセット
             void Bind(unsigned int slot = 0) const;
+
+        private:
+            ComPtr<ID3D11ShaderResourceView> m_pSRV;
+            ComPtr<ID3D11Texture2D> m_pTexture2D;
+
+            int m_bpp;
+
+        private:
+            // 共通リソース作成
+            bool CreateTextureResource(my::observer_ptr<const unsigned char> pPixels, int width, int height);
         };
     }  // namespace Resources
 }  // namespace Graphics

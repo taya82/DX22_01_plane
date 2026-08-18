@@ -3,13 +3,15 @@
 
 #include "Rigidbody.h"
 #include "Transform.h"
-#include "engine/api/PhysicsManagerAPI.h"
 #include "engine/game/object/GameObject.h"
 
 #ifdef _DEBUG
     #include "engine/system/debug/DebugUI.h"
     #include "engine/utility/imgui/imgui.h"
 #endif
+
+// API
+#include "engine/api/PhysicsManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -21,8 +23,7 @@ namespace Game
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
         /// <param name="settings">サスペンションホイールの設定配列</param>
-        Suspension::Suspension(const SettingsArray& settings,
-                                                 const AntiRollSettings& antiRollSettings) :
+        Suspension::Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings) :
             m_settings(settings),
             m_antiRollSettings(antiRollSettings)
         {
@@ -308,9 +309,9 @@ namespace Game
         /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える
         /// </summary>
         void Suspension::ApplyAntiRollForce(std::size_t leftWheelIndex,
-                                                     std::size_t rightWheelIndex,
-                                                     float stiffness,
-                                                     const DSMath::Vector3& up)
+                                            std::size_t rightWheelIndex,
+                                            float stiffness,
+                                            const DSMath::Vector3& up)
         {
             if (!m_pRigidbody || leftWheelIndex >= WHEEL_COUNT || rightWheelIndex >= WHEEL_COUNT || stiffness <= 0.0f)
             {

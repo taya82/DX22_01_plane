@@ -21,18 +21,6 @@ namespace Game
         {
             TYPE_INFO(Component, &Core::Behaviour::s_typeInfo);
 
-        private:
-            bool m_activeInHierarchy;
-
-        protected:
-            my::observer_ptr<Game::Object::GameObject> m_owner;
-
-        protected:
-            void OnActiveChanged() override
-            {
-                RefreshActiveInHierarchy();
-            }
-
         public:
             Component();
 
@@ -65,6 +53,18 @@ namespace Game
                 m_owner = owner;
                 RefreshActiveInHierarchy();
             }
+
+        protected:
+            my::observer_ptr<Game::Object::GameObject> m_owner;
+
+        protected:
+            void OnActiveChanged() override
+            {
+                RefreshActiveInHierarchy();
+            }
+
+        private:
+            bool m_activeInHierarchy;
         };
     }  // namespace Component
 }  // namespace Game

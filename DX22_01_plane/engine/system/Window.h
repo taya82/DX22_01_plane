@@ -15,24 +15,6 @@ namespace System
     /// </summary>
     class Window : private Common::NonCopyable
     {
-    private:
-        static inline HINSTANCE s_hInst = nullptr;  // インスタンスハンドル
-        static inline HWND s_hWnd       = nullptr;  // ウィンドウハンドル
-
-        static inline uint32_t s_width  = 0;
-        static inline uint32_t s_height = 0;
-
-        static inline D3D11_VIEWPORT s_viewport {};  // ビューポート構造体
-
-        // フルスクリーン制御用
-        static inline bool s_isFullscreen        = false;                      // 現在フルスクリーンかどうか
-        static inline WINDOWPLACEMENT s_wndPlace = {sizeof(WINDOWPLACEMENT)};  // ウィンドウモード時の位置保存用
-
-        static inline std::shared_mutex s_mtx;
-
-    private:
-        static void CalulateViewport(uint32_t windowWidth, uint32_t windowHeight);
-
     public:
         Window() = delete;
 
@@ -83,5 +65,23 @@ namespace System
             std::shared_lock lock(s_mtx);
             return s_viewport;
         }
+
+    private:
+        static inline HINSTANCE s_hInst = nullptr;  // インスタンスハンドル
+        static inline HWND s_hWnd       = nullptr;  // ウィンドウハンドル
+
+        static inline uint32_t s_width  = 0;
+        static inline uint32_t s_height = 0;
+
+        static inline D3D11_VIEWPORT s_viewport {};  // ビューポート構造体
+
+        // フルスクリーン制御用
+        static inline bool s_isFullscreen        = false;                      // 現在フルスクリーンかどうか
+        static inline WINDOWPLACEMENT s_wndPlace = {sizeof(WINDOWPLACEMENT)};  // ウィンドウモード時の位置保存用
+
+        static inline std::shared_mutex s_mtx;
+
+    private:
+        static void CalulateViewport(uint32_t windowWidth, uint32_t windowHeight);
     };
 }  // namespace System

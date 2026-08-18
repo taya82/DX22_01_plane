@@ -30,6 +30,34 @@ namespace Game
         /// </summary>
         class SceneStack : private Common::NonCopyable
         {
+        public:
+            SceneStack();
+
+            void Push(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized = false);
+            void Pop();
+
+            void Clear();
+
+            void BeginUpdateCycle();
+            void EndUpdateCycle();
+
+            void FixedUpdate();
+            void FrameUpdate();
+            void LateUpdate();
+
+            void DrawAll();
+
+            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<BaseScene>;
+
+            /// <summary>
+            /// Overlayによって更新が停止しているシーンがあるか判定する
+            /// </summary>
+            /// <returns>更新が停止しているシーンがある場合はtrue</returns>
+            [[nodiscard]] bool HasSuspendedScenes() const
+            {
+                return !m_stack.empty() && UpdateBeginIndex() > 0;
+            }
+
         private:
             struct SceneEntry
             {
@@ -63,34 +91,6 @@ namespace Game
             void ClearImmediate();
 
             [[nodiscard]] size_t UpdateBeginIndex() const;
-
-        public:
-            SceneStack();
-
-            void Push(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized = false);
-            void Pop();
-
-            void Clear();
-
-            void BeginUpdateCycle();
-            void EndUpdateCycle();
-
-            void FixedUpdate();
-            void FrameUpdate();
-            void LateUpdate();
-
-            void DrawAll();
-
-            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<BaseScene>;
-
-            /// <summary>
-            /// Overlayによって更新が停止しているシーンがあるか判定する
-            /// </summary>
-            /// <returns>更新が停止しているシーンがある場合はtrue</returns>
-            [[nodiscard]] bool HasSuspendedScenes() const
-            {
-                return !m_stack.empty() && UpdateBeginIndex() > 0;
-            }
         };
     }  // namespace Scene
 }  // namespace Game

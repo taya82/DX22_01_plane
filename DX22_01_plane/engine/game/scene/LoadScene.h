@@ -11,16 +11,16 @@ namespace Game
         {
             TYPE_INFO(LoadScene, &BaseScene::s_typeInfo);
 
+        public:
+            LoadScene();
+
+            void Draw() override;
+
         private:
             void OnInitialize() override;
             void OnFinalize() override;
 
             void OnUpdate() override;
-
-        public:
-            LoadScene();
-
-            void Draw() override;
         };
     }  // namespace Scene
 }  // namespace Game

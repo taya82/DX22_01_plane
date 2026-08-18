@@ -18,21 +18,8 @@ namespace Game
         /// </summary>
         class SceneFactory : private Common::NonCopyable
         {
-        private:
+        public:
             using Creator = std::function<std::unique_ptr<BaseScene>()>;
-
-        private:
-            /// <summary>
-            /// シーンの登録情報を保持するマップを取得する
-            /// </summary>
-            /// <returns>シーンの登録情報を保持するマップの参照</returns>
-            static std::unordered_map<std::string, Creator>& registry()
-            {
-                static std::unordered_map<std::string, Creator> s_registry;
-                return s_registry;
-            }
-
-            static inline std::shared_mutex s_mutex;
 
         public:
             SceneFactory() = delete;
@@ -72,6 +59,19 @@ namespace Game
 
                 return it->second();
             }
+
+        private:
+            /// <summary>
+            /// シーンの登録情報を保持するマップを取得する
+            /// </summary>
+            /// <returns>シーンの登録情報を保持するマップの参照</returns>
+            static std::unordered_map<std::string, Creator>& registry()
+            {
+                static std::unordered_map<std::string, Creator> s_registry;
+                return s_registry;
+            }
+
+            static inline std::shared_mutex s_mutex;
         };
 
         /// <summary>

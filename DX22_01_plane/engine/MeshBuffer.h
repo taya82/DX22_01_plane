@@ -38,18 +38,6 @@ namespace Graphics
                 D3D_PRIMITIVE_TOPOLOGY topology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;  // トポロジー
             };
 
-        private:
-            ComPtr<ID3D11Buffer> m_pVertexBuffer;  // 頂点バッファ
-            ComPtr<ID3D11Buffer> m_pIndexBuffer;   // インデックスバッファ
-            Description m_desc;                    // 生成時のバッファ情報
-
-        private:
-            [[nodiscard]] bool CreateVertexBuffer(my::observer_ptr<const void> pVertex,
-                                                  UINT size,
-                                                  UINT count,
-                                                  bool isWrite);
-            [[nodiscard]] bool CreateIndexBuffer(my::observer_ptr<const void> pIndex, UINT size, UINT count);
-
         public:
             MeshBuffer() = default;
 
@@ -69,6 +57,18 @@ namespace Graphics
             {
                 return m_desc;
             }
+
+        private:
+            ComPtr<ID3D11Buffer> m_pVertexBuffer;  // 頂点バッファ
+            ComPtr<ID3D11Buffer> m_pIndexBuffer;   // インデックスバッファ
+            Description m_desc;                    // 生成時のバッファ情報
+
+        private:
+            [[nodiscard]] bool CreateVertexBuffer(my::observer_ptr<const void> pVertex,
+                                                  UINT size,
+                                                  UINT count,
+                                                  bool isWrite);
+            [[nodiscard]] bool CreateIndexBuffer(my::observer_ptr<const void> pIndex, UINT size, UINT count);
         };
     }  // namespace Resources
 }  // namespace Graphics

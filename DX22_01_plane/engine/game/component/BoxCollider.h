@@ -14,9 +14,6 @@ namespace Game
         {
             TYPE_INFO(BoxCollider, &Collider::s_typeInfo);
 
-        private:
-            DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
-
         public:
             BoxCollider();
 
@@ -33,6 +30,9 @@ namespace Game
             // --- セッター ---
 
             void SetSize(const DirectX::SimpleMath::Vector3& size);
+
+        private:
+            DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
         };
     }  // namespace Component
 }  // namespace Game

@@ -24,6 +24,18 @@ namespace Game
         {
             TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
 
+        public:
+            SuspensionUI(Core::Layer layer, my::observer_ptr<Component::Suspension> suspension);
+            ~SuspensionUI() override;
+
+            void Initialize() override;
+            void Finalize() override;
+
+            /// <summary>
+            /// タイムアタック開始要求を1回だけ取得する
+            /// </summary>
+            [[nodiscard]] bool ConsumeStartTimeAttackRequest();
+
         private:
             enum class TuningHelpItem
             {
@@ -39,17 +51,18 @@ namespace Game
                 ANTI_ROLL_MAX_FORCE,
             };
 
+        private:
             my::observer_ptr<Component::Suspension> m_pSuspension;
             Data::SuspensionPresetCollection m_presets;
             Data::SuspensionTuningProfile m_tuningProfile;
             std::size_t m_selectedPresetIndex = 0;
 
-            bool m_hasUnsavedChanges      = false;
-            bool m_startTimeAttackRequest = false;
-            bool m_startAfterOverwrite    = false;
-            bool m_isDrawerOpen           = false;
-            bool m_focusDrawerOnNextFrame = false;
-            float m_drawerOpenAmount      = 0.0f;
+            bool m_hasUnsavedChanges          = false;
+            bool m_startTimeAttackRequest     = false;
+            bool m_startAfterOverwrite        = false;
+            bool m_isDrawerOpen               = false;
+            bool m_focusDrawerOnNextFrame     = false;
+            float m_drawerOpenAmount          = 0.0f;
             TuningHelpItem m_selectedHelpItem = TuningHelpItem::NONE;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
@@ -63,19 +76,6 @@ namespace Game
             void SetDrawerOpen(bool open);
             [[nodiscard]] bool LoadSelectedPreset();
             [[nodiscard]] bool SaveSelectedPreset();
-
-        public:
-            SuspensionUI(Core::Layer layer,
-                         my::observer_ptr<Component::Suspension> suspension);
-            ~SuspensionUI() override;
-
-            void Initialize() override;
-            void Finalize() override;
-
-            /// <summary>
-            /// タイムアタック開始要求を1回だけ取得する
-            /// </summary>
-            [[nodiscard]] bool ConsumeStartTimeAttackRequest();
         };
     }  // namespace Object
 }  // namespace Game

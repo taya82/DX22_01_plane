@@ -17,9 +17,6 @@ namespace Graphics
         /// </summary>
         class ShaderContainer
         {
-        private:
-            std::unordered_map<ShaderID, std::unique_ptr<Shader>> m_storage;
-
         public:
             // 追加と削除
             void AddShader(ShaderID id, std::unique_ptr<Shader> shader);
@@ -27,6 +24,9 @@ namespace Graphics
 
             // 取得
             [[nodiscard]] my::observer_ptr<Shader> FindShader(ShaderID id) const;
+
+        private:
+            std::unordered_map<ShaderID, std::unique_ptr<Shader>> m_storage;
         };
     }  // namespace Resources
 }  // namespace Graphics

@@ -22,13 +22,6 @@ namespace System
             using PanelName         = std::string;
             using PanelDrawFunction = std::function<void(void)>;
 
-        private:
-            using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
-
-            static inline PanelMap s_panels;
-            static inline std::mutex s_mutex;
-            static inline bool s_initialized = false;
-
         public:
             ImGuiLayer() = delete;
 
@@ -38,9 +31,15 @@ namespace System
             static void Shutdown();
             static void Render();
 
-            static void RegisterPanel(PanelName name,
-                                      PanelDrawFunction drawFunction);
+            static void RegisterPanel(PanelName name, PanelDrawFunction drawFunction);
             static void UnregisterPanel(const PanelName& name);
+
+        private:
+            using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
+
+            static inline PanelMap s_panels;
+            static inline std::mutex s_mutex;
+            static inline bool s_initialized = false;
         };
     }  // namespace UI
 }  // namespace System

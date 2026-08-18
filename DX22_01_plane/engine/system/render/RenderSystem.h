@@ -28,18 +28,6 @@ namespace System
         /// </summary>
         class RenderSystem : private Common::NonCopyable
         {
-        private:
-            // Direct3Dのバージョン
-            static inline D3D_FEATURE_LEVEL m_featureLevel = D3D_FEATURE_LEVEL_11_0;
-
-            // --- デバイス・コンテキスト・スワップチェイン ---
-
-            static inline ComPtr<ID3D11Device> m_pDevice;
-            static inline ComPtr<ID3D11DeviceContext> m_pDeviceContext;
-            static inline ComPtr<IDXGISwapChain> m_pSwapChain;
-
-            static inline std::recursive_mutex m_mtx;
-
         public:
             RenderSystem() = delete;
 
@@ -70,6 +58,18 @@ namespace System
                 std::lock_guard<std::recursive_mutex> lock(m_mtx);
                 return m_pSwapChain.Get();
             }
+
+        private:
+            // Direct3Dのバージョン
+            static inline D3D_FEATURE_LEVEL m_featureLevel = D3D_FEATURE_LEVEL_11_0;
+
+            // --- デバイス・コンテキスト・スワップチェイン ---
+
+            static inline ComPtr<ID3D11Device> m_pDevice;
+            static inline ComPtr<ID3D11DeviceContext> m_pDeviceContext;
+            static inline ComPtr<IDXGISwapChain> m_pSwapChain;
+
+            static inline std::recursive_mutex m_mtx;
         };
     }  // namespace Render
 }  // namespace System

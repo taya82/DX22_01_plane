@@ -13,9 +13,6 @@ namespace Common
     /// </summary>
     class SingletonLocator
     {
-    private:
-        static inline std::vector<my::observer_ptr<ISingleton>> s_singletons;  // 登録されたシングルトンのリスト
-
     public:
         /// <summary>
         /// シングルトンを登録する
@@ -47,6 +44,9 @@ namespace Common
 
             s_singletons.clear();
         }
+
+    private:
+        static inline std::vector<my::observer_ptr<ISingleton>> s_singletons;  // 登録されたシングルトンのリスト
     };
 
     void AwakeAllSingletons();    // アプリケーション開始時に呼び出す関数

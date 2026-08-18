@@ -30,6 +30,30 @@ namespace Game
         {
             TYPE_INFO(MeshRenderer, &Renderer::s_typeInfo);
 
+        public:
+            void Initialize() override;
+
+            void Draw() override;
+
+            [[nodiscard]] std::optional<std::size_t> FindNodeIndex(std::string_view nodeName) const;
+            [[nodiscard]] std::vector<std::size_t> FindNodeIndices(std::string_view nodeName) const;
+
+            void ResetNodeLocalMatrices();
+
+        public:
+            // --- セッター ---
+
+            void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
+
+            [[nodiscard]] bool SetNodeLocalMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& matrix);
+
+            [[nodiscard]] bool SetNodeLocalMatrix(std::string_view nodeName, const DirectX::SimpleMath::Matrix& matrix);
+
+            void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
+            {
+                m_boneMatrices = matrices;
+            }
+
         private:
             // メッシュ情報
             std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
@@ -51,32 +75,6 @@ namespace Game
 
             // 指定したワールド行列を定数バッファへ書き込む
             void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;
-
-        public:
-            void Initialize() override;
-
-            void Draw() override;
-
-            [[nodiscard]] std::optional<std::size_t> FindNodeIndex(std::string_view nodeName) const;
-            [[nodiscard]] std::vector<std::size_t> FindNodeIndices(std::string_view nodeName) const;
-
-            void ResetNodeLocalMatrices();
-
-        public:
-            // --- セッター ---
-
-            void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
-
-            [[nodiscard]] bool SetNodeLocalMatrix(std::size_t nodeIndex,
-                                                  const DirectX::SimpleMath::Matrix& matrix);
-
-            [[nodiscard]] bool SetNodeLocalMatrix(std::string_view nodeName,
-                                                  const DirectX::SimpleMath::Matrix& matrix);
-
-            void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
-            {
-                m_boneMatrices = matrices;
-            }
         };
     }  // namespace Component
 }  // namespace Game

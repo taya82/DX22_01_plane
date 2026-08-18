@@ -20,16 +20,6 @@ namespace Game
         {
             TYPE_INFO(Camera, &Component::s_typeInfo);
 
-        protected:
-            DirectX::SimpleMath::Vector3 m_lookAt;
-
-            // 行列
-            DirectX::SimpleMath::Matrix m_viewMatrix;
-            DirectX::SimpleMath::Matrix m_projectionMatrix;
-
-            // トランスフォーム
-            my::observer_ptr<Game::Component::Transform> m_pTransform;
-
         public:
             Camera();
 
@@ -53,6 +43,16 @@ namespace Game
             {
                 m_lookAt = position;
             }
+
+        protected:
+            DirectX::SimpleMath::Vector3 m_lookAt;
+
+            // 行列
+            DirectX::SimpleMath::Matrix m_viewMatrix;
+            DirectX::SimpleMath::Matrix m_projectionMatrix;
+
+            // トランスフォーム
+            my::observer_ptr<Game::Component::Transform> m_pTransform;
         };
     }  // namespace Component
 }  // namespace Game

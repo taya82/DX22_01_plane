@@ -27,17 +27,6 @@ namespace Game
         {
             TYPE_INFO(SpriteRenderer, &Renderer::s_typeInfo);
 
-        private:
-            // スプライト情報
-            my::observer_ptr<const Graphics::Assets::Sprite> m_pSprite;
-
-            // 表示するフレーム
-            int m_frame;
-
-        private:
-            void BeforeDraw();
-            void UpdateUVCoord();
-
         public:
             SpriteRenderer();
 
@@ -55,6 +44,17 @@ namespace Game
             {
                 m_frame = frame;
             }
+
+        private:
+            // スプライト情報
+            my::observer_ptr<const Graphics::Assets::Sprite> m_pSprite;
+
+            // 表示するフレーム
+            int m_frame;
+
+        private:
+            void BeforeDraw();
+            void UpdateUVCoord();
         };
     }  // namespace Component
 }  // namespace Game

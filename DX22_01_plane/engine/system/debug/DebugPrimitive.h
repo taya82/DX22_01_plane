@@ -31,6 +31,29 @@ namespace System
         /// </summary>
         class DebugPrimitive
         {
+        public:
+            DebugPrimitive() = delete;
+
+            static void Init();
+            static void Uninit();
+
+            static void SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs);
+            static void SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps);
+            static void SetColor(const DirectX::SimpleMath::Color& color);
+            static void SetWorldMatrix(const DirectX::SimpleMath::Matrix& world);
+
+            static void AddLine(const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end);
+            static void AddLine(const DirectX::SimpleMath::Vector3& startPos,
+                                const DirectX::SimpleMath::Color& startColor,
+                                const DirectX::SimpleMath::Vector3& endPos,
+                                const DirectX::SimpleMath::Color& endColor);
+
+            static void DrawLines();
+            static void DrawBox();
+            static void DrawSphere();
+            static void DrawWireBox(bool depthEnable = true);
+            static void DrawWireSphere(bool depthEnable = true);
+
         private:
             struct Data
             {
@@ -60,29 +83,6 @@ namespace System
             static void MakeSphere();
             static void MakeWireBox();
             static void MakeWireSphere();
-
-        public:
-            DebugPrimitive() = delete;
-
-            static void Init();
-            static void Uninit();
-
-            static void SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs);
-            static void SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps);
-            static void SetColor(const DirectX::SimpleMath::Color& color);
-            static void SetWorldMatrix(const DirectX::SimpleMath::Matrix& world);
-
-            static void AddLine(const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end);
-            static void AddLine(const DirectX::SimpleMath::Vector3& startPos,
-                                const DirectX::SimpleMath::Color& startColor,
-                                const DirectX::SimpleMath::Vector3& endPos,
-                                const DirectX::SimpleMath::Color& endColor);
-
-            static void DrawLines();
-            static void DrawBox();
-            static void DrawSphere();
-            static void DrawWireBox(bool depthEnable = true);
-            static void DrawWireSphere(bool depthEnable = true);
         };
     }  // namespace Debug
 }  // namespace System

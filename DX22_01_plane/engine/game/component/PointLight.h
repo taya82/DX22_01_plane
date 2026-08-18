@@ -40,19 +40,6 @@ namespace Game
                 DirectX::SimpleMath::Vector4 attenuation;  // 減衰係数 (x:一定項, y:一次項, z:二次項, w:未使用)
             };
 
-        private:
-            Data m_data;
-
-            // トランスフォーム
-            my::observer_ptr<Transform> m_pTransform;
-
-            static inline std::vector<my::observer_ptr<PointLight>> s_instances;
-            static inline std::mutex s_instanceMutex;
-
-        private:
-            void UpdateDataFromTransform();
-            static void UploadAllLights();
-
         public:
             void Initialize() override;
             void Finalize() override;
@@ -68,6 +55,19 @@ namespace Game
             }
 
             void SetPosition(const DirectX::SimpleMath::Vector3& position);
+
+        private:
+            Data m_data;
+
+            // トランスフォーム
+            my::observer_ptr<Transform> m_pTransform;
+
+            static inline std::vector<my::observer_ptr<PointLight>> s_instances;
+            static inline std::mutex s_instanceMutex;
+
+        private:
+            void UpdateDataFromTransform();
+            static void UploadAllLights();
         };
     }  // namespace Component
 }  // namespace Game

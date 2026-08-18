@@ -22,6 +22,13 @@ namespace Game
         {
             TYPE_INFO(DefaultCamera, &GameObject::s_typeInfo);
 
+        public:
+            explicit DefaultCamera(Core::Layer layer);
+
+            void Initialize() override;
+
+            void Update() override;
+
         private:
             static constexpr float MOVE_SPEED        = 10.0f;
             static constexpr float MOUSE_SENSITIVITY = 0.0025f;
@@ -42,13 +49,6 @@ namespace Game
             void UpdateLookDirection();
 
             void MoveByKeyInput(float deltaTime);
-
-        public:
-            explicit DefaultCamera(Core::Layer layer);
-
-            void Initialize() override;
-
-            void Update() override;
         };
     }  // namespace Object
 }  // namespace Game

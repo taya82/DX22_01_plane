@@ -35,9 +35,6 @@ namespace Game
                 DirectX::SimpleMath::Color ambient;      // 環境光の強さと色
             };
 
-        private:
-            Data m_data;
-
         public:
             void Initialize() override;
 
@@ -50,6 +47,9 @@ namespace Game
             {
                 m_data = data;
             }
+
+        private:
+            Data m_data;
         };
     }  // namespace Component
 }  // namespace Game
