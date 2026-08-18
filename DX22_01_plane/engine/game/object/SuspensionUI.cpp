@@ -170,6 +170,138 @@ namespace Game
         }
 
         /// <summary>
+        /// 選択された調整項目の役割と、数値を変えたときの影響を表示する
+        /// </summary>
+        void SuspensionUI::DrawTuningHelpPopup()
+        {
+            struct HelpContent
+            {
+                const char* title;
+                const char* description;
+                const char* lowerEffect;
+                const char* higherEffect;
+                const char* caution;
+            };
+
+            static constexpr HelpContent SPRING_STIFFNESS_HELP {
+                "ばね定数",
+                "サスペンションの基本的な硬さです。縮んだ量に応じて、車体を押し戻す力が増えます。",
+                "路面の凹凸を吸収しやすくなりますが、加減速や旋回時に車体が大きく傾きやすくなります。",
+                "車体の姿勢変化が小さくなり、操作への反応が速くなりますが、路面で跳ねやすくなります。",
+                "高すぎるとタイヤが路面へ追従できず、グリップが落ちる場合があります。",
+            };
+            static constexpr HelpContent COMPRESSION_DAMPING_HELP {
+                "縮み側の減衰力",
+                "サスペンションが縮む速さに抵抗を加えます。ブレーキ時の沈み込みや着地時の縮み方に影響します。",
+                "素早く縮むため乗り越えは柔らかくなりますが、底突きや急な姿勢変化が起きやすくなります。",
+                "沈み込みをゆっくりにして姿勢を保ちますが、衝撃が車体へ伝わりやすくなります。",
+                "高すぎるとタイヤが段差を吸収できず、接地が不安定になる場合があります。",
+            };
+            static constexpr HelpContent REBOUND_DAMPING_HELP {
+                "伸び側の減衰力",
+                "縮んだサスペンションが元の長さへ戻る速さに抵抗を加えます。揺れの収まり方に影響します。",
+                "素早く伸びるためタイヤは路面へ戻りやすい一方、車体が何度も上下へ揺れやすくなります。",
+                "揺れがゆっくり収まり姿勢が安定しますが、連続した段差では縮んだ状態が残りやすくなります。",
+                "高すぎるとサスペンションが戻り切らず、走るほど車高が下がる場合があります。",
+            };
+            static constexpr HelpContent BUMP_START_HELP {
+                "底突き防止の開始位置",
+                "ストロークの何割まで縮んだら、底突き防止用の追加ばねを働かせるか設定します。",
+                "早い段階から追加力が働くため底突きしにくくなりますが、使える柔らかいストロークが減ります。",
+                "通常のばねを長く使えるため柔らかく動きますが、強い着地で底突きしやすくなります。",
+                "0.75なら、最大ストロークの75%まで縮んだ位置から底突き防止が働き始めます。",
+            };
+            static constexpr HelpContent BUMP_FORCE_HELP {
+                "底突き防止の最大力",
+                "ストローク終端付近で追加する、底突き防止力の最大値です。",
+                "終端付近も柔らかくなりますが、大きな落下や段差で底まで縮み切りやすくなります。",
+                "強い衝撃でも底突きしにくくなりますが、終端で急に押し返される感覚が強くなります。",
+                "開始位置と組み合わせて調整します。開始が遅く最大力が高いと、急激な反発になりやすいです。",
+            };
+            static constexpr HelpContent WHEEL_MAX_FORCE_HELP {
+                "1輪の最大支持力",
+                "ばね・ダンパー・底突き防止を合計した、1輪が車体へ加えられる力の上限です。",
+                "急激な力を抑えられますが、車重や衝撃を支え切れず沈み込みやすくなります。",
+                "大きな荷重や着地へ耐えやすくなりますが、瞬間的に強い力が車体へ伝わります。",
+                "通常走行で上限へ頻繁に達する場合は、ばねや減衰力とのバランスも見直してください。",
+            };
+            static constexpr HelpContent FRONT_ANTI_ROLL_HELP {
+                "フロントのアンチロール剛性",
+                "左右フロントサスペンションの縮み量の差を小さくし、旋回時の車体の傾きを抑えます。",
+                "フロントが独立して動きやすくなり接地性は上がりますが、車体の傾きが大きくなります。",
+                "ハンドルへの反応と姿勢が安定しますが、高すぎるとフロントのグリップが先に失われやすくなります。",
+                "強くしすぎると曲がりにくいアンダーステア傾向になります。",
+            };
+            static constexpr HelpContent REAR_ANTI_ROLL_HELP {
+                "リアのアンチロール剛性",
+                "左右リアサスペンションの縮み量の差を小さくし、旋回時のリア側の傾きを抑えます。",
+                "リアが路面へ追従しやすく安定方向になりますが、旋回反応は穏やかになります。",
+                "車が旋回方向へ向きやすくなりますが、高すぎるとリアが滑りやすくなります。",
+                "強くしすぎるとオーバーステアやスピンが起きやすくなります。",
+            };
+            static constexpr HelpContent ANTI_ROLL_MAX_FORCE_HELP {
+                "アンチロールの最大復元力",
+                "左右差を戻すアンチロールバーの力に、全体の上限を設定します。",
+                "左右差を穏やかに補正するため段差へ追従しやすい一方、車体は傾きやすくなります。",
+                "大きな傾きも強く抑えられますが、片輪だけの段差で反対側のタイヤへ影響しやすくなります。",
+                "前後剛性を高くしてもこの上限が低い場合、アンチロール力は上限で制限されます。",
+            };
+
+            const HelpContent* help = nullptr;
+            switch (m_selectedHelpItem)
+            {
+                case TuningHelpItem::SPRING_STIFFNESS: help = &SPRING_STIFFNESS_HELP; break;
+                case TuningHelpItem::COMPRESSION_DAMPING: help = &COMPRESSION_DAMPING_HELP; break;
+                case TuningHelpItem::REBOUND_DAMPING: help = &REBOUND_DAMPING_HELP; break;
+                case TuningHelpItem::BUMP_STOP_START_RATIO: help = &BUMP_START_HELP; break;
+                case TuningHelpItem::BUMP_STOP_MAX_FORCE: help = &BUMP_FORCE_HELP; break;
+                case TuningHelpItem::WHEEL_MAX_FORCE: help = &WHEEL_MAX_FORCE_HELP; break;
+                case TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS: help = &FRONT_ANTI_ROLL_HELP; break;
+                case TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS: help = &REAR_ANTI_ROLL_HELP; break;
+                case TuningHelpItem::ANTI_ROLL_MAX_FORCE: help = &ANTI_ROLL_MAX_FORCE_HELP; break;
+                case TuningHelpItem::NONE: break;
+            }
+
+            if (!help)
+            {
+                return;
+            }
+
+            ImGui::SetNextWindowSize(ImVec2(520.0f, 430.0f), ImGuiCond_Appearing);
+            if (!ImGui::BeginPopupModal(
+                    "調整項目の説明##SuspensionUI", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
+            {
+                return;
+            }
+
+            ImGui::TextColored(ImVec4(0.4f, 0.8f, 1.0f, 1.0f), "%s", help->title);
+            ImGui::Separator();
+            ImGui::TextWrapped("%s", help->description);
+
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.6f, 1.0f), "数値を低くすると");
+            ImGui::TextWrapped("%s", help->lowerEffect);
+
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), "数値を高くすると");
+            ImGui::TextWrapped("%s", help->higherEffect);
+
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.5f, 1.0f), "注意点");
+            ImGui::TextWrapped("%s", help->caution);
+
+            ImGui::Separator();
+            const bool closeByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+            if (ImGui::Button("閉じる", ImVec2(120.0f, 0.0f)) || closeByGamepad)
+            {
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            ImGui::TextDisabled("Bボタンでも閉じられます");
+            ImGui::EndPopup();
+        }
+
+        /// <summary>
         /// サスペンション調整・プリセット保存用のImGuiウィンドウを描画する
         /// </summary>
         void SuspensionUI::DrawImGui()
@@ -304,8 +436,52 @@ namespace Game
             ImGui::Separator();
             ImGui::TextDisabled("スライダーの変更は、現在の車へすぐに反映されます。");
 
-            bool changed        = false;
-            const auto drawAxle = [&changed](const char* label, Data::SuspensionAxleTuning& tuning)
+            bool changed                = false;
+            bool openHelpPopupRequested = false;
+            const auto drawTuningRow = [this, &changed, &openHelpPopupRequested](const char* label,
+                                                                                 float& value,
+                                                                                 float minimum,
+                                                                                 float maximum,
+                                                                                 const char* format,
+                                                                                 TuningHelpItem helpItem)
+            {
+                ImGui::TableNextRow();
+                ImGui::PushID(label);
+
+                ImGui::TableSetColumnIndex(0);
+                ImGui::AlignTextToFramePadding();
+                ImGui::TextUnformatted(label);
+
+                ImGui::TableSetColumnIndex(1);
+                ImGui::SetNextItemWidth(-1.0f);
+                changed |= ImGui::SliderFloat("##Value", &value, minimum, maximum, format);
+
+                ImGui::TableSetColumnIndex(2);
+                if (ImGui::Button("説明", ImVec2(56.0f, 0.0f)))
+                {
+                    m_selectedHelpItem    = helpItem;
+                    openHelpPopupRequested = true;
+                }
+                ImGui::PopID();
+            };
+
+            const auto beginTuningTable = []()
+            {
+                const bool began = ImGui::BeginTable(
+                    "##TuningTable",
+                    3,
+                    ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp);
+                if (began)
+                {
+                    ImGui::TableSetupColumn("項目", ImGuiTableColumnFlags_WidthFixed, 168.0f);
+                    ImGui::TableSetupColumn("調整", ImGuiTableColumnFlags_WidthStretch);
+                    ImGui::TableSetupColumn("情報", ImGuiTableColumnFlags_WidthFixed, 64.0f);
+                }
+                return began;
+            };
+
+            const auto drawAxle = [&drawTuningRow, &beginTuningTable](const char* label,
+                                                                      Data::SuspensionAxleTuning& tuning)
             {
                 if (!ImGui::CollapsingHeader(label, ImGuiTreeNodeFlags_DefaultOpen))
                 {
@@ -313,12 +489,46 @@ namespace Game
                 }
 
                 ImGui::PushID(label);
-                changed |= ImGui::SliderFloat("ばね定数", &tuning.springStiffness, 100.0f, 5000.0f, "%.0f N/m");
-                changed |= ImGui::SliderFloat("縮み側の減衰力", &tuning.compressionDamping, 0.0f, 1000.0f, "%.0f Ns/m");
-                changed |= ImGui::SliderFloat("伸び側の減衰力", &tuning.reboundDamping, 0.0f, 1500.0f, "%.0f Ns/m");
-                changed |= ImGui::SliderFloat("底突き防止の開始位置", &tuning.bumpStopStartRatio, 0.5f, 0.95f, "%.2f");
-                changed |= ImGui::SliderFloat("底突き防止の最大力", &tuning.bumpStopMaxForce, 0.0f, 10000.0f, "%.0f N");
-                changed |= ImGui::SliderFloat("1輪の最大支持力", &tuning.maxForce, 100.0f, 20000.0f, "%.0f N");
+                if (beginTuningTable())
+                {
+                    drawTuningRow("ばね定数",
+                                  tuning.springStiffness,
+                                  100.0f,
+                                  5000.0f,
+                                  "%.0f N/m",
+                                  TuningHelpItem::SPRING_STIFFNESS);
+                    drawTuningRow("縮み側の減衰力",
+                                  tuning.compressionDamping,
+                                  0.0f,
+                                  1000.0f,
+                                  "%.0f Ns/m",
+                                  TuningHelpItem::COMPRESSION_DAMPING);
+                    drawTuningRow("伸び側の減衰力",
+                                  tuning.reboundDamping,
+                                  0.0f,
+                                  1500.0f,
+                                  "%.0f Ns/m",
+                                  TuningHelpItem::REBOUND_DAMPING);
+                    drawTuningRow("底突き防止の開始位置",
+                                  tuning.bumpStopStartRatio,
+                                  0.5f,
+                                  0.95f,
+                                  "%.2f",
+                                  TuningHelpItem::BUMP_STOP_START_RATIO);
+                    drawTuningRow("底突き防止の最大力",
+                                  tuning.bumpStopMaxForce,
+                                  0.0f,
+                                  10000.0f,
+                                  "%.0f N",
+                                  TuningHelpItem::BUMP_STOP_MAX_FORCE);
+                    drawTuningRow("1輪の最大支持力",
+                                  tuning.maxForce,
+                                  100.0f,
+                                  20000.0f,
+                                  "%.0f N",
+                                  TuningHelpItem::WHEEL_MAX_FORCE);
+                    ImGui::EndTable();
+                }
                 ImGui::PopID();
             };
 
@@ -327,15 +537,30 @@ namespace Game
 
             if (ImGui::CollapsingHeader("アンチロールバー", ImGuiTreeNodeFlags_DefaultOpen))
             {
-                changed |= ImGui::SliderFloat("フロント剛性",
-                                              &m_tuningProfile.antiRoll.frontStiffness,
-                                              0.0f,
-                                              2000.0f,
-                                              "%.0f N/m");
-                changed |=
-                    ImGui::SliderFloat("リア剛性", &m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, "%.0f N/m");
-                changed |=
-                    ImGui::SliderFloat("最大復元力", &m_tuningProfile.antiRoll.maxForce, 0.0f, 5000.0f, "%.0f N");
+                ImGui::PushID("AntiRoll");
+                if (beginTuningTable())
+                {
+                    drawTuningRow("フロント剛性",
+                                  m_tuningProfile.antiRoll.frontStiffness,
+                                  0.0f,
+                                  2000.0f,
+                                  "%.0f N/m",
+                                  TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS);
+                    drawTuningRow("リア剛性",
+                                  m_tuningProfile.antiRoll.rearStiffness,
+                                  0.0f,
+                                  2000.0f,
+                                  "%.0f N/m",
+                                  TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS);
+                    drawTuningRow("最大復元力",
+                                  m_tuningProfile.antiRoll.maxForce,
+                                  0.0f,
+                                  5000.0f,
+                                  "%.0f N",
+                                  TuningHelpItem::ANTI_ROLL_MAX_FORCE);
+                    ImGui::EndTable();
+                }
+                ImGui::PopID();
             }
 
             if (changed)
@@ -343,6 +568,12 @@ namespace Game
                 ApplySettings();
                 m_hasUnsavedChanges = true;
                 m_statusMessage     = "変更した設定を現在の車へ反映しました。";
+            }
+
+            // 各行のIDスタックを抜けてから、共通IDで説明モーダルを開く。
+            if (openHelpPopupRequested)
+            {
+                ImGui::OpenPopup("調整項目の説明##SuspensionUI");
             }
 
             ImGui::Separator();
@@ -409,7 +640,8 @@ namespace Game
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)))
+                const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)) || cancelByGamepad)
                 {
                     m_startAfterOverwrite = false;
                     ImGui::CloseCurrentPopup();
@@ -427,12 +659,15 @@ namespace Game
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)))
+                const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)) || cancelByGamepad)
                 {
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::EndPopup();
             }
+
+            DrawTuningHelpPopup();
 
             ImGui::End();
         }

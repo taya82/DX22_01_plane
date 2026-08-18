@@ -25,6 +25,20 @@ namespace Game
             TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
 
         private:
+            enum class TuningHelpItem
+            {
+                NONE,
+                SPRING_STIFFNESS,
+                COMPRESSION_DAMPING,
+                REBOUND_DAMPING,
+                BUMP_STOP_START_RATIO,
+                BUMP_STOP_MAX_FORCE,
+                WHEEL_MAX_FORCE,
+                FRONT_ANTI_ROLL_STIFFNESS,
+                REAR_ANTI_ROLL_STIFFNESS,
+                ANTI_ROLL_MAX_FORCE,
+            };
+
             my::observer_ptr<Component::Suspension> m_pSuspension;
             Data::SuspensionPresetCollection m_presets;
             Data::SuspensionTuningProfile m_tuningProfile;
@@ -36,12 +50,14 @@ namespace Game
             bool m_isDrawerOpen           = false;
             bool m_focusDrawerOnNextFrame = false;
             float m_drawerOpenAmount      = 0.0f;
+            TuningHelpItem m_selectedHelpItem = TuningHelpItem::NONE;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
             std::string m_drawerTabName;
 
         private:
             void DrawImGui();
+            void DrawTuningHelpPopup();
             void ApplySettings();
             void LoadSettings();
             void SetDrawerOpen(bool open);

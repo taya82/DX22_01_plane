@@ -261,12 +261,10 @@ namespace System
     /// <returns>ウィンドウプロシージャの処理結果</returns>
     LRESULT CALLBACK Window::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     {
-#ifdef _DEBUG
         if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
         {
             return true;
         }
-#endif
 
         switch (uMsg)
         {
