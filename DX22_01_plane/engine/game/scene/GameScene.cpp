@@ -8,10 +8,12 @@
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
+#include "engine/game/component/SuspensionComponent.h"
 #include "engine/game/component/Transform.h"
+#include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/game/object/BackGround.h"
-#include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Car.h"
+#include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
 #include "engine/game/object/MainCamera.h"
 #include "engine/game/object/Pole.h"
@@ -120,6 +122,11 @@ namespace Game
 
             auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
             ball->Initialize();
+            if (const auto suspension = ball->FindComponent<Component::SuspensionComponent>())
+            {
+                const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
+                suspension->ApplyTuningProfile(result.profile);
+            }
             ball->Activation();
             ball->SetState(0);
 

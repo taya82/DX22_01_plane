@@ -49,8 +49,14 @@
     <Filter Include="ソース ファイル\Game\Core">
       <UniqueIdentifier>{d90c9d4a-e530-417c-b825-d58f33f16fe0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Game\Data">
+      <UniqueIdentifier>{7bc20d0e-9c35-4d06-812b-2468bd54be83}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ヘッダー ファイル\Game\Core">
       <UniqueIdentifier>{a858830f-f706-43d5-b455-6495569dfb2e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Game\Data">
+      <UniqueIdentifier>{ac242f00-3381-459a-8356-18bb273eed9e}</UniqueIdentifier>
     </Filter>
     <Filter Include="ヘッダー ファイル\Graphics">
       <UniqueIdentifier>{4e0f6770-55ac-469f-b098-9e88efe4c177}</UniqueIdentifier>
@@ -543,6 +549,9 @@
     <ClCompile Include="engine\game\component\SuspensionComponent.cpp">
       <Filter>ソース ファイル\Game\Component\Components</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp">
+      <Filter>ソース ファイル\Game\Data</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
@@ -913,6 +922,15 @@
     </ClInclude>
     <ClInclude Include="engine\game\component\SuspensionComponent.h">
       <Filter>ヘッダー ファイル\Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\data\SuspensionSettingsIO.h">
+      <Filter>ヘッダー ファイル\Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\data\SuspensionTuningProfile.h">
+      <Filter>ヘッダー ファイル\Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\json.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>

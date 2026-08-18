@@ -178,6 +178,7 @@
     <ClCompile Include="engine\game\component\SuspensionComponent.cpp" />
     <ClCompile Include="engine\game\component\Transform.cpp" />
     <ClCompile Include="engine\game\core\Behaviour.cpp" />
+    <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="engine\game\Loop.cpp" />
     <ClCompile Include="engine\game\math\Collision.cpp" />
     <ClCompile Include="engine\game\object\BackGround.cpp" />
@@ -284,6 +285,8 @@
     <ClInclude Include="engine\game\component\Transform.h" />
     <ClInclude Include="engine\game\core\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
+    <ClInclude Include="engine\game\data\SuspensionSettingsIO.h" />
+    <ClInclude Include="engine\game\data\SuspensionTuningProfile.h" />
     <ClInclude Include="engine\game\Loop.h" />
     <ClInclude Include="engine\game\math\Bounds.h" />
     <ClInclude Include="engine\game\math\Collision.h" />
@@ -354,6 +357,7 @@
     <ClInclude Include="engine\UnlitTextureVertex.h" />
     <ClInclude Include="engine\utility\AssimpPerse.h" />
     <ClInclude Include="engine\utility\DirectWrite.h" />
+    <ClInclude Include="engine\utility\json.h" />
     <ClInclude Include="engine\utility\imgui\imconfig.h" />
     <ClInclude Include="engine\utility\imgui\imgui.h" />
     <ClInclude Include="engine\utility\imgui\imgui_impl_dx11.h" />

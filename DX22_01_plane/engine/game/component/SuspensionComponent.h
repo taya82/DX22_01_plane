@@ -9,6 +9,7 @@
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/data/SuspensionTuningProfile.h"
 
 namespace Game
 {
@@ -23,9 +24,9 @@ namespace Game
         struct SuspensionWheelSettings
         {
             DirectX::SimpleMath::Vector3 localAnchor =
-                DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
-            float restLength        = 0.8f;          // サスペンションの自然長
-            float wheelRadius       = 0.9f;          // タイヤの半径
+                DirectX::SimpleMath::Vector3::Zero;        // サスペンションの取り付け位置（ローカル座標）
+            float restLength                   = 0.8f;     // サスペンションの自然長
+            float wheelRadius                  = 0.9f;     // タイヤの半径
             float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
             float compressionDamperCoefficient = 140.0f;   // 縮み側のダンパー係数
             float reboundDamperCoefficient     = 220.0f;   // 伸び側のダンパー係数
@@ -49,15 +50,15 @@ namespace Game
         /// </summary>
         struct SuspensionWheelState
         {
-            bool grounded       = false;  // 地面に接地しているかどうか
-            float currentLength = 0.0f;   // 現在のサスペンションの長さ
-            float compression   = 0.0f;   // サスペンションの圧縮量
-            float compressionRatio = 0.0f;  // 自然長に対する圧縮率（0～1）
-            float springForce      = 0.0f;  // バンプストップを含むばね力
-            float damperForce      = 0.0f;  // 縮み・伸び方向を含むダンパー力
-            float suspensionForce  = 0.0f;  // 通常サスペンションが加えた支持力
-            float antiRollForce    = 0.0f;  // アンチロールバーが加えた符号付きの力
-            float totalForce       = 0.0f;  // 支持力とアンチロール力の合計
+            bool grounded          = false;  // 地面に接地しているかどうか
+            float currentLength    = 0.0f;   // 現在のサスペンションの長さ
+            float compression      = 0.0f;   // サスペンションの圧縮量
+            float compressionRatio = 0.0f;   // 自然長に対する圧縮率（0～1）
+            float springForce      = 0.0f;   // バンプストップを含むばね力
+            float damperForce      = 0.0f;   // 縮み・伸び方向を含むダンパー力
+            float suspensionForce  = 0.0f;   // 通常サスペンションが加えた支持力
+            float antiRollForce    = 0.0f;   // アンチロールバーが加えた符号付きの力
+            float totalForce       = 0.0f;   // 支持力とアンチロール力の合計
             DirectX::SimpleMath::Vector3 hitPosition =
                 DirectX::SimpleMath::Vector3::Zero;                                     // 接地している場合のヒット位置
             DirectX::SimpleMath::Vector3 hitNormal = DirectX::SimpleMath::Vector3::Up;  // 接地している場合のヒット法線
@@ -85,14 +86,14 @@ namespace Game
 
 #ifdef _DEBUG
             static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
-            using TelemetryHistory = std::array<float, TELEMETRY_HISTORY_SIZE>;
+            using TelemetryHistory                              = std::array<float, TELEMETRY_HISTORY_SIZE>;
 
             SettingsArray m_defaultSettings;
             AntiRollSettings m_defaultAntiRollSettings;
             std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
-            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory = {};
-            std::size_t m_telemetryWriteIndex = 0;
-            std::size_t m_telemetrySampleCount = 0;
+            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory       = {};
+            std::size_t m_telemetryWriteIndex                              = 0;
+            std::size_t m_telemetrySampleCount                             = 0;
             std::string m_debugFunctionName;
 #endif
 
@@ -110,15 +111,32 @@ namespace Game
 #endif
 
         public:
-            explicit SuspensionComponent(const SettingsArray& settings,
-                                         const AntiRollSettings& antiRollSettings = {});
+            explicit SuspensionComponent(const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
 
             void Initialize() override;
             void Finalize() override;
             void FixedUpdate() override;
 
+            // 車輪の取付位置などを含む設定一式を反映する
+            void ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings);
+
+            // プレイヤーが調整可能な項目だけを前後輪へ反映する
+            void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
+
         public:
             // --- ゲッター ---
+
+            [[nodiscard]] const SettingsArray& settings() const
+            {
+                return m_settings;
+            }
+
+            [[nodiscard]] const AntiRollSettings& antiRollSettings() const
+            {
+                return m_antiRollSettings;
+            }
+
+            [[nodiscard]] Data::SuspensionTuningProfile tuningProfile() const;
 
             [[nodiscard]] const SuspensionWheelState& state(std::size_t wheelIndex) const
             {
