@@ -44,12 +44,6 @@ namespace Game
             m_antiRollSettings.frontStiffness = (std::max)(m_antiRollSettings.frontStiffness, 0.0f);
             m_antiRollSettings.rearStiffness  = (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
             m_antiRollSettings.maxForce       = (std::max)(m_antiRollSettings.maxForce, 0.0f);
-
-#ifdef _DEBUG
-            // Resetボタンで復元できるよう、補正後の起動時設定を保存する。
-            m_defaultSettings         = m_settings;
-            m_defaultAntiRollSettings = m_antiRollSettings;
-#endif
         }
 
         /// <summary>
@@ -486,70 +480,6 @@ namespace Game
                 }
             }
 
-            // 4輪へ同じ値を適用し、調整操作によって意図しない左右差が生まれるのを防ぐ。
-            const auto applyToAllWheels = [this](float SuspensionWheelSettings::* member, float value)
-            {
-                for (auto& wheelSettings : m_settings)
-                {
-                    wheelSettings.*member = value;
-                }
-            };
-
-            if (ImGui::CollapsingHeader("Spring / Damper", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                float springStiffness = m_settings[0].springStiffness;
-                if (ImGui::SliderFloat("Spring Stiffness", &springStiffness, 100.0f, 5000.0f, "%.0f N/m"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::springStiffness, springStiffness);
-                }
-
-                float compressionDamping = m_settings[0].compressionDamperCoefficient;
-                if (ImGui::SliderFloat("Compression Damping", &compressionDamping, 0.0f, 1000.0f, "%.0f Ns/m"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::compressionDamperCoefficient, compressionDamping);
-                }
-
-                float reboundDamping = m_settings[0].reboundDamperCoefficient;
-                if (ImGui::SliderFloat("Rebound Damping", &reboundDamping, 0.0f, 1500.0f, "%.0f Ns/m"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::reboundDamperCoefficient, reboundDamping);
-                }
-            }
-
-            if (ImGui::CollapsingHeader("Bump Stop", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                float bumpStart = m_settings[0].bumpStopStartRatio;
-                if (ImGui::SliderFloat("Start Ratio", &bumpStart, 0.5f, 0.95f, "%.2f"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::bumpStopStartRatio, bumpStart);
-                }
-
-                float bumpForce = m_settings[0].bumpStopMaxForce;
-                if (ImGui::SliderFloat("Bump Stop Force", &bumpForce, 0.0f, 10000.0f, "%.0f N"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::bumpStopMaxForce, bumpForce);
-                }
-
-                float maximumForce = m_settings[0].maxForce;
-                if (ImGui::SliderFloat("Wheel Max Force", &maximumForce, 100.0f, 20000.0f, "%.0f N"))
-                {
-                    applyToAllWheels(&SuspensionWheelSettings::maxForce, maximumForce);
-                }
-            }
-
-            if (ImGui::CollapsingHeader("Anti-Roll", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                ImGui::SliderFloat("Front Stiffness", &m_antiRollSettings.frontStiffness, 0.0f, 2000.0f, "%.0f N/m");
-                ImGui::SliderFloat("Rear Stiffness", &m_antiRollSettings.rearStiffness, 0.0f, 2000.0f, "%.0f N/m");
-                ImGui::SliderFloat("Anti-Roll Max Force", &m_antiRollSettings.maxForce, 0.0f, 5000.0f, "%.0f N");
-            }
-
-            if (ImGui::Button("Reset to Defaults"))
-            {
-                m_settings         = m_defaultSettings;
-                m_antiRollSettings = m_defaultAntiRollSettings;
-            }
-            ImGui::SameLine();
             if (ImGui::Button("Clear Graphs"))
             {
                 ClearTelemetry();

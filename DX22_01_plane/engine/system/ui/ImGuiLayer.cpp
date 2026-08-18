@@ -1,0 +1,137 @@
+﻿//インクルード=================================================
+#include "ImGuiLayer.h"
+
+#include <utility>
+#include <vector>
+
+#include "engine/utility/imgui/imgui.h"
+#include "engine/utility/imgui/imgui_impl_dx11.h"
+#include "engine/utility/imgui/imgui_impl_win32.h"
+
+namespace System
+{
+    namespace UI
+    {
+        /// <summary>
+        /// ImGuiとDirectX11・Win32バックエンドを初期化する
+        /// </summary>
+        void ImGuiLayer::Initialize(HWND hWnd,
+                                    my::observer_ptr<ID3D11Device> pDevice,
+                                    my::observer_ptr<ID3D11DeviceContext> pContext)
+        {
+            if (s_initialized)
+            {
+                return;
+            }
+
+            {
+                std::lock_guard<std::mutex> lock(s_mutex);
+                s_panels.reserve(20);
+            }
+
+            IMGUI_CHECKVERSION();
+            ImGui::CreateContext();
+            ImGuiIO& io = ImGui::GetIO();
+
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+            io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+            io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+
+            ImGui::StyleColorsDark();
+
+            ImGui_ImplWin32_Init(hWnd);
+            ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
+            s_initialized = true;
+        }
+
+        /// <summary>
+        /// ImGuiバックエンドとコンテキストを終了し、登録済みパネルを破棄する
+        /// </summary>
+        void ImGuiLayer::Shutdown()
+        {
+            {
+                std::lock_guard<std::mutex> lock(s_mutex);
+                s_panels.clear();
+            }
+
+            if (!s_initialized)
+            {
+                return;
+            }
+
+            ImGui_ImplDX11_Shutdown();
+            ImGui_ImplWin32_Shutdown();
+            ImGui::DestroyContext();
+            s_initialized = false;
+        }
+
+        /// <summary>
+        /// ImGuiフレームを開始し、登録されたゲームUIとデバッグUIを描画する
+        /// </summary>
+        void ImGuiLayer::Render()
+        {
+            if (!s_initialized)
+            {
+                return;
+            }
+
+            ImGui_ImplDX11_NewFrame();
+            ImGui_ImplWin32_NewFrame();
+            ImGui::NewFrame();
+
+            // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
+            std::vector<PanelDrawFunction> snapshot;
+            {
+                std::lock_guard<std::mutex> lock(s_mutex);
+                snapshot.reserve(s_panels.size());
+                for (const auto& [name, drawFunction] : s_panels)
+                {
+                    snapshot.emplace_back(drawFunction);
+                }
+            }
+
+            for (auto& drawFunction : snapshot)
+            {
+                if (drawFunction)
+                {
+                    drawFunction();
+                }
+            }
+
+            ImGui::Render();
+            ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+            ImGuiIO& io = ImGui::GetIO();
+            if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+            {
+                ImGui::UpdatePlatformWindows();
+                ImGui::RenderPlatformWindowsDefault();
+            }
+        }
+
+        /// <summary>
+        /// 毎フレーム呼び出すImGuiパネルの描画関数を登録する
+        /// </summary>
+        void ImGuiLayer::RegisterPanel(PanelName name,
+                                       PanelDrawFunction drawFunction)
+        {
+            if (name.empty() || !drawFunction)
+            {
+                return;
+            }
+
+            std::lock_guard<std::mutex> lock(s_mutex);
+            s_panels.insert_or_assign(std::move(name), std::move(drawFunction));
+        }
+
+        /// <summary>
+        /// 名前に一致するImGuiパネルを登録解除する
+        /// </summary>
+        void ImGuiLayer::UnregisterPanel(const PanelName& name)
+        {
+            std::lock_guard<std::mutex> lock(s_mutex);
+            s_panels.erase(name);
+        }
+    }  // namespace UI
+}  // namespace System

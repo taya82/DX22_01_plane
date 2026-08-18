@@ -3,12 +3,12 @@
 
 #include "engine/System/Debug/DebugLogger.h"
 #include "engine/System/Debug/DebugPrimitive.h"
-#include "engine/System/Debug/DebugUI.h"
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
 #include "engine/system/Window.h"
 #include "engine/system/render/RenderPipeline.h"
 #include "engine/system/render/RenderSystem.h"
+#include "engine/system/ui/ImGuiLayer.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -19,6 +19,7 @@
 
 using namespace System;
 using namespace System::Render;
+using namespace System::UI;
 using namespace System::Debug;
 
 namespace Game
@@ -73,6 +74,8 @@ namespace Game
 
         Common::AwakeAllSingletons();
 
+        ImGuiLayer::Initialize(Window::window(), RenderSystem::device(), RenderSystem::deviceContext());
+
         InitializeDebug();
 
         // FPSを設定
@@ -91,6 +94,8 @@ namespace Game
         FinalizeDebug();
 
         Common::DisposeAllSingletons();
+
+        ImGuiLayer::Shutdown();
 
         FinalizeDirectX();
     }
@@ -135,7 +140,6 @@ namespace Game
     {
         DebugPrimitive::Init();
         DebugLogger::StartCommandLineListener();
-        DebugUI::InitializeImGui(Window::window(), RenderSystem::device(), RenderSystem::deviceContext());
     }
 
     /// <summary>
@@ -143,7 +147,6 @@ namespace Game
     /// </summary>
     void Loop::FinalizeDebug()
     {
-        DebugUI::FinalizeImGui();
         DebugLogger::ShutdownAndSaveLog();
         DebugPrimitive::Uninit();
     }
@@ -176,7 +179,7 @@ namespace Game
 
         API::Scene().Draw();
 
-        DebugUI::Render();
+        ImGuiLayer::Render();
 
         RenderPipeline::End();
     }

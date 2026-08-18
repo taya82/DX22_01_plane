@@ -16,6 +16,9 @@
     <Filter Include="ソース ファイル\System">
       <UniqueIdentifier>{cfc905fe-c5d9-43eb-bdc0-b41ac2d0c168}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\System\UI">
+      <UniqueIdentifier>{6f201cbe-2ff8-4380-bf23-b2674e2dc566}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ヘッダー ファイル\Utility">
       <UniqueIdentifier>{72fea152-a72f-4e2f-8b3d-4934dc9b8c31}</UniqueIdentifier>
     </Filter>
@@ -114,6 +117,9 @@
     </Filter>
     <Filter Include="ヘッダー ファイル\System">
       <UniqueIdentifier>{365f9725-aaea-4e35-9004-068dd1560746}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\UI">
+      <UniqueIdentifier>{dd31ae4b-9770-445f-a2d2-cd7e169076b6}</UniqueIdentifier>
     </Filter>
     <Filter Include="ヘッダー ファイル\API">
       <UniqueIdentifier>{5d47271b-c640-442e-b57c-49a3858c9a89}</UniqueIdentifier>
@@ -225,9 +231,6 @@
     </Filter>
     <Filter Include="ソース ファイル\System\Render">
       <UniqueIdentifier>{a2d0d610-9fd7-4dc4-b0be-222c082ba838}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="ヘッダー ファイル\Utility\MagicEnum">
-      <UniqueIdentifier>{3ff04027-fdda-4a70-8cfa-419448769a8d}</UniqueIdentifier>
     </Filter>
     <Filter Include="ヘッダー ファイル\System\Debug">
       <UniqueIdentifier>{a9594b8d-0b13-41d6-b7a6-7e696505e7f7}</UniqueIdentifier>
@@ -555,6 +558,12 @@
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\object\SuspensionUI.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\system\ui\ImGuiLayer.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -628,9 +637,6 @@
     </ClInclude>
     <ClInclude Include="engine\utility\Timer.h">
       <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\magic_enum\magic_enum.h">
-      <Filter>ヘッダー ファイル\Utility\MagicEnum</Filter>
     </ClInclude>
     <ClInclude Include="engine\utility\imgui\imconfig.h">
       <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
@@ -934,6 +940,15 @@
     </ClInclude>
     <ClInclude Include="engine\game\scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\SuspensionUI.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\system\ui\ImGuiLayer.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\magic_enum\magic_enum.h">
+      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

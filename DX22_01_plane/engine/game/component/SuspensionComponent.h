@@ -88,8 +88,6 @@ namespace Game
             static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
             using TelemetryHistory                              = std::array<float, TELEMETRY_HISTORY_SIZE>;
 
-            SettingsArray m_defaultSettings;
-            AntiRollSettings m_defaultAntiRollSettings;
             std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
             std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory       = {};
             std::size_t m_telemetryWriteIndex                              = 0;

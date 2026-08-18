@@ -192,6 +192,7 @@
     <ClCompile Include="engine\game\object\MainCamera.cpp" />
     <ClCompile Include="engine\game\object\Pole.cpp" />
     <ClCompile Include="engine\game\object\SunLight.cpp" />
+    <ClCompile Include="engine\game\object\SuspensionUI.cpp" />
     <ClCompile Include="engine\game\object\UICamera.cpp" />
     <ClCompile Include="engine\game\object\UIObject.cpp" />
     <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp" />
@@ -225,6 +226,7 @@
     <ClCompile Include="engine\system\render\RenderPipeline.cpp" />
     <ClCompile Include="engine\system\render\RenderSystem.cpp" />
     <ClCompile Include="engine\system\ThreadPool.cpp" />
+    <ClCompile Include="engine\system\ui\ImGuiLayer.cpp" />
     <ClCompile Include="engine\system\Window.cpp" />
     <ClCompile Include="engine\Texture.cpp" />
     <ClCompile Include="engine\TextureAsset.cpp" />
@@ -301,6 +303,7 @@
     <ClInclude Include="engine\game\object\MainCamera.h" />
     <ClInclude Include="engine\game\object\Pole.h" />
     <ClInclude Include="engine\game\object\SunLight.h" />
+    <ClInclude Include="engine\game\object\SuspensionUI.h" />
     <ClInclude Include="engine\game\object\UICamera.h" />
     <ClInclude Include="engine\game\object\UIObject.h" />
     <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h" />
@@ -348,6 +351,7 @@
     <ClInclude Include="engine\system\render\RenderSystem.h" />
     <ClInclude Include="engine\system\TaskHandle.h" />
     <ClInclude Include="engine\system\ThreadPool.h" />
+    <ClInclude Include="engine\system\ui\ImGuiLayer.h" />
     <ClInclude Include="engine\system\Window.h" />
     <ClInclude Include="engine\Texture.h" />
     <ClInclude Include="engine\TextureAsset.h" />
