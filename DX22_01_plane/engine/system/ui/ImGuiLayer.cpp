@@ -2,12 +2,11 @@
 #include "ImGuiLayer.h"
 
 #include <array>
+#include <external/ImGui/imgui.h>
+#include <external/ImGui/imgui_impl_dx11.h>
+#include <external/ImGui/imgui_impl_win32.h>
 #include <utility>
 #include <vector>
-
-#include "engine/utility/imgui/imgui.h"
-#include "engine/utility/imgui/imgui_impl_dx11.h"
-#include "engine/utility/imgui/imgui_impl_win32.h"
 
 namespace System
 {
@@ -65,8 +64,8 @@ namespace System
                     // 固定の日本語文字範囲を指定せずフォント内の全文字を利用可能にする。
                     if (ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 16.0f))
                     {
-                        io.FontDefault       = font;
-                        japaneseFontLoaded  = true;
+                        io.FontDefault     = font;
+                        japaneseFontLoaded = true;
                         break;
                     }
                 }
@@ -153,8 +152,7 @@ namespace System
         /// <summary>
         /// 毎フレーム呼び出すImGuiパネルの描画関数を登録する
         /// </summary>
-        void ImGuiLayer::RegisterPanel(PanelName name,
-                                       PanelDrawFunction drawFunction)
+        void ImGuiLayer::RegisterPanel(PanelName name, PanelDrawFunction drawFunction)
         {
             if (name.empty() || !drawFunction)
             {

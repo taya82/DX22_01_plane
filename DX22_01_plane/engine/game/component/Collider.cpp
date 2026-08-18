@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "Collider.h"
 
+#include <external/ImGui/imgui.h>
 #include <mutex>
 #include <unordered_set>
 
@@ -11,7 +12,6 @@
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugPrimitive.h"
 #include "engine/system/debug/DebugUI.h"
-#include "engine/utility/imgui/imgui.h"
 
 //API
 #include "engine/api/PhysicsManagerAPI.h"

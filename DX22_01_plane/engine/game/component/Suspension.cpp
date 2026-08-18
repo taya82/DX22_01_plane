@@ -6,8 +6,9 @@
 #include "engine/game/object/GameObject.h"
 
 #ifdef _DEBUG
+    #include <external/ImGui/imgui.h>
+
     #include "engine/system/debug/DebugUI.h"
-    #include "engine/utility/imgui/imgui.h"
 #endif
 
 // API

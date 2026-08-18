@@ -220,12 +220,6 @@
     <Filter Include="ソース ファイル\Common">
       <UniqueIdentifier>{e4feb5f4-9671-4b39-a357-5a7cb35b3e28}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\Utility\ImGui">
-      <UniqueIdentifier>{0a52cf63-cead-42a6-a1cb-29a1d94fbfbc}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="ヘッダー ファイル\Utility\ImGui">
-      <UniqueIdentifier>{62c78d83-1d80-4b56-9a9f-047f67a6662a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ヘッダー ファイル\System\Render">
       <UniqueIdentifier>{96e43be1-6e08-4f69-bd5c-ed500a3857e0}</UniqueIdentifier>
     </Filter>
@@ -333,32 +327,8 @@
     <ClCompile Include="engine\utility\RandomGenerator.cpp">
       <Filter>ソース ファイル\Utility</Filter>
     </ClCompile>
-    <ClCompile Include="engine\utility\stb_image.cpp">
-      <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
     <ClCompile Include="engine\utility\Timer.cpp">
       <Filter>ソース ファイル\Utility</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_demo.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_draw.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_impl_dx11.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_impl_win32.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_tables.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\utility\imgui\imgui_widgets.cpp">
-      <Filter>ソース ファイル\Utility\ImGui</Filter>
     </ClCompile>
     <ClCompile Include="engine\Application.cpp">
       <Filter>ソース ファイル</Filter>
@@ -638,35 +608,8 @@
     <ClInclude Include="engine\utility\RandomGenerator.h">
       <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
-    <ClInclude Include="engine\utility\stb_image.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
     <ClInclude Include="engine\utility\Timer.h">
       <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imconfig.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imgui.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imgui_impl_dx11.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imgui_impl_win32.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imgui_internal.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imstb_rectpack.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imstb_textedit.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\imgui\imstb_truetype.h">
-      <Filter>ヘッダー ファイル\Utility\ImGui</Filter>
     </ClInclude>
     <ClInclude Include="engine\Application.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -932,17 +875,11 @@
     <ClInclude Include="engine\game\data\SuspensionTuningProfile.h">
       <Filter>ヘッダー ファイル\Game\Data</Filter>
     </ClInclude>
-    <ClInclude Include="engine\utility\json.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\ui\ImGuiLayer.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\magic_enum\magic_enum.h">
-      <Filter>ヘッダー ファイル\Utility</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\BackGround.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>

@@ -91,6 +91,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -106,6 +107,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -118,13 +120,14 @@
       <LanguageStandard>stdcpp23</LanguageStandard>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>C:\MyLibrary\include;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\MyLibrary;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -139,13 +142,14 @@
       <LanguageStandard>stdcpp23</LanguageStandard>
       <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>C:\MyLibrary\include;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\MyLibrary;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -238,15 +242,7 @@
     <ClCompile Include="engine\TextureManager.cpp" />
     <ClCompile Include="engine\utility\AssimpPerse.cpp" />
     <ClCompile Include="engine\utility\DirectWrite.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_demo.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_draw.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_impl_dx11.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_impl_win32.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_tables.cpp" />
-    <ClCompile Include="engine\utility\imgui\imgui_widgets.cpp" />
     <ClCompile Include="engine\utility\RandomGenerator.cpp" />
-    <ClCompile Include="engine\utility\stb_image.cpp" />
     <ClCompile Include="engine\utility\Timer.cpp" />
     <ClCompile Include="engine\VertexShader.cpp" />
   </ItemGroup>
@@ -365,18 +361,7 @@
     <ClInclude Include="engine\UnlitTextureVertex.h" />
     <ClInclude Include="engine\utility\AssimpPerse.h" />
     <ClInclude Include="engine\utility\DirectWrite.h" />
-    <ClInclude Include="engine\utility\json.h" />
-    <ClInclude Include="engine\utility\imgui\imconfig.h" />
-    <ClInclude Include="engine\utility\imgui\imgui.h" />
-    <ClInclude Include="engine\utility\imgui\imgui_impl_dx11.h" />
-    <ClInclude Include="engine\utility\imgui\imgui_impl_win32.h" />
-    <ClInclude Include="engine\utility\imgui\imgui_internal.h" />
-    <ClInclude Include="engine\utility\imgui\imstb_rectpack.h" />
-    <ClInclude Include="engine\utility\imgui\imstb_textedit.h" />
-    <ClInclude Include="engine\utility\imgui\imstb_truetype.h" />
-    <ClInclude Include="engine\utility\magic_enum\magic_enum.h" />
     <ClInclude Include="engine\utility\RandomGenerator.h" />
-    <ClInclude Include="engine\utility\stb_image.h" />
     <ClInclude Include="engine\utility\Timer.h" />
     <ClInclude Include="engine\VertexShader.h" />
   </ItemGroup>

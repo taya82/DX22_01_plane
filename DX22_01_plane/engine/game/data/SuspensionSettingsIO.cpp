@@ -3,10 +3,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <external/nlohmann/json.h>
 #include <fstream>
 #include <system_error>
-
-#include "engine/utility/json.h"
 
 namespace Game
 {
@@ -66,14 +65,12 @@ namespace Game
                 {
                     ReadAxle(*rear, profile.rear);
                 }
-                if (const auto antiRoll = json.find("antiRoll");
-                    antiRoll != json.end() && antiRoll->is_object())
+                if (const auto antiRoll = json.find("antiRoll"); antiRoll != json.end() && antiRoll->is_object())
                 {
                     profile.antiRoll.frontStiffness =
                         antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
-                    profile.antiRoll.rearStiffness =
-                        antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
-                    profile.antiRoll.maxForce = antiRoll->value("maxForce", profile.antiRoll.maxForce);
+                    profile.antiRoll.rearStiffness = antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
+                    profile.antiRoll.maxForce      = antiRoll->value("maxForce", profile.antiRoll.maxForce);
                 }
 
                 return SuspensionSettingsIO::Sanitize(profile);
@@ -127,7 +124,7 @@ namespace Game
         {
             const SuspensionTuningProfile defaults = DefaultProfile();
             SuspensionTuningProfile sanitized      = profile;
-            sanitized.version = SuspensionTuningProfile::CURRENT_VERSION;
+            sanitized.version                      = SuspensionTuningProfile::CURRENT_VERSION;
 
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
@@ -173,7 +170,7 @@ namespace Game
         SuspensionPresetCollection SuspensionSettingsIO::Sanitize(const SuspensionPresetCollection& collection)
         {
             SuspensionPresetCollection sanitized = collection;
-            sanitized.version = SuspensionPresetCollection::CURRENT_VERSION;
+            sanitized.version                    = SuspensionPresetCollection::CURRENT_VERSION;
 
             bool hasUsedPreset = false;
             for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
@@ -197,8 +194,7 @@ namespace Game
                 sanitized.presets[0].used = true;
             }
 
-            sanitized.activePresetIndex =
-                std::min(sanitized.activePresetIndex, sanitized.presets.size() - 1);
+            sanitized.activePresetIndex = std::min(sanitized.activePresetIndex, sanitized.presets.size() - 1);
             if (!sanitized.presets[sanitized.activePresetIndex].used)
             {
                 for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
@@ -250,9 +246,9 @@ namespace Game
                 if (presetsJson != root.end() && presetsJson->is_array())
                 {
                     SuspensionPresetCollection loaded = DefaultPresets();
-                    loaded.version = version;
-                    const int activeIndex = root.value("activePresetIndex", 0);
-                    loaded.activePresetIndex = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
+                    loaded.version                    = version;
+                    const int activeIndex             = root.value("activePresetIndex", 0);
+                    loaded.activePresetIndex          = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
 
                     const std::size_t count = std::min(loaded.presets.size(), presetsJson->size());
                     for (std::size_t index = 0; index < count; ++index)
@@ -265,8 +261,8 @@ namespace Game
                         }
 
                         SuspensionPresetSlot& slot = loaded.presets[index];
-                        slot.used = presetJson.value("used", false);
-                        slot.name = presetJson.value("name", slot.name);
+                        slot.used                  = presetJson.value("used", false);
+                        slot.name                  = presetJson.value("name", slot.name);
                         if (const auto settings = presetJson.find("settings"); settings != presetJson.end())
                         {
                             slot.profile = ReadProfile(*settings);
@@ -280,15 +276,15 @@ namespace Game
                 }
 
                 // 旧形式にはfront/rear/antiRollがルート直下にある。
-                if (root.find("front") != root.end() || root.find("rear") != root.end() ||
-                    root.find("antiRoll") != root.end())
+                if (root.find("front") != root.end() || root.find("rear") != root.end()
+                    || root.find("antiRoll") != root.end())
                 {
                     result.collection.presets[0].profile = ReadProfile(root);
                     result.collection.presets[0].used    = true;
-                    result.collection.activePresetIndex = 0;
-                    result.collection                   = Sanitize(result.collection);
-                    result.succeeded                    = true;
-                    result.migratedLegacyFormat         = true;
+                    result.collection.activePresetIndex  = 0;
+                    result.collection                    = Sanitize(result.collection);
+                    result.succeeded                     = true;
+                    result.migratedLegacyFormat          = true;
                     result.message = "旧形式の設定をプリセット1として読み込みました。保存すると新形式へ変換されます。";
                     return result;
                 }
@@ -298,7 +294,7 @@ namespace Game
             catch (const std::exception& exception)
             {
                 result.collection = DefaultPresets();
-                result.message = std::string("設定JSONの解析に失敗しました: ") + exception.what();
+                result.message    = std::string("設定JSONの解析に失敗しました: ") + exception.what();
             }
             return result;
         }

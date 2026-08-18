@@ -1,7 +1,8 @@
 ﻿//インクルード=================================================
 #include "Window.h"
 
-#include "engine/utility/imgui/imgui.h"
+#include <external/ImGui/imgui.h>
+
 #include "render/RenderPipeline.h"
 
 // ImGuiのWin32プロシージャハンドラ(マウス対応)

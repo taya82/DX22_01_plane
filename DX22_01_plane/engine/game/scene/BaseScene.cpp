@@ -1,13 +1,14 @@
 ﻿//インクルード=================================================
 #include "BaseScene.h"
 
+#include <external/ImGui/imgui.h>
+#include <external/magic_enum/magic_enum.h>
+
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
-#include "engine/utility/imgui/imgui.h"
-#include "engine/utility/magic_enum.h"
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;

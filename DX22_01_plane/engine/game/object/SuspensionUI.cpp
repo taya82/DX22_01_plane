@@ -2,12 +2,12 @@
 #include "SuspensionUI.h"
 
 #include <algorithm>
+#include <external/ImGui/imgui.h>
 #include <utility>
 
 #include "engine/game/component/Suspension.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/system/ui/ImGuiLayer.h"
-#include "engine/utility/imgui/imgui.h"
 
 // API
 #include "engine/api/InputManagerAPI.h"

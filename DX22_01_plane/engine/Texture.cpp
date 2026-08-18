@@ -1,9 +1,10 @@
 ﻿//インクルード=================================================
 #include "Texture.h"
 
+#include <external/stb/stb_image.h>
+
 #include "System/Debug/DebugLogger.h"
 #include "system/render/RenderSystem.h"
-#include "utility/stb_image.h"
 
 namespace Render = System::Render;
 
