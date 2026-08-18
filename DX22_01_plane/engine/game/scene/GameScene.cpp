@@ -36,9 +36,6 @@ namespace Math            = DirectX::SimpleMath;
 
 namespace Game
 {
-    /// <summary>
-    /// シーンの名前を初期化
-    /// </summary>
     namespace Scene
     {
         namespace
@@ -46,6 +43,9 @@ namespace Game
             bool g_isDefaultCamera = false;
         }
 
+        /// <summary>
+        /// シーンの名前を初期化
+        /// </summary>
         GameScene::GameScene() :
             BaseScene(GAME_SCENE)
         {}

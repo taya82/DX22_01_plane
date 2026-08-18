@@ -33,12 +33,13 @@ namespace System
                 s_inputThread.detach();
             }
 
-            int sts = MessageBoxA(NULL, "ログを保存しますか？", "確認", MB_YESNO);
+            int sts = MessageBoxW(nullptr, L"ログを保存しますか？", L"確認", MB_YESNO);
 
             if (sts == IDYES)
             {
                 SaveLogToFile();
-                MessageBoxA(NULL, "ログ保存の実行結果を確認してからOKを押してください。", "確認", MB_OK);
+                MessageBoxW(
+                    nullptr, L"ログ保存の実行結果を確認してからOKを押してください。", L"確認", MB_OK);
             }
 #endif
         }

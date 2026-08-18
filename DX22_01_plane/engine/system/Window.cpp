@@ -7,8 +7,9 @@
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-const auto ClassName  = TEXT("2026 framework 就職作品");  //ウィンドウクラス名
-const auto WindowName = TEXT("2026 framework 就職作品");  //ウィンドウ名
+constexpr wchar_t ClassName[]                  = L"2026 framework 就職作品";  //ウィンドウクラス名
+constexpr wchar_t WindowName[]                 = L"2026 framework 就職作品";  //ウィンドウ名
+constexpr WORD DEFAULT_APPLICATION_RESOURCE_ID = 32512;                       //標準アイコン・矢印カーソルのID
 
 namespace System
 {
@@ -18,26 +19,26 @@ namespace System
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         // インスタンスハンドルを取得
-        auto hInst = GetModuleHandle(nullptr);
+        auto hInst = GetModuleHandleW(nullptr);
         if (hInst == nullptr)
         {
             return false;
         }
 
         // ウィンドウクラスの設定
-        WNDCLASSEX wc    = {};
-        wc.cbSize        = sizeof(WNDCLASSEX);
+        WNDCLASSEXW wc   = {};
+        wc.cbSize        = sizeof(WNDCLASSEXW);
         wc.style         = CS_HREDRAW | CS_VREDRAW;
         wc.lpfnWndProc   = System::Window::WndProc;
-        wc.hIcon         = LoadIcon(hInst, IDI_APPLICATION);
-        wc.hCursor       = LoadCursor(hInst, IDC_ARROW);
+        wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
+        wc.hCursor       = LoadCursorW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
         wc.hbrBackground = nullptr;  // 背景塗りつぶしなし（チラつき防止）
         wc.lpszMenuName  = nullptr;
         wc.lpszClassName = ClassName;
-        wc.hIconSm       = LoadIcon(hInst, IDI_APPLICATION);
+        wc.hIconSm       = LoadIconW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
 
         // ウィンドウクラスの登録
-        if (!RegisterClassEx(&wc))
+        if (!RegisterClassExW(&wc))
         {
             return false;
         }
@@ -62,18 +63,18 @@ namespace System
         int y            = (screenHeight - windowHeight) / 2;
 
         // ウィンドウ生成
-        auto hWnd = CreateWindowEx(0,
-                                   ClassName,
-                                   WindowName,
-                                   style,
-                                   x,             // 計算したX座標
-                                   y,             // 計算したY座標
-                                   windowWidth,   // 計算した幅
-                                   windowHeight,  // 計算した高さ
-                                   nullptr,
-                                   nullptr,
-                                   hInst,
-                                   nullptr);
+        auto hWnd = CreateWindowExW(0,
+                                    ClassName,
+                                    WindowName,
+                                    style,
+                                    x,             // 計算したX座標
+                                    y,             // 計算したY座標
+                                    windowWidth,   // 計算した幅
+                                    windowHeight,  // 計算した高さ
+                                    nullptr,
+                                    nullptr,
+                                    hInst,
+                                    nullptr);
 
         if (hWnd == nullptr)
         {
@@ -110,7 +111,7 @@ namespace System
         }
         if (hInst != nullptr)
         {
-            UnregisterClass(ClassName, hInst);
+            UnregisterClassW(ClassName, hInst);
         }
 
         {
@@ -276,7 +277,7 @@ namespace System
 
             // --- 終了確認 ---
             case WM_CLOSE:
-                if (MessageBoxA(nullptr, "終了しますか？", "確認", MB_OKCANCEL) == IDOK)
+                if (MessageBoxW(nullptr, L"終了しますか？", L"確認", MB_OKCANCEL) == IDOK)
                 {
                     DestroyWindow(hWnd);
                 }
@@ -381,7 +382,7 @@ namespace System
                 {
                     return 0;
                 }
-                return DefWindowProc(hWnd, uMsg, wParam, lParam);
+                return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 
             case WM_MENUCHAR:
                 // ショートカット以外の Alt+キー 押下時のビープ音を抑制
@@ -403,7 +404,7 @@ namespace System
                 return 0;
 
             default:
-                return DefWindowProc(hWnd, uMsg, wParam, lParam);
+                return DefWindowProcW(hWnd, uMsg, wParam, lParam);
         }
 
         return 0;

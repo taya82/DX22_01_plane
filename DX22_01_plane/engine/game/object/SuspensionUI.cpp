@@ -30,7 +30,7 @@ namespace Game
             LoadSettings();
 
             // 複数インスタンスが存在しても登録名が衝突しないようBehaviourのIDを使用する。
-            m_uiFunctionName = "Suspension Tuning##" + std::to_string(id());
+            m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(id());
             System::UI::ImGuiLayer::RegisterPanel(
                 m_uiFunctionName,
                 [this]()
@@ -88,7 +88,7 @@ namespace Game
             Data::SuspensionPresetSlot& slot = m_presets.presets[m_selectedPresetIndex];
             if (!slot.used)
             {
-                m_statusMessage = "The selected preset is empty.";
+                m_statusMessage = "選択したプリセットは空です。";
                 return false;
             }
 
@@ -104,11 +104,11 @@ namespace Game
                     Data::SuspensionSettingsIO::DEFAULT_FILE_PATH,
                     &errorMessage))
             {
-                m_statusMessage = "Preset was applied, but the active slot could not be saved: " + errorMessage;
+                m_statusMessage = "プリセットは適用しましたが、使用中スロットを保存できませんでした: " + errorMessage;
                 return false;
             }
 
-            m_statusMessage = slot.name + " loaded and selected for Time Attack.";
+            m_statusMessage = slot.name + "を読み込み、タイムアタック用に選択しました。";
             return true;
         }
 
@@ -143,7 +143,7 @@ namespace Game
             m_tuningProfile       = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges   = false;
             m_statusMessage       = m_presets.presets[m_selectedPresetIndex].name +
-                              " saved and selected for Time Attack.";
+                              "へ保存し、タイムアタック用に選択しました。";
             return true;
         }
 
@@ -164,14 +164,14 @@ namespace Game
                 return;
             }
 
-            ImGui::Text("File: %s", Data::SuspensionSettingsIO::DEFAULT_FILE_PATH.data());
+            ImGui::Text("保存ファイル: %s", Data::SuspensionSettingsIO::DEFAULT_FILE_PATH.data());
             if (m_hasUnsavedChanges)
             {
-                ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.2f, 1.0f), "Status: Unsaved changes");
+                ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.2f, 1.0f), "状態: 未保存の変更があります");
             }
             else
             {
-                ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "Status: Saved");
+                ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "状態: 保存済み");
             }
             if (!m_statusMessage.empty())
             {
@@ -179,18 +179,18 @@ namespace Game
             }
 
             ImGui::Separator();
-            ImGui::Text("Preset Slots");
+            ImGui::Text("プリセット");
             for (std::size_t index = 0; index < m_presets.presets.size(); ++index)
             {
                 const Data::SuspensionPresetSlot& slot = m_presets.presets[index];
                 std::string label = slot.name;
                 if (!slot.used)
                 {
-                    label += " (Empty)";
+                    label += "（空き）";
                 }
                 if (index == m_presets.activePresetIndex)
                 {
-                    label += " [Active]";
+                    label += "［使用中］";
                 }
 
                 ImGui::PushID(static_cast<int>(index));
@@ -201,10 +201,10 @@ namespace Game
                 }
                 ImGui::PopID();
             }
-            ImGui::TextDisabled("Selecting a slot does not load it. Use Load Selected Preset.");
+            ImGui::TextDisabled("選択しただけでは設定は変わりません。「選択したプリセットを読込」を押してください。");
 
             ImGui::Separator();
-            ImGui::TextDisabled("Slider changes are applied to the car immediately.");
+            ImGui::TextDisabled("スライダーの変更は、現在の車へすぐに反映されます。");
 
             bool changed = false;
             const auto drawAxle = [&changed](const char* label, Data::SuspensionAxleTuning& tuning)
@@ -216,47 +216,47 @@ namespace Game
 
                 ImGui::PushID(label);
                 changed |= ImGui::SliderFloat(
-                    "Spring Stiffness", &tuning.springStiffness, 100.0f, 5000.0f, "%.0f N/m");
+                    "ばね定数", &tuning.springStiffness, 100.0f, 5000.0f, "%.0f N/m");
                 changed |= ImGui::SliderFloat(
-                    "Compression Damping", &tuning.compressionDamping, 0.0f, 1000.0f, "%.0f Ns/m");
+                    "縮み側の減衰力", &tuning.compressionDamping, 0.0f, 1000.0f, "%.0f Ns/m");
                 changed |= ImGui::SliderFloat(
-                    "Rebound Damping", &tuning.reboundDamping, 0.0f, 1500.0f, "%.0f Ns/m");
+                    "伸び側の減衰力", &tuning.reboundDamping, 0.0f, 1500.0f, "%.0f Ns/m");
                 changed |= ImGui::SliderFloat(
-                    "Bump Start Ratio", &tuning.bumpStopStartRatio, 0.5f, 0.95f, "%.2f");
+                    "底突き防止の開始位置", &tuning.bumpStopStartRatio, 0.5f, 0.95f, "%.2f");
                 changed |= ImGui::SliderFloat(
-                    "Bump Stop Force", &tuning.bumpStopMaxForce, 0.0f, 10000.0f, "%.0f N");
+                    "底突き防止の最大力", &tuning.bumpStopMaxForce, 0.0f, 10000.0f, "%.0f N");
                 changed |= ImGui::SliderFloat(
-                    "Wheel Max Force", &tuning.maxForce, 100.0f, 20000.0f, "%.0f N");
+                    "1輪の最大支持力", &tuning.maxForce, 100.0f, 20000.0f, "%.0f N");
                 ImGui::PopID();
             };
 
-            drawAxle("Front Suspension", m_tuningProfile.front);
-            drawAxle("Rear Suspension", m_tuningProfile.rear);
+            drawAxle("フロントサスペンション", m_tuningProfile.front);
+            drawAxle("リアサスペンション", m_tuningProfile.rear);
 
-            if (ImGui::CollapsingHeader("Anti-Roll", ImGuiTreeNodeFlags_DefaultOpen))
+            if (ImGui::CollapsingHeader("アンチロールバー", ImGuiTreeNodeFlags_DefaultOpen))
             {
                 changed |= ImGui::SliderFloat(
-                    "Front Stiffness", &m_tuningProfile.antiRoll.frontStiffness, 0.0f, 2000.0f, "%.0f N/m");
+                    "フロント剛性", &m_tuningProfile.antiRoll.frontStiffness, 0.0f, 2000.0f, "%.0f N/m");
                 changed |= ImGui::SliderFloat(
-                    "Rear Stiffness", &m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, "%.0f N/m");
+                    "リア剛性", &m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, "%.0f N/m");
                 changed |= ImGui::SliderFloat(
-                    "Anti-Roll Max Force", &m_tuningProfile.antiRoll.maxForce, 0.0f, 5000.0f, "%.0f N");
+                    "最大復元力", &m_tuningProfile.antiRoll.maxForce, 0.0f, 5000.0f, "%.0f N");
             }
 
             if (changed)
             {
                 ApplySettings();
                 m_hasUnsavedChanges = true;
-                m_statusMessage     = "Settings applied to the current car.";
+                m_statusMessage     = "変更した設定を現在の車へ反映しました。";
             }
 
             ImGui::Separator();
-            if (ImGui::Button("Save to Selected Preset"))
+            if (ImGui::Button("選択したプリセットへ保存"))
             {
                 m_startAfterOverwrite = false;
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
-                    ImGui::OpenPopup("Overwrite Preset##SuspensionUI");
+                    ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
                 }
                 else
                 {
@@ -266,11 +266,11 @@ namespace Game
 
             ImGui::SameLine();
             ImGui::BeginDisabled(!m_presets.presets[m_selectedPresetIndex].used);
-            if (ImGui::Button("Load Selected Preset"))
+            if (ImGui::Button("選択したプリセットを読込"))
             {
                 if (m_hasUnsavedChanges)
                 {
-                    ImGui::OpenPopup("Discard Changes##SuspensionUI");
+                    ImGui::OpenPopup("未保存設定の破棄##SuspensionUI");
                 }
                 else
                 {
@@ -279,20 +279,20 @@ namespace Game
             }
             ImGui::EndDisabled();
 
-            if (ImGui::Button("Restore Defaults"))
+            if (ImGui::Button("初期設定へ戻す"))
             {
                 m_tuningProfile      = Data::SuspensionSettingsIO::DefaultProfile();
                 m_hasUnsavedChanges = true;
-                m_statusMessage     = "Defaults applied. Choose a slot and save to keep them.";
+                m_statusMessage     = "初期設定を適用しました。残す場合はプリセットを選択して保存してください。";
                 ApplySettings();
             }
 
-            if (ImGui::Button("Save and Start Time Attack"))
+            if (ImGui::Button("保存してタイムアタックを開始"))
             {
                 m_startAfterOverwrite = true;
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
-                    ImGui::OpenPopup("Overwrite Preset##SuspensionUI");
+                    ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
                 }
                 else if (SaveSelectedPreset())
                 {
@@ -302,11 +302,11 @@ namespace Game
             }
 
             if (ImGui::BeginPopupModal(
-                    "Overwrite Preset##SuspensionUI", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+                    "プリセットの上書き##SuspensionUI", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
             {
-                ImGui::Text("Overwrite %s with the current settings?",
+                ImGui::Text("現在の設定で%sを上書きしますか？",
                             m_presets.presets[m_selectedPresetIndex].name.c_str());
-                if (ImGui::Button("Overwrite", ImVec2(120.0f, 0.0f)))
+                if (ImGui::Button("上書きする", ImVec2(120.0f, 0.0f)))
                 {
                     if (SaveSelectedPreset() && m_startAfterOverwrite)
                     {
@@ -316,7 +316,7 @@ namespace Game
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Cancel", ImVec2(120.0f, 0.0f)))
+                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)))
                 {
                     m_startAfterOverwrite = false;
                     ImGui::CloseCurrentPopup();
@@ -325,17 +325,17 @@ namespace Game
             }
 
             if (ImGui::BeginPopupModal(
-                    "Discard Changes##SuspensionUI", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+                    "未保存設定の破棄##SuspensionUI", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
             {
-                ImGui::Text("Discard the current unsaved changes and load %s?",
+                ImGui::Text("未保存の変更を破棄して%sを読み込みますか？",
                             m_presets.presets[m_selectedPresetIndex].name.c_str());
-                if (ImGui::Button("Discard and Load", ImVec2(140.0f, 0.0f)))
+                if (ImGui::Button("破棄して読み込む", ImVec2(140.0f, 0.0f)))
                 {
                     (void)LoadSelectedPreset();
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Cancel", ImVec2(120.0f, 0.0f)))
+                if (ImGui::Button("キャンセル", ImVec2(120.0f, 0.0f)))
                 {
                     ImGui::CloseCurrentPopup();
                 }

@@ -11,6 +11,8 @@
 #include <thread>
 #include <vector>
 
+#include "engine/common/StringConverter.h"
+
 namespace System
 {
     namespace Debug
@@ -113,7 +115,9 @@ namespace System
                 std::cout << fullLogMessage << std::endl;
                 std::string cleanBodyMessage = RemoveAnsiCodes(bodyMessage);
 
-                MessageBoxA(nullptr, cleanBodyMessage.c_str(), title, MB_OK | iconType);
+                const std::wstring wideBody  = Common::Utf8ToWideWinApi(cleanBodyMessage);
+                const std::wstring wideTitle = Common::Utf8ToWideWinApi(title);
+                MessageBoxW(nullptr, wideBody.c_str(), wideTitle.c_str(), MB_OK | iconType);
 #endif
                 AddToLogBuffer(fullLogMessage);
             }

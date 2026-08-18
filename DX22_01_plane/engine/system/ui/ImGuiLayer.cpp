@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "ImGuiLayer.h"
 
+#include <array>
 #include <utility>
 #include <vector>
 
@@ -37,6 +38,45 @@ namespace System
             io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
             io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
             io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+
+            // ImGuiの標準フォントは日本語を含まないため、Windows標準の日本語フォントを使用する。
+            // PCによってインストール状況が異なるので、候補を上から順番に探す。
+            bool japaneseFontLoaded = false;
+            char windowsDirectory[MAX_PATH] {};
+            if (GetWindowsDirectoryA(windowsDirectory, MAX_PATH) > 0)
+            {
+                const std::string fontDirectory = std::string(windowsDirectory) + "\\Fonts\\";
+                constexpr std::array<const char*, 4> fontCandidates {
+                    "meiryo.ttc",
+                    "YuGothM.ttc",
+                    "msgothic.ttc",
+                    "NotoSansJP-VF.ttf",
+                };
+
+                for (const char* fileName : fontCandidates)
+                {
+                    const std::string fontPath = fontDirectory + fileName;
+                    if (GetFileAttributesA(fontPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+                    {
+                        continue;
+                    }
+
+                    // 現在のDX11バックエンドは必要な文字を動的に追加できるため、
+                    // 固定の日本語文字範囲を指定せずフォント内の全文字を利用可能にする。
+                    if (ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 16.0f))
+                    {
+                        io.FontDefault       = font;
+                        japaneseFontLoaded  = true;
+                        break;
+                    }
+                }
+            }
+
+            // 日本語フォントが見つからない環境でも、ImGui自体は描画できる状態を維持する。
+            if (!japaneseFontLoaded)
+            {
+                io.Fonts->AddFontDefault();
+            }
 
             ImGui::StyleColorsDark();
 

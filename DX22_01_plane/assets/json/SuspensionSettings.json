@@ -2,7 +2,7 @@
     "activePresetIndex": 0,
     "presets": [
         {
-            "name": "Preset 1",
+            "name": "プリセット 1",
             "settings": {
                 "antiRoll": {
                     "frontStiffness": 500.0,
@@ -29,7 +29,7 @@
             "used": true
         },
         {
-            "name": "Preset 2",
+            "name": "プリセット 2",
             "settings": {
                 "antiRoll": {
                     "frontStiffness": 500.0,
@@ -56,7 +56,7 @@
             "used": false
         },
         {
-            "name": "Preset 3",
+            "name": "プリセット 3",
             "settings": {
                 "antiRoll": {
                     "frontStiffness": 500.0,

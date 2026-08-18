@@ -35,6 +35,9 @@ namespace Game
             bool g_isDefaultCamera = false;
         }
 
+        /// <summary>
+        /// シーンの名前を初期化
+        /// </summary>
         FreeRunScene::FreeRunScene() :
             BaseScene(FREE_RUN_SCENE)
         {}

@@ -161,7 +161,7 @@ namespace Game
             for (std::size_t index = 0; index < collection.presets.size(); ++index)
             {
                 collection.presets[index].used    = index == 0;
-                collection.presets[index].name    = "Preset " + std::to_string(index + 1);
+                collection.presets[index].name    = "プリセット " + std::to_string(index + 1);
                 collection.presets[index].profile = DefaultProfile();
             }
             return collection;
@@ -182,7 +182,7 @@ namespace Game
                 slot.profile               = Sanitize(slot.profile);
                 if (slot.name.empty())
                 {
-                    slot.name = "Preset " + std::to_string(index + 1);
+                    slot.name = "プリセット " + std::to_string(index + 1);
                 }
                 if (slot.name.size() > 32)
                 {
@@ -225,7 +225,7 @@ namespace Game
             std::ifstream file(filePath);
             if (!file)
             {
-                result.message = "Settings file was not found. Default presets were applied.";
+                result.message = "設定ファイルが見つからないため、初期プリセットを適用しました。";
                 return result;
             }
 
@@ -235,14 +235,14 @@ namespace Game
                 file >> root;
                 if (!root.is_object())
                 {
-                    result.message = "Settings JSON root must be an object. Default presets were applied.";
+                    result.message = "設定JSONの形式が正しくないため、初期プリセットを適用しました。";
                     return result;
                 }
 
                 const int version = root.value("version", SuspensionPresetCollection::CURRENT_VERSION);
                 if (version != SuspensionPresetCollection::CURRENT_VERSION)
                 {
-                    result.message = "Unsupported settings version. Default presets were applied.";
+                    result.message = "未対応の設定バージョンのため、初期プリセットを適用しました。";
                     return result;
                 }
 
@@ -275,7 +275,7 @@ namespace Game
 
                     result.collection = Sanitize(loaded);
                     result.succeeded  = true;
-                    result.message    = "Suspension presets loaded.";
+                    result.message    = "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 
@@ -289,16 +289,16 @@ namespace Game
                     result.collection                   = Sanitize(result.collection);
                     result.succeeded                    = true;
                     result.migratedLegacyFormat         = true;
-                    result.message = "Legacy settings loaded as Preset 1. Save to convert the file.";
+                    result.message = "旧形式の設定をプリセット1として読み込みました。保存すると新形式へ変換されます。";
                     return result;
                 }
 
-                result.message = "No suspension presets were found. Default presets were applied.";
+                result.message = "プリセットが見つからないため、初期プリセットを適用しました。";
             }
             catch (const std::exception& exception)
             {
                 result.collection = DefaultPresets();
-                result.message = std::string("Failed to parse settings: ") + exception.what();
+                result.message = std::string("設定JSONの解析に失敗しました: ") + exception.what();
             }
             return result;
         }
@@ -321,7 +321,7 @@ namespace Game
             {
                 if (errorMessage)
                 {
-                    *errorMessage = "Failed to create settings directory: " + directoryError.message();
+                    *errorMessage = "設定フォルダを作成できませんでした: " + directoryError.message();
                 }
                 return false;
             }
@@ -347,7 +347,7 @@ namespace Game
             {
                 if (errorMessage)
                 {
-                    *errorMessage = "Failed to open settings file for writing.";
+                    *errorMessage = "設定ファイルを保存用に開けませんでした。";
                 }
                 return false;
             }
@@ -358,7 +358,7 @@ namespace Game
             {
                 if (errorMessage)
                 {
-                    *errorMessage = "Failed while writing settings file.";
+                    *errorMessage = "設定ファイルの書き込み中に失敗しました。";
                 }
                 return false;
             }
