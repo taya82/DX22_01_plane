@@ -12,8 +12,9 @@ namespace Game
     {
         struct SuspensionSettingsLoadResult
         {
-            SuspensionTuningProfile profile;
+            SuspensionPresetCollection collection;
             bool succeeded = false;
+            bool migratedLegacyFormat = false;
             std::string message;
         };
 
@@ -29,9 +30,11 @@ namespace Game
 
             [[nodiscard]] static SuspensionTuningProfile DefaultProfile();
             [[nodiscard]] static SuspensionTuningProfile Sanitize(const SuspensionTuningProfile& profile);
+            [[nodiscard]] static SuspensionPresetCollection DefaultPresets();
+            [[nodiscard]] static SuspensionPresetCollection Sanitize(const SuspensionPresetCollection& collection);
             [[nodiscard]] static SuspensionSettingsLoadResult Load(
                 const std::filesystem::path& filePath = DEFAULT_FILE_PATH);
-            static bool Save(const SuspensionTuningProfile& profile,
+            static bool Save(const SuspensionPresetCollection& collection,
                              const std::filesystem::path& filePath = DEFAULT_FILE_PATH,
                              std::string* errorMessage             = nullptr);
         };

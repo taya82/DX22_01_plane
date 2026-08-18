@@ -1,4 +1,5 @@
-﻿#include "SuspensionSettingsIO.h"
+﻿//インクルード=================================================
+#include "SuspensionSettingsIO.h"
 
 #include <algorithm>
 #include <cmath>
@@ -18,11 +19,6 @@ namespace Game
             /// <summary>
             /// JSONから読み込んだ数値が有限値か確認し、調整可能範囲内へ制限する
             /// </summary>
-            /// <param name="value">検証する値</param>
-            /// <param name="minimum">許容する最小値</param>
-            /// <param name="maximum">許容する最大値</param>
-            /// <param name="fallback">NaNや無限大だった場合に使用する既定値</param>
-            /// <returns>安全な範囲へ補正した値</returns>
             [[nodiscard]] float ClampFinite(float value, float minimum, float maximum, float fallback)
             {
                 if (!std::isfinite(value))
@@ -35,9 +31,6 @@ namespace Game
             /// <summary>
             /// 前輪または後輪のJSONオブジェクトを設定構造体へ読み込む
             /// </summary>
-            /// <remarks>存在しない項目には、引数axleが保持している既定値を使用する</remarks>
-            /// <param name="json">frontまたはrearのJSONオブジェクト</param>
-            /// <param name="axle">読み込み先のアクスル設定</param>
             void ReadAxle(const Json& json, SuspensionAxleTuning& axle)
             {
                 if (!json.is_object())
@@ -54,10 +47,41 @@ namespace Game
             }
 
             /// <summary>
+            /// JSONオブジェクトから1台分のサスペンション設定を読み込む
+            /// </summary>
+            [[nodiscard]] SuspensionTuningProfile ReadProfile(const Json& json)
+            {
+                // 項目が欠けているときも走行可能にするため、標準値を上書きしていく。
+                SuspensionTuningProfile profile = SuspensionSettingsIO::DefaultProfile();
+                if (!json.is_object())
+                {
+                    return profile;
+                }
+
+                if (const auto front = json.find("front"); front != json.end())
+                {
+                    ReadAxle(*front, profile.front);
+                }
+                if (const auto rear = json.find("rear"); rear != json.end())
+                {
+                    ReadAxle(*rear, profile.rear);
+                }
+                if (const auto antiRoll = json.find("antiRoll");
+                    antiRoll != json.end() && antiRoll->is_object())
+                {
+                    profile.antiRoll.frontStiffness =
+                        antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
+                    profile.antiRoll.rearStiffness =
+                        antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
+                    profile.antiRoll.maxForce = antiRoll->value("maxForce", profile.antiRoll.maxForce);
+                }
+
+                return SuspensionSettingsIO::Sanitize(profile);
+            }
+
+            /// <summary>
             /// 1アクスル分の設定を保存用JSONオブジェクトへ変換する
             /// </summary>
-            /// <param name="axle">保存するアクスル設定</param>
-            /// <returns>アクスル設定を格納したJSONオブジェクト</returns>
             [[nodiscard]] Json WriteAxle(const SuspensionAxleTuning& axle)
             {
                 return Json {
@@ -69,12 +93,28 @@ namespace Game
                     {"maxForce", axle.maxForce},
                 };
             }
+
+            /// <summary>
+            /// 1台分のサスペンション設定を保存用JSONオブジェクトへ変換する
+            /// </summary>
+            [[nodiscard]] Json WriteProfile(const SuspensionTuningProfile& profile)
+            {
+                return Json {
+                    {"front", WriteAxle(profile.front)},
+                    {"rear", WriteAxle(profile.rear)},
+                    {"antiRoll",
+                     {
+                         {"frontStiffness", profile.antiRoll.frontStiffness},
+                         {"rearStiffness", profile.antiRoll.rearStiffness},
+                         {"maxForce", profile.antiRoll.maxForce},
+                     }},
+                };
+            }
         }  // namespace
 
         /// <summary>
         /// ゲームが使用する標準サスペンション設定を生成する
         /// </summary>
-        /// <returns>各構造体の初期値で構成されたプロフィール</returns>
         SuspensionTuningProfile SuspensionSettingsIO::DefaultProfile()
         {
             return {};
@@ -83,18 +123,12 @@ namespace Game
         /// <summary>
         /// 読み込み値やUI入力値を、ゲームで許可している調整範囲内へ補正する
         /// </summary>
-        /// <param name="profile">補正前のプロフィール</param>
-        /// <returns>NaN、無限大、範囲外の値を補正したプロフィール</returns>
         SuspensionTuningProfile SuspensionSettingsIO::Sanitize(const SuspensionTuningProfile& profile)
         {
-            // 不正な浮動小数点値が含まれていた場合に戻せるよう、標準値を用意する。
             const SuspensionTuningProfile defaults = DefaultProfile();
             SuspensionTuningProfile sanitized      = profile;
+            sanitized.version = SuspensionTuningProfile::CURRENT_VERSION;
 
-            // 保存データを書き直す際は、必ず現在対応しているバージョンとして扱う。
-            sanitized.version                      = SuspensionTuningProfile::CURRENT_VERSION;
-
-            // 前後輪で同じ調整範囲を使うため、共通の補正処理としてまとめる。
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
                 axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
@@ -109,106 +143,175 @@ namespace Game
 
             sanitizeAxle(sanitized.front, defaults.front);
             sanitizeAxle(sanitized.rear, defaults.rear);
-
             sanitized.antiRoll.frontStiffness =
                 ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
             sanitized.antiRoll.rearStiffness =
                 ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
             sanitized.antiRoll.maxForce =
                 ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
-
             return sanitized;
         }
 
         /// <summary>
-        /// JSONファイルからサスペンション設定を読み込む
+        /// 初回起動用の3スロットを生成する
         /// </summary>
-        /// <remarks>
-        /// ファイルが存在しない、JSONが壊れている、未対応バージョンの場合は、
-        /// エラー内容とともに標準設定を返す。
-        /// </remarks>
-        /// <param name="filePath">読み込むJSONファイルのパス</param>
-        /// <returns>設定、成功状態、画面表示用メッセージを含む結果</returns>
+        SuspensionPresetCollection SuspensionSettingsIO::DefaultPresets()
+        {
+            SuspensionPresetCollection collection;
+            for (std::size_t index = 0; index < collection.presets.size(); ++index)
+            {
+                collection.presets[index].used    = index == 0;
+                collection.presets[index].name    = "Preset " + std::to_string(index + 1);
+                collection.presets[index].profile = DefaultProfile();
+            }
+            return collection;
+        }
+
+        /// <summary>
+        /// プリセット番号、名前、各調整値を安全な状態へ補正する
+        /// </summary>
+        SuspensionPresetCollection SuspensionSettingsIO::Sanitize(const SuspensionPresetCollection& collection)
+        {
+            SuspensionPresetCollection sanitized = collection;
+            sanitized.version = SuspensionPresetCollection::CURRENT_VERSION;
+
+            bool hasUsedPreset = false;
+            for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
+            {
+                SuspensionPresetSlot& slot = sanitized.presets[index];
+                slot.profile               = Sanitize(slot.profile);
+                if (slot.name.empty())
+                {
+                    slot.name = "Preset " + std::to_string(index + 1);
+                }
+                if (slot.name.size() > 32)
+                {
+                    slot.name.resize(32);
+                }
+                hasUsedPreset |= slot.used;
+            }
+
+            // タイムアタックで必ず使用できる設定を1つ確保する。
+            if (!hasUsedPreset)
+            {
+                sanitized.presets[0].used = true;
+            }
+
+            sanitized.activePresetIndex =
+                std::min(sanitized.activePresetIndex, sanitized.presets.size() - 1);
+            if (!sanitized.presets[sanitized.activePresetIndex].used)
+            {
+                for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
+                {
+                    if (sanitized.presets[index].used)
+                    {
+                        sanitized.activePresetIndex = index;
+                        break;
+                    }
+                }
+            }
+            return sanitized;
+        }
+
+        /// <summary>
+        /// JSONファイルから3つのプリセットを読み込む
+        /// </summary>
+        /// <remarks>従来の単一設定JSONはプリセット1へ自動移行して読み込む。</remarks>
         SuspensionSettingsLoadResult SuspensionSettingsIO::Load(const std::filesystem::path& filePath)
         {
-            // 途中で失敗しても使用可能な設定を返せるよう、標準値から開始する。
             SuspensionSettingsLoadResult result;
-            result.profile = DefaultProfile();
+            result.collection = DefaultPresets();
 
-            // ファイルを読み取り専用で開く。存在しない場合は標準値をそのまま返す。
             std::ifstream file(filePath);
             if (!file)
             {
-                result.message = "Settings file was not found. Defaults were applied.";
+                result.message = "Settings file was not found. Default presets were applied.";
                 return result;
             }
 
             try
             {
-                // ファイル全体を解析し、最上位がJSONオブジェクトであることを確認する。
                 Json root;
                 file >> root;
                 if (!root.is_object())
                 {
-                    result.message = "Settings JSON root must be an object. Defaults were applied.";
+                    result.message = "Settings JSON root must be an object. Default presets were applied.";
                     return result;
                 }
 
-                // 保存形式が変わったとき、異なる形式を誤って解釈しないよう検査する。
-                const int version = root.value("version", SuspensionTuningProfile::CURRENT_VERSION);
-                if (version != SuspensionTuningProfile::CURRENT_VERSION)
+                const int version = root.value("version", SuspensionPresetCollection::CURRENT_VERSION);
+                if (version != SuspensionPresetCollection::CURRENT_VERSION)
                 {
-                    result.message = "Unsupported settings version. Defaults were applied.";
+                    result.message = "Unsupported settings version. Default presets were applied.";
                     return result;
                 }
 
-                // 欠けている項目には標準値を残し、存在する項目だけを上書きする。
-                SuspensionTuningProfile loaded = DefaultProfile();
-                loaded.version                 = version;
-                if (const auto front = root.find("front"); front != root.end())
+                const auto presetsJson = root.find("presets");
+                if (presetsJson != root.end() && presetsJson->is_array())
                 {
-                    ReadAxle(*front, loaded.front);
-                }
-                if (const auto rear = root.find("rear"); rear != root.end())
-                {
-                    ReadAxle(*rear, loaded.rear);
-                }
-                if (const auto antiRoll = root.find("antiRoll"); antiRoll != root.end() && antiRoll->is_object())
-                {
-                    loaded.antiRoll.frontStiffness = antiRoll->value("frontStiffness", loaded.antiRoll.frontStiffness);
-                    loaded.antiRoll.rearStiffness  = antiRoll->value("rearStiffness", loaded.antiRoll.rearStiffness);
-                    loaded.antiRoll.maxForce       = antiRoll->value("maxForce", loaded.antiRoll.maxForce);
+                    SuspensionPresetCollection loaded = DefaultPresets();
+                    loaded.version = version;
+                    const int activeIndex = root.value("activePresetIndex", 0);
+                    loaded.activePresetIndex = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
+
+                    const std::size_t count = std::min(loaded.presets.size(), presetsJson->size());
+                    for (std::size_t index = 0; index < count; ++index)
+                    {
+                        const Json& presetJson = (*presetsJson)[index];
+                        if (!presetJson.is_object())
+                        {
+                            loaded.presets[index].used = false;
+                            continue;
+                        }
+
+                        SuspensionPresetSlot& slot = loaded.presets[index];
+                        slot.used = presetJson.value("used", false);
+                        slot.name = presetJson.value("name", slot.name);
+                        if (const auto settings = presetJson.find("settings"); settings != presetJson.end())
+                        {
+                            slot.profile = ReadProfile(*settings);
+                        }
+                    }
+
+                    result.collection = Sanitize(loaded);
+                    result.succeeded  = true;
+                    result.message    = "Suspension presets loaded.";
+                    return result;
                 }
 
-                // 極端な値が書かれていても、物理計算へ渡す前に安全な範囲へ補正する。
-                result.profile   = Sanitize(loaded);
-                result.succeeded = true;
-                result.message   = "Settings loaded.";
+                // 旧形式にはfront/rear/antiRollがルート直下にある。
+                if (root.find("front") != root.end() || root.find("rear") != root.end() ||
+                    root.find("antiRoll") != root.end())
+                {
+                    result.collection.presets[0].profile = ReadProfile(root);
+                    result.collection.presets[0].used    = true;
+                    result.collection.activePresetIndex = 0;
+                    result.collection                   = Sanitize(result.collection);
+                    result.succeeded                    = true;
+                    result.migratedLegacyFormat         = true;
+                    result.message = "Legacy settings loaded as Preset 1. Save to convert the file.";
+                    return result;
+                }
+
+                result.message = "No suspension presets were found. Default presets were applied.";
             }
             catch (const std::exception& exception)
             {
-                result.profile = DefaultProfile();
+                result.collection = DefaultPresets();
                 result.message = std::string("Failed to parse settings: ") + exception.what();
             }
-
             return result;
         }
 
         /// <summary>
-        /// サスペンション設定を整形したJSONとして保存する
+        /// 3つのプリセットとアクティブ番号を、1つのJSONファイルへ保存する
         /// </summary>
-        /// <param name="profile">保存するプロフィール</param>
-        /// <param name="filePath">保存先のJSONファイルパス</param>
-        /// <param name="errorMessage">失敗理由を受け取る文字列。不要な場合はnullptr</param>
-        /// <returns>保存に成功した場合はtrue、失敗した場合はfalse</returns>
-        bool SuspensionSettingsIO::Save(const SuspensionTuningProfile& profile,
+        bool SuspensionSettingsIO::Save(const SuspensionPresetCollection& collection,
                                         const std::filesystem::path& filePath,
                                         std::string* errorMessage)
         {
-            // UI以外から渡された場合にも、安全な値だけを書き出す。
-            const SuspensionTuningProfile sanitized = Sanitize(profile);
+            const SuspensionPresetCollection sanitized = Sanitize(collection);
 
-            // 保存先フォルダが存在しない場合は、ファイルを開く前に作成する。
             std::error_code directoryError;
             if (const std::filesystem::path parent = filePath.parent_path(); !parent.empty())
             {
@@ -223,20 +326,22 @@ namespace Game
                 return false;
             }
 
-            // 前輪、後輪、アンチロールを明確に分けた保存形式へ変換する。
+            Json presets = Json::array();
+            for (const SuspensionPresetSlot& slot : sanitized.presets)
+            {
+                presets.push_back(Json {
+                    {"used", slot.used},
+                    {"name", slot.name},
+                    {"settings", WriteProfile(slot.profile)},
+                });
+            }
+
             const Json root {
                 {"version", sanitized.version},
-                {"front", WriteAxle(sanitized.front)},
-                {"rear", WriteAxle(sanitized.rear)},
-                {"antiRoll",
-                 {
-                     {"frontStiffness", sanitized.antiRoll.frontStiffness},
-                     {"rearStiffness", sanitized.antiRoll.rearStiffness},
-                     {"maxForce", sanitized.antiRoll.maxForce},
-                 }},
+                {"activePresetIndex", sanitized.activePresetIndex},
+                {"presets", std::move(presets)},
             };
 
-            // 古い内容を残さないよう上書きし、4空白インデントで読みやすく保存する。
             std::ofstream file(filePath, std::ios::trunc);
             if (!file)
             {

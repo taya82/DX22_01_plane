@@ -125,7 +125,9 @@ namespace Game
             if (const auto suspension = ball->FindComponent<Component::SuspensionComponent>())
             {
                 const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
-                suspension->ApplyTuningProfile(result.profile);
+                const Data::SuspensionPresetCollection& presets = result.collection;
+                suspension->ApplyTuningProfile(
+                    presets.presets[presets.activePresetIndex].profile);
             }
             ball->Activation();
             ball->SetState(0);

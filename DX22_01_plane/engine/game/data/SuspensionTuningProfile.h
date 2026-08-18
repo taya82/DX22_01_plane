@@ -1,5 +1,9 @@
 ﻿#pragma once
 
+#include <array>
+#include <cstddef>
+#include <string>
+
 namespace Game
 {
     namespace Data
@@ -38,6 +42,29 @@ namespace Game
             SuspensionAxleTuning front;
             SuspensionAxleTuning rear;
             SuspensionAntiRollTuning antiRoll;
+        };
+
+        /// <summary>
+        /// 1つの保存スロットに格納するサスペンション設定
+        /// </summary>
+        struct SuspensionPresetSlot
+        {
+            bool used = false;
+            std::string name;
+            SuspensionTuningProfile profile;
+        };
+
+        /// <summary>
+        /// 3つのプリセットと、タイムアタックで使用するプリセット番号を管理する
+        /// </summary>
+        struct SuspensionPresetCollection
+        {
+            static constexpr int CURRENT_VERSION      = 1;
+            static constexpr std::size_t PRESET_COUNT = 3;
+
+            int version = CURRENT_VERSION;
+            std::size_t activePresetIndex = 0;
+            std::array<SuspensionPresetSlot, PRESET_COUNT> presets;
         };
     }  // namespace Data
 }  // namespace Game

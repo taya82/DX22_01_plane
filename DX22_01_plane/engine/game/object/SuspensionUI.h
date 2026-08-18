@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <my/observer_ptr.h>
 #include <string>
 
@@ -25,10 +26,13 @@ namespace Game
 
         private:
             my::observer_ptr<Component::SuspensionComponent> m_pSuspension;
+            Data::SuspensionPresetCollection m_presets;
             Data::SuspensionTuningProfile m_tuningProfile;
+            std::size_t m_selectedPresetIndex = 0;
 
             bool m_hasUnsavedChanges      = false;
             bool m_startTimeAttackRequest = false;
+            bool m_startAfterOverwrite    = false;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
 
@@ -36,7 +40,8 @@ namespace Game
             void DrawImGui();
             void ApplySettings();
             void LoadSettings();
-            [[nodiscard]] bool SaveSettings();
+            [[nodiscard]] bool LoadSelectedPreset();
+            [[nodiscard]] bool SaveSelectedPreset();
 
         public:
             SuspensionUI(Core::Layer layer,

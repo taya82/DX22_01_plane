@@ -1,24 +1,87 @@
 {
-    "version": 1,
-    "front": {
-        "springStiffness": 1200.0,
-        "compressionDamping": 140.0,
-        "reboundDamping": 220.0,
-        "bumpStopStartRatio": 0.75,
-        "bumpStopMaxForce": 3000.0,
-        "maxForce": 5000.0
-    },
-    "rear": {
-        "springStiffness": 1200.0,
-        "compressionDamping": 140.0,
-        "reboundDamping": 220.0,
-        "bumpStopStartRatio": 0.75,
-        "bumpStopMaxForce": 3000.0,
-        "maxForce": 5000.0
-    },
-    "antiRoll": {
-        "frontStiffness": 500.0,
-        "rearStiffness": 400.0,
-        "maxForce": 1000.0
-    }
+    "activePresetIndex": 0,
+    "presets": [
+        {
+            "name": "Preset 1",
+            "settings": {
+                "antiRoll": {
+                    "frontStiffness": 500.0,
+                    "maxForce": 1000.0,
+                    "rearStiffness": 400.0
+                },
+                "front": {
+                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 140.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 220.0,
+                    "springStiffness": 1200.0
+                },
+                "rear": {
+                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 140.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 220.0,
+                    "springStiffness": 1200.0
+                }
+            },
+            "used": true
+        },
+        {
+            "name": "Preset 2",
+            "settings": {
+                "antiRoll": {
+                    "frontStiffness": 500.0,
+                    "maxForce": 1000.0,
+                    "rearStiffness": 400.0
+                },
+                "front": {
+                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 140.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 220.0,
+                    "springStiffness": 1200.0
+                },
+                "rear": {
+                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 140.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 220.0,
+                    "springStiffness": 1200.0
+                }
+            },
+            "used": false
+        },
+        {
+            "name": "Preset 3",
+            "settings": {
+                "antiRoll": {
+                    "frontStiffness": 500.0,
+                    "maxForce": 1000.0,
+                    "rearStiffness": 400.0
+                },
+                "front": {
+                    "bumpStopMaxForce": 4683.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 534.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 1332.0,
+                    "springStiffness": 1200.0
+                },
+                "rear": {
+                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopStartRatio": 0.75,
+                    "compressionDamping": 415.0,
+                    "maxForce": 5000.0,
+                    "reboundDamping": 791.0,
+                    "springStiffness": 1200.0
+                }
+            },
+            "used": true
+        }
+    ],
+    "version": 1
 }

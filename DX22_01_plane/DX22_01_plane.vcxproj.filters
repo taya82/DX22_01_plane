@@ -262,6 +262,12 @@
     <Filter Include="ソース ファイル\Game\Component\Components\Collider\Colliders">
       <UniqueIdentifier>{a3f2d37c-a5ed-4ac4-8362-55609f88d6c6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\Game\Object\Objects\UI">
+      <UniqueIdentifier>{070242e0-2469-4b73-b5d8-af002d706a33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Game\Object\Objects\UI">
+      <UniqueIdentifier>{291abf93-764a-4678-84ba-3a41bd929637}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -453,16 +459,10 @@
     <ClCompile Include="engine\game\Loop.cpp">
       <Filter>ソース ファイル\Game</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\BackGround.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\object\Car.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\Ground.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\object\LoadSceneObject.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\MainCamera.cpp">
@@ -475,9 +475,6 @@
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\UICamera.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\object\UIObject.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\GameObject.cpp">
@@ -558,11 +555,20 @@
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\SuspensionUI.cpp">
-      <Filter>ソース ファイル\Game\Object\Objects</Filter>
-    </ClCompile>
     <ClCompile Include="engine\system\ui\ImGuiLayer.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\BackGround.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\LoadSceneObject.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\SuspensionUI.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\UIObject.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -797,16 +803,10 @@
     <ClInclude Include="engine\game\object\GameObjectRegistry.h">
       <Filter>ヘッダー ファイル\Game\Object</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\object\BackGround.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\object\Car.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Ground.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\LoadSceneObject.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\MainCamera.h">
@@ -819,9 +819,6 @@
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\UICamera.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\UIObject.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\StaticMesh.h">
@@ -941,14 +938,23 @@
     <ClInclude Include="engine\game\scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\object\SuspensionUI.h">
-      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
-    </ClInclude>
     <ClInclude Include="engine\system\ui\ImGuiLayer.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
     <ClInclude Include="engine\utility\magic_enum\magic_enum.h">
       <Filter>ヘッダー ファイル\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\BackGround.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\LoadSceneObject.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\SuspensionUI.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\UIObject.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
