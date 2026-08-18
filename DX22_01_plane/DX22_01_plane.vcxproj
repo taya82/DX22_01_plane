@@ -196,6 +196,7 @@
     <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="engine\game\physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\game\scene\BaseScene.cpp" />
+    <ClCompile Include="engine\game\scene\FreeRunScene.cpp" />
     <ClCompile Include="engine\game\scene\GameScene.cpp" />
     <ClCompile Include="engine\game\scene\LoadScene.cpp" />
     <ClCompile Include="engine\game\scene\ResultScene.cpp" />
@@ -303,6 +304,7 @@
     <ClInclude Include="engine\game\physics\PhysicsEventCallback.h" />
     <ClInclude Include="engine\game\physics\PhysicsManager.h" />
     <ClInclude Include="engine\game\scene\BaseScene.h" />
+    <ClInclude Include="engine\game\scene\FreeRunScene.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />
     <ClInclude Include="engine\game\scene\LoadScene.h" />
     <ClInclude Include="engine\game\scene\ResultScene.h" />

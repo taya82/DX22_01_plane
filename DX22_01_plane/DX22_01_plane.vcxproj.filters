@@ -543,6 +543,9 @@
     <ClCompile Include="engine\game\component\SuspensionComponent.cpp">
       <Filter>ソース ファイル\Game\Component\Components</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
+      <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -910,6 +913,9 @@
     </ClInclude>
     <ClInclude Include="engine\game\component\SuspensionComponent.h">
       <Filter>ヘッダー ファイル\Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\scene\FreeRunScene.h">
+      <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

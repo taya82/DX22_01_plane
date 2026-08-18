@@ -105,7 +105,7 @@ namespace Game
             if (API::Input().GetKeyTrigger(VK_RETURN))
             {
                 //API::Audio().FadeOutMaster(3.0f);
-                API::Scene().ChangeScene(GAME_SCENE, {LOAD_SCENE});
+                API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
             }
         }
 
