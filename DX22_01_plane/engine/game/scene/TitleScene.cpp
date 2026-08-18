@@ -102,7 +102,7 @@ namespace Game
         /// </summary>
         void TitleScene::OnUpdate()
         {
-            if (API::Input().GetKeyTrigger(VK_RETURN))
+            if (API::Input().IsKeyTrigger(VK_RETURN))
             {
                 //API::Audio().FadeOutMaster(3.0f);
                 API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});

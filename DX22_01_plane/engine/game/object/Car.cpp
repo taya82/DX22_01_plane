@@ -275,25 +275,25 @@ namespace Game
             m_moveState = State::IDLE;
             m_turnState = LeftRightState::IDLE;
 
-            if (API::Input().GetKeyPress(VK_W))
+            if (API::Input().IsKeyPress(VK_W))
             {
                 m_moveState = State::FORWARD;
             }
-            else if (API::Input().GetKeyPress(VK_S))
+            else if (API::Input().IsKeyPress(VK_S))
             {
                 m_moveState = State::BACKWARD;
             }
 
-            if (API::Input().GetKeyPress(VK_A))
+            if (API::Input().IsKeyPress(VK_A))
             {
                 m_turnState = LeftRightState::LEFT;
             }
-            if (API::Input().GetKeyPress(VK_D))
+            if (API::Input().IsKeyPress(VK_D))
             {
                 m_turnState = LeftRightState::RIGHT;
             }
 
-            if (API::Input().GetKeyTrigger(VK_O))
+            if (API::Input().IsKeyTrigger(VK_O))
             {
                 m_pRigidbody->SetPosition({0.0f, 25.0f, 0.0f});
             }
@@ -330,12 +330,13 @@ namespace Game
             // アクセル / ブレーキ (W / S)
             // ---------------------------------------------------------
             constexpr float ENGINE_POWER = 500.0f;  // エンジンパワー
+            const bool gameplayInputBlocked = API::Input().IsGameplayInputBlocked();
 
-            if (m_moveState == State::FORWARD)
+            if (!gameplayInputBlocked && m_moveState == State::FORWARD)
             {
                 m_pRigidbody->AddForce(forward * ENGINE_POWER);
             }
-            else if (m_moveState == State::BACKWARD)
+            else if (!gameplayInputBlocked && m_moveState == State::BACKWARD)
             {
                 m_pRigidbody->AddForce(forward * -ENGINE_POWER);
             }
@@ -349,11 +350,11 @@ namespace Game
             constexpr float MAX_YAW_TORQUE     = 600.0f;
 
             float steeringInput = 0.0f;
-            if (m_turnState == LeftRightState::LEFT)
+            if (!gameplayInputBlocked && m_turnState == LeftRightState::LEFT)
             {
                 steeringInput = -1.0f;
             }
-            else if (m_turnState == LeftRightState::RIGHT)
+            else if (!gameplayInputBlocked && m_turnState == LeftRightState::RIGHT)
             {
                 steeringInput = 1.0f;
             }

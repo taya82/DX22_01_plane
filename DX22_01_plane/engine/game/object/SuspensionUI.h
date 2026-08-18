@@ -33,13 +33,18 @@ namespace Game
             bool m_hasUnsavedChanges      = false;
             bool m_startTimeAttackRequest = false;
             bool m_startAfterOverwrite    = false;
+            bool m_isDrawerOpen           = false;
+            bool m_focusDrawerOnNextFrame = false;
+            float m_drawerOpenAmount      = 0.0f;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
+            std::string m_drawerTabName;
 
         private:
             void DrawImGui();
             void ApplySettings();
             void LoadSettings();
+            void SetDrawerOpen(bool open);
             [[nodiscard]] bool LoadSelectedPreset();
             [[nodiscard]] bool SaveSelectedPreset();
 

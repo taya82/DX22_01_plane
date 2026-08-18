@@ -205,13 +205,13 @@ namespace Game
                 //API::Scene().ChangeScene<ResultScene>();
             }
 
-            if (API::Input().GetKeyTrigger(VK_RETURN))
+            if (API::Input().IsKeyTrigger(VK_RETURN))
             {
                 API::Scene().ChangeScene(RESULT_SCENE, {LOAD_SCENE});
                 //API::Scene().AddScene(LOAD_SCENE);
             }
 
-            if (API::Input().GetKeyTrigger(VK_L))
+            if (API::Input().IsKeyTrigger(VK_L))
             {
                 g_isDefaultCamera = !g_isDefaultCamera;
             }

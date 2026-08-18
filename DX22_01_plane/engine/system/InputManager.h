@@ -81,6 +81,7 @@ namespace System
         XINPUT_STATE controllerState_old {};
 
         int VibrationTime;  //振動継続時間をカウントする変数
+        bool m_gameplayInputBlocked = false;
 
         mutable std::shared_mutex m_mtx;
 
@@ -91,23 +92,30 @@ namespace System
     public:
         void Update();  //更新
 
+        [[nodiscard]] bool IsGameplayInputBlocked() const;
+
         //キー入力
-        bool GetKeyPress(int key);    //プレス(押している間ずっと)
-        bool GetKeyTrigger(int key);  //トリガー(押し始めた時)
-        bool GetKeyRelease(int key);  //リリース(押し終わった時)
-
-        //アナログスティック(コントローラー)
-        DirectX::XMFLOAT2 GetLeftAnalogStick(void);
-        DirectX::XMFLOAT2 GetRightAnalogStick(void);
-
-        //トリガー(コントローラー)
-        float GetLeftTrigger(void);
-        float GetRightTrigger(void);
+        [[nodiscard]] bool IsKeyPress(int key);    //プレス(押している間ずっと)
+        [[nodiscard]] bool IsKeyTrigger(int key);  //トリガー(押し始めた時)
+        [[nodiscard]] bool IsKeyRelease(int key);  //リリース(押し終わった時)
 
         //ボタン入力(コントローラー)
-        bool GetButtonPress(WORD btn);    //プレス(押している間ずっと)
-        bool GetButtonTrigger(WORD btn);  //トリガー(押し始めた時)
-        bool GetButtonRelease(WORD btn);  //リリース(押し終わった時)
+        [[nodiscard]] bool IsButtonPress(WORD btn);    //プレス(押している間ずっと)
+        [[nodiscard]] bool IsButtonTrigger(WORD btn);  //トリガー(押し始めた時)
+        [[nodiscard]] bool IsButtonRelease(WORD btn);  //リリース(押し終わった時)
+
+        //アナログスティック(コントローラー)
+        [[nodiscard]] DirectX::XMFLOAT2 IsLeftAnalogStick(void);
+        [[nodiscard]] DirectX::XMFLOAT2 IsRightAnalogStick(void);
+
+        //トリガー(コントローラー)
+        [[nodiscard]] float IsLeftTrigger(void);
+        [[nodiscard]] float IsRightTrigger(void);
+
+        /// <summary>
+        /// メニュー操作中などに、ゲームプレイ側へ入力を渡すか設定する
+        /// </summary>
+        void SetGameplayInputBlocked(bool blocked);
 
         //振動(コントローラー)
         //flame：振動を継続する時間(単位：フレーム)

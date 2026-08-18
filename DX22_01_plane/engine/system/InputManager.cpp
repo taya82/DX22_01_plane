@@ -59,14 +59,28 @@ namespace System
     }
 
     /// <summary>
+    /// ゲームプレイ側の入力が無効化されているか取得する
+    /// </summary>
+    /// <returns>無効化されているかどうか</returns>
+    bool InputManager::IsGameplayInputBlocked() const
+    {
+        std::shared_lock<std::shared_mutex> lock(m_mtx);
+        return m_gameplayInputBlocked;
+    }
+
+    /// <summary>
     /// キー入力の取得（プレス）
     /// </summary>
     /// <param name="key">取得するキーのコード</param>
     /// <returns>キーが押されているかどうか</returns>
-    bool InputManager::GetKeyPress(int key)
+    bool InputManager::IsKeyPress(int key)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
         return keyState[key] & 0x80;
     }
 
@@ -75,10 +89,14 @@ namespace System
     /// </summary>
     /// <param name="key">取得するキーのコード</param>
     /// <returns>キーが押し始めたかどうか</returns>
-    bool InputManager::GetKeyTrigger(int key)
+    bool InputManager::IsKeyTrigger(int key)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
         return (keyState[key] & 0x80) && !(keyState_old[key] & 0x80);
     }
 
@@ -87,21 +105,77 @@ namespace System
     /// </summary>
     /// <param name="key">取得するキーのコード</param>
     /// <returns>キーが押し終わったかどうか</returns>
-    bool InputManager::GetKeyRelease(int key)
+    bool InputManager::IsKeyRelease(int key)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
         return !(keyState[key] & 0x80) && (keyState_old[key] & 0x80);
+    }
+
+    /// <summary>
+    /// ボタン入力の取得（プレス）
+    /// </summary>
+    /// <param name="btn">取得するボタンのコード</param>
+    /// <returns>ボタンが押されているかどうか</returns>
+    bool InputManager::IsButtonPress(WORD btn)
+    {
+        std::shared_lock<std::shared_mutex> lock(m_mtx);
+
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
+        return (controllerState.Gamepad.wButtons & btn) != 0;
+    }
+
+    /// <summary>
+    /// ボタン入力の取得（トリガー）
+    /// </summary>
+    /// <param name="btn">取得するボタンのコード</param>
+    /// <returns>ボタンが押し始めたかどうか</returns>
+    bool InputManager::IsButtonTrigger(WORD btn)
+    {
+        std::shared_lock<std::shared_mutex> lock(m_mtx);
+
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
+        return (controllerState.Gamepad.wButtons & btn) != 0 && (controllerState_old.Gamepad.wButtons & btn) == 0;
+    }
+
+    /// <summary>
+    /// ボタン入力の取得（リリース）
+    /// </summary>
+    /// <param name="btn">取得するボタンのコード</param>
+    /// <returns>ボタンが押し終わったかどうか</returns>
+    bool InputManager::IsButtonRelease(WORD btn)
+    {
+        std::shared_lock<std::shared_mutex> lock(m_mtx);
+
+        if (m_gameplayInputBlocked)
+        {
+            return false;
+        }
+        return (controllerState.Gamepad.wButtons & btn) == 0 && (controllerState_old.Gamepad.wButtons & btn) != 0;
     }
 
     /// <summary>
     /// 左アナログスティックの入力の取得
     /// </summary>
     /// <returns>左アナログスティックの入力値</returns>
-    DirectX::XMFLOAT2 InputManager::GetLeftAnalogStick(void)
+    DirectX::XMFLOAT2 InputManager::IsLeftAnalogStick(void)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return {};
+        }
         SHORT x = controllerState.Gamepad.sThumbLX;  // -32768～32767
         SHORT y = controllerState.Gamepad.sThumbLY;  // -32768～32767
 
@@ -115,10 +189,14 @@ namespace System
     /// 右アナログスティックの入力の取得
     /// </summary>
     /// <returns>右アナログスティックの入力値</returns>
-    DirectX::XMFLOAT2 InputManager::GetRightAnalogStick(void)
+    DirectX::XMFLOAT2 InputManager::IsRightAnalogStick(void)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return {};
+        }
         SHORT x = controllerState.Gamepad.sThumbRX;  // -32768～32767
         SHORT y = controllerState.Gamepad.sThumbRY;  // -32768～32767
 
@@ -132,10 +210,14 @@ namespace System
     /// 左トリガーの入力の取得
     /// </summary>
     /// <returns>左トリガーの入力値</returns>
-    float InputManager::GetLeftTrigger(void)
+    float InputManager::IsLeftTrigger(void)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return 0.0f;
+        }
         BYTE t = controllerState.Gamepad.bLeftTrigger;  // 0～255
         return t / 255.0f;
     }
@@ -144,48 +226,26 @@ namespace System
     /// 右トリガーの入力の取得
     /// </summary>
     /// <returns>右トリガーの入力値</returns>
-    float InputManager::GetRightTrigger(void)
+    float InputManager::IsRightTrigger(void)
     {
         std::shared_lock<std::shared_mutex> lock(m_mtx);
 
+        if (m_gameplayInputBlocked)
+        {
+            return 0.0f;
+        }
         BYTE t = controllerState.Gamepad.bRightTrigger;  // 0～255
         return t / 255.0f;
     }
 
     /// <summary>
-    /// ボタン入力の取得（プレス）
+    /// ゲームプレイ側の入力取得を一時的に無効化する
     /// </summary>
-    /// <param name="btn">取得するボタンのコード</param>
-    /// <returns>ボタンが押されているかどうか</returns>
-    bool InputManager::GetButtonPress(WORD btn)
+    /// <param name="blocked">無効化するかどうか</param>
+    void InputManager::SetGameplayInputBlocked(bool blocked)
     {
-        std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-        return (controllerState.Gamepad.wButtons & btn) != 0;
-    }
-
-    /// <summary>
-    /// ボタン入力の取得（トリガー）
-    /// </summary>
-    /// <param name="btn">取得するボタンのコード</param>
-    /// <returns>ボタンが押し始めたかどうか</returns>
-    bool InputManager::GetButtonTrigger(WORD btn)
-    {
-        std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-        return (controllerState.Gamepad.wButtons & btn) != 0 && (controllerState_old.Gamepad.wButtons & btn) == 0;
-    }
-
-    /// <summary>
-    /// ボタン入力の取得（リリース）
-    /// </summary>
-    /// <param name="btn">取得するボタンのコード</param>
-    /// <returns>ボタンが押し終わったかどうか</returns>
-    bool InputManager::GetButtonRelease(WORD btn)
-    {
-        std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-        return (controllerState.Gamepad.wButtons & btn) == 0 && (controllerState_old.Gamepad.wButtons & btn) != 0;
+        std::unique_lock<std::shared_mutex> lock(m_mtx);
+        m_gameplayInputBlocked = blocked;
     }
 
     /// <summary>

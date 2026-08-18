@@ -76,7 +76,7 @@ namespace Game
             const float targetDirection     = DirectX::XMConvertToRadians(m_targetTransform->rotation().y);
 
             // 視点切り替え
-            if (API::Input().GetKeyTrigger(VK_J))
+            if (API::Input().IsKeyTrigger(VK_J))
             {
                 m_isBonnetView = !m_isBonnetView;
 

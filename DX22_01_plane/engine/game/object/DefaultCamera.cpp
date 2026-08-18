@@ -45,7 +45,7 @@ namespace Game
         /// </summary>
         void DefaultCamera::Update()
         {
-            if (API::Input().GetKeyPress(VK_SHIFT))
+            if (API::Input().IsKeyPress(VK_SHIFT))
             {
                 const float deltaTime = API::Timer().deltaTime();
 
@@ -137,31 +137,31 @@ namespace Game
             DSMath::Vector3 move = DSMath::Vector3::Zero;
 
             // 視線に対する左右方向
-            if (API::Input().GetKeyPress(VK_A))
+            if (API::Input().IsKeyPress(VK_A))
             {
                 move -= m_right;
             }
-            if (API::Input().GetKeyPress(VK_D))
+            if (API::Input().IsKeyPress(VK_D))
             {
                 move += m_right;
             }
 
             // ワールドの上下方向
-            if (API::Input().GetKeyPress(VK_Q))
+            if (API::Input().IsKeyPress(VK_Q))
             {
                 move -= DSMath::Vector3::UnitY;
             }
-            if (API::Input().GetKeyPress(VK_E))
+            if (API::Input().IsKeyPress(VK_E))
             {
                 move += DSMath::Vector3::UnitY;
             }
 
             // 視線方向
-            if (API::Input().GetKeyPress(VK_S))
+            if (API::Input().IsKeyPress(VK_S))
             {
                 move -= m_forward;
             }
-            if (API::Input().GetKeyPress(VK_W))
+            if (API::Input().IsKeyPress(VK_W))
             {
                 move += m_forward;
             }

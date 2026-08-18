@@ -159,7 +159,7 @@ namespace Game
         /// </summary>
         void ResultScene::OnUpdate()
         {
-            if (API::Input().GetKeyTrigger(VK_RETURN))
+            if (API::Input().IsKeyTrigger(VK_RETURN))
             {
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
             }
