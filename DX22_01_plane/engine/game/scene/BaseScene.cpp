@@ -7,7 +7,7 @@
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
 #include "engine/utility/imgui/imgui.h"
-#include "engine/utility/magic_enum/magic_enum.h"
+#include "engine/utility/magic_enum.h"
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
