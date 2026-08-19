@@ -28,6 +28,7 @@ namespace Game
             float restLength                   = 0.8f;     // サスペンションの自然長
             float wheelRadius                  = 0.9f;     // タイヤの半径
             float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
+            float strokeLength                 = 0.3f;     // 自然長から縮むことができる最大ストローク
             float compressionDamperCoefficient = 140.0f;   // 縮み側のダンパー係数
             float reboundDamperCoefficient     = 220.0f;   // 伸び側のダンパー係数
             float bumpStopStartRatio           = 0.75f;    // バンプストップが効き始める圧縮率

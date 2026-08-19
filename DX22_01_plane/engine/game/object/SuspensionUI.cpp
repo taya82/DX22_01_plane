@@ -137,6 +137,21 @@ namespace
     }
 
     /// <summary>
+    /// 物理計算用のメートル値を、プレイヤー向けのmm単位で操作する
+    /// </summary>
+    bool DrawSuspensionStrokeSlider(float& strokeLength)
+    {
+        int strokeMillimeters = static_cast<int>(std::lround(strokeLength * 1000.0f));
+        if (!ImGui::SliderInt("##Value", &strokeMillimeters, 100, 500, "%d mm"))
+        {
+            return false;
+        }
+
+        strokeLength = static_cast<float>(strokeMillimeters) / 1000.0f;
+        return true;
+    }
+
+    /// <summary>
     /// ダンパーやスタビライザーの内部値を、1～20段階の調整値として操作する
     /// </summary>
     bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum)
@@ -154,30 +169,25 @@ namespace
     /// <summary>
     /// 物理計算用の作動開始率を、実車の調整項目に近いクリアランス表示で操作する
     /// </summary>
-    bool DrawBumpStopClearanceSlider(float& startRatio)
+    bool DrawBumpStopClearanceSlider(float& startRatio, float strokeLength)
     {
         constexpr float MINIMUM_START_RATIO = 0.50f;
         constexpr float MAXIMUM_START_RATIO = 0.95f;
-        constexpr int MINIMUM_CLEARANCE_MM  = 10;
-        constexpr int MAXIMUM_CLEARANCE_MM  = 100;
 
-        // このゲームの物理スケールをUIへ直接露出させず、許可範囲を10～100 mmへ線形変換する。
-        const float ratio = std::clamp((startRatio - MINIMUM_START_RATIO)
-                                           / (MAXIMUM_START_RATIO - MINIMUM_START_RATIO),
-                                       0.0f,
-                                       1.0f);
-        int clearance = MINIMUM_CLEARANCE_MM
-                        + static_cast<int>(std::lround(
-                            ratio * static_cast<float>(MAXIMUM_CLEARANCE_MM - MINIMUM_CLEARANCE_MM)));
-        if (!ImGui::SliderInt(
-                "##Value", &clearance, MINIMUM_CLEARANCE_MM, MAXIMUM_CLEARANCE_MM, "%d mm"))
+        const float strokeMillimeters = (std::max)(strokeLength * 1000.0f, 1.0f);
+        const int minimumClearance = static_cast<int>(std::lround(strokeMillimeters * MINIMUM_START_RATIO));
+        const int maximumClearance = static_cast<int>(std::lround(strokeMillimeters * MAXIMUM_START_RATIO));
+        int clearance = static_cast<int>(std::lround(strokeMillimeters * startRatio));
+        clearance     = std::clamp(clearance, minimumClearance, maximumClearance);
+
+        if (!ImGui::SliderInt("##Value", &clearance, minimumClearance, maximumClearance, "%d mm"))
         {
             return false;
         }
 
-        const float clearanceRatio = static_cast<float>(clearance - MINIMUM_CLEARANCE_MM)
-                                     / static_cast<float>(MAXIMUM_CLEARANCE_MM - MINIMUM_CLEARANCE_MM);
-        startRatio = MINIMUM_START_RATIO + (MAXIMUM_START_RATIO - MINIMUM_START_RATIO) * clearanceRatio;
+        startRatio = std::clamp(static_cast<float>(clearance) / strokeMillimeters,
+                                MINIMUM_START_RATIO,
+                                MAXIMUM_START_RATIO);
         return true;
     }
 }  // namespace
@@ -362,6 +372,13 @@ namespace Game
                 "車体の姿勢変化が小さくなり、操作への反応が速くなりますが、路面で跳ねやすくなります。",
                 "高すぎるとタイヤが路面へ追従できず、グリップが落ちる場合があります。",
             };
+            static constexpr HelpContent SUSPENSION_STROKE_HELP {
+                "サスペンションストローク",
+                "サスペンションが最大で縮める距離です。車高やレイの到達距離とは分離して調整できます。",
+                "姿勢変化が小さく反応が速くなりますが、段差や着地で底突きしやすくなります。",
+                "大きな衝撃を吸収しやすくなりますが、加減速や旋回時の車体移動が大きくなります。",
+                "変更するとバンプストップクリアランスの調整範囲もストロークに合わせて変化します。",
+            };
             static constexpr HelpContent COMPRESSION_DAMPING_HELP {
                 "コンプレッション",
                 "サスペンションが縮む速さへの抵抗を1～20段階で設定します。着地時などに影響します。",
@@ -409,6 +426,9 @@ namespace Game
             {
                 case TuningHelpItem::SPRING_STIFFNESS:
                     help = &SPRING_STIFFNESS_HELP;
+                    break;
+                case TuningHelpItem::SUSPENSION_STROKE:
+                    help = &SUSPENSION_STROKE_HELP;
                     break;
                 case TuningHelpItem::COMPRESSION_DAMPING:
                     help = &COMPRESSION_DAMPING_HELP;
@@ -769,6 +789,9 @@ namespace Game
                             drawTuningRow("スプリングレート",
                                           [&tuning]() { return DrawSpringRateSlider(tuning.springStiffness); },
                                           "ソフト", "ハード", TuningHelpItem::SPRING_STIFFNESS);
+                            drawTuningRow("サスペンションストローク",
+                                          [&tuning]() { return DrawSuspensionStrokeSlider(tuning.strokeLength); },
+                                          "短い", "長い", TuningHelpItem::SUSPENSION_STROKE);
                             drawTuningRow("コンプレッション",
                                           [&tuning]()
                                           {
@@ -784,7 +807,8 @@ namespace Game
                             drawTuningRow("バンプストップクリアランス",
                                           [&tuning]()
                                           {
-                                              return DrawBumpStopClearanceSlider(tuning.bumpStopStartRatio);
+                                              return DrawBumpStopClearanceSlider(tuning.bumpStopStartRatio,
+                                                                                tuning.strokeLength);
                                           },
                                           "早く作動", "遅く作動", TuningHelpItem::BUMP_STOP_START_RATIO);
                             drawTuningRow("バンプラバーの硬さ",

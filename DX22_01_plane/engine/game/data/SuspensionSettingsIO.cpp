@@ -38,6 +38,7 @@ namespace Game
                 }
 
                 axle.springStiffness    = json.value("springStiffness", axle.springStiffness);
+                axle.strokeLength       = json.value("strokeLength", axle.strokeLength);
                 axle.compressionDamping = json.value("compressionDamping", axle.compressionDamping);
                 axle.reboundDamping     = json.value("reboundDamping", axle.reboundDamping);
                 axle.bumpStopStartRatio = json.value("bumpStopStartRatio", axle.bumpStopStartRatio);
@@ -83,6 +84,7 @@ namespace Game
             {
                 return Json {
                     {"springStiffness", axle.springStiffness},
+                    {"strokeLength", axle.strokeLength},
                     {"compressionDamping", axle.compressionDamping},
                     {"reboundDamping", axle.reboundDamping},
                     {"bumpStopStartRatio", axle.bumpStopStartRatio},
@@ -129,6 +131,7 @@ namespace Game
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
                 axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
+                axle.strokeLength = ClampFinite(axle.strokeLength, 0.1f, 0.5f, fallback.strokeLength);
                 axle.compressionDamping =
                     ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
                 axle.reboundDamping = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
@@ -235,8 +238,8 @@ namespace Game
                     return result;
                 }
 
-                const int version = root.value("version", SuspensionPresetCollection::CURRENT_VERSION);
-                if (version != SuspensionPresetCollection::CURRENT_VERSION)
+                const int version = root.value("version", 1);
+                if (version < 1 || version > SuspensionPresetCollection::CURRENT_VERSION)
                 {
                     result.message = "未対応の設定バージョンのため、初期プリセットを適用しました。";
                     return result;
@@ -246,7 +249,7 @@ namespace Game
                 if (presetsJson != root.end() && presetsJson->is_array())
                 {
                     SuspensionPresetCollection loaded = DefaultPresets();
-                    loaded.version                    = version;
+                    loaded.version                    = SuspensionPresetCollection::CURRENT_VERSION;
                     const int activeIndex             = root.value("activePresetIndex", 0);
                     loaded.activePresetIndex          = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
 
@@ -271,7 +274,10 @@ namespace Game
 
                     result.collection = Sanitize(loaded);
                     result.succeeded  = true;
-                    result.message    = "サスペンションのプリセットを読み込みました。";
+                    result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
+                    result.message = result.migratedLegacyFormat
+                                         ? "旧バージョンのプリセットへ標準ストロークを追加して読み込みました。"
+                                         : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 

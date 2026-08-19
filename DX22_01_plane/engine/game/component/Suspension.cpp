@@ -35,6 +35,9 @@ namespace Game
                 wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
                 wheel.wheelRadius                  = (std::max)(wheel.wheelRadius, 0.0f);
                 wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.strokeLength = wheel.restLength > 0.0f
+                                         ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength)
+                                         : 0.0f;
                 wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
                 wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
                 // 1.0ではバンプストップ区間の幅が0になるため、1.0未満に制限する
@@ -100,6 +103,9 @@ namespace Game
                 wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
                 wheel.wheelRadius                  = (std::max)(wheel.wheelRadius, 0.0f);
                 wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.strokeLength = wheel.restLength > 0.0f
+                                         ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength)
+                                         : 0.0f;
                 wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
                 wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
                 wheel.bumpStopStartRatio           = std::clamp(wheel.bumpStopStartRatio, 0.0f, 0.999f);
@@ -122,6 +128,7 @@ namespace Game
             const auto applyAxle = [](SuspensionWheelSettings& wheel, const Data::SuspensionAxleTuning& tuning)
             {
                 wheel.springStiffness              = tuning.springStiffness;
+                wheel.strokeLength                 = tuning.strokeLength;
                 wheel.compressionDamperCoefficient = tuning.compressionDamping;
                 wheel.reboundDamperCoefficient     = tuning.reboundDamping;
                 wheel.bumpStopStartRatio           = tuning.bumpStopStartRatio;
@@ -153,6 +160,7 @@ namespace Game
             const auto readAxle = [](const SuspensionWheelSettings& wheel, Data::SuspensionAxleTuning& tuning)
             {
                 tuning.springStiffness    = wheel.springStiffness;
+                tuning.strokeLength       = wheel.strokeLength;
                 tuning.compressionDamping = wheel.compressionDamperCoefficient;
                 tuning.reboundDamping     = wheel.reboundDamperCoefficient;
                 tuning.bumpStopStartRatio = wheel.bumpStopStartRatio;
@@ -240,15 +248,16 @@ namespace Game
                 state.currentLength = std::clamp(hit->distance - settings.wheelRadius, 0.0f, settings.restLength);
 
                 // 圧縮量 x = 自然長 - 現在長
-                // 自然長のときは0、地面に押し込まれるほど正の値が大きくなる
-                state.compression = settings.restLength - state.currentLength;
+                // ストロークを超えた分は機械的に底突きした領域なので、ばね計算では最大ストロークへ制限する。
+                const float rawCompression = settings.restLength - state.currentLength;
+                state.compression          = std::clamp(rawCompression, 0.0f, settings.strokeLength);
 
-                // 圧縮量を自然長で割り、0～1の圧縮率へ変換する
-                // 自然長が0の場合は0除算を避けるため、圧縮率を0のままにする
+                // 圧縮量をストロークで割り、0～1の圧縮率へ変換する。
+                // 自然長とは分離することで、車高やレイの到達距離を変えずにストロークだけを調整できる。
                 float compressionRatio = 0.0f;
-                if (settings.restLength > 0.0001f)
+                if (settings.strokeLength > 0.0001f)
                 {
-                    compressionRatio = std::clamp(state.compression / settings.restLength, 0.0f, 1.0f);
+                    compressionRatio = std::clamp(state.compression / settings.strokeLength, 0.0f, 1.0f);
                 }
                 state.compressionRatio = compressionRatio;
 

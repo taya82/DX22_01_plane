@@ -14,6 +14,7 @@ namespace Game
         struct SuspensionAxleTuning
         {
             float springStiffness    = 1200.0f;
+            float strokeLength       = 0.3f;
             float compressionDamping = 140.0f;
             float reboundDamping     = 220.0f;
             float bumpStopStartRatio = 0.75f;
@@ -36,7 +37,7 @@ namespace Game
         /// </summary>
         struct SuspensionTuningProfile
         {
-            static constexpr int CURRENT_VERSION = 1;
+            static constexpr int CURRENT_VERSION = 2;
 
             int version = CURRENT_VERSION;
             SuspensionAxleTuning front;
@@ -59,7 +60,7 @@ namespace Game
         /// </summary>
         struct SuspensionPresetCollection
         {
-            static constexpr int CURRENT_VERSION      = 1;
+            static constexpr int CURRENT_VERSION      = 2;
             static constexpr std::size_t PRESET_COUNT = 3;
 
             int version = CURRENT_VERSION;

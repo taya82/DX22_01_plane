@@ -41,6 +41,7 @@ namespace Game
             {
                 NONE,
                 SPRING_STIFFNESS,
+                SUSPENSION_STROKE,
                 COMPRESSION_DAMPING,
                 REBOUND_DAMPING,
                 BUMP_STOP_START_RATIO,

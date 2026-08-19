@@ -98,13 +98,13 @@ namespace Game
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
             const Component::Suspension::SettingsArray suspensionSettings = {
                 Component::SuspensionWheelSettings {
-                    {-1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {-1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {-1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {-1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
             };
             const Component::AntiRollSettings antiRollSettings {
                 500.0f,   // 前輪側の剛性
