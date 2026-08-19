@@ -45,10 +45,8 @@ namespace Game
                 REBOUND_DAMPING,
                 BUMP_STOP_START_RATIO,
                 BUMP_STOP_MAX_FORCE,
-                WHEEL_MAX_FORCE,
                 FRONT_ANTI_ROLL_STIFFNESS,
                 REAR_ANTI_ROLL_STIFFNESS,
-                ANTI_ROLL_MAX_FORCE,
             };
 
             enum class TuningSection
