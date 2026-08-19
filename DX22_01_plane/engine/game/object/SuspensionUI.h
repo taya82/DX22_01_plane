@@ -51,6 +51,13 @@ namespace Game
                 ANTI_ROLL_MAX_FORCE,
             };
 
+            enum class TuningSection
+            {
+                FRONT,
+                REAR,
+                ANTI_ROLL,
+            };
+
         private:
             my::observer_ptr<Component::Suspension> m_pSuspension;
             Data::SuspensionPresetCollection m_presets;
@@ -64,13 +71,14 @@ namespace Game
             bool m_focusDrawerOnNextFrame     = false;
             float m_drawerOpenAmount          = 0.0f;
             TuningHelpItem m_selectedHelpItem = TuningHelpItem::NONE;
+            TuningSection m_selectedSection   = TuningSection::FRONT;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
             std::string m_drawerTabName;
 
         private:
             void DrawImGui();
-            void DrawTuningHelpPopup();
+            void DrawTuningHelpPopup(float uiScale);
             void ApplySettings();
             void LoadSettings();
             void SetDrawerOpen(bool open);
