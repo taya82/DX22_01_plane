@@ -16,7 +16,7 @@
                     "maxForce": 5000.0,
                     "reboundDamping": 220.0,
                     "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "strokeLength": 0.6
                 },
                 "rear": {
                     "bumpStopMaxForce": 3000.0,
@@ -25,7 +25,7 @@
                     "maxForce": 5000.0,
                     "reboundDamping": 220.0,
                     "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "strokeLength": 0.75
                 }
             },
             "used": true
@@ -45,7 +45,7 @@
                     "maxForce": 5000.0,
                     "reboundDamping": 220.0,
                     "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "strokeLength": 0.6
                 },
                 "rear": {
                     "bumpStopMaxForce": 3000.0,
@@ -54,7 +54,7 @@
                     "maxForce": 5000.0,
                     "reboundDamping": 220.0,
                     "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "strokeLength": 0.75
                 }
             },
             "used": false

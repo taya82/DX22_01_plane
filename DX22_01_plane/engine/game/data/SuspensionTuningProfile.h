@@ -15,9 +15,11 @@ namespace Game
         {
             static constexpr float MIN_STROKE_LENGTH = 0.1f;
             static constexpr float MAX_STROKE_LENGTH = 0.9f;
+            static constexpr float DEFAULT_FRONT_STROKE_LENGTH = 0.6f;
+            static constexpr float DEFAULT_REAR_STROKE_LENGTH  = 0.75f;
 
             float springStiffness    = 1200.0f;
-            float strokeLength       = 0.3f;
+            float strokeLength       = DEFAULT_FRONT_STROKE_LENGTH;
             float compressionDamping = 140.0f;
             float reboundDamping     = 220.0f;
             float bumpStopStartRatio = 0.75f;
