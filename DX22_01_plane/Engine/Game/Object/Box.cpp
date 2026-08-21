@@ -1,8 +1,9 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Box.h"
 
 #include <utility>
 
+#include "engine/Material.h"
 #include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
@@ -25,7 +26,8 @@ namespace Game
         /// <param name="layer">設定先のレイヤー</param>
         Box::Box(Core::Layer layer) :
             GameObject(layer),
-            m_position(DSMath::Vector3::Zero)
+            m_position(DSMath::Vector3::Zero),
+            m_size(DSMath::Vector3::One)
         {}
 
         Box::~Box() = default;
@@ -38,6 +40,7 @@ namespace Game
             GameObject::Initialize();
 
             m_pTransform->SetPosition(m_position);
+            m_pTransform->SetScale(m_size);
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
             // セッターで指定した位置を維持する、移動可能なコライダーとして設定する。
@@ -45,23 +48,29 @@ namespace Game
             m_pRigidbody->SetUseGravity(false);
             m_pRigidbody->SetKinematic(true);
 
-            auto collider = AddComponent<Component::BoxCollider>();
-            collider->SetSize(DSMath::Vector3::One);
+            m_pBoxCollider = AddComponent<Component::BoxCollider>();
+            m_pBoxCollider->SetSize(m_size);
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
-                API::Mesh().CreateBoxMesh();
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().CreateBoxMesh();
             if (!mesh)
             {
                 return;
             }
 
             m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex,
-                                   "assets/shader/vs/VS_Standard.hlsl"));
+                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
             m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel,
-                                   "assets/shader/ps/PS_PhongShading.hlsl"));
+                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
+
+            auto material = std::make_unique<Graphics::Assets::Material>();
+            Graphics::Assets::Material::Data materialData {};
+            materialData.diffuse = DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
+            if (const bool result = material->Create(materialData); result == false)
+            {
+                return;
+            }
+            m_pMeshRenderer->SetMaterials({std::move(material)});
         }
 
         /// <summary>
@@ -77,6 +86,7 @@ namespace Game
         /// </summary>
         void Box::Finalize()
         {
+            m_pBoxCollider.reset();
             m_pMeshRenderer.reset();
             m_pRigidbody.reset();
             GameObject::Finalize();
@@ -111,6 +121,36 @@ namespace Game
         void Box::SetPosition(float x, float y, float z)
         {
             SetPosition({x, y, z});
+        }
+
+        /// <summary>
+        /// 表示メッシュとコライダーのサイズを設定する
+        /// </summary>
+        /// <param name="size">設定するサイズ</param>
+        void Box::SetSize(const DSMath::Vector3& size)
+        {
+            m_size = size;
+
+            if (m_pTransform)
+            {
+                m_pTransform->SetScale(size);
+            }
+
+            if (m_pBoxCollider)
+            {
+                m_pBoxCollider->SetSize(size);
+            }
+        }
+
+        /// <summary>
+        /// 表示メッシュとコライダーのサイズを設定する
+        /// </summary>
+        /// <param name="x">X方向のサイズ</param>
+        /// <param name="y">Y方向のサイズ</param>
+        /// <param name="z">Z方向のサイズ</param>
+        void Box::SetSize(float x, float y, float z)
+        {
+            SetSize({x, y, z});
         }
     }  // namespace Object
 }  // namespace Game

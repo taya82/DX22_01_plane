@@ -1,12 +1,16 @@
 ﻿//インクルード=================================================
 #include "FreeRunScene.h"
 
+#include <array>
+#include <string>
+
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
+#include "engine/game/object/Box.h"
 #include "engine/game/object/Car.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
@@ -25,6 +29,7 @@ REGISTER_SCENE(Game::Scene::FreeRunScene);
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
+namespace DSMath          = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -33,6 +38,29 @@ namespace Game
         namespace
         {
             bool g_isDefaultCamera = false;
+
+            // Groundの上面はY=1。Boxの下半分をGroundへ埋め、上半分だけ見える高さにする。
+            constexpr float BOX_POSITION_Y = -0.5f;
+            const DSMath::Vector3 BOX_SIZE(8.0f, 4.0f, 8.0f);
+
+            // 車の初期位置を避け、20ユニット間隔の4・5・4個で格子状に配置する。
+            const std::array<DSMath::Vector3, 13> BOX_POSITIONS = {
+                DSMath::Vector3(-30.0f, BOX_POSITION_Y, 50.0f),
+                DSMath::Vector3(-10.0f, BOX_POSITION_Y, 50.0f),
+                DSMath::Vector3(10.0f, BOX_POSITION_Y, 50.0f),
+                DSMath::Vector3(30.0f, BOX_POSITION_Y, 50.0f),
+
+                DSMath::Vector3(-40.0f, BOX_POSITION_Y, 70.0f),
+                DSMath::Vector3(-20.0f, BOX_POSITION_Y, 70.0f),
+                DSMath::Vector3(0.0f, BOX_POSITION_Y, 70.0f),
+                DSMath::Vector3(20.0f, BOX_POSITION_Y, 70.0f),
+                DSMath::Vector3(40.0f, BOX_POSITION_Y, 70.0f),
+
+                DSMath::Vector3(-30.0f, BOX_POSITION_Y, 90.0f),
+                DSMath::Vector3(-10.0f, BOX_POSITION_Y, 90.0f),
+                DSMath::Vector3(10.0f, BOX_POSITION_Y, 90.0f),
+                DSMath::Vector3(30.0f, BOX_POSITION_Y, 90.0f),
+            };
         }
 
         /// <summary>
@@ -62,6 +90,22 @@ namespace Game
                 auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
                 ground->Initialize();
                 ground->Activation();
+            }
+
+            for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)
+            {
+                auto box = m_container.AddGameObject<Object::Box>(
+                    "Box_" + std::to_string(i + 1),
+                    Core::Layer::WORLD_OBJECT);
+                if (!box)
+                {
+                    continue;
+                }
+
+                box->SetSize(BOX_SIZE);
+                box->SetPosition(BOX_POSITIONS[i]);
+                box->Initialize();
+                box->Activation();
             }
 
             auto car = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);

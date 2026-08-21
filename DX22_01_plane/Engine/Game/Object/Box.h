@@ -10,6 +10,7 @@ namespace Game
 {
     namespace Component
     {
+        class BoxCollider;
         class MeshRenderer;
         class Rigidbody;
     }
@@ -35,8 +36,14 @@ namespace Game
             void SetPosition(const DirectX::SimpleMath::Vector3& position);
             void SetPosition(float x, float y, float z);
 
+            // サイズの設定
+            void SetSize(const DirectX::SimpleMath::Vector3& size);
+            void SetSize(float x, float y, float z);
+
         private:
             DirectX::SimpleMath::Vector3 m_position;
+            DirectX::SimpleMath::Vector3 m_size;
+            my::observer_ptr<Component::BoxCollider> m_pBoxCollider;
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
         };
