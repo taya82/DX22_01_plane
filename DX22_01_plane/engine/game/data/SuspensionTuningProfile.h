@@ -13,6 +13,9 @@ namespace Game
         /// </summary>
         struct SuspensionAxleTuning
         {
+            static constexpr float MIN_STROKE_LENGTH = 0.1f;
+            static constexpr float MAX_STROKE_LENGTH = 0.9f;
+
             float springStiffness    = 1200.0f;
             float strokeLength       = 0.3f;
             float compressionDamping = 140.0f;

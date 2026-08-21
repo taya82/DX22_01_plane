@@ -141,8 +141,17 @@ namespace
     /// </summary>
     bool DrawSuspensionStrokeSlider(float& strokeLength)
     {
+        constexpr int MINIMUM_STROKE_MILLIMETERS =
+            static_cast<int>(Game::Data::SuspensionAxleTuning::MIN_STROKE_LENGTH * 1000.0f);
+        constexpr int MAXIMUM_STROKE_MILLIMETERS =
+            static_cast<int>(Game::Data::SuspensionAxleTuning::MAX_STROKE_LENGTH * 1000.0f);
+
         int strokeMillimeters = static_cast<int>(std::lround(strokeLength * 1000.0f));
-        if (!ImGui::SliderInt("##Value", &strokeMillimeters, 100, 500, "%d mm"))
+        if (!ImGui::SliderInt("##Value",
+                              &strokeMillimeters,
+                              MINIMUM_STROKE_MILLIMETERS,
+                              MAXIMUM_STROKE_MILLIMETERS,
+                              "%d mm"))
         {
             return false;
         }

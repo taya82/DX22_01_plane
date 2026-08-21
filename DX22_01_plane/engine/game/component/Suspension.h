@@ -25,7 +25,7 @@ namespace Game
         {
             DirectX::SimpleMath::Vector3 localAnchor =
                 DirectX::SimpleMath::Vector3::Zero;        // サスペンションの取り付け位置（ローカル座標）
-            float restLength                   = 0.8f;     // サスペンションの自然長
+            float restLength                   = 0.9f;     // サスペンションの自然長（最大ストロークを収容する）
             float wheelRadius                  = 0.9f;     // タイヤの半径
             float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
             float strokeLength                 = 0.3f;     // 自然長から縮むことができる最大ストローク

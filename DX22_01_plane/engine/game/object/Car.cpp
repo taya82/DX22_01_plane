@@ -96,15 +96,16 @@ namespace Game
 
             // 4輪のレイキャスト式サスペンション。
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
+            // 自然長と取付位置を従来値から同じだけ延ばし、標準300 mm時の車高を保ちながら900 mmまで収容する。
             const Component::Suspension::SettingsArray suspensionSettings = {
                 Component::SuspensionWheelSettings {
-                    {-1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {-1.5f, 1.6f, -1.4f}, 0.9f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {-1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {-1.5f, 1.6f, 1.7f}, 0.9f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {1.5f, 1.5f, -1.4f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {1.5f, 1.6f, -1.4f}, 0.9f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
                 Component::SuspensionWheelSettings {
-                    {1.5f, 1.5f, 1.7f}, 0.8f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                    {1.5f, 1.6f, 1.7f}, 0.9f, 0.9f, 1200.0f, 0.3f, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
             };
             const Component::AntiRollSettings antiRollSettings {
                 500.0f,   // 前輪側の剛性
