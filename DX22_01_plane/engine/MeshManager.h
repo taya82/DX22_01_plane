@@ -34,6 +34,9 @@ namespace Graphics
                                                                           const std::string& textureDirectory = "",
                                                                           bool flip                           = false);
 
+            // 一辺1のボックスメッシュを生成
+            [[nodiscard]] std::shared_ptr<const MeshAsset> CreateBoxMesh();
+
             // メッシュの解放依頼
             void Release(Graphics::Resources::MeshID id, const std::string& key);
 

@@ -36,14 +36,14 @@ namespace Game
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
             //m_pTransform->SetPosition(0.0f, -100.0f, 0.0f);
-            m_pTransform->SetScale(50.0f, 10.0f, 50.0f);
+            m_pTransform->SetScale(500.0f, 2.0f, 500.0f);
 
             auto rigidbody = AddComponent<Component::Rigidbody>();
             rigidbody->SetUseGravity(false);
             rigidbody->SetKinematic(true);
 
             auto collider = AddComponent<Component::BoxCollider>();
-            collider->SetSize({2500.0f, 5.0f, 2500.0f});
+            collider->SetSize({500.0f, 2.0f, 500.0f});
 
             //3Dモデルデータ
             std::u8string modelFile = u8"assets/model/terrain/terrain.obj";
@@ -51,8 +51,7 @@ namespace Game
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/terrain";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
-                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().CreateBoxMesh();
 
             if (!mesh)
             {
