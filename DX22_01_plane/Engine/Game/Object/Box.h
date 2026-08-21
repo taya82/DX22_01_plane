@@ -1,0 +1,44 @@
+#pragma once
+
+#include <SimpleMath.h>
+#include <my/observer_ptr.h>
+
+#include "GameObject.h"
+#include "engine/common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Component
+    {
+        class MeshRenderer;
+        class Rigidbody;
+    }
+
+    namespace Object
+    {
+        /// <summary>
+        /// ボックスメッシュを使用するゲームオブジェクト
+        /// </summary>
+        class Box : public GameObject
+        {
+            TYPE_INFO(Box, &GameObject::s_typeInfo);
+
+        public:
+            explicit Box(Core::Layer layer);
+            ~Box() override;
+
+            void Initialize() override;
+            void Finalize() override;
+            void Update() override;
+
+            // 位置の設定
+            void SetPosition(const DirectX::SimpleMath::Vector3& position);
+            void SetPosition(float x, float y, float z);
+
+        private:
+            DirectX::SimpleMath::Vector3 m_position;
+            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
+            my::observer_ptr<Component::Rigidbody> m_pRigidbody;
+        };
+    }  // namespace Object
+}  // namespace Game

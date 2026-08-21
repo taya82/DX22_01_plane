@@ -441,6 +441,9 @@
     <ClCompile Include="engine\game\object\Pole.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\object\Box.cpp">
+      <Filter>ソース ファイル\Game\Object\Objects</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\object\SunLight.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
@@ -759,6 +762,9 @@
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Pole.h">
+      <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\Box.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\SunLight.h">
