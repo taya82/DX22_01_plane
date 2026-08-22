@@ -177,9 +177,9 @@ namespace Game
         /// </summary>
         void FreeRunScene::OnUpdate()
         {
-            if (m_pSuspensionUI && m_pSuspensionUI->ConsumeStartTimeAttackRequest())
+            if (m_pSuspensionUI && m_pSuspensionUI->ConsumeReturnToTitleRequest())
             {
-                API::Scene().ChangeScene(GAME_SCENE, {LOAD_SCENE});
+                API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
                 return;
             }
 

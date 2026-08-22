@@ -886,7 +886,7 @@ namespace Game
             ImGui::SameLine();
             if (ImGui::Button("選択中プリセットへ保存", ImVec2(actionWidth, 36.0f * uiScale)))
             {
-                m_startAfterOverwrite = false;
+                m_returnToTitleAfterOverwrite = false;
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
                     ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
@@ -914,17 +914,17 @@ namespace Game
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.92f, 0.42f, 0.08f, 1.00f));
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.00f, 0.58f, 0.16f, 1.00f));
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.82f, 0.30f, 0.03f, 1.00f));
-            if (ImGui::Button("保存してタイムアタックへ", ImVec2(-1.0f, 44.0f * uiScale)))
+            if (ImGui::Button("保存してタイトルに戻る", ImVec2(-1.0f, 44.0f * uiScale)))
             {
-                m_startAfterOverwrite = true;
+                m_returnToTitleAfterOverwrite = true;
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
                     ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
                 }
                 else if (SaveSelectedPreset())
                 {
-                    m_startTimeAttackRequest = true;
-                    m_startAfterOverwrite    = false;
+                    m_returnToTitleRequest        = true;
+                    m_returnToTitleAfterOverwrite = false;
                 }
             }
             ImGui::PopStyleColor(3);
@@ -940,18 +940,18 @@ namespace Game
                 ImGui::Text("現在の設定で%sを上書きしますか？", m_presets.presets[m_selectedPresetIndex].name.c_str());
                 if (ImGui::Button("上書きする", ImVec2(120.0f * uiScale, 0.0f)))
                 {
-                    if (SaveSelectedPreset() && m_startAfterOverwrite)
+                    if (SaveSelectedPreset() && m_returnToTitleAfterOverwrite)
                     {
-                        m_startTimeAttackRequest = true;
+                        m_returnToTitleRequest = true;
                     }
-                    m_startAfterOverwrite = false;
+                    m_returnToTitleAfterOverwrite = false;
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
                 const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
                 if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || cancelByGamepad)
                 {
-                    m_startAfterOverwrite = false;
+                    m_returnToTitleAfterOverwrite = false;
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::EndPopup();
@@ -986,9 +986,9 @@ namespace Game
             PopSuspensionUiStyle();
         }
 
-        bool SuspensionUI::ConsumeStartTimeAttackRequest()
+        bool SuspensionUI::ConsumeReturnToTitleRequest()
         {
-            return std::exchange(m_startTimeAttackRequest, false);
+            return std::exchange(m_returnToTitleRequest, false);
         }
     }  // namespace Object
 }  // namespace Game

@@ -32,9 +32,9 @@ namespace Game
             void Finalize() override;
 
             /// <summary>
-            /// タイムアタック開始要求を1回だけ取得する
+            /// 設定保存後のタイトル復帰要求を1回だけ取得する
             /// </summary>
-            [[nodiscard]] bool ConsumeStartTimeAttackRequest();
+            [[nodiscard]] bool ConsumeReturnToTitleRequest();
 
         private:
             enum class TuningHelpItem
@@ -63,12 +63,12 @@ namespace Game
             Data::SuspensionTuningProfile m_tuningProfile;
             std::size_t m_selectedPresetIndex = 0;
 
-            bool m_hasUnsavedChanges          = false;
-            bool m_startTimeAttackRequest     = false;
-            bool m_startAfterOverwrite        = false;
-            bool m_isDrawerOpen               = false;
-            bool m_focusDrawerOnNextFrame     = false;
-            float m_drawerOpenAmount          = 0.0f;
+            bool m_hasUnsavedChanges           = false;
+            bool m_returnToTitleRequest        = false;
+            bool m_returnToTitleAfterOverwrite = false;
+            bool m_isDrawerOpen                = false;
+            bool m_focusDrawerOnNextFrame      = false;
+            float m_drawerOpenAmount           = 0.0f;
             TuningHelpItem m_selectedHelpItem = TuningHelpItem::NONE;
             TuningSection m_selectedSection   = TuningSection::FRONT;
             std::string m_statusMessage;
