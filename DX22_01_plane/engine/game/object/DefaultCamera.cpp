@@ -137,11 +137,11 @@ namespace Game
             DSMath::Vector3 move = DSMath::Vector3::Zero;
 
             // 視線に対する左右方向
-            if (API::Input().IsKeyPress(VK_A))
+            if (API::Input().IsKeyPress(VK_X))
             {
                 move -= m_right;
             }
-            if (API::Input().IsKeyPress(VK_D))
+            if (API::Input().IsKeyPress(VK_V))
             {
                 move += m_right;
             }
@@ -157,11 +157,11 @@ namespace Game
             }
 
             // 視線方向
-            if (API::Input().IsKeyPress(VK_S))
+            if (API::Input().IsKeyPress(VK_C))
             {
                 move -= m_forward;
             }
-            if (API::Input().IsKeyPress(VK_W))
+            if (API::Input().IsKeyPress(VK_F))
             {
                 move += m_forward;
             }

@@ -99,6 +99,9 @@ namespace Game
             // 左右の旋回入力に合わせて前輪のステアリング角を更新する
             void UpdateWheelSteering(float deltaTime);
 
+            // 無入力で接地しているときの微速な前後移動を止める
+            void ApplyIdleAutoHold(float deltaTime);
+
             // 回転、ステアリング、サスペンション移動を合成して各タイヤへ適用する
             void ApplyWheelTransforms();
         };

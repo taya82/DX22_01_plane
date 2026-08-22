@@ -247,6 +247,59 @@ namespace Game
         }
 
         /// <summary>
+        /// 操作していない車が、サスペンション力の水平成分で徐々に動くのを防ぐ
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔</param>
+        void Car::ApplyIdleAutoHold(float deltaTime)
+        {
+            if (!m_pTransform || !m_pRigidbody || !m_pSuspension || deltaTime <= 0.0f
+                || m_moveState != State::IDLE)
+            {
+                return;
+            }
+
+            // 着地時だけ駐車ブレーキとして働かせ、ジャンプ中の速度は変更しない。
+            constexpr std::size_t MINIMUM_GROUNDED_WHEELS = 2;
+            if (m_pSuspension->groundedWheelCount() < MINIMUM_GROUNDED_WHEELS)
+            {
+                return;
+            }
+
+            // 車体のピッチ角に影響されない、地面上の前後方向を使う。
+            DSMath::Vector3 groundForward = m_pTransform->forward();
+            groundForward.y               = 0.0f;
+            if (groundForward.LengthSquared() <= 0.000001f)
+            {
+                return;
+            }
+            groundForward.Normalize();
+
+            DSMath::Vector3 velocity = m_pRigidbody->velocity();
+            const float forwardSpeed = velocity.Dot(groundForward);
+
+            // 走行中の惰性は残し、微速域に入ったときだけオートホールドする。
+            constexpr float AUTO_HOLD_MAX_SPEED = 0.5f;
+            if (std::abs(forwardSpeed) > AUTO_HOLD_MAX_SPEED)
+            {
+                return;
+            }
+
+            constexpr float MAX_BRAKE_FORCE = 8000.0f;
+            const float brakeForce = std::clamp(-forwardSpeed * m_pRigidbody->mass() / deltaTime,
+                                                -MAX_BRAKE_FORCE,
+                                                MAX_BRAKE_FORCE);
+            m_pRigidbody->AddForce(groundForward * brakeForce);
+
+            // PhysXの計算誤差程度の速度は明示的に0にし、微振動による往復を防ぐ。
+            constexpr float STOP_SPEED = 0.03f;
+            if (std::abs(forwardSpeed) <= STOP_SPEED)
+            {
+                velocity -= groundForward * forwardSpeed;
+                m_pRigidbody->SetVelocity(velocity);
+            }
+        }
+
+        /// <summary>
         /// タイヤノードのローカル原点を基準に回転させ、
         /// 前輪のステアリングとサスペンション移動も同時に適用する
         /// </summary>
@@ -409,6 +462,9 @@ namespace Game
             m_pRigidbody->AddForce(frictionForce);
 
             GameObject::FixedUpdate();
+
+            // Suspension::FixedUpdateで更新された接地状態を使って停止保持する。
+            ApplyIdleAutoHold(dt);
 
             // 物理空間の圧縮量(m)を、0.01倍で描画しているモデルのローカル単位へ変換する。
             if (m_pSuspension)
