@@ -43,6 +43,12 @@ namespace Game
             constexpr float BOX_POSITION_Y = -0.5f;
             const DSMath::Vector3 BOX_SIZE(8.0f, 4.0f, 8.0f);
 
+            // 車の初期進行方向（+Z）に向かって高くなるジャンプ台。
+            // 低い側の上面がGroundの上面（Y=1）に接続する高さにする。
+            const DSMath::Vector3 JUMP_RAMP_SIZE(12.0f, 1.0f, 20.0f);
+            const DSMath::Vector3 JUMP_RAMP_POSITION(60.0f, 3.95f, 60.0f);
+            const DSMath::Vector3 JUMP_RAMP_ROTATION(-20.0f, 0.0f, 0.0f);
+
             // 車の初期位置を避け、20ユニット間隔の4・5・4個で格子状に配置する。
             const std::array<DSMath::Vector3, 13> BOX_POSITIONS = {
                 DSMath::Vector3(-30.0f, BOX_POSITION_Y, 50.0f),
@@ -90,6 +96,19 @@ namespace Game
                 auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
                 ground->Initialize();
                 ground->Activation();
+            }
+
+            {
+                auto jumpRamp =
+                    m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT);
+                if (jumpRamp)
+                {
+                    jumpRamp->SetSize(JUMP_RAMP_SIZE);
+                    jumpRamp->SetPosition(JUMP_RAMP_POSITION);
+                    jumpRamp->SetRotation(JUMP_RAMP_ROTATION);
+                    jumpRamp->Initialize();
+                    jumpRamp->Activation();
+                }
             }
 
             for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)

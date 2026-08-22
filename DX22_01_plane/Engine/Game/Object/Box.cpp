@@ -27,7 +27,8 @@ namespace Game
         Box::Box(Core::Layer layer) :
             GameObject(layer),
             m_position(DSMath::Vector3::Zero),
-            m_size(DSMath::Vector3::One)
+            m_size(DSMath::Vector3::One),
+            m_rotation(DSMath::Vector3::Zero)
         {}
 
         Box::~Box() = default;
@@ -41,6 +42,7 @@ namespace Game
 
             m_pTransform->SetPosition(m_position);
             m_pTransform->SetScale(m_size);
+            m_pTransform->SetRotation(m_rotation);
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
             // セッターで指定した位置を維持する、移動可能なコライダーとして設定する。
@@ -151,6 +153,38 @@ namespace Game
         void Box::SetSize(float x, float y, float z)
         {
             SetSize({x, y, z});
+        }
+
+        /// <summary>
+        /// 表示メッシュとコライダーの回転を設定する
+        /// </summary>
+        /// <param name="rotation">度数法のオイラー角</param>
+        void Box::SetRotation(const DSMath::Vector3& rotation)
+        {
+            m_rotation = rotation;
+
+            if (!m_pTransform)
+            {
+                return;
+            }
+
+            m_pTransform->SetRotation(rotation);
+
+            if (m_pRigidbody)
+            {
+                m_pRigidbody->SetRotation(m_pTransform->rotationQuaternion());
+            }
+        }
+
+        /// <summary>
+        /// 表示メッシュとコライダーの回転を設定する
+        /// </summary>
+        /// <param name="x">X軸回転</param>
+        /// <param name="y">Y軸回転</param>
+        /// <param name="z">Z軸回転</param>
+        void Box::SetRotation(float x, float y, float z)
+        {
+            SetRotation({x, y, z});
         }
     }  // namespace Object
 }  // namespace Game

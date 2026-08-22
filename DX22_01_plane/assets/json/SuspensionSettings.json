@@ -16,7 +16,7 @@
                     "maxForce": 4000.0,
                     "reboundDamping": 700.0,
                     "springStiffness": 3200.0,
-                    "strokeLength": 0.6
+                    "strokeLength": 0.6000000238418579
                 },
                 "rear": {
                     "bumpStopMaxForce": 1200.0,
@@ -45,7 +45,7 @@
                     "maxForce": 4000.0,
                     "reboundDamping": 700.0,
                     "springStiffness": 3200.0,
-                    "strokeLength": 0.6
+                    "strokeLength": 0.6000000238418579
                 },
                 "rear": {
                     "bumpStopMaxForce": 1200.0,
@@ -57,33 +57,33 @@
                     "strokeLength": 0.75
                 }
             },
-            "used": false
+            "used": true
         },
         {
             "name": "プリセット 3",
             "settings": {
                 "antiRoll": {
-                    "frontStiffness": 500.0,
-                    "maxForce": 1000.0,
-                    "rearStiffness": 400.0
+                    "frontStiffness": 700.0,
+                    "maxForce": 500.0,
+                    "rearStiffness": 600.0
                 },
                 "front": {
-                    "bumpStopMaxForce": 4683.0,
+                    "bumpStopMaxForce": 1000.0,
                     "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 534.0,
-                    "maxForce": 5000.0,
-                    "reboundDamping": 1332.0,
-                    "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "compressionDamping": 400.0,
+                    "maxForce": 4000.0,
+                    "reboundDamping": 700.0,
+                    "springStiffness": 3200.0,
+                    "strokeLength": 0.6000000238418579
                 },
                 "rear": {
-                    "bumpStopMaxForce": 3000.0,
+                    "bumpStopMaxForce": 1200.0,
                     "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 415.0,
-                    "maxForce": 5000.0,
-                    "reboundDamping": 791.0,
-                    "springStiffness": 1200.0,
-                    "strokeLength": 0.3
+                    "compressionDamping": 400.0,
+                    "maxForce": 4500.0,
+                    "reboundDamping": 750.0,
+                    "springStiffness": 3000.0,
+                    "strokeLength": 0.75
                 }
             },
             "used": true

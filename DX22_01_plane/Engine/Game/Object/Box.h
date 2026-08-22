@@ -40,9 +40,14 @@ namespace Game
             void SetSize(const DirectX::SimpleMath::Vector3& size);
             void SetSize(float x, float y, float z);
 
+            // 回転の設定（度数法）
+            void SetRotation(const DirectX::SimpleMath::Vector3& rotation);
+            void SetRotation(float x, float y, float z);
+
         private:
             DirectX::SimpleMath::Vector3 m_position;
             DirectX::SimpleMath::Vector3 m_size;
+            DirectX::SimpleMath::Vector3 m_rotation;
             my::observer_ptr<Component::BoxCollider> m_pBoxCollider;
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
