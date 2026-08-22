@@ -18,13 +18,13 @@ namespace Game
             static constexpr float DEFAULT_FRONT_STROKE_LENGTH = 0.6f;
             static constexpr float DEFAULT_REAR_STROKE_LENGTH  = 0.75f;
 
-            float springStiffness    = 1200.0f;
+            float springStiffness    = 3200.0f;
             float strokeLength       = DEFAULT_FRONT_STROKE_LENGTH;
-            float compressionDamping = 140.0f;
-            float reboundDamping     = 220.0f;
+            float compressionDamping = 400.0f;
+            float reboundDamping     = 700.0f;
             float bumpStopStartRatio = 0.75f;
-            float bumpStopMaxForce   = 3000.0f;
-            float maxForce           = 5000.0f;
+            float bumpStopMaxForce   = 1000.0f;
+            float maxForce           = 4000.0f;
         };
 
         /// <summary>
@@ -32,9 +32,9 @@ namespace Game
         /// </summary>
         struct SuspensionAntiRollTuning
         {
-            float frontStiffness = 500.0f;
-            float rearStiffness  = 400.0f;
-            float maxForce       = 1000.0f;
+            float frontStiffness = 700.0f;
+            float rearStiffness  = 600.0f;
+            float maxForce       = 500.0f;
         };
 
         /// <summary>
@@ -46,7 +46,15 @@ namespace Game
 
             int version = CURRENT_VERSION;
             SuspensionAxleTuning front;
-            SuspensionAxleTuning rear;
+            SuspensionAxleTuning rear {
+                3000.0f,
+                SuspensionAxleTuning::DEFAULT_REAR_STROKE_LENGTH,
+                400.0f,
+                750.0f,
+                0.75f,
+                1200.0f,
+                4500.0f,
+            };
             SuspensionAntiRollTuning antiRoll;
         };
 

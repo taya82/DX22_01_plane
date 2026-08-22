@@ -116,10 +116,7 @@ namespace Game
         /// </summary>
         SuspensionTuningProfile SuspensionSettingsIO::DefaultProfile()
         {
-            SuspensionTuningProfile profile;
-            profile.front.strokeLength = SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH;
-            profile.rear.strokeLength  = SuspensionAxleTuning::DEFAULT_REAR_STROKE_LENGTH;
-            return profile;
+            return {};
         }
 
         /// <summary>

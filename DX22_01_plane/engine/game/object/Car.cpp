@@ -85,7 +85,7 @@ namespace Game
 
             // 2. Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
-            m_pRigidbody->SetMass(50.0f);
+            m_pRigidbody->SetMass(250.0f);
             m_pRigidbody->SetDrag(0.1f);   // 空気抵抗+転がり抵抗（調整が必要）
             m_pRigidbody->SetUseGravity(true);
 
@@ -97,20 +97,33 @@ namespace Game
             // 4輪のレイキャスト式サスペンション。
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
             // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
+            const Data::SuspensionTuningProfile defaultTuning;
+            const auto createWheelSettings = [](const DSMath::Vector3& localAnchor,
+                                                const Data::SuspensionAxleTuning& tuning)
+            {
+                return Component::SuspensionWheelSettings {
+                    localAnchor,
+                    0.9f,
+                    0.9f,
+                    tuning.springStiffness,
+                    tuning.strokeLength,
+                    tuning.compressionDamping,
+                    tuning.reboundDamping,
+                    tuning.bumpStopStartRatio,
+                    tuning.bumpStopMaxForce,
+                    tuning.maxForce,
+                };
+            };
             const Component::Suspension::SettingsArray suspensionSettings = {
-                Component::SuspensionWheelSettings {
-                    {1.5f, 1.6f, 1.7f}, 0.9f, 0.9f, 1200.0f, Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
-                Component::SuspensionWheelSettings {
-                    {1.5f, 1.6f, -1.4f}, 0.9f, 0.9f, 1200.0f, Data::SuspensionAxleTuning::DEFAULT_REAR_STROKE_LENGTH, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
-                Component::SuspensionWheelSettings {
-                    {-1.5f, 1.6f, 1.7f}, 0.9f, 0.9f, 1200.0f, Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
-                Component::SuspensionWheelSettings {
-                    {-1.5f, 1.6f, -1.4f}, 0.9f, 0.9f, 1200.0f, Data::SuspensionAxleTuning::DEFAULT_REAR_STROKE_LENGTH, 140.0f, 220.0f, 0.75f, 3000.0f, 5000.0f},
+                createWheelSettings({1.5f, 1.6f, 1.7f}, defaultTuning.front),
+                createWheelSettings({1.5f, 1.6f, -1.4f}, defaultTuning.rear),
+                createWheelSettings({-1.5f, 1.6f, 1.7f}, defaultTuning.front),
+                createWheelSettings({-1.5f, 1.6f, -1.4f}, defaultTuning.rear),
             };
             const Component::AntiRollSettings antiRollSettings {
-                500.0f,   // 前輪側の剛性
-                400.0f,   // 後輪側の剛性
-                1000.0f,  // 1輪あたりの最大復元力
+                defaultTuning.antiRoll.frontStiffness,
+                defaultTuning.antiRoll.rearStiffness,
+                defaultTuning.antiRoll.maxForce,
             };
             m_pSuspension = AddComponent<Component::Suspension>(
                 suspensionSettings,
@@ -330,7 +343,7 @@ namespace Game
             // ---------------------------------------------------------
             // アクセル / ブレーキ (W / S)
             // ---------------------------------------------------------
-            constexpr float ENGINE_POWER = 500.0f;  // エンジンパワー
+            constexpr float ENGINE_POWER = 1800.0f;  // 250 kgの車重に合わせたゲーム向けの加速力
             const bool gameplayInputBlocked = API::Input().IsGameplayInputBlocked();
 
             if (!gameplayInputBlocked && m_moveState == State::FORWARD)
@@ -347,8 +360,8 @@ namespace Game
             // ---------------------------------------------------------
             constexpr float MIN_STEERING_SPEED = 1.6f;
             constexpr float MAX_YAW_SPEED      = DirectX::XMConvertToRadians(85.0f);
-            constexpr float YAW_RESPONSE       = 400.0f;
-            constexpr float MAX_YAW_TORQUE     = 600.0f;
+            constexpr float YAW_RESPONSE       = 1000.0f;
+            constexpr float MAX_YAW_TORQUE     = 1500.0f;
 
             float steeringInput = 0.0f;
             if (!gameplayInputBlocked && m_turnState == LeftRightState::LEFT)
