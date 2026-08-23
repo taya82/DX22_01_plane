@@ -322,7 +322,7 @@ namespace Game
                 return false;
             }
 
-            m_statusMessage = slot.name + "を読み込み、タイムアタック用に選択しました。";
+            m_statusMessage = slot.name + "を読み込み、使用するプリセットとして選択しました。";
             return true;
         }
 
@@ -356,7 +356,7 @@ namespace Game
             m_tuningProfile     = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges = false;
             m_statusMessage =
-                m_presets.presets[m_selectedPresetIndex].name + "へ保存し、タイムアタック用に選択しました。";
+                m_presets.presets[m_selectedPresetIndex].name + "へ保存し、使用するプリセットとして選択しました。";
             return true;
         }
 
