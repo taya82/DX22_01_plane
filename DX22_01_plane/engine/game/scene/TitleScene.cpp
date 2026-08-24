@@ -57,37 +57,18 @@ namespace Game
             auto bg01 = m_container.AddGameObject<Object::BackGround>("bg01", Core::Layer::UI);
             bg01->Initialize();
             bg01->Activation();
-            bg01->SetTexture("assets/texture/background1.png");
+            bg01->SetTexture("assets/texture/TitleBG.png");
 
             {
                 auto text = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI);
                 text->Initialize();
                 text->Activation();
-                text->SetTexture("assets/texture/titletext1.png");
+                text->SetTexture("assets/texture/titletext.png");
                 auto tf = text->transform();
-                tf->SetPosition(0.0f, 0.0f, 0.0f);
-                tf->SetScale(500.0f, 200.0f, 0.0f);
+                tf->SetPosition(0.0f, 150.0f, 0.0f);
+                tf->SetScale(800.0f, 200.0f, 0.0f);
             }
-            {
-                auto text = m_container.AddGameObject<Object::UIObject>("text2", Core::Layer::UI);
-                text->Initialize();
-                text->Activation();
-                text->SetTexture("assets/texture/titletext2.png");
-                auto tf = text->transform();
-                tf->SetPosition(-300.0f, 150.0f, 0.0f);
-                tf->SetScale(400.0f, 150.0f, 0.0f);
-                tf->SetRotation(0.0f, 0.0f, 15.0f);
-            }
-            {
-                auto text = m_container.AddGameObject<Object::UIObject>("text3", Core::Layer::UI);
-                text->Initialize();
-                text->Activation();
-                text->SetTexture("assets/texture/titletext3.png");
-                auto tf = text->transform();
-                tf->SetPosition(0.0f, -150.0f, 0.0f);
-                tf->SetScale(200.0f, 70.0f, 0.0f);
-            }
-
+            
             /*API::Audio().Play("TitleSceneBGM");
         API::Audio().FadeOutMaster(3.0f);*/
         }
