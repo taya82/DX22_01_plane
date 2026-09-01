@@ -169,7 +169,6 @@
     <ClCompile Include="engine\common\PathUtils.cpp" />
     <ClCompile Include="engine\common\SingletonLocator.cpp" />
     <ClCompile Include="engine\common\StringConverter.cpp" />
-    <ClCompile Include="engine\game\component\AnimationClip.cpp" />
     <ClCompile Include="engine\game\component\Animator2D.cpp" />
     <ClCompile Include="engine\game\component\BoxCollider.cpp" />
     <ClCompile Include="engine\game\component\Camera.cpp" />
@@ -187,6 +186,7 @@
     <ClCompile Include="engine\game\component\Suspension.cpp" />
     <ClCompile Include="engine\game\component\Transform.cpp" />
     <ClCompile Include="engine\game\core\Behaviour.cpp" />
+    <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="engine\game\Loop.cpp" />
     <ClCompile Include="engine\game\math\Collision.cpp" />
@@ -270,7 +270,6 @@
     <ClInclude Include="engine\common\StringConverter.h" />
     <ClInclude Include="engine\common\TypeInfoMacro.h" />
     <ClInclude Include="engine\DefaultVertex.h" />
-    <ClInclude Include="engine\game\component\AnimationClip.h" />
     <ClInclude Include="engine\game\component\Animator2D.h" />
     <ClInclude Include="engine\game\component\BoxCollider.h" />
     <ClInclude Include="engine\game\component\Camera.h" />
@@ -290,6 +289,7 @@
     <ClInclude Include="engine\game\component\Transform.h" />
     <ClInclude Include="engine\game\core\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
+    <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h" />
     <ClInclude Include="engine\game\data\SuspensionTuningProfile.h" />
     <ClInclude Include="engine\game\Loop.h" />

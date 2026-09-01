@@ -3,9 +3,9 @@
 #include <my/observer_ptr.h>
 #include <unordered_map>
 
-#include "AnimationClip.h"
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/data/AnimationClip2D.h"
 
 namespace Game
 {
@@ -26,7 +26,7 @@ namespace Game
 
             void Initialize() override;
 
-            void AddClip(const AnimationClip& clip);
+            void AddClip(const Data::AnimationClip2D& clip);
             void AddClip(const std::string& name, int start, int end, float rate, bool isLoop);
 
             void Play(const std::string& name, bool reset = true);
@@ -59,11 +59,11 @@ namespace Game
             }
 
         private:
-            using ClipMap = std::unordered_map<std::string, AnimationClip>;
+            using ClipMap = std::unordered_map<std::string, Data::AnimationClip2D>;
 
         private:
             ClipMap m_clips;                                // 登録されたすべてのアニメーションクリップを保持する
-            my::observer_ptr<AnimationClip> m_currentClip;  // 現在再生中のクリップを指す
+            my::observer_ptr<Data::AnimationClip2D> m_currentClip;  // 現在再生中のクリップを指す
             float m_currentTime;                            // 現在のアニメーション再生時間
             bool m_isPlaying;                               // 現在アニメーションが再生中かどうか
 

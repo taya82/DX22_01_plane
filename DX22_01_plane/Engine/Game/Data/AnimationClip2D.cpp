@@ -1,14 +1,14 @@
 ﻿//インクルード=================================================
-#include "AnimationClip.h"
+#include "AnimationClip2D.h"
 
 namespace Game
 {
-    namespace Component
+    namespace Data
     {
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        AnimationClip::AnimationClip() :
+        AnimationClip2D::AnimationClip2D() :
             clipName(),
             startFrame(0),
             endFrame(0),
@@ -24,7 +24,7 @@ namespace Game
         /// <param name="end">終了するフレーム番号</param>
         /// <param name="rate">一秒あたりのフレーム再生速度</param>
         /// <param name="isloop">ループさせるかどうか</param>
-        AnimationClip::AnimationClip(std::string_view name, int start, int end, float rate, bool isloop) :
+        AnimationClip2D::AnimationClip2D(std::string_view name, int start, int end, float rate, bool isloop) :
             clipName(name),
             startFrame(start),
             endFrame(end),
@@ -42,7 +42,7 @@ namespace Game
         /// </summary>
         /// <param name="time">現在のアニメーション再生時間</param>
         /// <returns>最後まで再生し終えたかどうか</returns>
-        bool AnimationClip::IsFinishedClip(float time) const
+        bool AnimationClip2D::IsFinishedClip(float time) const
         {
             if (isLoop)
             {
@@ -57,7 +57,7 @@ namespace Game
         /// 何枚のフレームで構成されているかを返す
         /// </summary>
         /// <returns>フレーム数</returns>
-        int AnimationClip::frameCount() const
+        int AnimationClip2D::frameCount() const
         {
             return (endFrame) - (startFrame) + 1;
         }
@@ -67,7 +67,7 @@ namespace Game
         /// </summary>
         /// <param name="time">現在のアニメーション再生時間</param>
         /// <returns>現在表示すべきフレーム番号</returns>
-        int AnimationClip::frameIndex(float time) const
+        int AnimationClip2D::frameIndex(float time) const
         {
             int total = frameCount();
             // 時間 × レート で現在のインデックスを算出
@@ -88,5 +88,5 @@ namespace Game
 
             return startFrame + index;
         }
-    }  // namespace Component
+    }  // namespace Data
 }  // namespace Game

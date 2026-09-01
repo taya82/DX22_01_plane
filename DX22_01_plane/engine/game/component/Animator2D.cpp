@@ -44,7 +44,7 @@ namespace Game
         /// アニメーションクリップを登録する
         /// </summary>
         /// <param name="clip">追加したいクリップ</param>
-        void Animator2D::AddClip(const AnimationClip& clip)
+        void Animator2D::AddClip(const Data::AnimationClip2D& clip)
         {
             m_clips.try_emplace(clip.clipName, clip);
         }
@@ -59,7 +59,7 @@ namespace Game
         /// <param name="isLoop">ループさせるかどうか</param>
         void Animator2D::AddClip(const std::string& name, int start, int end, float rate, bool isLoop)
         {
-            AddClip(AnimationClip(name, start, end, rate, isLoop));
+            AddClip(Data::AnimationClip2D(name, start, end, rate, isLoop));
         }
 
         /// <summary>

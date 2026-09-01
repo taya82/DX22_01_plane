@@ -348,9 +348,6 @@
     <ClCompile Include="engine\common\StringConverter.cpp">
       <Filter>ソース ファイル\Common</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\component\AnimationClip.cpp">
-      <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\component\Animator2D.cpp">
       <Filter>ソース ファイル\Game\Component\Components\Animator</Filter>
     </ClCompile>
@@ -546,6 +543,9 @@
     <ClCompile Include="engine\game\object\UIObject.cpp">
       <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp">
+      <Filter>ソース ファイル\Game\Data</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -646,12 +646,6 @@
     </ClInclude>
     <ClInclude Include="engine\common\TypeInfoMacro.h">
       <Filter>ヘッダー ファイル\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\component\AnimationClip.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\component\Animator2D.h">
-      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\Camera.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Camera</Filter>
@@ -904,6 +898,12 @@
     </ClInclude>
     <ClInclude Include="engine\game\object\UIObject.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\AnimationClip2D.h">
+      <Filter>ヘッダー ファイル\Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Animator2D.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
