@@ -247,7 +247,7 @@ namespace Graphics
 
             std::shared_lock<std::shared_mutex> lock(m_mtx);
 
-            my::observer_ptr<const Graphics::Resources::IMesh> mesh = m_container.FindMesh(asset->id());
+            my::observer_ptr<const Graphics::Resources::IMesh> mesh = m_container.FindMesh(asset->GetId());
             if (mesh)
             {
                 mesh->BindBuffer();

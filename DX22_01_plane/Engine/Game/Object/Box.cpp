@@ -172,7 +172,7 @@ namespace Game
 
             if (m_pRigidbody)
             {
-                m_pRigidbody->SetRotation(m_pTransform->rotationQuaternion());
+                m_pRigidbody->SetRotation(m_pTransform->GetRotationQuaternion());
             }
         }
 

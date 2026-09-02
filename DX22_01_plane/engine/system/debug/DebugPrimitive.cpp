@@ -70,7 +70,7 @@ namespace System
             const bool result = s_data.pLineMesh->Modify(s_data.lineVtx);
             s_data.pLineMesh->Bind();
 
-            Render::RenderSystem::deviceContext()->Draw(s_data.lineIndex, 0);
+            Render::RenderSystem::GetDeviceContext()->Draw(s_data.lineIndex, 0);
 
             s_data.lineIndex = 0;
         }
@@ -90,7 +90,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pBoxMesh->Bind();
 
-            Render::RenderSystem::deviceContext()->DrawIndexed(s_data.pBoxMesh->desc().indexCount, 0, 0);
+            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pBoxMesh->GetDesc().indexCount, 0, 0);
         }
 
         /// <summary>
@@ -108,7 +108,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pSphereMesh->Bind();
 
-            Render::RenderSystem::deviceContext()->DrawIndexed(s_data.pSphereMesh->desc().indexCount, 0, 0);
+            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pSphereMesh->GetDesc().indexCount, 0, 0);
         }
 
         /// <summary>
@@ -128,7 +128,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pWireBoxMesh->Bind();
 
-            Render::RenderSystem::deviceContext()->DrawIndexed(s_data.pWireBoxMesh->desc().indexCount, 0, 0);
+            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireBoxMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)
@@ -154,7 +154,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pWireSphereMesh->Bind();
 
-            Render::RenderSystem::deviceContext()->DrawIndexed(s_data.pWireSphereMesh->desc().indexCount, 0, 0);
+            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireSphereMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)

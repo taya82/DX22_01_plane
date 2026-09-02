@@ -11,10 +11,10 @@ namespace Utility
     /// <param name="min">最小値</param>
     /// <param name="max">最大値</param>
     /// <returns>min～max の範囲で生成された乱数</returns>
-    int RandomGenerator::RandomInt(int min, int max)
+    int RandomGenerator::GetRandomInt(int min, int max)
     {
         std::uniform_int_distribution<int> dist(min, max);
-        return dist(engine());
+        return dist(GetEngine());
     }
 
     /// <summary>
@@ -23,10 +23,10 @@ namespace Utility
     /// <param name="min">最小値</param>
     /// <param name="max">最大値</param>
     /// <returns>min～max の範囲で生成された乱数</returns>
-    float RandomGenerator::RandomFloat(float min, float max)
+    float RandomGenerator::GetRandomFloat(float min, float max)
     {
         std::uniform_real_distribution<float> dist(min, max);
-        return dist(engine());
+        return dist(GetEngine());
     }
 
     /// <summary>
@@ -37,14 +37,14 @@ namespace Utility
     bool RandomGenerator::CheckProbability(float probability)
     {
         std::bernoulli_distribution dist(probability);
-        return dist(engine());
+        return dist(GetEngine());
     }
 
     /// <summary>
     /// スレッド固有の乱数エンジンを取得（初期化）する内部関数
     /// </summary>
     /// <returns>乱数エンジンへの参照</returns>
-    std::mt19937& RandomGenerator::engine()
+    std::mt19937& RandomGenerator::GetEngine()
     {
         // thread_local: スレッドごとに1つだけ作られる静的変数
         // そのスレッドで「初めて」呼ばれた時だけ初期化コードが走る

@@ -66,7 +66,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto velocity() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3
             {
                 if (!m_pxRigidDynamic)
                 {
@@ -76,7 +76,7 @@ namespace Game
                 return DirectX::SimpleMath::Vector3(v.x, v.y, v.z);
             }
 
-            [[nodiscard]] auto angularVelocity() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3
             {
                 if (!m_pxRigidDynamic)
                 {
@@ -86,13 +86,13 @@ namespace Game
                 return DirectX::SimpleMath::Vector3(w.x, w.y, w.z);
             }
 
-            [[nodiscard]] auto horizontalVelocity() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3
             {
-                DirectX::SimpleMath::Vector3 v = velocity();
+                DirectX::SimpleMath::Vector3 v = GetVelocity();
                 return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
             }
 
-            [[nodiscard]] DirectX::SimpleMath::Vector3 velocityAtPosition(
+            [[nodiscard]] DirectX::SimpleMath::Vector3 GetVelocityAtPosition(
                 const DirectX::SimpleMath::Vector3& worldPosition) const
             {
                 if (!m_pxRigidDynamic)
@@ -107,23 +107,23 @@ namespace Game
                 return DirectX::SimpleMath::Vector3(velocity.x, velocity.y, velocity.z);
             }
 
-            [[nodiscard]] auto mass() const -> float
+            [[nodiscard]] auto GetMass() const -> float
             {
                 return m_pxRigidDynamic ? m_pxRigidDynamic->getMass() : 0.0f;
             }
 
-            [[nodiscard]] auto drag() const -> float
+            [[nodiscard]] auto GetDrag() const -> float
             {
                 return m_pxRigidDynamic ? m_pxRigidDynamic->getLinearDamping() : 0.0f;
             }
 
-            [[nodiscard]] auto constraints() const -> RigidbodyConstraints
+            [[nodiscard]] auto GetConstraints() const -> RigidbodyConstraints
             {
                 return m_pxRigidDynamic ? FromPxLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags())
                                         : RigidbodyConstraints::None;
             }
 
-            [[nodiscard]] auto pxRigidDynamic() const -> physx::PxRigidDynamic*
+            [[nodiscard]] auto GetPXRigidDynamic() const -> physx::PxRigidDynamic*
             {
                 return m_pxRigidDynamic;
             }

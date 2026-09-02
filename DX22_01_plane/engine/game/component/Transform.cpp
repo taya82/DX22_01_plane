@@ -80,7 +80,7 @@ namespace Game
         /// ワールド行列を生成して取得する
         /// </summary>
         /// <returns>ワールド行列</returns>
-        DSMath::Matrix Transform::worldMatrix(bool isTransposed) const
+        DSMath::Matrix Transform::GetWorldMatrix(bool isTransposed) const
         {
             // SRT情報作成
             DSMath::Matrix r = DSMath::Matrix::CreateFromQuaternion(m_rotationQ);

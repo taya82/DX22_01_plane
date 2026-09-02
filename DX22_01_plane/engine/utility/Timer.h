@@ -28,13 +28,13 @@ namespace Utility
     public:
         // --- ゲッター ---
 
-        [[nodiscard]] float deltaTime() const
+        [[nodiscard]] float GetDeltaTime() const
         {
             std::shared_lock<std::shared_mutex> lock(m_mtx);
             return m_deltaTime;
         }
 
-        [[nodiscard]] double totalTime() const
+        [[nodiscard]] double GetTotalTime() const
         {
             std::shared_lock<std::shared_mutex> lock(m_mtx);
             return m_totalTime;

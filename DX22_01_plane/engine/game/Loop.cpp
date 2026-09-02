@@ -74,7 +74,7 @@ namespace Game
 
         Common::AwakeAllSingletons();
 
-        ImGuiLayer::Initialize(Window::window(), RenderSystem::device(), RenderSystem::deviceContext());
+        ImGuiLayer::Initialize(Window::GetWindow(), RenderSystem::GetDevice(), RenderSystem::GetDeviceContext());
 
         InitializeDebug();
 
@@ -157,11 +157,11 @@ namespace Game
     void Loop::Update()
     {
         API::Input().Update();
-        API::Audio().Update(API::Timer().deltaTime());
+        API::Audio().Update(API::Timer().GetDeltaTime());
 
         {
             // 固定更新の回数を計算
-            const int fixedUpdateCount = Common::CalculateFixedUpdateCount(API::Timer().deltaTime(),
+            const int fixedUpdateCount = Common::CalculateFixedUpdateCount(API::Timer().GetDeltaTime(),
                                                                            Utility::Timer::FIXED_DELTA_TIME,
                                                                            MAX_STEPS,
                                                                            s_accumulator);

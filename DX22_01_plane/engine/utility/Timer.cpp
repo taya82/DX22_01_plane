@@ -103,7 +103,7 @@ namespace Utility
     {
         ImGui::Begin("FPS Monitoring");
 
-        float dt  = deltaTime();
+        float dt  = GetDeltaTime();
         float fps = (dt > 0.0f) ? (1.0f / dt) : 0.0f;
 
         ImGui::Text("DeltaTime : %.4f sec", dt);

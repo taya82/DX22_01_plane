@@ -37,8 +37,8 @@ namespace Game
             float nearPlane = 1.0f;     // ニアクリップ
             float farPlane  = 1000.0f;  // ファークリップ
 
-            float width  = static_cast<float>(System::Window::width());
-            float height = static_cast<float>(System::Window::height());
+            float width  = static_cast<float>(System::Window::GetWidth());
+            float height = static_cast<float>(System::Window::GetHeight());
 
             //プロジェクション行列の生成
             m_projectionMatrix = DirectX::XMMatrixOrthographicLH(width, height, nearPlane,

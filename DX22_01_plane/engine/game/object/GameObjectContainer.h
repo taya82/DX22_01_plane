@@ -64,7 +64,7 @@ namespace Game
                 my::observer_ptr<T> obsPtr(obj);
 
                 // ゲームオブジェクトのIDを取得
-                GameObject::ID id = obsPtr->id();
+                GameObject::ID id = obsPtr->GetId();
 
                 // 無効なIDまたは既に同じIDが登録されている場合はnullptrを返す
                 if (id == GameObject::INVALID_ID || m_idSet.contains(id))
@@ -90,7 +90,7 @@ namespace Game
                 m_idSet.emplace(id);
 
                 // レイヤーを元に配列に格納
-                auto index = static_cast<size_t>(obsPtr->layer());
+                auto index = static_cast<size_t>(obsPtr->GetLayer());
                 m_objects[index].emplace_back(std::move(obj));
 
                 return obsPtr;
@@ -132,7 +132,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto layerArrays() const -> const ObjectArrays&
+            [[nodiscard]] auto GetLayerArrays() const -> const ObjectArrays&
             {
                 return m_objects;
             }

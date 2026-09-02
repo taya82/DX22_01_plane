@@ -57,8 +57,8 @@ namespace Game
             collider->SetSize({6.0f, 30.0f, 6.0f});
             collider->SetCenterOffset({0.0f, 12.0f, 0.0f});
 
-            float num1 = Utility::RandomGenerator::RandomFloat(-1000.0f, 1000.0f);
-            float num2 = Utility::RandomGenerator::RandomFloat(-1000.0f, 1000.0f);
+            float num1 = Utility::RandomGenerator::GetRandomFloat(-1000.0f, 1000.0f);
+            float num2 = Utility::RandomGenerator::GetRandomFloat(-1000.0f, 1000.0f);
 
             //SetPosition(num1, -15.0f, num2);
             //m_pTransform->SetPosition(num1, -18.0f, num2);

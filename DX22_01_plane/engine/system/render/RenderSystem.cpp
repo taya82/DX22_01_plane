@@ -19,13 +19,13 @@ namespace System
             // デバイス、スワップチェーン作成
             DXGI_SWAP_CHAIN_DESC swapChainDesc {};
             swapChainDesc.BufferCount                        = 1;
-            swapChainDesc.BufferDesc.Width                   = Window::width();
-            swapChainDesc.BufferDesc.Height                  = Window::height();
+            swapChainDesc.BufferDesc.Width                   = Window::GetWidth();
+            swapChainDesc.BufferDesc.Height                  = Window::GetHeight();
             swapChainDesc.BufferDesc.Format                  = DXGI_FORMAT_R8G8B8A8_UNORM;
             swapChainDesc.BufferDesc.RefreshRate.Numerator   = 60;
             swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
             swapChainDesc.BufferUsage                        = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-            swapChainDesc.OutputWindow                       = Window::window();
+            swapChainDesc.OutputWindow                       = Window::GetWindow();
             swapChainDesc.SampleDesc.Count                   = 1;
             swapChainDesc.SampleDesc.Quality                 = 0;
             swapChainDesc.Windowed                           = TRUE;

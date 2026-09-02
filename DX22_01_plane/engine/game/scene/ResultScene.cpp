@@ -69,7 +69,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(-100.0f, 0.0f, 0.0f);
                 tf->SetScale(95.0f, 78.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -80,7 +80,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(-195.0f, 0.0f, 0.0f);
                 tf->SetScale(95.0f, 78.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -92,7 +92,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(195.0f, 0.0f, 0.0f);
                 tf->SetScale(95.0f, 78.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -103,7 +103,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(100.0f, 0.0f, 0.0f);
                 tf->SetScale(95.0f, 78.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -115,7 +115,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/coron.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(0.0f, 0.0f, 0.0f);
                 tf->SetScale(55.0f, 72.0f, 0.0f);
                 number->DivideSprite(1, 1);
@@ -127,7 +127,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/cleartime.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(0.0f, 120.0f, 0.0f);
                 tf->SetScale(250.0f, 200.0f, 0.0f);
                 number->DivideSprite(1, 1);
@@ -139,7 +139,7 @@ namespace Game
                 text->Initialize();
                 text->Activation();
                 text->SetTexture("assets/texture/titletext3.png");
-                auto tf = text->transform();
+                auto tf = text->GetTransform();
                 tf->SetPosition(0.0f, -100.0f, 0.0f);
                 tf->SetScale(200.0f, 70.0f, 0.0f);
             }
@@ -171,7 +171,7 @@ namespace Game
         void ResultScene::Draw()
         {
             // コンテナからゲームオブジェクトを取得
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
             // カメラをセット
             m_cameras["ui"]->Adapt();
 
@@ -186,7 +186,7 @@ namespace Game
                     if (renderer && renderer->IsActive())
                     {
                         // 描画範囲との当たり判定
-                        if (!m_cameras["ui"]->Intersects(renderer->bounds()))
+                        if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
                         {
                             continue;  // 描画範囲外の外なら描画をスキップ
                         }

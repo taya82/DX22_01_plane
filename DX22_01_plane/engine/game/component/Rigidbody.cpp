@@ -22,18 +22,18 @@ namespace Game
             {
                 return;
             }
-            m_pTransform = m_owner->transform();
+            m_pTransform = m_owner->GetTransform();
 
             // PhysicsManager から PhysX のコア機能を取得（Sceneはこの段階では不要）
-            auto physics = API::Physics().physics();
+            auto physics = API::Physics().GetPhysics();
             if (!physics)
             {
                 return;
             }
 
             // Transform の初期座標と回転を取得
-            DSMath::Vector3 pos    = m_pTransform->position();
-            DSMath::Quaternion rot = m_pTransform->rotationQuaternion();
+            DSMath::Vector3 pos    = m_pTransform->GetPosition();
+            DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
             physx::PxTransform pxPose(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
@@ -68,15 +68,15 @@ namespace Game
                 return;
             }
 
-            auto scene = API::Physics().scene();
+            auto scene = API::Physics().GetScene();
             if (!scene)
             {
                 return;
             }
 
             // 非アクティブ中にTransformが変更されている可能性があるので、最新の姿勢をPhysXに適用
-            DSMath::Vector3 pos    = m_pTransform->position();
-            DSMath::Quaternion rot = m_pTransform->rotationQuaternion();
+            DSMath::Vector3 pos    = m_pTransform->GetPosition();
+            DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
             physx::PxTransform currentPose(physx::PxVec3(pos.x, pos.y, pos.z),
                                            physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
 
@@ -105,7 +105,7 @@ namespace Game
             // アクターが現在物理シーンに存在するか確認（二重削除防止）
             if (m_pxRigidDynamic->getScene())
             {
-                if (auto scene = API::Physics().scene())
+                if (auto scene = API::Physics().GetScene())
                 {
                     // 物理シミュレーションから離脱（メモリは解放しない）
                     scene->removeActor(*m_pxRigidDynamic);

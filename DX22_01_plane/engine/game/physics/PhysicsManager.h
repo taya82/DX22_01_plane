@@ -49,12 +49,12 @@ namespace Game
         public:
             // --- ゲッター--
 
-            [[nodiscard]] physx::PxPhysics* physics() const
+            [[nodiscard]] physx::PxPhysics* GetPhysics() const
             {
                 return m_physics;
             }
 
-            [[nodiscard]] physx::PxScene* scene() const
+            [[nodiscard]] physx::PxScene* GetScene() const
             {
                 return m_scene;
             }

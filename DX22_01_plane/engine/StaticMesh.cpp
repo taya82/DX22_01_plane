@@ -103,13 +103,13 @@ namespace Graphics
                 return false;
             }
 
-            const auto& assimpVertices  = parser.vertices();
-            const auto& assimpIndices   = parser.indices();
-            const auto& assimpNodes     = parser.nodes();
-            const auto& assimpSubsets   = parser.subsets();
-            const auto& assimpMaterials = parser.materials();
+            const auto& assimpVertices  = parser.GetVertices();
+            const auto& assimpIndices   = parser.GetIndices();
+            const auto& assimpNodes     = parser.GetNodes();
+            const auto& assimpSubsets   = parser.GetSubsets();
+            const auto& assimpMaterials = parser.GetMaterials();
 
-            TextureContainer textures = parser.textures();  // テクスチャ情報取得
+            TextureContainer textures = parser.GetTextures();  // テクスチャ情報取得
 
             m_vertices.clear();
             m_indices.clear();
@@ -165,10 +165,10 @@ namespace Graphics
             Resources::MeshBuffer::Description desc {};
             desc.pVertex     = m_vertices.data();
             desc.vertexSize  = sizeof(Data::StandardVertex);
-            desc.vertexCount = static_cast<UINT>(vertexCount());
+            desc.vertexCount = static_cast<UINT>(GetVertexCount());
             desc.pIndex      = m_indices.data();
             desc.indexSize   = sizeof(uint32_t);
-            desc.indexCount  = static_cast<UINT>(indexCount());
+            desc.indexCount  = static_cast<UINT>(GetIndexCount());
 
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
@@ -187,7 +187,7 @@ namespace Graphics
                 node.childIndices          = sourceNode.childIndices;
                 outNodes.emplace_back(std::move(node));
             }
-            outRootNodeIndex = parser.rootNodeIndex();
+            outRootNodeIndex = parser.GetRootNodeIndex();
 
             // Bounds計算で使用する、初期状態のノードグローバル行列を作成する。
             const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices =

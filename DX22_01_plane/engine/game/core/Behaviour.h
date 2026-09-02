@@ -82,12 +82,12 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] ID id() const
+            [[nodiscard]] ID GetId() const
             {
                 return m_id;
             }
 
-            [[nodiscard]] const Name& name() const
+            [[nodiscard]] const Name& GetName() const
             {
                 return m_name;
             }

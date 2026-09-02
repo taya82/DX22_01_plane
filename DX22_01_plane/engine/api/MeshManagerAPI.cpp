@@ -9,5 +9,5 @@
 /// <returns>メッシュマネージャーのインスタンスへの参照</returns>
 Graphics::Assets::MeshManager& API::Mesh()
 {
-    return Graphics::Assets::MeshManager::instance();
+    return Graphics::Assets::MeshManager::GetInstance();
 }

@@ -17,7 +17,7 @@ namespace Game
         {
             if (m_owner)
             {
-                m_pTransform = m_owner->transform();
+                m_pTransform = m_owner->GetTransform();
             }
         }
 
@@ -25,7 +25,7 @@ namespace Game
         /// ワールド空間での当たり判定の境界を取得する
         /// </summary>
         /// <returns>ワールド空間での当たり判定の境界</returns>
-        Bounds Renderer::bounds() const
+        Bounds Renderer::GetBounds() const
         {
             DirectX::BoundingBox localBB = m_localBounds;
             DirectX::BoundingBox worldBB = localBB;
@@ -33,7 +33,7 @@ namespace Game
             // Transformを使ってワールド空間へ変換
             if (m_pTransform)
             {
-                localBB.Transform(worldBB, m_pTransform->worldMatrix());
+                localBB.Transform(worldBB, m_pTransform->GetWorldMatrix());
             }
 
             return Bounds(worldBB.Center, worldBB.Extents);

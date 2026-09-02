@@ -31,7 +31,7 @@ namespace Graphics
         /// <param name="pData">書き込むデータへのポインタ</param>
         void Shader::WriteBuffer(UINT slot, my::observer_ptr<const void> pData)
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("Shader::WriteBuffer: Failed to get device context.");
@@ -95,7 +95,7 @@ namespace Graphics
         /// <returns>作成に成功したかどうか</returns>
         bool Shader::CreateConstantBuffers()
         {
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
+            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
 
             if (!pDevice)
             {

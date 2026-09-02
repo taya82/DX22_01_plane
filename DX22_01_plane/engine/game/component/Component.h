@@ -41,7 +41,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto owner(this auto& self)
+            [[nodiscard]] auto GetOwner(this auto& self)
             {
                 return my::observer_ptr(self.m_owner);
             }

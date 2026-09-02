@@ -29,7 +29,7 @@ namespace Game
             /// </summary>
             /// <param name="name">シーンの名前</param>
             /// <param name="creator">シーンを生成する関数</param>
-            static void RegistScene(std::string_view name, Creator creator)
+            static void Register(std::string_view name, Creator creator)
             {
                 std::unique_lock lock(s_mutex);
 
@@ -87,20 +87,20 @@ namespace Game
     }  // namespace Scene
 }  // namespace Game
 
-#define REGISTER_SCENE_IMPL(SceneType, Counter)                                                        \
-    namespace                                                                                          \
-    {                                                                                                  \
-        struct SceneRegistrar_##Counter                                                                \
-        {                                                                                              \
-            SceneRegistrar_##Counter()                                                                 \
-            {                                                                                          \
-                Game::Scene::SceneFactory::RegistScene(Game::Scene::ExtractSceneClassName(#SceneType), \
-                                                       []()                                            \
-                                                       {                                               \
-                                                           return std::make_unique<SceneType>();       \
-                                                       });                                             \
-            }                                                                                          \
-        } s_registrar_##Counter;                                                                       \
+#define REGISTER_SCENE_IMPL(SceneType, Counter)                                                     \
+    namespace                                                                                       \
+    {                                                                                               \
+        struct SceneRegistrar_##Counter                                                             \
+        {                                                                                           \
+            SceneRegistrar_##Counter()                                                              \
+            {                                                                                       \
+                Game::Scene::SceneFactory::Register(Game::Scene::ExtractSceneClassName(#SceneType), \
+                                                    []()                                            \
+                                                    {                                               \
+                                                        return std::make_unique<SceneType>();       \
+                                                    });                                             \
+            }                                                                                       \
+        } s_registrar_##Counter;                                                                    \
     }
 
 /// <summary>

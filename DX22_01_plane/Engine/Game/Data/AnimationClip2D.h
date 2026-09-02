@@ -24,10 +24,10 @@ namespace Game
 
             [[nodiscard]] bool IsFinishedClip(float time) const;  // 最後まで再生し終えたを返す
 
-            // --- ヘルパーゲッター ---
+            // --- ゲッター ---
 
-            [[nodiscard]] int frameCount() const;            // 何枚のフレームで構成されているかを返す
-            [[nodiscard]] int frameIndex(float time) const;  // 現在表示すべきフレーム番号を返す
+            [[nodiscard]] int GetFrameCount() const;            // 何枚のフレームで構成されているかを返す
+            [[nodiscard]] int GetFrameIndex(float time) const;  // 現在表示すべきフレーム番号を返す
         };
     }  // namespace Data
 }  // namespace Game

@@ -32,47 +32,45 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto position() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetPosition() const -> DirectX::SimpleMath::Vector3
             {
                 return m_position;
             }
 
-            [[nodiscard]] auto scale() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetScale() const -> DirectX::SimpleMath::Vector3
             {
                 return m_scale;
             }
 
-            [[nodiscard]] auto rotation() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetRotation() const -> DirectX::SimpleMath::Vector3
             {
                 return m_rotationEuler;
             }
 
-            [[nodiscard]] auto rotationQuaternion() const -> DirectX::SimpleMath::Quaternion
+            [[nodiscard]] auto GetRotationQuaternion() const -> DirectX::SimpleMath::Quaternion
             {
                 return m_rotationQ;
             }
 
-            [[nodiscard]] auto right() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetRight() const -> DirectX::SimpleMath::Vector3
             {
                 // クォータニオンを元に右方向ベクトル（UnitX）を回転させる
                 return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitX, m_rotationQ);
             }
 
-            [[nodiscard]] auto up() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetUp() const -> DirectX::SimpleMath::Vector3
             {
                 // クォータニオンを元に上方向ベクトル（UnitY）を回転させる
                 return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitY, m_rotationQ);
             }
 
-            [[nodiscard]] auto forward() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetForward() const -> DirectX::SimpleMath::Vector3
             {
                 // クォータニオンを元に前方ベクトル（UnitZ）を回転させる
                 return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitZ, m_rotationQ);
             }
 
-            // --- ヘルパーゲッター ---
-
-            [[nodiscard]] auto worldMatrix(bool isTransposed = false) const -> DirectX::SimpleMath::Matrix;
+            [[nodiscard]] auto GetWorldMatrix(bool isTransposed = false) const -> DirectX::SimpleMath::Matrix;
 
             // --- セッター ---
 

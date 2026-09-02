@@ -30,29 +30,29 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto vertices() const -> const std::vector<TVertex>&
+            [[nodiscard]] auto GetVertices() const -> const std::vector<TVertex>&
             {
                 return m_vertices;
             }
 
-            [[nodiscard]] auto indices() const -> const std::vector<uint32_t>&
+            [[nodiscard]] auto GetIndices() const -> const std::vector<uint32_t>&
             {
                 return m_indices;
             }
 
-            [[nodiscard]] auto vertexCount() const -> size_t
+            [[nodiscard]] auto GetVertexCount() const -> size_t
             {
                 return m_vertices.size();
             }
 
-            [[nodiscard]] auto indexCount() const -> size_t
+            [[nodiscard]] auto GetIndexCount() const -> size_t
             {
                 return m_indices.size();
             }
 
-            [[nodiscard]] auto bufferDesc() const -> const MeshBuffer::Description&
+            [[nodiscard]] auto GetBufferDesc() const -> const MeshBuffer::Description&
             {
-                return m_meshBuffer.desc();
+                return m_meshBuffer.GetDesc();
             }
 
         protected:

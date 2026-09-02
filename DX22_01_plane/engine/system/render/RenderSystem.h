@@ -41,19 +41,19 @@ namespace System
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] static auto device() -> my::observer_ptr<ID3D11Device>
+            [[nodiscard]] static auto GetDevice() -> my::observer_ptr<ID3D11Device>
             {
                 std::lock_guard<std::recursive_mutex> lock(m_mtx);
                 return m_pDevice.Get();
             }
 
-            [[nodiscard]] static auto deviceContext() -> my::observer_ptr<ID3D11DeviceContext>
+            [[nodiscard]] static auto GetDeviceContext() -> my::observer_ptr<ID3D11DeviceContext>
             {
                 std::lock_guard<std::recursive_mutex> lock(m_mtx);
                 return m_pDeviceContext.Get();
             }
 
-            [[nodiscard]] static auto swapChain() -> my::observer_ptr<IDXGISwapChain>
+            [[nodiscard]] static auto GetSwapChain() -> my::observer_ptr<IDXGISwapChain>
             {
                 std::lock_guard<std::recursive_mutex> lock(m_mtx);
                 return m_pSwapChain.Get();

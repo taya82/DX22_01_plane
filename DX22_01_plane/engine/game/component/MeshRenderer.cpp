@@ -44,8 +44,8 @@ namespace Game
             BeforeDraw();
             UpdateNodeMatrices();
 
-            const DSMath::Matrix objectWorld = m_pTransform->worldMatrix(false);
-            const auto& subsets              = m_pMesh->subsets();
+            const DSMath::Matrix objectWorld = m_pTransform->GetWorldMatrix(false);
+            const auto& subsets              = m_pMesh->GetSubsets();
 
             // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
             for (const auto& subset : subsets)
@@ -71,7 +71,7 @@ namespace Game
                 }
 
                 // 描画実行
-                Render::RenderSystem::deviceContext()->DrawIndexed(
+                Render::RenderSystem::GetDeviceContext()->DrawIndexed(
                     subset.indexNum,     // 描画するインデックス数
                     subset.indexBase,    // 最初のインデックスバッファの位置
                     subset.vertexBase);  // 頂点バッファの最初の要素番号
@@ -90,7 +90,7 @@ namespace Game
                 return std::nullopt;
             }
 
-            const auto& nodes = m_pMesh->nodes();
+            const auto& nodes = m_pMesh->GetNodes();
             for (std::size_t i = 0; i < nodes.size(); ++i)
             {
                 if (std::string_view(nodes[i].name) == nodeName)
@@ -116,7 +116,7 @@ namespace Game
                 return result;
             }
 
-            const auto& nodes = m_pMesh->nodes();
+            const auto& nodes = m_pMesh->GetNodes();
             for (std::size_t i = 0; i < nodes.size(); ++i)
             {
                 if (std::string_view(nodes[i].name) == nodeName)
@@ -152,10 +152,10 @@ namespace Game
                 return;
             }
 
-            SetMaterials(m_pMesh->materials());
+            SetMaterials(m_pMesh->GetMaterials());
 
             // ノードごとの追加変換は、初期状態では何も適用しない。
-            const std::size_t nodeCount = m_pMesh->nodes().size();
+            const std::size_t nodeCount = m_pMesh->GetNodes().size();
             m_nodeLocalMatrices.assign(
                 nodeCount,
                 DSMath::Matrix::Identity);
@@ -164,7 +164,7 @@ namespace Game
                 DSMath::Matrix::Identity);
 
             // メッシュのローカル空間でのBoundsを保存
-            m_localBounds = m_pMesh->bounds();
+            m_localBounds = m_pMesh->GetBounds();
         }
 
         /// <summary>
@@ -202,7 +202,7 @@ namespace Game
             }
 
             bool found = false;
-            const auto& nodes = m_pMesh->nodes();
+            const auto& nodes = m_pMesh->GetNodes();
 
             for (std::size_t i = 0; i < nodes.size(); ++i)
             {
@@ -228,7 +228,7 @@ namespace Game
                 return;
             }
 
-            const auto& nodes = m_pMesh->nodes();
+            const auto& nodes = m_pMesh->GetNodes();
             if (m_nodeLocalMatrices.size() != nodes.size() ||
                 m_nodeGlobalMatrices.size() != nodes.size())
             {

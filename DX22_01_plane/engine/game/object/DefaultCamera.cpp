@@ -47,14 +47,14 @@ namespace Game
         {
             if (API::Input().IsKeyPress(VK_SHIFT))
             {
-                const float deltaTime = API::Timer().deltaTime();
+                const float deltaTime = API::Timer().GetDeltaTime();
 
                 RotateByMouseInput();
                 UpdateLookDirection();
                 MoveByKeyInput(deltaTime);
 
                 // 移動後のカメラ位置を基準に注視点を更新
-                m_pCamera->SetLookAt(transform()->position() + m_forward);
+                m_pCamera->SetLookAt(GetTransform()->GetPosition() + m_forward);
             }
 
             GameObject::Update();
@@ -125,7 +125,7 @@ namespace Game
             m_right = DSMath::Vector3(std::cos(m_yaw), 0.0f, -std::sin(m_yaw));
             m_right.Normalize();
 
-            m_pCamera->SetLookAt(transform()->position() + m_forward);
+            m_pCamera->SetLookAt(GetTransform()->GetPosition() + m_forward);
         }
 
         /// <summary>
@@ -172,7 +172,7 @@ namespace Game
             }
 
             move.Normalize();
-            transform()->Translate(move * MOVE_SPEED * deltaTime);
+            GetTransform()->Translate(move * MOVE_SPEED * deltaTime);
         }
     }  // namespace Object
 }  // namespace Game

@@ -73,7 +73,7 @@ namespace Game
                 uiBack->Initialize();
                 uiBack->Activation();
                 uiBack->SetTexture("assets/texture/ui_back.png");
-                auto tf = uiBack->transform();
+                auto tf = uiBack->GetTransform();
                 tf->SetPosition(-475.0f, -300.0f, 0.0f);
                 tf->SetScale(270.0f, 75.0f, 0.0f);
             }
@@ -83,7 +83,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(-425.0f, -300.0f, 0.0f);
                 tf->SetScale(95.0f, 72.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -95,7 +95,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(-520.0f, -300.0f, 0.0f);
                 tf->SetScale(95.0f, 72.0f, 0.0f);
                 number->DivideSprite(10, 1);
@@ -107,7 +107,7 @@ namespace Game
                 number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/poletext.png");
-                auto tf = number->transform();
+                auto tf = number->GetTransform();
                 tf->SetPosition(-472.5f, -200.0f, 0.0f);
                 tf->SetScale(200.0f, 170.0f, 0.0f);
                 number->DivideSprite(1, 1);
@@ -140,7 +140,7 @@ namespace Game
                 {
                     mainCam->Initialize();
                     mainCam->Activation();
-                    mainCam->SetTarget(ball->transform());  // カメラのターゲットを車に設定
+                    mainCam->SetTarget(ball->GetTransform());  // カメラのターゲットを車に設定
                     m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
                 }
 
@@ -180,7 +180,7 @@ namespace Game
         /// </summary>
         void GameScene::OnUpdate()
         {
-            time += API::Timer().deltaTime();
+            time += API::Timer().GetDeltaTime();
 
             auto ball = Object::GameObject::FindByName<Object::Car>("ball");
 
@@ -223,7 +223,7 @@ namespace Game
         void GameScene::Draw()
         {
             // コンテナからゲームオブジェクトを取得
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
 
             if (g_isDefaultCamera)
             {
@@ -253,7 +253,7 @@ namespace Game
                         if (renderer && renderer->IsActive())
                         {
                             // 描画範囲との当たり判定
-                            if (!m_cameras["car"]->Intersects(renderer->bounds()))
+                            if (!m_cameras["car"]->Intersects(renderer->GetBounds()))
                             {
                                 continue;  // 描画範囲外なら描画をスキップ
                             }
@@ -278,7 +278,7 @@ namespace Game
                     if (renderer && renderer->IsActive())
                     {
                         // 描画範囲との当たり判定
-                        if (!m_cameras["ui"]->Intersects(renderer->bounds()))
+                        if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
                         {
                             continue;  // 描画範囲外の外なら描画をスキップ
                         }

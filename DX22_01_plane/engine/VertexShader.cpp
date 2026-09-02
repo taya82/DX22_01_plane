@@ -33,7 +33,7 @@ namespace Graphics
                 return false;
             }
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
+            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
             if (!pDevice)
             {
                 return false;
@@ -65,7 +65,7 @@ namespace Graphics
         /// </summary>
         void VertexShader::Bind() const
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("VertexShader::Bind: Failed to get device context.");
@@ -86,7 +86,7 @@ namespace Graphics
         /// </summary>
         void VertexShader::Unbind()
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("VertexShader::Unbind: Failed to get device context.");
@@ -103,7 +103,7 @@ namespace Graphics
         /// <returns>生成に成功したかどうか</returns>
         bool VertexShader::CreateInputLayoutFromReflection()
         {
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
+            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
             if (!pDevice)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox(

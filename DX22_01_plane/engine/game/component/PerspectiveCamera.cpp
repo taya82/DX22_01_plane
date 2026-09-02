@@ -31,12 +31,12 @@ namespace Game
             // ビュー変換後列作成
             DSMath::Vector3 up = DSMath::Vector3(0.0f, 1.0f, 0.0f);
 
-            m_viewMatrix = DirectX::XMMatrixLookAtLH(m_pTransform->position(), m_lookAt, up);  //左手系
+            m_viewMatrix = DirectX::XMMatrixLookAtLH(m_pTransform->GetPosition(), m_lookAt, up);  //左手系
 
             constexpr float fieldOfView = DirectX::XMConvertToRadians(55.0f);  // 視野角
 
-            float aspectRatio = static_cast<float>(System::Window::width())
-                                / static_cast<float>(System::Window::height());  // アスペクト比
+            float aspectRatio = static_cast<float>(System::Window::GetWidth())
+                                / static_cast<float>(System::Window::GetHeight());  // アスペクト比
             float nearPlane = 1.0f;                                              // ニアクリップ
             float farPlane  = 2000.0f;                                           // ファークリップ
 
@@ -51,7 +51,7 @@ namespace Game
 
             // カメラ位置を定数バッファに書き込む
             CameraBufferData posData;
-            posData.position = m_pTransform->position();
+            posData.position = m_pTransform->GetPosition();
             BufferWriter::WriteBuffer("CameraBuffer", posData);
 
             // 透視投影用のカリング領域の計算・更新

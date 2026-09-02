@@ -21,6 +21,7 @@ namespace
     /// <summary>
     /// SuspensionUIだけに適用するゲーム用の配色と余白を設定する
     /// </summary>
+    /// <param name="uiScale">UIのスケール</param>
     void PushSuspensionUiStyle(float uiScale)
     {
         ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.24f, 0.25f, 0.27f, 0.98f));
@@ -62,6 +63,9 @@ namespace
         ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 8.0f * uiScale);
     }
 
+    /// <summary>
+    /// SuspensionUIだけに適用するゲーム用の配色と余白を解除する
+    /// </summary>
     void PopSuspensionUiStyle()
     {
         ImGui::PopStyleVar(SUSPENSION_STYLE_VAR_COUNT);
@@ -81,8 +85,10 @@ namespace
     }
 
     /// <summary>
-    /// ゲームの標準解像度1280x720を基準に、現在のウィンドウへ収まるUI倍率を求める
+    ///  ゲームの標準解像度1280x720を基準に、現在のウィンドウへ収まるUI倍率を求める
     /// </summary>
+    /// <param name="viewport">対象のビューポート</param>
+    /// <returns>計算されたUIスケール</returns>
     [[nodiscard]] float CalculateSuspensionUiScale(const ImGuiViewport& viewport)
     {
         constexpr float REFERENCE_WIDTH  = 1280.0f;
@@ -98,6 +104,10 @@ namespace
     /// <summary>
     /// 物理計算用の連続値を、プレイヤー向けの1～20段階へ変換する
     /// </summary>
+    /// <param name="value">変換する物理計算用の値</param>
+    /// <param name="minimum">物理計算用の最小値</param>
+    /// <param name="maximum">物理計算用の最大値</param>
+    /// <returns>変換された1～20段階の調整値</returns>
     [[nodiscard]] int PhysicsValueToTuningLevel(float value, float minimum, float maximum)
     {
         constexpr int MINIMUM_LEVEL = 1;
@@ -110,6 +120,10 @@ namespace
     /// <summary>
     /// プレイヤー向けの1～20段階を、物理計算用の連続値へ戻す
     /// </summary>
+    /// <param name="level">変換する1～20段階の調整値</param>
+    /// <param name="minimum">物理計算用の最小値</param>
+    /// <param name="maximum">物理計算用の最大値</param>
+    /// <returns>変換された物理計算用の連続値</returns>
     [[nodiscard]] float TuningLevelToPhysicsValue(int level, float minimum, float maximum)
     {
         constexpr int MINIMUM_LEVEL = 1;
@@ -123,6 +137,8 @@ namespace
     /// <summary>
     /// N/mで保持しているばね定数を、実車で使われるN/mmのスプリングレートとして操作する
     /// </summary>
+    /// <param name="springStiffness">操作するばね定数</param>
+    /// <returns>スライダーの操作結果</returns>
     bool DrawSpringRateSlider(float& springStiffness)
     {
         constexpr float NEWTONS_PER_METER_TO_NEWTONS_PER_MILLIMETER = 1.0f / 1000.0f;
@@ -139,6 +155,8 @@ namespace
     /// <summary>
     /// 物理計算用のメートル値を、プレイヤー向けのmm単位で操作する
     /// </summary>
+    /// <param name="strokeLength">操作するサスペンションストロークの長さ（メートル単位）</param>
+    /// <returns>スライダーの操作結果</returns>
     bool DrawSuspensionStrokeSlider(float& strokeLength)
     {
         constexpr int MINIMUM_STROKE_MILLIMETERS =
@@ -163,6 +181,10 @@ namespace
     /// <summary>
     /// ダンパーやスタビライザーの内部値を、1～20段階の調整値として操作する
     /// </summary>
+    /// <param name="physicsValue">操作する物理計算用の値</param>
+    /// <param name="minimum">物理計算用の最小値</param>
+    /// <param name="maximum">物理計算用の最大値</param>
+    /// <returns>スライダーの操作結果</returns>
     bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum)
     {
         int level = PhysicsValueToTuningLevel(physicsValue, minimum, maximum);
@@ -178,6 +200,9 @@ namespace
     /// <summary>
     /// 物理計算用の作動開始率を、実車の調整項目に近いクリアランス表示で操作する
     /// </summary>
+    /// <param name="startRatio">操作する物理計算用の作動開始率</param>
+    /// <param name="strokeLength">操作するサスペンションストロークの長さ（メートル単位）</param>
+    /// <returns>スライダーの操作結果</returns>
     bool DrawBumpStopClearanceSlider(float& startRatio, float strokeLength)
     {
         constexpr float MINIMUM_START_RATIO = 0.50f;
@@ -227,8 +252,8 @@ namespace Game
             API::Input().SetGameplayInputBlocked(false);
 
             // 複数インスタンスが存在しても登録名が衝突しないようBehaviourのIDを使用する。
-            m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(id());
-            m_drawerTabName  = "##SuspensionDrawerTab" + std::to_string(id());
+            m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(GetId());
+            m_drawerTabName  = "##SuspensionDrawerTab" + std::to_string(GetId());
             System::UI::ImGuiLayer::RegisterPanel(m_uiFunctionName,
                                                   [this]()
                                                   {
@@ -334,7 +359,7 @@ namespace Game
             // 開発用テレメトリ等から値が変更された場合も、現在の車の値を保存対象にする。
             if (m_pSuspension)
             {
-                m_tuningProfile = m_pSuspension->tuningProfile();
+                m_tuningProfile = m_pSuspension->GetTuningProfile();
             }
             ApplySettings();
 
@@ -878,7 +903,7 @@ namespace Game
             const float actionWidth = (ImGui::GetContentRegionAvail().x - actionSpacing * 2.0f) / 3.0f;
             if (ImGui::Button("初期設定に戻す", ImVec2(actionWidth, 36.0f * uiScale)))
             {
-                m_tuningProfile     = Data::SuspensionSettingsIO::DefaultProfile();
+                m_tuningProfile     = Data::SuspensionSettingsIO::GetDefaultProfile();
                 m_hasUnsavedChanges = true;
                 m_statusMessage     = "初期設定を適用しました。保存するとプリセットへ反映されます。";
                 ApplySettings();

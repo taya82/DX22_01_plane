@@ -27,7 +27,7 @@ namespace Game
 
             if (m_owner)
             {
-                m_pTransform = m_owner->transform();
+                m_pTransform = m_owner->GetTransform();
             }
 
             std::lock_guard lock(s_instanceMutex);
@@ -67,7 +67,7 @@ namespace Game
                 return;
             }
 
-            DSMath::Vector3 pos = m_pTransform->position();
+            DSMath::Vector3 pos = m_pTransform->GetPosition();
             m_data.position     = DSMath::Vector4(pos.x, pos.y, pos.z, 0.0f);
         }
 

@@ -66,7 +66,7 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] const std::string& textureName() const
+            [[nodiscard]] const std::string& GetTextureName() const
             {
                 return m_texture.textureName;
             }

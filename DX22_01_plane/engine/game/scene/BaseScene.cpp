@@ -71,7 +71,7 @@ namespace Game
         /// </summary>
         void BaseScene::FixedUpdate()
         {
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
                 for (const auto& obj : vec)
@@ -91,7 +91,7 @@ namespace Game
         {
             OnUpdate();
 
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
                 for (const auto& obj : vec)
@@ -109,7 +109,7 @@ namespace Game
         /// </summary>
         void BaseScene::LateUpdate()
         {
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
                 for (const auto& obj : vec)
@@ -160,7 +160,7 @@ namespace Game
                 ImGui::TableSetupColumn("Scale (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
                 ImGui::TableHeadersRow();
 
-                const auto& layerArrays = m_container.layerArrays();
+                const auto& layerArrays = m_container.GetLayerArrays();
                 for (const auto& vec : layerArrays)
                 {
                     for (const auto& obj : vec)
@@ -174,11 +174,11 @@ namespace Game
 
                         // 1列目：ID
                         ImGui::TableSetColumnIndex(0);
-                        ImGui::Text("%llu", static_cast<unsigned long long>(obj->id()));
+                        ImGui::Text("%llu", static_cast<unsigned long long>(obj->GetId()));
 
                         // 2列目：名前
                         ImGui::TableSetColumnIndex(1);
-                        const std::string& name = obj->name();
+                        const std::string& name = obj->GetName();
                         if (name.empty())
                         {
                             ImGui::TextDisabled("(No Name)");
@@ -190,24 +190,24 @@ namespace Game
 
                         // 3列目：レイヤー
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::Text("%s", magic_enum::enum_name(obj->layer()).data());
+                        ImGui::Text("%s", magic_enum::enum_name(obj->GetLayer()).data());
 
-                        auto trans = obj->transform();
+                        auto trans = obj->GetTransform();
                         if (trans)
                         {
                             // 4列目：位置 (Position)
                             ImGui::TableSetColumnIndex(3);
-                            auto pos = trans->position();
+                            auto pos = trans->GetPosition();
                             ImGui::Text("%.1f, %.1f, %.1f", pos.x, pos.y, pos.z);
 
                             // 5列目：ローテーション (Rotation) - 度数法
                             ImGui::TableSetColumnIndex(4);
-                            auto rot = trans->rotation();
+                            auto rot = trans->GetRotation();
                             ImGui::Text("%.1f, %.1f, %.1f", rot.x, rot.y, rot.z);
 
                             // 6列目：サイズ (Scale)
                             ImGui::TableSetColumnIndex(5);
-                            auto scl = trans->scale();
+                            auto scl = trans->GetScale();
                             ImGui::Text("%.1f, %.1f, %.1f", scl.x, scl.y, scl.z);
                         }
                         else

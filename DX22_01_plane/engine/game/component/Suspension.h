@@ -94,29 +94,29 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] const SettingsArray& settings() const
+            [[nodiscard]] const SettingsArray& GetSettings() const
             {
                 return m_settings;
             }
 
-            [[nodiscard]] const AntiRollSettings& antiRollSettings() const
+            [[nodiscard]] const AntiRollSettings& GetAntiRollSettings() const
             {
                 return m_antiRollSettings;
             }
 
-            [[nodiscard]] Data::SuspensionTuningProfile tuningProfile() const;
+            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
 
             [[nodiscard]] const SuspensionWheelState& state(std::size_t wheelIndex) const
             {
                 return m_states.at(wheelIndex);
             }
 
-            [[nodiscard]] const StateArray& states() const
+            [[nodiscard]] const StateArray& GetStates() const
             {
                 return m_states;
             }
 
-            [[nodiscard]] std::size_t groundedWheelCount() const
+            [[nodiscard]] std::size_t GetGroundedWheelCount() const
             {
                 return static_cast<std::size_t>(std::count_if(m_states.begin(),
                                                               m_states.end(),

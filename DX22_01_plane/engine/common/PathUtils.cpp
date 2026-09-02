@@ -8,7 +8,7 @@ namespace Common
     /// </summary>
     /// <param name="path">ファイルパス</param>
     /// <returns>ディレクトリ部分のパス</returns>
-    std::filesystem::path get_directory(const std::string& path)
+    std::filesystem::path GetDirectory(const std::string& path)
     {
         return std::filesystem::path(path).parent_path();
     }
@@ -18,7 +18,7 @@ namespace Common
     /// </summary>
     /// <param name="path">ファイルパス（UTF-8エンコードされた文字列）</param>
     /// <returns>ディレクトリ部分のパス</returns>
-    std::filesystem::path get_directory(const std::u8string& path)
+    std::filesystem::path GetDirectory(const std::u8string& path)
     {
         return std::filesystem::path(path).parent_path();
     }
@@ -28,7 +28,7 @@ namespace Common
     /// </summary>
     /// <param name="path">ファイルパス（ワイド文字列）</param>
     /// <returns>ディレクトリ部分のパス</returns>
-    std::filesystem::path get_directory(const std::wstring& path)
+    std::filesystem::path GetDirectory(const std::wstring& path)
     {
         return std::filesystem::path(path).parent_path();
     }

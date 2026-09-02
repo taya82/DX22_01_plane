@@ -32,7 +32,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto lookAt() const -> const DirectX::SimpleMath::Vector3&
+            [[nodiscard]] auto GetLookAt() const -> const DirectX::SimpleMath::Vector3&
             {
                 return m_lookAt;
             }

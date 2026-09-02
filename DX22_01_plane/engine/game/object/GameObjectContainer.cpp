@@ -102,8 +102,8 @@ namespace Game
                                   {
                                       if (obj)
                                       {
-                                          m_idSet.erase(obj->id());
-                                          m_nameSet.erase(obj->name());
+                                          m_idSet.erase(obj->GetId());
+                                          m_nameSet.erase(obj->GetName());
 
                                           obj->Deactivation();
                                           obj->Finalize();

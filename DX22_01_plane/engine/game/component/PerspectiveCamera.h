@@ -27,7 +27,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto frustum() const -> const DirectX::BoundingFrustum&
+            [[nodiscard]] auto GetFrustum() const -> const DirectX::BoundingFrustum&
             {
                 return m_frustum;
             }

@@ -24,7 +24,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto radius() const -> float
+            [[nodiscard]] auto GetRadius() const -> float
             {
                 return m_radius;
             }

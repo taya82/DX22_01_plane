@@ -7,5 +7,5 @@
 /// <returns>スレッドプールのインスタンスへの参照</returns>
 System::ThreadPool& API::ThreadPool()
 {
-    return System::ThreadPool::instance();
+    return System::ThreadPool::GetInstance();
 }

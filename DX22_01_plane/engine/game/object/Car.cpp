@@ -260,13 +260,13 @@ namespace Game
 
             // 着地時だけ駐車ブレーキとして働かせ、ジャンプ中の速度は変更しない。
             constexpr std::size_t MINIMUM_GROUNDED_WHEELS = 2;
-            if (m_pSuspension->groundedWheelCount() < MINIMUM_GROUNDED_WHEELS)
+            if (m_pSuspension->GetGroundedWheelCount() < MINIMUM_GROUNDED_WHEELS)
             {
                 return;
             }
 
             // 車体のピッチ角に影響されない、地面上の前後方向を使う。
-            DSMath::Vector3 groundForward = m_pTransform->forward();
+            DSMath::Vector3 groundForward = m_pTransform->GetForward();
             groundForward.y               = 0.0f;
             if (groundForward.LengthSquared() <= 0.000001f)
             {
@@ -274,7 +274,7 @@ namespace Game
             }
             groundForward.Normalize();
 
-            DSMath::Vector3 velocity = m_pRigidbody->velocity();
+            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
             const float forwardSpeed = velocity.Dot(groundForward);
 
             // 走行中の惰性は残し、微速域に入ったときだけオートホールドする。
@@ -285,7 +285,7 @@ namespace Game
             }
 
             constexpr float MAX_BRAKE_FORCE = 8000.0f;
-            const float brakeForce = std::clamp(-forwardSpeed * m_pRigidbody->mass() / deltaTime,
+            const float brakeForce = std::clamp(-forwardSpeed * m_pRigidbody->GetMass() / deltaTime,
                                                 -MAX_BRAKE_FORCE,
                                                 MAX_BRAKE_FORCE);
             m_pRigidbody->AddForce(groundForward * brakeForce);
@@ -378,10 +378,10 @@ namespace Game
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
             // 速度情報はRigidbodyから取得
-            DSMath::Vector3 velocity = m_pRigidbody->velocity();
+            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
 
             // 入力ではなく実際の前後速度を使うため、惰性走行でも回転する。
-            DSMath::Vector3 forward = m_pTransform->forward();
+            DSMath::Vector3 forward = m_pTransform->GetForward();
             UpdateWheelRotation(dt, velocity.Dot(forward));
             UpdateWheelSteering(dt);
 
@@ -426,7 +426,7 @@ namespace Game
                 steeringInput = 1.0f;
             }
 
-            const float horizontalSpeed = m_pRigidbody->horizontalVelocity().Length();
+            const float horizontalSpeed = m_pRigidbody->GetHorizontalVelocity().Length();
             float targetYawSpeed        = 0.0f;
 
             if (horizontalSpeed > MIN_STEERING_SPEED)
@@ -436,8 +436,8 @@ namespace Game
                 targetYawSpeed      = steeringInput * MAX_YAW_SPEED * dirSign;
             }
 
-            const DSMath::Vector3 up = m_pTransform->up();
-            const float currentYawSpeed = m_pRigidbody->angularVelocity().Dot(up);
+            const DSMath::Vector3 up = m_pTransform->GetUp();
+            const float currentYawSpeed = m_pRigidbody->GetAngularVelocity().Dot(up);
             const float yawSpeedError   = targetYawSpeed - currentYawSpeed;
             const float yawTorque = std::clamp(
                 yawSpeedError * YAW_RESPONSE,
@@ -449,7 +449,7 @@ namespace Game
             // ---------------------------------------------------------
             // 車の横滑りを抑える
             // ---------------------------------------------------------
-            DSMath::Vector3 right = m_pTransform->right();  // 車の右方向ベクトル
+            DSMath::Vector3 right = m_pTransform->GetRight();  // 車の右方向ベクトル
 
             // 内積を使って「横方向の速度成分」だけを取り出す
             float driftSpeed = velocity.Dot(right);

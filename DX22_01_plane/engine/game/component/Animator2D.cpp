@@ -100,10 +100,10 @@ namespace Game
             }
 
             // デルタタイムを加算
-            m_currentTime += API::Timer().deltaTime();
+            m_currentTime += API::Timer().GetDeltaTime();
 
             // 1周にかかる合計時間を計算
-            float duration = static_cast<float>(m_currentClip->frameCount()) / m_currentClip->frameRate;
+            float duration = static_cast<float>(m_currentClip->GetFrameCount()) / m_currentClip->frameRate;
 
             // ループ処理
             if (m_currentClip->isLoop)
@@ -120,12 +120,12 @@ namespace Game
                     m_isPlaying = false;
 
                     // 最後のコマの開始時間にセットして止める
-                    m_currentTime = static_cast<float>(m_currentClip->frameCount() - 1) / m_currentClip->frameRate;
+                    m_currentTime = static_cast<float>(m_currentClip->GetFrameCount() - 1) / m_currentClip->frameRate;
                 }
             }
 
             // 今表示すべきフレーム番号を取得
-            int frameIndex = m_currentClip->frameIndex(m_currentTime);
+            int frameIndex = m_currentClip->GetFrameIndex(m_currentTime);
 
             // フレームをセット
             m_pRenderer->SetFrame(frameIndex);

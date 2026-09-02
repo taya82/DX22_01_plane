@@ -42,7 +42,7 @@ namespace Game
                 API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetShader(
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetMaterials({m_pSprite->material()});
+            m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
         }
 
         //=======================================

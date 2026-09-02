@@ -522,9 +522,6 @@
     <ClCompile Include="engine\game\component\Suspension.cpp">
       <Filter>ソース ファイル\Game\Component\Components</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp">
-      <Filter>ソース ファイル\Game\Data</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
@@ -542,6 +539,9 @@
     </ClCompile>
     <ClCompile Include="engine\game\object\UIObject.cpp">
       <Filter>ソース ファイル\Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp">
+      <Filter>ソース ファイル\Game\Data</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp">
       <Filter>ソース ファイル\Game\Data</Filter>

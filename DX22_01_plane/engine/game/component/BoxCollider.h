@@ -22,7 +22,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto size() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetSize() const -> DirectX::SimpleMath::Vector3
             {
                 return m_size;
             }

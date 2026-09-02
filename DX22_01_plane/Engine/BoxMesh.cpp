@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "BoxMesh.h"
 
 #include <array>
@@ -111,10 +111,10 @@ namespace Graphics
             MeshBuffer::Description desc {};
             desc.pVertex     = m_vertices.data();
             desc.vertexSize  = sizeof(Data::StandardVertex);
-            desc.vertexCount = static_cast<UINT>(vertexCount());
+            desc.vertexCount = static_cast<UINT>(GetVertexCount());
             desc.pIndex      = m_indices.data();
             desc.indexSize   = sizeof(uint32_t);
-            desc.indexCount  = static_cast<UINT>(indexCount());
+            desc.indexCount  = static_cast<UINT>(GetIndexCount());
 
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
@@ -134,9 +134,9 @@ namespace Graphics
             subset.nodeIndex        = outRootNodeIndex;
             subset.useNodeTransform = true;
             subset.vertexBase       = 0;
-            subset.vertexNum        = static_cast<unsigned int>(vertexCount());
+            subset.vertexNum        = static_cast<unsigned int>(GetVertexCount());
             subset.indexBase        = 0;
-            subset.indexNum         = static_cast<unsigned int>(indexCount());
+            subset.indexNum         = static_cast<unsigned int>(GetIndexCount());
             subset.materialIndex    = 0;
             outSubsets.emplace_back(std::move(subset));
 

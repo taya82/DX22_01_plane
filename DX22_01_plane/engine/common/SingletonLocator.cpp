@@ -23,16 +23,16 @@ namespace Common
     {
         // 登録の順番は依存関係を考慮して決める必要がある
         // 登録した逆順に破棄される
-        SingletonLocator::Regist(API::ThreadPool(),
+        SingletonLocator::Register(API::ThreadPool(),
                                  std::thread::hardware_concurrency() > 0 ? std::thread::hardware_concurrency() : 4);
-        SingletonLocator::Regist(API::Input());
-        SingletonLocator::Regist(API::Audio());
-        SingletonLocator::Regist(API::Timer());
-        SingletonLocator::Regist(API::Texture());
-        SingletonLocator::Regist(API::Shader());
-        SingletonLocator::Regist(API::Mesh());
-        SingletonLocator::Regist(API::Physics());
-        SingletonLocator::Regist(API::Scene());
+        SingletonLocator::Register(API::Input());
+        SingletonLocator::Register(API::Audio());
+        SingletonLocator::Register(API::Timer());
+        SingletonLocator::Register(API::Texture());
+        SingletonLocator::Register(API::Shader());
+        SingletonLocator::Register(API::Mesh());
+        SingletonLocator::Register(API::Physics());
+        SingletonLocator::Register(API::Scene());
     }
 
     /// <summary>

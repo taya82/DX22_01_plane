@@ -105,7 +105,7 @@ namespace Graphics
 
             std::shared_lock lock(m_mtx);
 
-            my::observer_ptr<const Graphics::Resources::Shader> shader = m_container.FindShader(asset->id());
+            my::observer_ptr<const Graphics::Resources::Shader> shader = m_container.FindShader(asset->GetId());
             if (shader)
             {
                 shader->Bind();

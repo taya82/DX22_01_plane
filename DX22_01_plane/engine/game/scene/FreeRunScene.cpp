@@ -149,7 +149,7 @@ namespace Game
                 {
                     mainCam->Initialize();
                     mainCam->Activation();
-                    mainCam->SetTarget(car->transform());
+                    mainCam->SetTarget(car->GetTransform());
                     m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
                 }
 
@@ -199,7 +199,7 @@ namespace Game
         /// </summary>
         void FreeRunScene::Draw()
         {
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
 
             if (g_isDefaultCamera)
             {
@@ -230,7 +230,7 @@ namespace Game
                         continue;
                     }
 
-                    if (!m_cameras["car"]->Intersects(renderer->bounds()))
+                    if (!m_cameras["car"]->Intersects(renderer->GetBounds()))
                     {
                         continue;
                     }
@@ -254,7 +254,7 @@ namespace Game
                     continue;
                 }
 
-                if (!m_cameras["ui"]->Intersects(renderer->bounds()))
+                if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
                 {
                     continue;
                 }

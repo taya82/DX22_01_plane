@@ -25,13 +25,13 @@ namespace Game
         {
             Collider::Initialize();
 
-            auto physics = API::Physics().physics();
+            auto physics = API::Physics().GetPhysics();
             if (!physics || !m_pRigidbody || !m_pxMaterial)
             {
                 return;
             }
 
-            auto actor = m_pRigidbody->pxRigidDynamic();
+            auto actor = m_pRigidbody->GetPXRigidDynamic();
             if (!actor)
             {
                 return;

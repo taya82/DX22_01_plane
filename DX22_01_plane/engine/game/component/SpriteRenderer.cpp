@@ -53,7 +53,7 @@ namespace Game
             // 描画前の処理
             BeforeDraw();
 
-            Render::RenderSystem::deviceContext()->Draw(m_pSprite->bufferDesc().vertexCount,  // 頂点数
+            Render::RenderSystem::GetDeviceContext()->Draw(m_pSprite->GetBufferDesc().vertexCount,  // 頂点数
                                                         0);
         }
 
@@ -91,8 +91,8 @@ namespace Game
             UpdateUVCoord();
 
             // --- ワールドの行列と逆転置行列を定数バッファに書き込む ---
-            DSMath::Matrix world    = m_pTransform->worldMatrix(true);
-            DSMath::Matrix worldInv = m_pTransform->worldMatrix(false).Invert();
+            DSMath::Matrix world    = m_pTransform->GetWorldMatrix(true);
+            DSMath::Matrix worldInv = m_pTransform->GetWorldMatrix(false).Invert();
             DSMath::Matrix data[2]  = {world, worldInv};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
@@ -125,8 +125,8 @@ namespace Game
         /// </summary>
         void SpriteRenderer::UpdateUVCoord()
         {
-            int splitX = m_pSprite->splitX();
-            int splitY = m_pSprite->splitY();
+            int splitX = m_pSprite->GetSplitX();
+            int splitY = m_pSprite->GetSplitY();
 
             if (splitX <= 0 || splitY <= 0)
             {

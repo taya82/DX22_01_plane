@@ -15,9 +15,9 @@ namespace System
         /// </summary>
         bool RenderPipeline::ConstructionPipeline()
         {
-            my::observer_ptr<ID3D11Device> pDevice         = RenderSystem::device();
-            my::observer_ptr<ID3D11DeviceContext> pContext = RenderSystem::deviceContext();
-            my::observer_ptr<IDXGISwapChain> pSwapChain    = RenderSystem::swapChain();
+            my::observer_ptr<ID3D11Device> pDevice         = RenderSystem::GetDevice();
+            my::observer_ptr<ID3D11DeviceContext> pContext = RenderSystem::GetDeviceContext();
+            my::observer_ptr<IDXGISwapChain> pSwapChain    = RenderSystem::GetSwapChain();
 
             // レンダーターゲット・デプスステンシル生成
             HRESULT hr = CreateRenderAndDepthResources(pDevice, pSwapChain);
@@ -30,8 +30,8 @@ namespace System
 
             // ビューポート設定
             D3D11_VIEWPORT viewport {};
-            viewport.Width    = static_cast<FLOAT>(Window::width());
-            viewport.Height   = static_cast<FLOAT>(Window::height());
+            viewport.Width    = static_cast<FLOAT>(Window::GetWidth());
+            viewport.Height   = static_cast<FLOAT>(Window::GetHeight());
             viewport.MinDepth = 0.0f;
             viewport.MaxDepth = 1.0f;
             viewport.TopLeftX = 0;
@@ -173,7 +173,7 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            my::observer_ptr<ID3D11DeviceContext> pContext = RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = RenderSystem::GetDeviceContext();
 
             float clearColor[4] = {0.10f, 0.18f, 0.55f, 1.0f};
 
@@ -201,8 +201,8 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            my::observer_ptr<ID3D11Device> pDevice      = RenderSystem::device();
-            my::observer_ptr<IDXGISwapChain> pSwapChain = RenderSystem::swapChain();
+            my::observer_ptr<ID3D11Device> pDevice      = RenderSystem::GetDevice();
+            my::observer_ptr<IDXGISwapChain> pSwapChain = RenderSystem::GetSwapChain();
 
             // スワップチェインが存在しない場合は処理しない
             if (!pSwapChain)
@@ -226,7 +226,7 @@ namespace System
                 return hr;
             }
 
-            RenderSystem::deviceContext()->RSSetViewports(1, &vi);
+            RenderSystem::GetDeviceContext()->RSSetViewports(1, &vi);
 
             return S_OK;
         }
@@ -240,7 +240,7 @@ namespace System
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
             ID3D11DepthStencilState* pState = enable ? m_pDepthStateEnable.Get() : m_pDepthStateDisable.Get();
-            RenderSystem::deviceContext()->OMSetDepthStencilState(pState, 0);
+            RenderSystem::GetDeviceContext()->OMSetDepthStencilState(pState, 0);
         }
 
         /// <summary>
@@ -255,7 +255,7 @@ namespace System
             UINT sampleMask                            = 0xffffffff;
 
             ID3D11BlendState* pState = enable ? m_pBlendStateATC.Get() : m_pBlendState[0].Get();
-            RenderSystem::deviceContext()->OMSetBlendState(pState, pBlendFactor.get(), sampleMask);
+            RenderSystem::GetDeviceContext()->OMSetBlendState(pState, pBlendFactor.get(), sampleMask);
         }
 
         /// <summary>
@@ -269,7 +269,7 @@ namespace System
             if (state >= BlendState::BS_NONE && state < BlendState::MAX_BLENDSTATE)
             {
                 size_t index = static_cast<size_t>(state);
-                RenderSystem::deviceContext()->OMSetBlendState(m_pBlendState[index].Get(), nullptr, 0xffffffff);
+                RenderSystem::GetDeviceContext()->OMSetBlendState(m_pBlendState[index].Get(), nullptr, 0xffffffff);
             }
         }
 
@@ -292,13 +292,13 @@ namespace System
 
             ComPtr<ID3D11RasterizerState> pRasterizerState;
             HRESULT hr =
-                RenderSystem::device()->CreateRasterizerState(&rasterizerDesc, pRasterizerState.GetAddressOf());
+                RenderSystem::GetDevice()->CreateRasterizerState(&rasterizerDesc, pRasterizerState.GetAddressOf());
             if (FAILED(hr))
             {
                 return;
             }
 
-            RenderSystem::deviceContext()->RSSetState(pRasterizerState.Get());
+            RenderSystem::GetDeviceContext()->RSSetState(pRasterizerState.Get());
         }
 
         /// <summary>
@@ -314,8 +314,8 @@ namespace System
             rasterizerDesc.MultisampleEnable = FALSE;
 
             ComPtr<ID3D11RasterizerState> rs;
-            RenderSystem::device()->CreateRasterizerState(&rasterizerDesc, rs.GetAddressOf());
-            RenderSystem::deviceContext()->RSSetState(rs.Get());
+            RenderSystem::GetDevice()->CreateRasterizerState(&rasterizerDesc, rs.GetAddressOf());
+            RenderSystem::GetDeviceContext()->RSSetState(rs.Get());
         }
 
         /// <summary>
@@ -329,7 +329,7 @@ namespace System
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
             ID3D11RenderTargetView* rtv = pRTV.get();
-            RenderSystem::deviceContext()->OMSetRenderTargets(1, &rtv, pDSV.get());
+            RenderSystem::GetDeviceContext()->OMSetRenderTargets(1, &rtv, pDSV.get());
         }
 
         /// <summary>
@@ -339,7 +339,7 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            RenderSystem::deviceContext()->OMSetRenderTargets(1,
+            RenderSystem::GetDeviceContext()->OMSetRenderTargets(1,
                                                               m_pRenderTargetView.GetAddressOf(),
                                                               m_pDepthStencilView.Get());
         }

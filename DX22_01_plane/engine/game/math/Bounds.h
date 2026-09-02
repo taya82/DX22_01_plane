@@ -73,19 +73,19 @@ namespace Game
             }
 
         public:
-            // --- ヘルパーゲッター ---
+            // --- ゲッター ---
 
-            [[nodiscard]] auto size() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetSize() const -> DirectX::SimpleMath::Vector3
             {
                 return extents * 2.0f;
             }
 
-            [[nodiscard]] auto min() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetMin() const -> DirectX::SimpleMath::Vector3
             {
                 return center - extents;
             }
 
-            [[nodiscard]] auto max() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetMax() const -> DirectX::SimpleMath::Vector3
             {
                 return center + extents;
             }

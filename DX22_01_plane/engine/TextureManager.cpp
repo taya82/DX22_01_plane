@@ -206,7 +206,7 @@ namespace Graphics
 
             std::shared_lock lock(m_mtx);
 
-            my::observer_ptr<const Texture> texture = m_container.FindTexture(asset->id());
+            my::observer_ptr<const Texture> texture = m_container.FindTexture(asset->GetId());
             if (texture)
             {
                 texture->Bind();

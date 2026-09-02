@@ -23,7 +23,7 @@ namespace Game
         {
             if (m_owner)
             {
-                m_pTransform = m_owner->transform();
+                m_pTransform = m_owner->GetTransform();
             }
         }
     }  // namespace Component

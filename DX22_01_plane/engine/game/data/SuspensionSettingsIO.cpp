@@ -16,8 +16,13 @@ namespace Game
             using Json = nlohmann::json;
 
             /// <summary>
-            /// JSONから読み込んだ数値が有限値か確認し、調整可能範囲内へ制限する
+            /// 数値が有限値であるか確認し、指定された範囲内に制限する
             /// </summary>
+            /// <param name="value">評価および制限を行う対象の数値</param>
+            /// <param name="minimum">許容される最小値</param>
+            /// <param name="maximum">許容される最大値</param>
+            /// <param name="fallback">valueが有限値でなかった場合に返す代替値</param>
+            /// <returns>制限された数値、または代替値</returns>
             [[nodiscard]] float ClampFinite(float value, float minimum, float maximum, float fallback)
             {
                 if (!std::isfinite(value))
@@ -30,6 +35,8 @@ namespace Game
             /// <summary>
             /// 前輪または後輪のJSONオブジェクトを設定構造体へ読み込む
             /// </summary>
+            /// <param name="json">読み込むJSONオブジェクト</param>
+            /// <param name="axle">読み込ます設定構造体</param>
             void ReadAxle(const Json& json, SuspensionAxleTuning& axle)
             {
                 if (!json.is_object())
@@ -49,10 +56,12 @@ namespace Game
             /// <summary>
             /// JSONオブジェクトから1台分のサスペンション設定を読み込む
             /// </summary>
+            /// <param name="json">読み込むJSONオブジェクト</param>
+            /// <returns>JSONオブジェクトから読み込んだサスペンション設定</returns>
             [[nodiscard]] SuspensionTuningProfile ReadProfile(const Json& json)
             {
                 // 項目が欠けているときも走行可能にするため、標準値を上書きしていく。
-                SuspensionTuningProfile profile = SuspensionSettingsIO::DefaultProfile();
+                SuspensionTuningProfile profile = SuspensionSettingsIO::GetDefaultProfile();
                 if (!json.is_object())
                 {
                     return profile;
@@ -80,6 +89,8 @@ namespace Game
             /// <summary>
             /// 1アクスル分の設定を保存用JSONオブジェクトへ変換する
             /// </summary>
+            /// <param name="axle">変換する1アクスル分の設定</param>
+            /// <returns>変換したJSONオブジェクト</returns>
             [[nodiscard]] Json WriteAxle(const SuspensionAxleTuning& axle)
             {
                 return Json {
@@ -96,6 +107,8 @@ namespace Game
             /// <summary>
             /// 1台分のサスペンション設定を保存用JSONオブジェクトへ変換する
             /// </summary>
+            /// <param name="profile">変換する1台分のサスペンション設定</param>
+            /// <returns>変換したJSONオブジェクト</returns>
             [[nodiscard]] Json WriteProfile(const SuspensionTuningProfile& profile)
             {
                 return Json {
@@ -112,117 +125,14 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// ゲームが使用する標準サスペンション設定を生成する
-        /// </summary>
-        SuspensionTuningProfile SuspensionSettingsIO::DefaultProfile()
-        {
-            return {};
-        }
-
-        /// <summary>
-        /// 読み込み値やUI入力値を、ゲームで許可している調整範囲内へ補正する
-        /// </summary>
-        SuspensionTuningProfile SuspensionSettingsIO::Sanitize(const SuspensionTuningProfile& profile)
-        {
-            const SuspensionTuningProfile defaults = DefaultProfile();
-            SuspensionTuningProfile sanitized      = profile;
-            sanitized.version                      = SuspensionTuningProfile::CURRENT_VERSION;
-
-            const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
-            {
-                axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
-                axle.strokeLength = ClampFinite(axle.strokeLength,
-                                                SuspensionAxleTuning::MIN_STROKE_LENGTH,
-                                                SuspensionAxleTuning::MAX_STROKE_LENGTH,
-                                                fallback.strokeLength);
-                axle.compressionDamping =
-                    ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
-                axle.reboundDamping = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
-                axle.bumpStopStartRatio =
-                    ClampFinite(axle.bumpStopStartRatio, 0.5f, 0.95f, fallback.bumpStopStartRatio);
-                axle.bumpStopMaxForce = ClampFinite(axle.bumpStopMaxForce, 0.0f, 10000.0f, fallback.bumpStopMaxForce);
-                axle.maxForce         = ClampFinite(axle.maxForce, 100.0f, 20000.0f, fallback.maxForce);
-            };
-
-            sanitizeAxle(sanitized.front, defaults.front);
-            sanitizeAxle(sanitized.rear, defaults.rear);
-            sanitized.antiRoll.frontStiffness =
-                ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
-            sanitized.antiRoll.rearStiffness =
-                ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
-            sanitized.antiRoll.maxForce =
-                ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
-            return sanitized;
-        }
-
-        /// <summary>
-        /// 初回起動用の3スロットを生成する
-        /// </summary>
-        SuspensionPresetCollection SuspensionSettingsIO::DefaultPresets()
-        {
-            SuspensionPresetCollection collection;
-            for (std::size_t index = 0; index < collection.presets.size(); ++index)
-            {
-                collection.presets[index].used    = index == 0;
-                collection.presets[index].name    = "プリセット " + std::to_string(index + 1);
-                collection.presets[index].profile = DefaultProfile();
-            }
-            return collection;
-        }
-
-        /// <summary>
-        /// プリセット番号、名前、各調整値を安全な状態へ補正する
-        /// </summary>
-        SuspensionPresetCollection SuspensionSettingsIO::Sanitize(const SuspensionPresetCollection& collection)
-        {
-            SuspensionPresetCollection sanitized = collection;
-            sanitized.version                    = SuspensionPresetCollection::CURRENT_VERSION;
-
-            bool hasUsedPreset = false;
-            for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
-            {
-                SuspensionPresetSlot& slot = sanitized.presets[index];
-                slot.profile               = Sanitize(slot.profile);
-                if (slot.name.empty())
-                {
-                    slot.name = "プリセット " + std::to_string(index + 1);
-                }
-                if (slot.name.size() > 32)
-                {
-                    slot.name.resize(32);
-                }
-                hasUsedPreset |= slot.used;
-            }
-
-            // タイムアタックで必ず使用できる設定を1つ確保する。
-            if (!hasUsedPreset)
-            {
-                sanitized.presets[0].used = true;
-            }
-
-            sanitized.activePresetIndex = std::min(sanitized.activePresetIndex, sanitized.presets.size() - 1);
-            if (!sanitized.presets[sanitized.activePresetIndex].used)
-            {
-                for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
-                {
-                    if (sanitized.presets[index].used)
-                    {
-                        sanitized.activePresetIndex = index;
-                        break;
-                    }
-                }
-            }
-            return sanitized;
-        }
-
-        /// <summary>
         /// JSONファイルから3つのプリセットを読み込む
         /// </summary>
-        /// <remarks>従来の単一設定JSONはプリセット1へ自動移行して読み込む。</remarks>
+        /// <param name="filePath">ロードするJSONファイルのパス</param>
+        /// <returns>従来の単一設定JSONはプリセット1へ自動移行して読み込む</returns>
         SuspensionSettingsLoadResult SuspensionSettingsIO::Load(const std::filesystem::path& filePath)
         {
             SuspensionSettingsLoadResult result;
-            result.collection = DefaultPresets();
+            result.collection = GetDefaultPresets();
 
             std::ifstream file(filePath);
             if (!file)
@@ -251,7 +161,7 @@ namespace Game
                 const auto presetsJson = root.find("presets");
                 if (presetsJson != root.end() && presetsJson->is_array())
                 {
-                    SuspensionPresetCollection loaded = DefaultPresets();
+                    SuspensionPresetCollection loaded = GetDefaultPresets();
                     loaded.version                    = SuspensionPresetCollection::CURRENT_VERSION;
                     const int activeIndex             = root.value("activePresetIndex", 0);
                     loaded.activePresetIndex          = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
@@ -275,12 +185,12 @@ namespace Game
                         }
                     }
 
-                    result.collection = Sanitize(loaded);
-                    result.succeeded  = true;
+                    result.collection           = Sanitize(loaded);
+                    result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
-                    result.message = result.migratedLegacyFormat
-                                         ? "旧バージョンのプリセットへ標準ストロークを追加して読み込みました。"
-                                         : "サスペンションのプリセットを読み込みました。";
+                    result.message              = result.migratedLegacyFormat
+                                                      ? "旧バージョンのプリセットへ標準ストロークを追加して読み込みました。"
+                                                      : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 
@@ -302,7 +212,7 @@ namespace Game
             }
             catch (const std::exception& exception)
             {
-                result.collection = DefaultPresets();
+                result.collection = GetDefaultPresets();
                 result.message    = std::string("設定JSONの解析に失敗しました: ") + exception.what();
             }
             return result;
@@ -311,6 +221,10 @@ namespace Game
         /// <summary>
         /// 3つのプリセットとアクティブ番号を、1つのJSONファイルへ保存する
         /// </summary>
+        /// <param name="collection">保存するプリセットコレクション</param>
+        /// <param name="filePath">保存先のJSONファイルのパス</param>
+        /// <param name="errorMessage">エラーメッセージの出力先（省略可能）</param>
+        /// <returns>保存に成功した場合はtrue、失敗した場合はfalseを返す</returns>
         bool SuspensionSettingsIO::Save(const SuspensionPresetCollection& collection,
                                         const std::filesystem::path& filePath,
                                         std::string* errorMessage)
@@ -373,6 +287,116 @@ namespace Game
                 errorMessage->clear();
             }
             return true;
+        }
+
+        /// <summary>
+        /// 読み込み値やUI入力値を、ゲームで許可している調整範囲内へ補正する
+        /// </summary>
+        /// <param name="profile">補正するサスペンション調整プロファイル</param>
+        /// <returns>補正後のサスペンション調整プロファイル</returns>
+        SuspensionTuningProfile SuspensionSettingsIO::Sanitize(const SuspensionTuningProfile& profile)
+        {
+            const SuspensionTuningProfile defaults = GetDefaultProfile();
+            SuspensionTuningProfile sanitized      = profile;
+            sanitized.version                      = SuspensionTuningProfile::CURRENT_VERSION;
+
+            const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
+            {
+                axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
+                axle.strokeLength = ClampFinite(axle.strokeLength,
+                                                SuspensionAxleTuning::MIN_STROKE_LENGTH,
+                                                SuspensionAxleTuning::MAX_STROKE_LENGTH,
+                                                fallback.strokeLength);
+                axle.compressionDamping =
+                    ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
+                axle.reboundDamping = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
+                axle.bumpStopStartRatio =
+                    ClampFinite(axle.bumpStopStartRatio, 0.5f, 0.95f, fallback.bumpStopStartRatio);
+                axle.bumpStopMaxForce = ClampFinite(axle.bumpStopMaxForce, 0.0f, 10000.0f, fallback.bumpStopMaxForce);
+                axle.maxForce         = ClampFinite(axle.maxForce, 100.0f, 20000.0f, fallback.maxForce);
+            };
+
+            sanitizeAxle(sanitized.front, defaults.front);
+            sanitizeAxle(sanitized.rear, defaults.rear);
+            sanitized.antiRoll.frontStiffness =
+                ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
+            sanitized.antiRoll.rearStiffness =
+                ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
+            sanitized.antiRoll.maxForce =
+                ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
+            return sanitized;
+        }
+
+        /// <summary>
+        /// プリセット番号、名前、各調整値を安全な状態へ補正する
+        /// </summary>
+        /// <param name="collection">補正するプリセットコレクション</param>
+        /// <returns>補正後のプリセットコレクション</returns>
+        SuspensionPresetCollection SuspensionSettingsIO::Sanitize(const SuspensionPresetCollection& collection)
+        {
+            SuspensionPresetCollection sanitized = collection;
+            sanitized.version                    = SuspensionPresetCollection::CURRENT_VERSION;
+
+            bool hasUsedPreset = false;
+            for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
+            {
+                SuspensionPresetSlot& slot = sanitized.presets[index];
+                slot.profile               = Sanitize(slot.profile);
+                if (slot.name.empty())
+                {
+                    slot.name = "プリセット " + std::to_string(index + 1);
+                }
+                if (slot.name.size() > 32)
+                {
+                    slot.name.resize(32);
+                }
+                hasUsedPreset |= slot.used;
+            }
+
+            // タイムアタックで必ず使用できる設定を1つ確保する。
+            if (!hasUsedPreset)
+            {
+                sanitized.presets[0].used = true;
+            }
+
+            sanitized.activePresetIndex = std::min(sanitized.activePresetIndex, sanitized.presets.size() - 1);
+            if (!sanitized.presets[sanitized.activePresetIndex].used)
+            {
+                for (std::size_t index = 0; index < sanitized.presets.size(); ++index)
+                {
+                    if (sanitized.presets[index].used)
+                    {
+                        sanitized.activePresetIndex = index;
+                        break;
+                    }
+                }
+            }
+            return sanitized;
+        }
+
+        /// <summary>
+        /// ゲームが使用する標準サスペンション設定を生成する
+        /// </summary>
+        /// <returns>デフォルトのサスペンション設定</returns>
+        SuspensionTuningProfile SuspensionSettingsIO::GetDefaultProfile()
+        {
+            return {};
+        }
+
+        /// <summary>
+        /// 初回起動用の3スロットを生成する
+        /// </summary>
+        ///　<returns>デフォルトのプリセット</returns>
+        SuspensionPresetCollection SuspensionSettingsIO::GetDefaultPresets()
+        {
+            SuspensionPresetCollection collection;
+            for (std::size_t index = 0; index < collection.presets.size(); ++index)
+            {
+                collection.presets[index].used    = index == 0;
+                collection.presets[index].name    = "プリセット " + std::to_string(index + 1);
+                collection.presets[index].profile = GetDefaultProfile();
+            }
+            return collection;
         }
     }  // namespace Data
 }  // namespace Game

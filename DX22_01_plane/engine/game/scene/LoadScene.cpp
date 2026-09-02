@@ -70,7 +70,7 @@ namespace Game
         void LoadScene::Draw()
         {
             // コンテナからゲームオブジェクトを取得
-            const ObjectArrays& objects = m_container.layerArrays();
+            const ObjectArrays& objects = m_container.GetLayerArrays();
 
             // カメラをセット
             m_cameras["ui"]->Adapt();
@@ -86,7 +86,7 @@ namespace Game
                     if (renderer && renderer->IsActive())
                     {
                         // 描画範囲との当たり判定
-                        if (!m_cameras["ui"]->Intersects(renderer->bounds()))
+                        if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
                         {
                             continue;  // 描画範囲外の外なら描画をスキップ
                         }

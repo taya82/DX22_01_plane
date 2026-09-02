@@ -37,7 +37,7 @@ namespace Common
         /// シングルトンインスタンスを取得する
         /// </summary>
         /// <returns>シングルトンインスタンスの参照</returns>
-        static T& instance()
+        static T& GetInstance()
         {
             static T instance;
             return instance;

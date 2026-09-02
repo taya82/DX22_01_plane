@@ -35,24 +35,24 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto material(this auto& self)
+            [[nodiscard]] auto GetMaterial(this auto& self)
             {
                 return self.m_pMaterial;
             }
 
-            [[nodiscard]] auto splitX() const -> int
+            [[nodiscard]] auto GetSplitX() const -> int
             {
                 return m_splitX;
             }
 
-            [[nodiscard]] auto splitY() const -> int
+            [[nodiscard]] auto GetSplitY() const -> int
             {
                 return m_splitY;
             }
 
-            [[nodiscard]] auto bufferDesc() const -> const Resources::MeshBuffer::Description&
+            [[nodiscard]] auto GetBufferDesc() const -> const Resources::MeshBuffer::Description&
             {
-                return m_meshBuffer.desc();
+                return m_meshBuffer.GetDesc();
             }
 
             // --- セッター ---

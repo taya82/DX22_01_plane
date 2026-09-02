@@ -23,7 +23,7 @@ namespace Common
         /// <param name="args">シングルトンの初期化に必要な引数</param>
         template<typename T, typename... Args>
         requires std::is_base_of_v<ISingleton, T>
-        static void Regist(T& singleton, Args&&... args)
+        static void Register(T& singleton, Args&&... args)
         {
             singleton.Awake(std::forward<Args>(args)...);
             s_singletons.emplace_back(&singleton);

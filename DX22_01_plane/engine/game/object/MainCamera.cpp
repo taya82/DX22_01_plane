@@ -70,10 +70,10 @@ namespace Game
                 return;
             }
 
-            const float dt = API::Timer().deltaTime();
+            const float dt = API::Timer().GetDeltaTime();
 
-            const DSMath::Vector3 targetPos = m_targetTransform->position();
-            const float targetDirection     = DirectX::XMConvertToRadians(m_targetTransform->rotation().y);
+            const DSMath::Vector3 targetPos = m_targetTransform->GetPosition();
+            const float targetDirection     = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
 
             // 視点切り替え
             if (API::Input().IsKeyTrigger(VK_J))
@@ -110,14 +110,14 @@ namespace Game
                 // TPS 視点の追従
                 const DSMath::Vector3 idealPos = CalculationTPSIdealPosition(targetPos, targetDirection);
 
-                DSMath::Vector3 pos = DSMath::Vector3::Lerp(m_pTransform->position(), idealPos, FOLLOW_SPEED * dt);
+                DSMath::Vector3 pos = DSMath::Vector3::Lerp(m_pTransform->GetPosition(), idealPos, FOLLOW_SPEED * dt);
 
                 m_pTransform->SetPosition(pos);
 
                 // 水平距離の強制補正
-                DSMath::Vector3 vToCam = m_pTransform->position() - targetPos;
+                DSMath::Vector3 vToCam = m_pTransform->GetPosition() - targetPos;
 
-                const float currentY = m_pTransform->position().y;
+                const float currentY = m_pTransform->GetPosition().y;
                 vToCam.y             = 0.0f;
 
                 if (vToCam.LengthSquared() > 0.001f)

@@ -114,47 +114,47 @@ namespace Utility
     public:
         // --- ゲッター ---
 
-        [[nodiscard]] auto vertices() const -> const std::vector<std::vector<Vertex>>&
+        [[nodiscard]] auto GetVertices() const -> const std::vector<std::vector<Vertex>>&
         {
             return m_vertices;
         }
 
-        [[nodiscard]] auto indices() const -> const std::vector<std::vector<unsigned int>>&
+        [[nodiscard]] auto GetIndices() const -> const std::vector<std::vector<unsigned int>>&
         {
             return m_indices;
         }
 
-        [[nodiscard]] auto nodes() const -> const std::vector<ModelNode>&
+        [[nodiscard]] auto GetNodes() const -> const std::vector<ModelNode>&
         {
             return m_nodes;
         }
 
-        [[nodiscard]] std::size_t rootNodeIndex() const
+        [[nodiscard]] std::size_t GetRootNodeIndex() const
         {
             return m_rootNodeIndex;
         }
 
-        [[nodiscard]] auto subsets() const -> const std::vector<Subset>&
+        [[nodiscard]] auto GetSubsets() const -> const std::vector<Subset>&
         {
             return m_subsets;
         }
 
-        [[nodiscard]] auto materials() const -> const std::vector<Material>&
+        [[nodiscard]] auto GetMaterials() const -> const std::vector<Material>&
         {
             return m_materials;
         }
 
-        [[nodiscard]] auto textures() const -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
+        [[nodiscard]] auto GetTextures() const -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
         {
             return m_textures;
         }
 
-        [[nodiscard]] auto bones() const -> const std::unordered_map<std::string, BoneData>&
+        [[nodiscard]] auto GetBones() const -> const std::unordered_map<std::string, BoneData>&
         {
             return m_bones;
         }
 
-        [[nodiscard]] auto boneIndexMap() const -> const std::unordered_map<std::string, int>&
+        [[nodiscard]] auto GetBoneIndexMap() const -> const std::unordered_map<std::string, int>&
         {
             return m_boneIndexMap;
         }

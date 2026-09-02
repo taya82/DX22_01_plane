@@ -91,7 +91,7 @@ namespace Graphics
         /// </summary>
         void Texture::Bind(unsigned int slot) const
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("Texture::Bind: Failed to get device context.");
@@ -111,7 +111,7 @@ namespace Graphics
                 return false;
             }
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
+            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
             if (!pDevice)
             {
                 return false;

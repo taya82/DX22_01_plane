@@ -54,32 +54,32 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto type() const -> Type
+            [[nodiscard]] auto GetType() const -> Type
             {
                 return m_type;
             }
 
-            [[nodiscard]] auto staticfriction() const -> float
+            [[nodiscard]] auto GetStaticfriction() const -> float
             {
                 return m_pxMaterial ? m_pxMaterial->getStaticFriction() : 0.0f;
             }
 
-            [[nodiscard]] auto dynamicfriction() const -> float
+            [[nodiscard]] auto GetDynamicfriction() const -> float
             {
                 return m_pxMaterial ? m_pxMaterial->getDynamicFriction() : 0.0f;
             }
 
-            [[nodiscard]] auto restitution() const -> float
+            [[nodiscard]] auto GetRestitution() const -> float
             {
                 return m_pxMaterial ? m_pxMaterial->getRestitution() : 0.0f;
             }
 
-            [[nodiscard]] auto pxShape() const -> physx::PxShape*
+            [[nodiscard]] auto GetPXShape() const -> physx::PxShape*
             {
                 return m_pxShape;
             }
 
-            [[nodiscard]] auto pxMaterial() const -> physx::PxMaterial*
+            [[nodiscard]] auto GetPXMaterial() const -> physx::PxMaterial*
             {
                 return m_pxMaterial;
             }

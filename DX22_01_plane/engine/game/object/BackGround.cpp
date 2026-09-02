@@ -41,10 +41,10 @@ namespace Game
                 API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetShader(
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetMaterials({m_pSprite->material()});
+            m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
 
-            auto width  = System::Window::width();
-            auto height = System::Window::height();
+            auto width  = System::Window::GetWidth();
+            auto height = System::Window::GetHeight();
             m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
             m_pTransform->SetScale(static_cast<float>(width), static_cast<float>(height), 1.0f);
         }

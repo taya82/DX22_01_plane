@@ -38,7 +38,7 @@ namespace Game
         public:
             // --- ヘルパーゲッター ---
 
-            [[nodiscard]] auto bounds() const -> Game::Math::Bounds;
+            [[nodiscard]] auto GetBounds() const -> Game::Math::Bounds;
 
             // --- セッター ---
 

@@ -23,7 +23,7 @@ namespace Graphics
                 return false;
             }
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::device();
+            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
             if (!pDevice)
             {
                 return false;
@@ -48,7 +48,7 @@ namespace Graphics
         /// </summary>
         void PixelShader::Bind() const
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("PixelShader::Bind: Failed to get device context.");
@@ -68,7 +68,7 @@ namespace Graphics
         /// </summary>
         void PixelShader::Unbind()
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::deviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("PixelShader::Unbind: Failed to get device context.");

@@ -195,7 +195,7 @@ namespace Game
         {
             for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
             {
-                if (it->scene && std::string_view(it->scene->name()) == sceneName)
+                if (it->scene && std::string_view(it->scene->GetName()) == sceneName)
                 {
                     return my::observer_ptr(it->scene);
                 }

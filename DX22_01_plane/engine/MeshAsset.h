@@ -49,37 +49,37 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto id() const -> Graphics::Resources::MeshID
+            [[nodiscard]] auto GetId() const -> Graphics::Resources::MeshID
             {
                 return m_meshID;
             }
 
-            [[nodiscard]] auto name() const -> const std::string&
+            [[nodiscard]] auto GetName() const -> const std::string&
             {
                 return m_name;
             }
 
-            [[nodiscard]] auto nodes() const -> const std::vector<Graphics::Data::ModelNode>&
+            [[nodiscard]] auto GetNodes() const -> const std::vector<Graphics::Data::ModelNode>&
             {
                 return m_nodes;
             }
 
-            [[nodiscard]] std::size_t rootNodeIndex() const
+            [[nodiscard]] std::size_t GetRootNodeIndex() const
             {
                 return m_rootNodeIndex;
             }
 
-            [[nodiscard]] auto subsets() const -> const std::vector<Graphics::Data::Subset>&
+            [[nodiscard]] auto GetSubsets() const -> const std::vector<Graphics::Data::Subset>&
             {
                 return m_subsets;
             }
 
-            [[nodiscard]] auto materials() const -> const std::vector<std::shared_ptr<const Assets::Material>>&
+            [[nodiscard]] auto GetMaterials() const -> const std::vector<std::shared_ptr<const Assets::Material>>&
             {
                 return m_materials;
             }
 
-            [[nodiscard]] auto bounds() const -> const Game::Math::Bounds&
+            [[nodiscard]] auto GetBounds() const -> const Game::Math::Bounds&
             {
                 return m_bounds;
             }

@@ -39,22 +39,22 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto id() const -> Graphics::Resources::TextureID
+            [[nodiscard]] auto GetId() const -> Graphics::Resources::TextureID
             {
                 return m_textureID;
             }
 
-            [[nodiscard]] auto name() const -> const std::string&
+            [[nodiscard]] auto GetName() const -> const std::string&
             {
                 return m_name;
             }
 
-            [[nodiscard]] auto width() const -> int
+            [[nodiscard]] auto GetWidth() const -> int
             {
                 return m_width;
             }
 
-            [[nodiscard]] auto height() const -> int
+            [[nodiscard]] auto GetHeight() const -> int
             {
                 return m_height;
             }

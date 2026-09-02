@@ -28,15 +28,24 @@ namespace Game
 
             SuspensionSettingsIO() = delete;
 
-            [[nodiscard]] static SuspensionTuningProfile DefaultProfile();
-            [[nodiscard]] static SuspensionTuningProfile Sanitize(const SuspensionTuningProfile& profile);
-            [[nodiscard]] static SuspensionPresetCollection DefaultPresets();
-            [[nodiscard]] static SuspensionPresetCollection Sanitize(const SuspensionPresetCollection& collection);
+            // JSONファイルから3つのプリセットを読み込む
             [[nodiscard]] static SuspensionSettingsLoadResult Load(
                 const std::filesystem::path& filePath = DEFAULT_FILE_PATH);
+            // 3つのプリセットとアクティブ番号を、1つのJSONファイルへ保存する
             static bool Save(const SuspensionPresetCollection& collection,
                              const std::filesystem::path& filePath = DEFAULT_FILE_PATH,
                              std::string* errorMessage             = nullptr);
+
+            // 読み込み値やUI入力値を、ゲームで許可している調整範囲内へ補正する
+            [[nodiscard]] static SuspensionTuningProfile Sanitize(const SuspensionTuningProfile& profile);
+            // プリセット番号、名前、各調整値を安全な状態へ補正する
+            [[nodiscard]] static SuspensionPresetCollection Sanitize(const SuspensionPresetCollection& collection);
+
+            // --- ゲッター ---
+
+            [[nodiscard]] static SuspensionTuningProfile GetDefaultProfile();
+
+            [[nodiscard]] static SuspensionPresetCollection GetDefaultPresets();
         };
     }  // namespace Data
 }  // namespace Game

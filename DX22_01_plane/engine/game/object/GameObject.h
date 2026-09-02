@@ -94,7 +94,7 @@ namespace Game
                 for (const auto& comp : m_components)
                 {
                     // 型情報をチェック
-                    if (comp->typeInfo().is_derived_from(targetTypeInfo))
+                    if (comp->GetTypeInfo().is_derived_from(targetTypeInfo))
                     {
                         my::observer_ptr<T> casted = static_cast<T*>(comp.get());
                         return casted;
@@ -124,7 +124,7 @@ namespace Game
                 for (const auto& comp : m_components)
                 {
                     // 型情報をチェック
-                    if (comp->typeInfo().is_derived_from(targetTypeInfo))
+                    if (comp->GetTypeInfo().is_derived_from(targetTypeInfo))
                     {
                         my::observer_ptr<T> casted = static_cast<T*>(comp.get());
                         result.emplace_back(casted);
@@ -161,7 +161,7 @@ namespace Game
                     }
 
                     // 型情報をチェック
-                    if (obj->typeInfo().is_derived_from(targetTypeInfo))
+                    if (obj->GetTypeInfo().is_derived_from(targetTypeInfo))
                     {
                         my::observer_ptr<T> casted = static_cast<T*>(obj.get());
 
@@ -202,7 +202,7 @@ namespace Game
                     }
 
                     // 型情報をチェック
-                    if (obj->typeInfo().is_derived_from(targetTypeInfo))
+                    if (obj->GetTypeInfo().is_derived_from(targetTypeInfo))
                     {
                         my::observer_ptr<T> casted = static_cast<T*>(obj.get());
 
@@ -232,7 +232,7 @@ namespace Game
                 return Find<T>(
                     [&name](my::observer_ptr<T> obj)
                     {
-                        return obj && obj->name() == name;
+                        return obj && obj->GetName() == name;
                     });
             }
 
@@ -252,19 +252,19 @@ namespace Game
                 return Find<T>(
                     [&id](my::observer_ptr<T> obj)
                     {
-                        return obj && obj->id() == id;
+                        return obj && obj->GetId() == id;
                     });
             }
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto layer() const -> Core::Layer
+            [[nodiscard]] auto GetLayer() const -> Core::Layer
             {
                 return m_layer;
             }
 
-            [[nodiscard]] auto transform(this auto& self)
+            [[nodiscard]] auto GetTransform(this auto& self)
             {
                 return my::observer_ptr(self.m_pTransform);
             }

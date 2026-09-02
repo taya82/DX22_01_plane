@@ -53,7 +53,7 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto desc() const -> const Description&
+            [[nodiscard]] auto GetDesc() const -> const Description&
             {
                 return m_desc;
             }

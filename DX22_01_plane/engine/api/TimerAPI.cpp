@@ -7,5 +7,5 @@
 /// <returns>ゲームタイマーのインスタンスへの参照</returns>
 Utility::Timer& API::Timer()
 {
-    return Utility::Timer::instance();
+    return Utility::Timer::GetInstance();
 }

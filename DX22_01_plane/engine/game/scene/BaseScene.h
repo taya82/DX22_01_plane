@@ -66,7 +66,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] const std::string& name() const
+            [[nodiscard]] const std::string& GetName() const
             {
                 return m_name;
             }

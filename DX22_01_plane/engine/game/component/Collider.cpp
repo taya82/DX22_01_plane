@@ -48,7 +48,7 @@ namespace Game
                 return;
             }
 
-            m_pTransform = m_owner->transform();
+            m_pTransform = m_owner->GetTransform();
             m_pRigidbody = m_owner->FindComponent<Rigidbody>();
             if (!m_pRigidbody)
             {
@@ -57,7 +57,7 @@ namespace Game
             }
 
             // マテリアルの作成（形状に依存しないためここで生成できる）
-            if (auto physics = API::Physics().physics())
+            if (auto physics = API::Physics().GetPhysics())
             {
                 m_pxMaterial = physics->createMaterial(0.5f, 0.5f, 0.5f);
             }
@@ -137,7 +137,7 @@ namespace Game
                 return;
             }
 
-            auto actor = m_pRigidbody->pxRigidDynamic();
+            auto actor = m_pRigidbody->GetPXRigidDynamic();
             if (!actor)
             {
                 return;

@@ -38,17 +38,17 @@ namespace Graphics
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto id() const -> Graphics::Resources::ShaderID
+            [[nodiscard]] auto GetId() const -> Graphics::Resources::ShaderID
             {
                 return m_shaderID;
             }
 
-            [[nodiscard]] auto name() const -> const std::string&
+            [[nodiscard]] auto GetName() const -> const std::string&
             {
                 return m_name;
             }
 
-            [[nodiscard]] auto entryPoint() const -> const std::string&
+            [[nodiscard]] auto GetEntryPoint() const -> const std::string&
             {
                 return m_entryPoint;
             }

@@ -42,25 +42,25 @@ namespace System
     public:
         // --- ゲッター ---
 
-        [[nodiscard]] static uint32_t width()
+        [[nodiscard]] static uint32_t GetWidth()
         {
             std::shared_lock lock(s_mtx);
             return s_width;
         }
 
-        [[nodiscard]] static uint32_t height()
+        [[nodiscard]] static uint32_t GetHeight()
         {
             std::shared_lock lock(s_mtx);
             return s_height;
         }
 
-        [[nodiscard]] static HWND window()
+        [[nodiscard]] static HWND GetWindow()
         {
             std::shared_lock lock(s_mtx);
             return s_hWnd;
         }
 
-        [[nodiscard]] static D3D11_VIEWPORT viewport()
+        [[nodiscard]] static D3D11_VIEWPORT GetViewport()
         {
             std::shared_lock lock(s_mtx);
             return s_viewport;

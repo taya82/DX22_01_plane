@@ -24,6 +24,7 @@ namespace Game
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
         /// <param name="settings">サスペンションホイールの設定配列</param>
+        /// <param name="antiRollSettings">アンチロールの設定値</param>
         Suspension::Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings) :
             m_settings(settings),
             m_antiRollSettings(antiRollSettings)
@@ -62,12 +63,12 @@ namespace Game
                 return;
             }
 
-            m_pTransform = m_owner->transform();
+            m_pTransform = m_owner->GetTransform();
             m_pRigidbody = m_owner->FindComponent<Rigidbody>();
 
 #ifdef _DEBUG
             // 複数の車が存在しても登録名が衝突しないよう、BehaviourのIDを使用する。
-            m_debugFunctionName = "Suspension Debug##" + std::to_string(id());
+            m_debugFunctionName = "Suspension Debug##" + std::to_string(GetId());
             System::Debug::DebugUI::RegisterDebugFunction(m_debugFunctionName,
                                                           [this]()
                                                           {
@@ -93,6 +94,8 @@ namespace Game
         /// <summary>
         /// サスペンション設定一式を検証して反映する
         /// </summary>
+        /// <param name="settings">反映するサスペンションホイールの設定配列</param>
+        /// <param name="antiRollSettings">反映するアンチロールの設定値</param>
         void Suspension::ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings)
         {
             m_settings         = settings;
@@ -121,6 +124,7 @@ namespace Game
         /// <summary>
         /// プレイヤー調整項目を前後の各車輪へ反映する
         /// </summary>
+        /// <param name="profile">反映するサスペンションチューニングプロファイル</param>
         void Suspension::ApplyTuningProfile(const Data::SuspensionTuningProfile& profile)
         {
             SettingsArray updatedSettings = m_settings;
@@ -153,7 +157,7 @@ namespace Game
         /// <summary>
         /// 現在適用されている設定を保存用プロフィールとして取得する
         /// </summary>
-        Data::SuspensionTuningProfile Suspension::tuningProfile() const
+        Data::SuspensionTuningProfile Suspension::GetTuningProfile() const
         {
             Data::SuspensionTuningProfile profile;
 
@@ -181,13 +185,13 @@ namespace Game
         /// </summary>
         void Suspension::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->pxRigidDynamic())
+            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->GetPXRigidDynamic())
             {
                 return;
             }
 
             // サスペンションの伸縮方向として、車体ローカルの上方向を取得
-            DSMath::Vector3 up = m_pTransform->up();
+            DSMath::Vector3 up = m_pTransform->GetUp();
             if (up.LengthSquared() <= 0.000001f)
             {
                 return;
@@ -198,8 +202,8 @@ namespace Game
             const DSMath::Vector3 down = -up;
 
             // 各輪のローカル取付位置をワールド座標へ変換するため、現在の車体位置と回転を取得
-            const DSMath::Vector3 bodyPosition    = m_pTransform->position();
-            const DSMath::Quaternion bodyRotation = m_pTransform->rotationQuaternion();
+            const DSMath::Vector3 bodyPosition    = m_pTransform->GetPosition();
+            const DSMath::Quaternion bodyRotation = m_pTransform->GetRotationQuaternion();
 
             // 4輪それぞれを独立したサスペンションとして計算する。
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
@@ -230,7 +234,7 @@ namespace Game
                 state.hitPosition     = anchorWorld + down * rayLength;
 
                 // 車自身のColliderへレイが当たらないよう、自分のPhysX剛体を除外対象として地面を検索
-                const auto hit = API::Physics().Raycast(anchorWorld, down, rayLength, m_pRigidbody->pxRigidDynamic());
+                const auto hit = API::Physics().Raycast(anchorWorld, down, rayLength, m_pRigidbody->GetPXRigidDynamic());
                 if (!hit)
                 {
                     // 地面がレイの範囲内にないため、この輪から支持力は発生させない
@@ -275,7 +279,7 @@ namespace Game
 
                 // 剛体の並進速度と回転速度を含めた、サスペンション取付位置の速度を取得
                 // その速度をup方向へ射影し、サスペンション軸方向の速度だけを取り出す
-                const DSMath::Vector3 pointVelocity = m_pRigidbody->velocityAtPosition(anchorWorld);
+                const DSMath::Vector3 pointVelocity = m_pRigidbody->GetVelocityAtPosition(anchorWorld);
                 const float velocityAlongUp         = pointVelocity.Dot(up);
 
                 // up方向速度の符号を反転し、正なら縮み、負なら伸びを表す速度にする
@@ -318,6 +322,10 @@ namespace Game
         /// <summary>
         /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える
         /// </summary>
+        /// <param name="leftWheelIndex">左車輪のインデックス</param>
+        /// <param name="rightWheelIndex">右車輪のインデックス</param>
+        /// <param name="stiffness">アンチロール剛性</param>
+        /// <param name="up">車体の上方向ベクトル</param>
         void Suspension::ApplyAntiRollForce(std::size_t leftWheelIndex,
                                             std::size_t rightWheelIndex,
                                             float stiffness,
@@ -416,7 +424,7 @@ namespace Game
                         m_telemetrySampleCount,
                         TELEMETRY_HISTORY_SIZE,
                         static_cast<float>(m_telemetrySampleCount) / 60.0f);
-            ImGui::Text("Grounded Wheels: %zu / %zu", groundedWheelCount(), WHEEL_COUNT);
+            ImGui::Text("Grounded Wheels: %zu / %zu", GetGroundedWheelCount(), WHEEL_COUNT);
             ImGui::TextDisabled("Runtime values only. Reset restores startup settings.");
 
             if (ImGui::CollapsingHeader("Current State", ImGuiTreeNodeFlags_DefaultOpen))
