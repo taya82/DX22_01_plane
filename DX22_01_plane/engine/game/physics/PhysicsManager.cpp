@@ -13,6 +13,9 @@ namespace Game
     {
         namespace
         {
+            /// <summary>
+            /// レイキャストクエリのフィルター
+            /// </summary>
             class RaycastQueryFilter final : public physx::PxQueryFilterCallback
             {
             private:
@@ -55,6 +58,14 @@ namespace Game
             /// <summary>
             /// 衝突フィルターシェーダー
             /// </summary>
+            /// <param name="attributes0">オブジェクト0の属性</param>
+            /// <param name="filterData0">オブジェクト0のフィルターデータ</param>
+            /// <param name="attributes1">オブジェクト1の属性</param>
+            /// <param name="filterData1">オブジェクト1のフィルターデータ</param>
+            /// <param name="pairFlags">ペアフラグ</param>
+            /// <param name="constantBlock">定数ブロック</param>
+            /// <param name="constantBlockSize">定数ブロックのサイズ</param>
+            /// <returns>フィルターフラグ</returns>
             physx::PxFilterFlags CollisionFilterShader(physx::PxFilterObjectAttributes attributes0,
                                                        physx::PxFilterData filterData0,
                                                        physx::PxFilterObjectAttributes attributes1,

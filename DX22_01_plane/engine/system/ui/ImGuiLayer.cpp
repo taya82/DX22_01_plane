@@ -15,6 +15,9 @@ namespace System
         /// <summary>
         /// ImGuiとDirectX11・Win32バックエンドを初期化する
         /// </summary>
+        /// <param name="hWnd">ウィンドウハンドル</param>
+        /// <param name="pDevice">DirectX11デバイス</param>
+        /// <param name="pContext">DirectX11デバイスコンテキスト</param>
         void ImGuiLayer::Initialize(HWND hWnd,
                                     my::observer_ptr<ID3D11Device> pDevice,
                                     my::observer_ptr<ID3D11DeviceContext> pContext)
@@ -152,6 +155,8 @@ namespace System
         /// <summary>
         /// 毎フレーム呼び出すImGuiパネルの描画関数を登録する
         /// </summary>
+        /// <param name="name">パネルの名前</param>
+        /// <param name="drawFunction">パネルの描画関数</param>
         void ImGuiLayer::RegisterPanel(PanelName name, PanelDrawFunction drawFunction)
         {
             if (name.empty() || !drawFunction)
@@ -166,6 +171,7 @@ namespace System
         /// <summary>
         /// 名前に一致するImGuiパネルを登録解除する
         /// </summary>
+        /// <param name="name">登録解除するパネルの名前</param>
         void ImGuiLayer::UnregisterPanel(const PanelName& name)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
