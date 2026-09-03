@@ -74,16 +74,6 @@ namespace Game
                 return m_pxMaterial ? m_pxMaterial->getRestitution() : 0.0f;
             }
 
-            [[nodiscard]] auto GetPXShape() const -> physx::PxShape*
-            {
-                return m_pxShape;
-            }
-
-            [[nodiscard]] auto GetPXMaterial() const -> physx::PxMaterial*
-            {
-                return m_pxMaterial;
-            }
-
             // --- セッター ---
 
             void SetTrigger(bool isTrigger)
@@ -143,11 +133,13 @@ namespace Game
             bool m_isTrigger                = false;
 
         protected:
-            void AttachShape();
+            [[nodiscard]] bool AttachShape();
 
         private:
             void OnEnable() override;
             void OnDisable() override;
+
+            virtual void CalulateShapeGeometry() = 0;
 
 #ifdef _DEBUG
             // 生存中のColliderを一括表示するデバッグ機能

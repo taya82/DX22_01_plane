@@ -9,6 +9,8 @@
 #include "RigidbodyConstraints.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/physics/IPhysicsResultReceiver.h"
+#include "engine/game/physics/PhysXMathConversion.h"
+#include "engine/game/physics/PhysicsActorHandle.h"
 
 namespace Game
 {
@@ -39,7 +41,8 @@ namespace Game
 
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddForceAtLocalPosition(const DirectX::SimpleMath::Vector3& force,
-                                         const DirectX::SimpleMath::Vector3& localPosition);
+                                         const DirectX::SimpleMath::Vector3& localPosition,
+                                         ForceMode mode = ForceMode::FORCE);
 
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
@@ -51,6 +54,9 @@ namespace Game
 
             void MovePosition(const DirectX::SimpleMath::Vector3& position);
             void MoveRotation(const DirectX::SimpleMath::Quaternion& rotation);
+
+            // 指定したShapeをRigidbodyにアタッチする
+            [[nodiscard]] bool AttachShape(physx::PxShape& shape);
 
             /// <summary>
             /// キネマティックかどうかを判定する
@@ -68,22 +74,14 @@ namespace Game
 
             [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3
             {
-                if (!m_pxRigidDynamic)
-                {
-                    return DirectX::SimpleMath::Vector3::Zero;
-                }
-                physx::PxVec3 v = m_pxRigidDynamic->getLinearVelocity();
-                return DirectX::SimpleMath::Vector3(v.x, v.y, v.z);
+                return m_pxRigidDynamic ? Physics::ToVector3(m_pxRigidDynamic->getLinearVelocity())
+                                        : DirectX::SimpleMath::Vector3::Zero;
             }
 
             [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3
             {
-                if (!m_pxRigidDynamic)
-                {
-                    return DirectX::SimpleMath::Vector3::Zero;
-                }
-                physx::PxVec3 w = m_pxRigidDynamic->getAngularVelocity();
-                return DirectX::SimpleMath::Vector3(w.x, w.y, w.z);
+                return m_pxRigidDynamic ? Physics::ToVector3(m_pxRigidDynamic->getAngularVelocity())
+                                        : DirectX::SimpleMath::Vector3::Zero;
             }
 
             [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3
@@ -92,19 +90,16 @@ namespace Game
                 return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
             }
 
-            [[nodiscard]] DirectX::SimpleMath::Vector3 GetVelocityAtPosition(
-                const DirectX::SimpleMath::Vector3& worldPosition) const
+            [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
+                -> DirectX::SimpleMath::Vector3
             {
                 if (!m_pxRigidDynamic)
                 {
                     return DirectX::SimpleMath::Vector3::Zero;
                 }
 
-                const physx::PxVec3 velocity = physx::PxRigidBodyExt::getVelocityAtPos(
-                    *m_pxRigidDynamic,
-                    physx::PxVec3(worldPosition.x, worldPosition.y, worldPosition.z));
-
-                return DirectX::SimpleMath::Vector3(velocity.x, velocity.y, velocity.z);
+                return Physics::ToVector3(
+                    physx::PxRigidBodyExt::getVelocityAtPos(*m_pxRigidDynamic, Physics::ToPxVec3(worldPosition)));
             }
 
             [[nodiscard]] auto GetMass() const -> float
@@ -123,9 +118,9 @@ namespace Game
                                         : RigidbodyConstraints::None;
             }
 
-            [[nodiscard]] auto GetPXRigidDynamic() const -> physx::PxRigidDynamic*
+            [[nodiscard]] auto GetActorHandle() const -> Physics::PhysicsActorHandle
             {
-                return m_pxRigidDynamic;
+                return Physics::PhysicsActorHandle(m_pxRigidDynamic);
             }
 
             // --- セッター ---
@@ -138,7 +133,7 @@ namespace Game
             {
                 if (m_pxRigidDynamic)
                 {
-                    m_pxRigidDynamic->setLinearVelocity(physx::PxVec3(velocity.x, velocity.y, velocity.z));
+                    m_pxRigidDynamic->setLinearVelocity(Physics::ToPxVec3(velocity));
                 }
             }
 
@@ -146,8 +141,7 @@ namespace Game
             {
                 if (m_pxRigidDynamic)
                 {
-                    m_pxRigidDynamic->setAngularVelocity(
-                        physx::PxVec3(angularVelocity.x, angularVelocity.y, angularVelocity.z));
+                    m_pxRigidDynamic->setAngularVelocity(Physics::ToPxVec3(angularVelocity));
                 }
             }
 

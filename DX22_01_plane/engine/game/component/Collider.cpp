@@ -18,19 +18,20 @@
 
 namespace DSMath = DirectX::SimpleMath;
 
-namespace
-{
-    constexpr const char* COLLIDER_DEBUG_FUNCTION_NAME = "Collider Debug";
-
-    std::unordered_set<Game::Component::Collider*> g_colliders;
-    std::mutex g_collidersMutex;
-    bool g_isColliderDebugDrawEnabled = false;
-}  // namespace
 
 namespace Game
 {
     namespace Component
     {
+        namespace
+        {
+            constexpr const char* COLLIDER_DEBUG_FUNCTION_NAME = "Collider Debug";
+
+            std::unordered_set<Game::Component::Collider*> g_colliders;
+            std::mutex g_collidersMutex;
+            bool g_isColliderDebugDrawEnabled = false;
+        }  // namespace
+
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -56,11 +57,8 @@ namespace Game
                 m_pRigidbody = m_owner->AddComponent<Rigidbody>();
             }
 
-            // マテリアルの作成（形状に依存しないためここで生成できる）
-            if (auto physics = API::Physics().GetPhysics())
-            {
-                m_pxMaterial = physics->createMaterial(0.5f, 0.5f, 0.5f);
-            }
+            // マテリアルの作成
+            m_pxMaterial = API::Physics().CreateMaterial(0.5f, 0.5f, 0.5f);
 
 #ifdef _DEBUG
             RegisterDebugDraw();
@@ -130,24 +128,21 @@ namespace Game
         /// 生成済みの m_pxShape を Rigidbody のアクターにアタッチし、
         /// 形状が増えたことに伴う質量・慣性の再計算をRigidbodyに依頼する内部関数
         /// </summary>
-        void Collider::AttachShape()
+        /// <returns>アタッチに成功したかどうか</returns>
+        bool Collider::AttachShape()
         {
             if (!m_pRigidbody || !m_pxShape)
             {
-                return;
+                return false;
             }
 
-            auto actor = m_pRigidbody->GetPXRigidDynamic();
-            if (!actor)
+            if (!m_pRigidbody->AttachShape(*m_pxShape))
             {
-                return;
+                return false;
             }
 
             m_pxShape->userData = this;
-            actor->attachShape(*m_pxShape);
-
-            // 形状が増えたことで質量分布が変わるため、現在の質量を維持したまま慣性テンソルを再計算する
-            m_pRigidbody->RefreshMassAndInertia();
+            return true;
         }
 
 #ifdef _DEBUG

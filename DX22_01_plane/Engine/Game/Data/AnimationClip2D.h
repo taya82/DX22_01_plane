@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 
@@ -26,8 +27,18 @@ namespace Game
 
             // --- ゲッター ---
 
-            [[nodiscard]] int GetFrameCount() const;            // 何枚のフレームで構成されているかを返す
-            [[nodiscard]] int GetFrameIndex(float time) const;  // 現在表示すべきフレーム番号を返す
+            [[nodiscard]] int GetFrameCount() const
+            {
+                return (endFrame) - (startFrame) + 1;
+            }
+
+            [[nodiscard]] int GetFrameIndex(float time) const
+            {
+                const int frameCount = GetFrameCount();
+                const int index      = static_cast<int>(time * frameRate);
+
+                return startFrame + (isLoop ? index % frameCount : std::min(index, frameCount - 1));
+            }
         };
     }  // namespace Data
 }  // namespace Game

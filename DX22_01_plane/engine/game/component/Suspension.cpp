@@ -20,6 +20,45 @@ namespace Game
 {
     namespace Component
     {
+        namespace
+        {
+            /// <summary>
+            /// ホイール設定から車軸のチューニング設定を生成する内部関数
+            /// </summary>
+            /// <param name="wheel">ホイール設定</param>
+            /// <returns>車軸のチューニング設定</returns>
+            Data::SuspensionAxleTuning MakeAxleTuning(const SuspensionWheelSettings& wheel)
+            {
+                Data::SuspensionAxleTuning tuning;
+
+                tuning.springStiffness    = wheel.springStiffness;
+                tuning.strokeLength       = wheel.strokeLength;
+                tuning.compressionDamping = wheel.compressionDamperCoefficient;
+                tuning.reboundDamping     = wheel.reboundDamperCoefficient;
+                tuning.bumpStopStartRatio = wheel.bumpStopStartRatio;
+                tuning.bumpStopMaxForce   = wheel.bumpStopMaxForce;
+                tuning.maxForce           = wheel.maxForce;
+
+                return tuning;
+            }
+
+            /// <summary>
+            /// アンチロール設定からアンチロールのチューニング設定を生成する内部関数
+            /// </summary>
+            /// <param name="antiRoll">アンチロール設定</param>
+            /// <returns>アンチロールのチューニング設定</returns>
+            Data::SuspensionAntiRollTuning MakeAntiRollTuning(const AntiRollSettings& antiRoll)
+            {
+                Data::SuspensionAntiRollTuning tuning;
+
+                tuning.frontStiffness = antiRoll.frontStiffness;
+                tuning.rearStiffness  = antiRoll.rearStiffness;
+                tuning.maxForce       = antiRoll.maxForce;
+
+                return tuning;
+            }
+        }
+
         /// <summary>
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
@@ -155,37 +194,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 現在適用されている設定を保存用プロフィールとして取得する
-        /// </summary>
-        Data::SuspensionTuningProfile Suspension::GetTuningProfile() const
-        {
-            Data::SuspensionTuningProfile profile;
-
-            const auto readAxle = [](const SuspensionWheelSettings& wheel, Data::SuspensionAxleTuning& tuning)
-            {
-                tuning.springStiffness    = wheel.springStiffness;
-                tuning.strokeLength       = wheel.strokeLength;
-                tuning.compressionDamping = wheel.compressionDamperCoefficient;
-                tuning.reboundDamping     = wheel.reboundDamperCoefficient;
-                tuning.bumpStopStartRatio = wheel.bumpStopStartRatio;
-                tuning.bumpStopMaxForce   = wheel.bumpStopMaxForce;
-                tuning.maxForce           = wheel.maxForce;
-            };
-
-            readAxle(m_settings[0], profile.front);
-            readAxle(m_settings[1], profile.rear);
-            profile.antiRoll.frontStiffness = m_antiRollSettings.frontStiffness;
-            profile.antiRoll.rearStiffness  = m_antiRollSettings.rearStiffness;
-            profile.antiRoll.maxForce       = m_antiRollSettings.maxForce;
-            return profile;
-        }
-
-        /// <summary>
         /// サスペンションの物理計算を行う
         /// </summary>
         void Suspension::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->GetPXRigidDynamic())
+            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->GetActorHandle().IsValid())
             {
                 return;
             }
@@ -234,7 +247,7 @@ namespace Game
                 state.hitPosition     = anchorWorld + down * rayLength;
 
                 // 車自身のColliderへレイが当たらないよう、自分のPhysX剛体を除外対象として地面を検索
-                const auto hit = API::Physics().Raycast(anchorWorld, down, rayLength, m_pRigidbody->GetPXRigidDynamic());
+                const auto hit = API::Physics().Raycast(anchorWorld, down, rayLength, m_pRigidbody->GetActorHandle());
                 if (!hit)
                 {
                     // 地面がレイの範囲内にないため、この輪から支持力は発生させない
@@ -320,7 +333,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える
+        /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える内部関数
         /// </summary>
         /// <param name="leftWheelIndex">左車輪のインデックス</param>
         /// <param name="rightWheelIndex">右車輪のインデックス</param>
@@ -365,6 +378,21 @@ namespace Game
             // 車体を水平へ戻すロール方向のトルクだけを発生させる。
             m_pRigidbody->AddForceAtLocalPosition(up * antiRollForce, m_settings[leftWheelIndex].localAnchor);
             m_pRigidbody->AddForceAtLocalPosition(-up * antiRollForce, m_settings[rightWheelIndex].localAnchor);
+        }
+
+        /// <summary>
+        /// サスペンションのチューニング設定を生成する内部関数
+        /// </summary>
+        /// <returns>サスペンションのチューニング設定</returns>
+        Data::SuspensionTuningProfile Suspension::BuildTuningProfile() const
+        {
+            Data::SuspensionTuningProfile profile;
+
+            profile.front    = MakeAxleTuning(m_settings[0]);
+            profile.rear     = MakeAxleTuning(m_settings[1]);
+            profile.antiRoll = MakeAntiRollTuning(m_antiRollSettings);
+
+            return profile;
         }
 
 #ifdef _DEBUG

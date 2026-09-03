@@ -43,11 +43,19 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
+            void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
+            {
+                m_pMesh = std::move(mesh);
+                RefreshMeshState();
+            }
 
-            [[nodiscard]] bool SetNodeLocalMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& matrix);
-
-            [[nodiscard]] bool SetNodeLocalMatrix(std::string_view nodeName, const DirectX::SimpleMath::Matrix& matrix);
+            void SetNodeLocalMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& matrix)
+            {
+                if (nodeIndex < m_nodeLocalMatrices.size())
+                {
+                    m_nodeLocalMatrices[nodeIndex] = matrix;
+                }
+            }
 
             void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
             {
@@ -75,6 +83,8 @@ namespace Game
 
             // 指定したワールド行列を定数バッファへ書き込む
             void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;
+
+            void RefreshMeshState();
         };
     }  // namespace Component
 }  // namespace Game

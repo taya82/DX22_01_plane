@@ -345,7 +345,7 @@
     <ClCompile Include="engine\common\SingletonLocator.cpp">
       <Filter>ソース ファイル\Common</Filter>
     </ClCompile>
-    <ClCompile Include="engine\common\StringConverter.cpp">
+    <ClCompile Include="engine\common\StringConversion.cpp">
       <Filter>ソース ファイル\Common</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\component\Animator2D.cpp">
@@ -641,7 +641,7 @@
     <ClInclude Include="engine\common\SingletonLocator.h">
       <Filter>ヘッダー ファイル\Common</Filter>
     </ClInclude>
-    <ClInclude Include="engine\common\StringConverter.h">
+    <ClInclude Include="engine\common\StringConversion.h">
       <Filter>ヘッダー ファイル\Common</Filter>
     </ClInclude>
     <ClInclude Include="engine\common\TypeInfoMacro.h">
@@ -904,6 +904,15 @@
     </ClInclude>
     <ClInclude Include="engine\game\component\Animator2D.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Physics\PhysXMathConversion.h">
+      <Filter>ヘッダー ファイル\Game\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Math\RotationConversion.h">
+      <Filter>ヘッダー ファイル\Game\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Physics\PhysicsActorHandle.h">
+      <Filter>ヘッダー ファイル\Game\Physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -26,11 +26,10 @@ namespace Game
                     m_ignoredActor(ignoredActor)
                 {}
 
-                physx::PxQueryHitType::Enum preFilter(
-                    const physx::PxFilterData&,
-                    const physx::PxShape* shape,
-                    const physx::PxRigidActor* actor,
-                    physx::PxHitFlags&) override
+                physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
+                                                      const physx::PxShape* shape,
+                                                      const physx::PxRigidActor* actor,
+                                                      physx::PxHitFlags&) override
                 {
                     if (actor == m_ignoredActor)
                     {
@@ -45,11 +44,10 @@ namespace Game
                     return physx::PxQueryHitType::eBLOCK;
                 }
 
-                physx::PxQueryHitType::Enum postFilter(
-                    const physx::PxFilterData&,
-                    const physx::PxQueryHit&,
-                    const physx::PxShape*,
-                    const physx::PxRigidActor*) override
+                physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&,
+                                                       const physx::PxQueryHit&,
+                                                       const physx::PxShape*,
+                                                       const physx::PxRigidActor*) override
                 {
                     return physx::PxQueryHitType::eBLOCK;
                 }
@@ -165,7 +163,7 @@ namespace Game
                 m_scene->fetchResults(true);
 
                 const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(),
-                                                                      m_resultReceivers.end());
+                                                                     m_resultReceivers.end());
                 for (IPhysicsResultReceiver* receiver : receivers)
                 {
                     if (receiver && m_resultReceivers.contains(receiver))
@@ -174,6 +172,93 @@ namespace Game
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// 指定した姿勢で動的剛体を生成する
+        /// </summary>
+        /// <param name="pose">生成時のワールド姿勢</param>
+        /// <returns>生成した動的剛体。生成できなかった場合はnullptr</returns>
+        physx::PxRigidDynamic* PhysicsManager::CreateRigidDynamic(const physx::PxTransform& pose)
+        {
+            return m_physics ? m_physics->createRigidDynamic(pose) : nullptr;
+        }
+
+        /// <summary>
+        /// 指定した物理特性を持つマテリアルを生成する
+        /// </summary>
+        /// <param name="staticFriction">静止摩擦係数</param>
+        /// <param name="dynamicFriction">動摩擦係数</param>
+        /// <param name="restitution">反発係数</param>
+        /// <returns>生成したマテリアル。生成できなかった場合はnullptr</returns>
+        physx::PxMaterial* PhysicsManager::CreateMaterial(float staticFriction,
+                                                          float dynamicFriction,
+                                                          float restitution)
+        {
+            return m_physics ? m_physics->createMaterial(staticFriction, dynamicFriction, restitution) : nullptr;
+        }
+
+        /// <summary>
+        /// 指定したジオメトリとマテリアルからShapeを生成する
+        /// </summary>
+        /// <param name="geometry">Shapeの形状を表すジオメトリ</param>
+        /// <param name="material">Shapeに適用するマテリアル</param>
+        /// <param name="isExclusive">
+        /// 1つのアクターだけが所有できる排他的なShapeとして生成するかどうか
+        /// </param>
+        /// <returns>生成したShape。生成できなかった場合はnullptr</returns>
+        physx::PxShape* PhysicsManager::CreateShape(const physx::PxGeometry& geometry,
+                                                    physx::PxMaterial& material,
+                                                    bool isExclusive)
+        {
+            return m_physics ? m_physics->createShape(geometry, material, isExclusive) : nullptr;
+        }
+
+        /// <summary>
+        /// 物理シーンにアクターを追加する
+        /// </summary>
+        /// <param name="actor">追加するアクター</param>
+        /// <returns>追加に成功したかどうか</returns>
+        bool PhysicsManager::AddActor(physx::PxActor& actor)
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+
+            if (!m_scene)
+            {
+                return false;
+            }
+
+            if (actor.getScene() == m_scene)
+            {
+                return true;
+            }
+
+            // 別のシーンに所属している
+            if (actor.getScene())
+            {
+                return false;
+            }
+
+            m_scene->addActor(actor);
+            return true;
+        }
+
+        /// <summary>
+        /// 物理シーンからアクターを削除する
+        /// </summary>
+        /// <param name="actor">削除するアクター</param>
+        /// <returns>削除に成功したかどうか</returns>
+        bool PhysicsManager::RemoveActor(physx::PxActor& actor)
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+
+            if (!m_scene || actor.getScene() != m_scene)
+            {
+                return false;
+            }
+
+            m_scene->removeActor(actor);
+            return true;
         }
 
         /// <summary>
@@ -214,13 +299,14 @@ namespace Game
         /// <param name="maxDistance">レイの最大距離</param>
         /// <param name="ignoredActor">無視するアクター</param>
         /// <returns>最も近い接触結果、接触がなければstd::nullopt</returns>
-        std::optional<RaycastHit> PhysicsManager::Raycast(
-            const DirectX::SimpleMath::Vector3& origin,
-            const DirectX::SimpleMath::Vector3& direction,
-            float maxDistance,
-            const physx::PxRigidActor* ignoredActor) const
+        std::optional<RaycastHit> PhysicsManager::Raycast(const DirectX::SimpleMath::Vector3& origin,
+                                                          const DirectX::SimpleMath::Vector3& direction,
+                                                          float maxDistance,
+                                                          PhysicsActorHandle ignoredActor) const
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
+
+            const physx::PxRigidActor* ignoredPxActor = ignoredActor.m_actor;
 
             if (!m_scene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
             {
@@ -236,23 +322,14 @@ namespace Game
 
             const physx::PxVec3 rayOrigin(origin.x, origin.y, origin.z);
             physx::PxRaycastBuffer hitBuffer;
-            RaycastQueryFilter queryFilter(ignoredActor);
+            RaycastQueryFilter queryFilter(ignoredPxActor);
             physx::PxQueryFilterData filterData;
             filterData.flags |= physx::PxQueryFlag::ePREFILTER;
 
-            const physx::PxHitFlags hitFlags =
-                physx::PxHitFlag::ePOSITION |
-                physx::PxHitFlag::eNORMAL;
+            const physx::PxHitFlags hitFlags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL;
 
-            if (!m_scene->raycast(
-                    rayOrigin,
-                    unitDirection,
-                    maxDistance,
-                    hitBuffer,
-                    hitFlags,
-                    filterData,
-                    &queryFilter) ||
-                !hitBuffer.hasBlock)
+            if (!m_scene->raycast(rayOrigin, unitDirection, maxDistance, hitBuffer, hitFlags, filterData, &queryFilter)
+                || !hitBuffer.hasBlock)
             {
                 return std::nullopt;
             }

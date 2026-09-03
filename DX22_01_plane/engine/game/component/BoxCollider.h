@@ -29,10 +29,17 @@ namespace Game
 
             // --- セッター ---
 
-            void SetSize(const DirectX::SimpleMath::Vector3& size);
+            void SetSize(const DirectX::SimpleMath::Vector3& size)
+            {
+                m_size = size;
+                CalulateShapeGeometry();
+            }
 
         private:
             DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
+
+        private:
+            void CalulateShapeGeometry() override;
         };
     }  // namespace Component
 }  // namespace Game

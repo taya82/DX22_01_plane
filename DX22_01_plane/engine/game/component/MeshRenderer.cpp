@@ -137,138 +137,6 @@ namespace Game
         }
 
         /// <summary>
-        /// メッシュをセットする
-        /// </summary>
-        /// <param name="mesh">参照するメッシュの情報</param>
-        void MeshRenderer::SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
-        {
-            m_pMesh = std::move(mesh);
-            m_nodeLocalMatrices.clear();
-            m_nodeGlobalMatrices.clear();
-
-            if (!m_pMesh)
-            {
-                m_localBounds = Game::Math::Bounds();
-                return;
-            }
-
-            SetMaterials(m_pMesh->GetMaterials());
-
-            // ノードごとの追加変換は、初期状態では何も適用しない。
-            const std::size_t nodeCount = m_pMesh->GetNodes().size();
-            m_nodeLocalMatrices.assign(
-                nodeCount,
-                DSMath::Matrix::Identity);
-            m_nodeGlobalMatrices.assign(
-                nodeCount,
-                DSMath::Matrix::Identity);
-
-            // メッシュのローカル空間でのBoundsを保存
-            m_localBounds = m_pMesh->GetBounds();
-        }
-
-        /// <summary>
-        /// 指定したノードへ追加のローカル行列を設定する
-        /// </summary>
-        /// <param name="nodeIndex">ノードのインデックス</param>
-        /// <param name="matrix">設定するローカル行列</param>
-        /// <returns>設定できたかどうか</returns>
-        bool MeshRenderer::SetNodeLocalMatrix(
-            std::size_t nodeIndex,
-            const DSMath::Matrix& matrix)
-        {
-            if (nodeIndex >= m_nodeLocalMatrices.size())
-            {
-                return false;
-            }
-
-            m_nodeLocalMatrices[nodeIndex] = matrix;
-            return true;
-        }
-
-        /// <summary>
-        /// ノード名に一致するすべてのノードへ追加のローカル行列を設定する
-        /// </summary>
-        /// <param name="nodeName">対象のノード名</param>
-        /// <param name="matrix">設定するローカル行列</param>
-        /// <returns>1つ以上のノードへ設定できたかどうか</returns>
-        bool MeshRenderer::SetNodeLocalMatrix(
-            std::string_view nodeName,
-            const DSMath::Matrix& matrix)
-        {
-            if (!m_pMesh)
-            {
-                return false;
-            }
-
-            bool found = false;
-            const auto& nodes = m_pMesh->GetNodes();
-
-            for (std::size_t i = 0; i < nodes.size(); ++i)
-            {
-                if (std::string_view(nodes[i].name) != nodeName)
-                {
-                    continue;
-                }
-
-                m_nodeLocalMatrices[i] = matrix;
-                found = true;
-            }
-
-            return found;
-        }
-
-        /// <summary>
-        /// ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
-        /// </summary>
-        void MeshRenderer::UpdateNodeMatrices()
-        {
-            if (!m_pMesh)
-            {
-                return;
-            }
-
-            const auto& nodes = m_pMesh->GetNodes();
-            if (m_nodeLocalMatrices.size() != nodes.size() ||
-                m_nodeGlobalMatrices.size() != nodes.size())
-            {
-                return;
-            }
-
-            // AssimpParserは親ノードを子ノードより先に登録するため、
-            // 先頭から順番に計算すれば親の現在グローバル行列を参照できる。
-            for (std::size_t i = 0; i < nodes.size(); ++i)
-            {
-                const auto& node = nodes[i];
-
-                // 追加変換をノード自身のローカル空間で適用した後、
-                // モデルファイル内の初期ローカル変換を適用する。
-                const DSMath::Matrix currentLocal =
-                    m_nodeLocalMatrices[i] * node.initialLocalTransform;
-
-                if (node.parentIndex == Graphics::Data::INVALID_NODE_INDEX)
-                {
-                    m_nodeGlobalMatrices[i] = currentLocal;
-                    continue;
-                }
-
-                // 親が配列外、または子より後ろに登録されている場合は、
-                // 不正な階層として現在ノードのローカル行列だけを使用する。
-                if (node.parentIndex >= nodes.size() ||
-                    node.parentIndex >= i)
-                {
-                    m_nodeGlobalMatrices[i] = currentLocal;
-                    continue;
-                }
-
-                // SimpleMathの行ベクトル方式では、現在ノードのローカル変換の後ろに
-                // 親ノードの現在グローバル変換を掛ける。
-                m_nodeGlobalMatrices[i] =
-                    currentLocal * m_nodeGlobalMatrices[node.parentIndex];
-            }
-        }
-
-        /// <summary>
         /// 描画前の共通処理をする内部関数
         /// </summary>
         void MeshRenderer::BeforeDraw()
@@ -305,7 +173,53 @@ namespace Game
         }
 
         /// <summary>
-        /// ワールド行列と逆行列を定数バッファへ書き込む
+        /// ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する内部関数
+        /// </summary>
+        void MeshRenderer::UpdateNodeMatrices()
+        {
+            if (!m_pMesh)
+            {
+                return;
+            }
+
+            const auto& nodes = m_pMesh->GetNodes();
+            if (m_nodeLocalMatrices.size() != nodes.size() || m_nodeGlobalMatrices.size() != nodes.size())
+            {
+                return;
+            }
+
+            // AssimpParserは親ノードを子ノードより先に登録するため、
+            // 先頭から順番に計算すれば親の現在グローバル行列を参照できる。
+            for (std::size_t i = 0; i < nodes.size(); ++i)
+            {
+                const auto& node = nodes[i];
+
+                // 追加変換をノード自身のローカル空間で適用した後、
+                // モデルファイル内の初期ローカル変換を適用する。
+                const DSMath::Matrix currentLocal = m_nodeLocalMatrices[i] * node.initialLocalTransform;
+
+                if (node.parentIndex == Graphics::Data::INVALID_NODE_INDEX)
+                {
+                    m_nodeGlobalMatrices[i] = currentLocal;
+                    continue;
+                }
+
+                // 親が配列外、または子より後ろに登録されている場合は、
+                // 不正な階層として現在ノードのローカル行列だけを使用する。
+                if (node.parentIndex >= nodes.size() || node.parentIndex >= i)
+                {
+                    m_nodeGlobalMatrices[i] = currentLocal;
+                    continue;
+                }
+
+                // SimpleMathの行ベクトル方式では、現在ノードのローカル変換の後ろに
+                // 親ノードの現在グローバル変換を掛ける。
+                m_nodeGlobalMatrices[i] = currentLocal * m_nodeGlobalMatrices[node.parentIndex];
+            }
+        }
+
+        /// <summary>
+        /// ワールド行列と逆行列を定数バッファへ書き込む内部関数
         /// </summary>
         /// <param name="world">転置前のワールド行列</param>
         void MeshRenderer::WriteWorldBuffer(const DSMath::Matrix& world) const
@@ -319,6 +233,31 @@ namespace Game
             };
 
             BufferWriter::WriteBuffer("WorldBuffer", data);
+        }
+
+        /// <summary>
+        /// 設定されたメッシュに応じて内部状態を更新する内部関数
+        /// </summary>
+        void MeshRenderer::RefreshMeshState()
+        {
+            m_nodeLocalMatrices.clear();
+            m_nodeGlobalMatrices.clear();
+
+            if (!m_pMesh)
+            {
+                m_localBounds = Game::Math::Bounds();
+                return;
+            }
+
+            SetMaterials(m_pMesh->GetMaterials());
+
+            // ノードごとの追加変換は、初期状態では何も適用しない。
+            const std::size_t nodeCount = m_pMesh->GetNodes().size();
+            m_nodeLocalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
+            m_nodeGlobalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
+
+            // メッシュのローカル空間でのBoundsを保存
+            m_localBounds = m_pMesh->GetBounds();
         }
     }  // namespace Component
 }  // namespace Game

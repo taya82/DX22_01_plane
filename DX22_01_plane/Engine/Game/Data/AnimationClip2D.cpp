@@ -52,41 +52,5 @@ namespace Game
             // 現在のフレーム数 >= 総フレーム数 で終了とみなす
             return (time * frameRate) >= GetFrameCount();
         }
-
-        /// <summary>
-        /// 何枚のフレームで構成されているかを返す
-        /// </summary>
-        /// <returns>フレーム数</returns>
-        int AnimationClip2D::GetFrameCount() const
-        {
-            return (endFrame) - (startFrame) + 1;
-        }
-
-        /// <summary>
-        /// 現在表示すべきフレーム番号を返す
-        /// </summary>
-        /// <param name="time">現在のアニメーション再生時間</param>
-        /// <returns>現在表示すべきフレーム番号</returns>
-        int AnimationClip2D::GetFrameIndex(float time) const
-        {
-            int total = GetFrameCount();
-            // 時間 × レート で現在のインデックスを算出
-            int index = static_cast<int>(time * frameRate);
-
-            if (isLoop)
-            {
-                index %= total;
-            }
-            else
-            {
-                // ループ再生じゃない場合なら最後のフレームで止まる
-                if (index >= total)
-                {
-                    index = total - 1;
-                }
-            }
-
-            return startFrame + index;
-        }
     }  // namespace Data
 }  // namespace Game

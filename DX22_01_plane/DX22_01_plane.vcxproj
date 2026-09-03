@@ -168,7 +168,7 @@
     <ClCompile Include="engine\common\FixedStep.cpp" />
     <ClCompile Include="engine\common\PathUtils.cpp" />
     <ClCompile Include="engine\common\SingletonLocator.cpp" />
-    <ClCompile Include="engine\common\StringConverter.cpp" />
+    <ClCompile Include="engine\common\StringConversion.cpp" />
     <ClCompile Include="engine\game\component\Animator2D.cpp" />
     <ClCompile Include="engine\game\component\BoxCollider.cpp" />
     <ClCompile Include="engine\game\component\Camera.cpp" />
@@ -267,7 +267,7 @@
     <ClInclude Include="engine\common\PathUtils.h" />
     <ClInclude Include="engine\common\Singleton.h" />
     <ClInclude Include="engine\common\SingletonLocator.h" />
-    <ClInclude Include="engine\common\StringConverter.h" />
+    <ClInclude Include="engine\common\StringConversion.h" />
     <ClInclude Include="engine\common\TypeInfoMacro.h" />
     <ClInclude Include="engine\DefaultVertex.h" />
     <ClInclude Include="engine\game\component\Animator2D.h" />
@@ -295,6 +295,7 @@
     <ClInclude Include="engine\game\Loop.h" />
     <ClInclude Include="engine\game\math\Bounds.h" />
     <ClInclude Include="engine\game\math\Collision.h" />
+    <ClInclude Include="Engine\Game\Math\RotationConversion.h" />
     <ClInclude Include="engine\game\object\BackGround.h" />
     <ClInclude Include="engine\game\object\Box.h" />
     <ClInclude Include="engine\game\object\DefaultCamera.h" />
@@ -311,8 +312,10 @@
     <ClInclude Include="engine\game\object\UICamera.h" />
     <ClInclude Include="engine\game\object\UIObject.h" />
     <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h" />
+    <ClInclude Include="Engine\Game\Physics\PhysicsActorHandle.h" />
     <ClInclude Include="engine\game\physics\PhysicsEventCallback.h" />
     <ClInclude Include="engine\game\physics\PhysicsManager.h" />
+    <ClInclude Include="Engine\Game\Physics\PhysXMathConversion.h" />
     <ClInclude Include="engine\game\scene\BaseScene.h" />
     <ClInclude Include="engine\game\scene\FreeRunScene.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />

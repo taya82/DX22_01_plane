@@ -24,20 +24,13 @@ namespace Game
             }
             m_pTransform = m_owner->GetTransform();
 
-            // PhysicsManager から PhysX のコア機能を取得（Sceneはこの段階では不要）
-            auto physics = API::Physics().GetPhysics();
-            if (!physics)
-            {
-                return;
-            }
-
             // Transform の初期座標と回転を取得
             DSMath::Vector3 pos    = m_pTransform->GetPosition();
             DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
-            physx::PxTransform pxPose(physx::PxVec3(pos.x, pos.y, pos.z), physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
+            physx::PxTransform pxPose(Physics::ToPxVec3(pos), Physics::ToPxQuat(rot));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
-            m_pxRigidDynamic = physics->createRigidDynamic(pxPose);
+            m_pxRigidDynamic  = API::Physics().CreateRigidDynamic(pxPose);
             m_kinematicTarget = pxPose;
         }
 
@@ -68,24 +61,20 @@ namespace Game
                 return;
             }
 
-            auto scene = API::Physics().GetScene();
-            if (!scene)
-            {
-                return;
-            }
-
             // 非アクティブ中にTransformが変更されている可能性があるので、最新の姿勢をPhysXに適用
             DSMath::Vector3 pos    = m_pTransform->GetPosition();
             DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
-            physx::PxTransform currentPose(physx::PxVec3(pos.x, pos.y, pos.z),
-                                           physx::PxQuat(rot.x, rot.y, rot.z, rot.w));
+            physx::PxTransform currentPose(Physics::ToPxVec3(pos), Physics::ToPxQuat(rot));
 
             m_pxRigidDynamic->setGlobalPose(currentPose);
             m_kinematicTarget    = currentPose;
             m_hasKinematicTarget = false;
 
             // 物理シーンにアクターを追加してシミュレーションを開始
-            scene->addActor(*m_pxRigidDynamic);
+            if (!API::Physics().AddActor(*m_pxRigidDynamic))
+            {
+                return;
+            }
 
             API::Physics().RegisterResultReceiver(this);
         }
@@ -97,19 +86,9 @@ namespace Game
         {
             API::Physics().UnregisterResultReceiver(this);
 
-            if (!m_pxRigidDynamic)
+            if (m_pxRigidDynamic)
             {
-                return;
-            }
-
-            // アクターが現在物理シーンに存在するか確認（二重削除防止）
-            if (m_pxRigidDynamic->getScene())
-            {
-                if (auto scene = API::Physics().GetScene())
-                {
-                    // 物理シミュレーションから離脱（メモリは解放しない）
-                    scene->removeActor(*m_pxRigidDynamic);
-                }
+                (void)API::Physics().RemoveActor(*m_pxRigidDynamic);
             }
         }
 
@@ -125,7 +104,7 @@ namespace Game
                 return;
             }
 
-            m_pxRigidDynamic->addForce(physx::PxVec3(force.x, force.y, force.z), ToPxForceMode(mode));
+            m_pxRigidDynamic->addForce(Physics::ToPxVec3(force), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -140,26 +119,27 @@ namespace Game
                 return;
             }
 
-            m_pxRigidDynamic->addTorque(physx::PxVec3(torque.x, torque.y, torque.z), ToPxForceMode(mode));
+            m_pxRigidDynamic->addTorque(Physics::ToPxVec3(torque), ToPxForceMode(mode));
         }
 
         /// <summary>
         /// ワールド座標系の力を、アクターのローカル座標で指定した位置へ加える
         /// </summary>
-        void Rigidbody::AddForceAtLocalPosition(
-            const DSMath::Vector3& force,
-            const DSMath::Vector3& localPosition)
+        /// <param name="force">与える力量</param>
+        /// <param name="localPosition">力を与えるローカル座標</param>
+        void Rigidbody::AddForceAtLocalPosition(const DSMath::Vector3& force,
+                                                const DSMath::Vector3& localPosition,
+                                                ForceMode mode)
         {
             if (!m_pxRigidDynamic)
             {
                 return;
             }
 
-            physx::PxRigidBodyExt::addForceAtLocalPos(
-                *m_pxRigidDynamic,
-                physx::PxVec3(force.x, force.y, force.z),
-                physx::PxVec3(localPosition.x, localPosition.y, localPosition.z),
-                physx::PxForceMode::eFORCE);
+            physx::PxRigidBodyExt::addForceAtLocalPos(*m_pxRigidDynamic,
+                                                      Physics::ToPxVec3(force),
+                                                      Physics::ToPxVec3(localPosition),
+                                                      ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -211,7 +191,7 @@ namespace Game
             }
 
             physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
-            pose.p                  = physx::PxVec3(position.x, position.y, position.z);
+            pose.p                  = Physics::ToPxVec3(position);
 
             if (IsKinematic() && m_pxRigidDynamic->getScene())
             {
@@ -236,7 +216,7 @@ namespace Game
             }
 
             physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
-            pose.q                  = physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w);
+            pose.q                  = Physics::ToPxQuat(rotation);
 
             if (IsKinematic() && m_pxRigidDynamic->getScene())
             {
@@ -247,6 +227,24 @@ namespace Game
             }
 
             SetRotation(rotation);
+        }
+
+        /// <summary>
+        /// 指定したShapeをRigidbodyにアタッチする
+        /// </summary>
+        /// <param name="shape">アタッチするShape</param>
+        /// <returns>アタッチに成功したかどうか</returns>
+        bool Rigidbody::AttachShape(physx::PxShape& shape)
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return false;
+            }
+
+            m_pxRigidDynamic->attachShape(shape);
+            RefreshMassAndInertia();
+
+            return true;
         }
 
         /// <summary>
@@ -261,7 +259,7 @@ namespace Game
             }
 
             physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
-            pose.p                  = physx::PxVec3(position.x, position.y, position.z);
+            pose.p                  = Physics::ToPxVec3(position);
             m_pxRigidDynamic->setGlobalPose(pose);
             m_kinematicTarget    = pose;
             m_hasKinematicTarget = false;
@@ -284,7 +282,7 @@ namespace Game
             }
 
             physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
-            pose.q                  = physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w);
+            pose.q                  = Physics::ToPxQuat(rotation);
             m_pxRigidDynamic->setGlobalPose(pose);
             m_kinematicTarget    = pose;
             m_hasKinematicTarget = false;
@@ -309,9 +307,9 @@ namespace Game
                 physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
 
                 // 位置の同期
-                m_pTransform->SetPosition(DSMath::Vector3(pxPose.p.x, pxPose.p.y, pxPose.p.z));
+                m_pTransform->SetPosition(Physics::ToVector3(pxPose.p));
                 // 回転の同期
-                m_pTransform->SetRotation(DSMath::Quaternion(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w));
+                m_pTransform->SetRotation(Physics::ToQuaternion(pxPose.q));
             }
 
             m_hasKinematicTarget = false;

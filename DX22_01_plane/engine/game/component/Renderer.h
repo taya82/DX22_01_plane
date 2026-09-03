@@ -36,9 +36,12 @@ namespace Game
             virtual void Draw() = 0;
 
         public:
-            // --- ヘルパーゲッター ---
+            // --- ゲッター ---
 
-            [[nodiscard]] auto GetBounds() const -> Game::Math::Bounds;
+            [[nodiscard]] auto GetBounds() const -> Game::Math::Bounds
+            {
+                return CalculateWorldBounds();
+            }
 
             // --- セッター ---
 
@@ -75,6 +78,9 @@ namespace Game
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
+
+        private:
+            Game::Math::Bounds CalculateWorldBounds() const;
         };
     }  // namespace Component
 }  // namespace Game

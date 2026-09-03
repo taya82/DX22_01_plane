@@ -1,5 +1,5 @@
 ﻿// インクルード=================================================
-#include "StringConverter.h"
+#include "StringConversion.h"
 #include <Windows.h>
 
 #include <filesystem>

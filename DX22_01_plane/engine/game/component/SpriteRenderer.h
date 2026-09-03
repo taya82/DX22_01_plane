@@ -36,9 +36,15 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetSprite(my::observer_ptr<const Graphics::Assets::Sprite> sprite);
+            void SetSprite(my::observer_ptr<const Graphics::Assets::Sprite> sprite)
+            {
+                if (sprite)
+                {
+                    m_pSprite = sprite;
+                }
+            }
 
-            void SetColor(float r, float g, float b, float a);
+            void SetColor(float r, float g, float b, float a) {}
 
             void SetFrame(int frame)
             {

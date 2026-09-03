@@ -25,35 +25,37 @@ namespace Game
         {
             Collider::Initialize();
 
-            auto physics = API::Physics().GetPhysics();
-            if (!physics || !m_pRigidbody || !m_pxMaterial)
+            if (!m_pRigidbody || !m_pxMaterial)
             {
                 return;
             }
 
-            auto actor = m_pRigidbody->GetPXRigidDynamic();
-            if (!actor)
-            {
-                return;
-            }
-
-            // PhysXのBoxGeometry作成
+            // PhysXのBoxGeometry作成（マテリアルはCollider::Initialize()で生成済み）
             physx::PxBoxGeometry geometry(m_size.x * 0.5f, m_size.y * 0.5f, m_size.z * 0.5f);
+            m_pxShape = API::Physics().CreateShape(geometry, *m_pxMaterial, true);
 
-            // Shapeの作成（マテリアルはCollider::Initialize()で生成済み）
-            m_pxShape = physics->createShape(geometry, *m_pxMaterial, true);
+            if (!m_pxShape)
+            {
+                return;
+            }
 
             // オフセットとトリガー設定をPhysXに反映
             SetTrigger(false);
             SetCenterOffset({0.0f, 0.0f, 0.0f});
 
             // アクターへのアタッチと、それに伴う質量・慣性の再計算
-            AttachShape();
+            if (!AttachShape())
+            {
+                m_pxShape->release();
+                m_pxShape = nullptr;
+            }
         }
 
-        void BoxCollider::SetSize(const DirectX::SimpleMath::Vector3& size)
+        /// <summary>
+        /// 形状ジオメトリを再計算する内部関数
+        /// </summary>
+        void BoxCollider::CalulateShapeGeometry()
         {
-            m_size = size;
             if (m_pxShape)
             {
                 physx::PxBoxGeometry geometry(m_size.x * 0.5f, m_size.y * 0.5f, m_size.z * 0.5f);

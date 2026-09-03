@@ -22,20 +22,18 @@ namespace Game
         }
 
         /// <summary>
-        /// ワールド空間での当たり判定の境界を取得する
+        /// ワールド空間での当たり判定の境界を計算する内部関数
         /// </summary>
         /// <returns>ワールド空間での当たり判定の境界</returns>
-        Bounds Renderer::GetBounds() const
+        Bounds Renderer::CalculateWorldBounds() const
         {
             DirectX::BoundingBox localBB = m_localBounds;
             DirectX::BoundingBox worldBB = localBB;
-
             // Transformを使ってワールド空間へ変換
             if (m_pTransform)
             {
                 localBB.Transform(worldBB, m_pTransform->GetWorldMatrix());
             }
-
             return Bounds(worldBB.Center, worldBB.Extents);
         }
     }  // namespace Component

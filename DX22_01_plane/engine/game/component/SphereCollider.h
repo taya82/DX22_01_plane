@@ -31,10 +31,17 @@ namespace Game
 
             // --- セッター ---
 
-            void SetRadius(float radius);
+            void SetRadius(float radius)
+            {
+                m_radius = radius;
+                CalulateShapeGeometry();
+            }
 
         private:
             float m_radius;  // 半径
+
+        private:
+            void CalulateShapeGeometry() override;
         };
     }  // namespace Component
 }  // namespace Game

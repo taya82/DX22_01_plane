@@ -7,6 +7,7 @@
 #include <unordered_set>
 
 #include "IPhysicsResultReceiver.h"
+#include "PhysicsActorHandle.h"
 #include "PhysicsEventCallback.h"
 #include "engine/common/Singleton.h"
 
@@ -37,6 +38,20 @@ namespace Game
 
             void Step();
 
+            [[nodiscard]] physx::PxRigidDynamic* CreateRigidDynamic(const physx::PxTransform& pose);
+
+            [[nodiscard]] physx::PxMaterial* CreateMaterial(float staticFriction,
+                                                            float dynamicFriction,
+                                                            float restitution);
+
+            [[nodiscard]] physx::PxShape* CreateShape(const physx::PxGeometry& geometry,
+                                                      physx::PxMaterial& material,
+                                                      bool isExclusive = true);
+
+            // アクターの追加と削除
+            [[nodiscard]] bool AddActor(physx::PxActor& actor);
+            [[nodiscard]] bool RemoveActor(physx::PxActor& actor);
+
             void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
             void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
 
@@ -44,20 +59,7 @@ namespace Game
             [[nodiscard]] std::optional<RaycastHit> Raycast(const DirectX::SimpleMath::Vector3& origin,
                                                             const DirectX::SimpleMath::Vector3& direction,
                                                             float maxDistance,
-                                                            const physx::PxRigidActor* ignoredActor = nullptr) const;
-
-        public:
-            // --- ゲッター--
-
-            [[nodiscard]] physx::PxPhysics* GetPhysics() const
-            {
-                return m_physics;
-            }
-
-            [[nodiscard]] physx::PxScene* GetScene() const
-            {
-                return m_scene;
-            }
+                                                            PhysicsActorHandle ignoredActor = {}) const;
 
         private:
             physx::PxDefaultAllocator m_allocator;

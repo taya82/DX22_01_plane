@@ -10,6 +10,9 @@ namespace Game
 {
     namespace Data
     {
+        /// <summary>
+        /// サスペンション設定の読み込み結果
+        /// </summary>
         struct SuspensionSettingsLoadResult
         {
             SuspensionPresetCollection collection;

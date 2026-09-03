@@ -16,8 +16,78 @@ namespace Graphics
     {
         namespace
         {
-            [[nodiscard]] DXGI_FORMAT ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask);
-        }
+            /// <summary>
+            /// D3D_REGISTER_COMPONENT_TYPEとマスクからDXGI_FORMATを解決する
+            /// </summary>
+            /// <param name="componentType">コンポーネントの基本的な型</param>
+            /// <param name="mask">どのコンポーネントが有効かを示すビットマスク</param>
+            /// <returns>
+            /// <para>対応するDXGI_FORMAT</para>
+            /// <para>解決できない場合はDXGI_FORMAT_UNKNOWN</para>
+            /// </returns>
+            [[nodiscard]] DXGI_FORMAT ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask)
+            {
+                if (componentType == D3D_REGISTER_COMPONENT_FLOAT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_FLOAT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_FLOAT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_FLOAT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_FLOAT;
+                    }
+                }
+                if (componentType == D3D_REGISTER_COMPONENT_UINT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_UINT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_UINT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_UINT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_UINT;
+                    }
+                }
+                if (componentType == D3D_REGISTER_COMPONENT_SINT32)
+                {
+                    if (mask == 0x01)
+                    {
+                        return DXGI_FORMAT_R32_SINT;
+                    }
+                    if (mask == 0x03)
+                    {
+                        return DXGI_FORMAT_R32G32_SINT;
+                    }
+                    if (mask == 0x07)
+                    {
+                        return DXGI_FORMAT_R32G32B32_SINT;
+                    }
+                    if (mask == 0x0F)
+                    {
+                        return DXGI_FORMAT_R32G32B32A32_SINT;
+                    }
+                }
+
+                return DXGI_FORMAT_UNKNOWN;
+            }
+        }  // namespace
 
         /// <summary>
         /// 頂点シェーダーの生成
@@ -175,80 +245,5 @@ namespace Graphics
 
             return true;
         }
-
-        namespace
-        {
-            // <summary>
-            /// D3D_REGISTER_COMPONENT_TYPEとマスクからDXGI_FORMATを解決する
-            /// </summary>
-            /// <param name="componentType">コンポーネントの基本的な型</param>
-            /// <param name="mask">どのコンポーネントが有効かを示すビットマスク</param>
-            /// <returns>
-            /// <para>対応するDXGI_FORMAT</para>
-            /// <para>解決できない場合はDXGI_FORMAT_UNKNOWN</para>
-            /// </returns>
-            [[nodiscard]] DXGI_FORMAT ResolveFormat(D3D_REGISTER_COMPONENT_TYPE componentType, BYTE mask)
-            {
-                if (componentType == D3D_REGISTER_COMPONENT_FLOAT32)
-                {
-                    if (mask == 0x01)
-                    {
-                        return DXGI_FORMAT_R32_FLOAT;
-                    }
-                    if (mask == 0x03)
-                    {
-                        return DXGI_FORMAT_R32G32_FLOAT;
-                    }
-                    if (mask == 0x07)
-                    {
-                        return DXGI_FORMAT_R32G32B32_FLOAT;
-                    }
-                    if (mask == 0x0F)
-                    {
-                        return DXGI_FORMAT_R32G32B32A32_FLOAT;
-                    }
-                }
-                if (componentType == D3D_REGISTER_COMPONENT_UINT32)
-                {
-                    if (mask == 0x01)
-                    {
-                        return DXGI_FORMAT_R32_UINT;
-                    }
-                    if (mask == 0x03)
-                    {
-                        return DXGI_FORMAT_R32G32_UINT;
-                    }
-                    if (mask == 0x07)
-                    {
-                        return DXGI_FORMAT_R32G32B32_UINT;
-                    }
-                    if (mask == 0x0F)
-                    {
-                        return DXGI_FORMAT_R32G32B32A32_UINT;
-                    }
-                }
-                if (componentType == D3D_REGISTER_COMPONENT_SINT32)
-                {
-                    if (mask == 0x01)
-                    {
-                        return DXGI_FORMAT_R32_SINT;
-                    }
-                    if (mask == 0x03)
-                    {
-                        return DXGI_FORMAT_R32G32_SINT;
-                    }
-                    if (mask == 0x07)
-                    {
-                        return DXGI_FORMAT_R32G32B32_SINT;
-                    }
-                    if (mask == 0x0F)
-                    {
-                        return DXGI_FORMAT_R32G32B32A32_SINT;
-                    }
-                }
-
-                return DXGI_FORMAT_UNKNOWN;
-            }
-        }  // namespace
     }  // namespace Resources
 }  // namespace Graphics

@@ -4,6 +4,7 @@
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/math/RotationConversion.h"
 
 namespace Game
 {
@@ -70,7 +71,10 @@ namespace Game
                 return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitZ, m_rotationQ);
             }
 
-            [[nodiscard]] auto GetWorldMatrix(bool isTransposed = false) const -> DirectX::SimpleMath::Matrix;
+            [[nodiscard]] auto GetWorldMatrix(bool isTransposed = false) const -> DirectX::SimpleMath::Matrix
+            {
+                return isTransposed ? CreateWorldMatrix().Transpose() : CreateWorldMatrix();
+            }
 
             // --- セッター ---
 
@@ -95,17 +99,12 @@ namespace Game
             void SetRotation(const DirectX::SimpleMath::Vector3& eulerDegrees)
             {
                 m_rotationEuler = eulerDegrees;
-                m_rotationQ     = DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(
-                    DirectX::XMConvertToRadians(eulerDegrees.y),  // yaw
-                    DirectX::XMConvertToRadians(eulerDegrees.x),  // pitch
-                    DirectX::XMConvertToRadians(eulerDegrees.z)   // roll
-                );
+                m_rotationQ     = Math::EulerDegreesToQuaternion(m_rotationEuler);
             }
             void SetRotation(const DirectX::SimpleMath::Quaternion& rotation)
             {
-                m_rotationQ = rotation;
-                m_rotationQ.Normalize();
-                m_rotationEuler = QuaternionToEulerDegrees(m_rotationQ);
+                rotation.Normalize(m_rotationQ);
+                m_rotationEuler = Math::QuaternionToEulerDegrees(m_rotationQ);
             }
             void SetRotation(float x, float y, float z)
             {
@@ -122,9 +121,7 @@ namespace Game
             DirectX::SimpleMath::Vector3 m_rotationEuler;  // 管理・取得用（度数法）
 
         private:
-            // クォータニオンをオイラー角（度数法）に変換する
-            static DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(
-                const DirectX::SimpleMath::Quaternion& quaternion);
+            DirectX::SimpleMath::Matrix CreateWorldMatrix() const;
         };
     }  // namespace Component
 }  // namespace Game

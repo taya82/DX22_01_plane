@@ -58,29 +58,6 @@ namespace Game
         }
 
         /// <summary>
-        /// スプライトのセット
-        /// </summary>
-        /// <param name="sprite">スプライトのポインタ</param>
-        void SpriteRenderer::SetSprite(my::observer_ptr<const Graphics::Assets::Sprite> sprite)
-        {
-            if (!sprite)
-            {
-                return;
-            }
-
-            m_pSprite = sprite;
-        }
-
-        /// <summary>
-        /// スプライトのカラーを設定
-        /// </summary>
-        /// <param name="r">赤成分</param>
-        /// <param name="g">緑成分</param>
-        /// <param name="b">青成分</param>
-        /// <param name="a">アルファ成分</param>
-        void SpriteRenderer::SetColor(float r, float g, float b, float a) {}
-
-        /// <summary>
         /// 描画前の処理をする内部関数
         /// </summary>
         void SpriteRenderer::BeforeDraw()

@@ -54,8 +54,6 @@ namespace Game
                 m_data = data;
             }
 
-            void SetPosition(const DirectX::SimpleMath::Vector3& position);
-
         private:
             Data m_data;
 

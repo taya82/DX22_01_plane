@@ -24,29 +24,29 @@
 
 namespace DSMath = DirectX::SimpleMath;
 
-namespace
-{
-    struct WheelVisualInfo
-    {
-        std::string_view nodeName;
-    };
-
-    // ノード変換を頂点へ焼き込まないため、
-    // モデルツール側で設定した各タイヤノードの原点を回転中心として使用する。
-    constexpr std::array<WheelVisualInfo, 4> WHEELS = {
-        WheelVisualInfo {"Monster Truck wheel front right"},
-        WheelVisualInfo {"Monster Truck wheel rear right"},
-        WheelVisualInfo {"Monster Truck wheel front left"},
-        WheelVisualInfo {"Monster Truck wheel rear left"},
-    };
-
-    constexpr float MODEL_SCALE = 0.01f;
-}  // namespace
-
 namespace Game
 {
     namespace Object
     {
+        namespace
+        {
+            struct WheelVisualInfo
+            {
+                std::string_view nodeName;
+            };
+
+            // ノード変換を頂点へ焼き込まないため、
+            // モデルツール側で設定した各タイヤノードの原点を回転中心として使用する。
+            constexpr std::array<WheelVisualInfo, 4> WHEELS = {
+                WheelVisualInfo {"Monster Truck wheel front right"},
+                WheelVisualInfo {"Monster Truck wheel rear right"},
+                WheelVisualInfo {"Monster Truck wheel front left"},
+                WheelVisualInfo {"Monster Truck wheel rear left"},
+            };
+
+            constexpr float MODEL_SCALE = 0.01f;
+        }  // namespace
+
         Car::Car(Core::Layer layer) :
             GameObject(layer)
         {}
@@ -200,7 +200,7 @@ namespace Game
                 m_wheelNodeIndices[i] = *nodeIndex;
 
                 // ゲーム開始時は追加のローカル変換を適用しない。
-                (void)m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
+                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
             }
         }
 
@@ -333,7 +333,7 @@ namespace Game
                     m_wheelSuspensionOffsets[i],
                     0.0f);
 
-                (void)m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, wheelLocal);
+                m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, wheelLocal);
             }
         }
 
@@ -472,7 +472,7 @@ namespace Game
                 for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
                 {
                     m_wheelSuspensionOffsets[i] =
-                        m_pSuspension->state(i).compression / MODEL_SCALE;
+                        m_pSuspension->GetState(i).compression / MODEL_SCALE;
                 }
             }
             ApplyWheelTransforms();

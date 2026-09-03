@@ -102,21 +102,5 @@ namespace Game
 
             BufferWriter::WriteBuffer("PointLightBuffer", pointLights);
         }
-
-        /// <summary>
-        /// 点光源の位置を設定する
-        /// </summary>
-        /// <param name="position">新しい位置</param>
-        void PointLight::SetPosition(const DSMath::Vector3& position)
-        {
-            if (m_pTransform)
-            {
-                m_pTransform->SetPosition(position);
-            }
-            else
-            {
-                m_data.position = DSMath::Vector4(position.x, position.y, position.z, 0.0f);
-            }
-        }
     }  // namespace Component
 }  // namespace Game

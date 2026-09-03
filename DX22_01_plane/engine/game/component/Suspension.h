@@ -24,14 +24,13 @@ namespace Game
         struct SuspensionWheelSettings
         {
             DirectX::SimpleMath::Vector3 localAnchor =
-                DirectX::SimpleMath::Vector3::Zero;        // サスペンションの取り付け位置（ローカル座標）
-            float restLength                   = 0.9f;     // サスペンションの自然長（最大ストロークを収容する）
-            float wheelRadius                  = 0.9f;     // タイヤの半径
-            float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
-            float strokeLength =
-                Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH;  // 最大圧縮ストローク
-            float compressionDamperCoefficient = 140.0f;   // 縮み側のダンパー係数
-            float reboundDamperCoefficient     = 220.0f;   // 伸び側のダンパー係数
+                DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
+            float restLength      = 0.9f;            // サスペンションの自然長（最大ストロークを収容する）
+            float wheelRadius     = 0.9f;            // タイヤの半径
+            float springStiffness = 1200.0f;         // スプリングの剛性（バネ定数）
+            float strokeLength    = Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH;  // 最大圧縮ストローク
+            float compressionDamperCoefficient = 140.0f;                                      // 縮み側のダンパー係数
+            float reboundDamperCoefficient     = 220.0f;                                      // 伸び側のダンパー係数
             float bumpStopStartRatio           = 0.75f;    // バンプストップが効き始める圧縮率
             float bumpStopMaxForce             = 3000.0f;  // 完全圧縮時の追加支持力
             float maxForce                     = 5000.0f;  // 1輪あたりの最大支持力
@@ -104,9 +103,12 @@ namespace Game
                 return m_antiRollSettings;
             }
 
-            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
+            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const
+            {
+                return BuildTuningProfile();
+            }
 
-            [[nodiscard]] const SuspensionWheelState& state(std::size_t wheelIndex) const
+            [[nodiscard]] const SuspensionWheelState& GetState(std::size_t wheelIndex) const
             {
                 return m_states.at(wheelIndex);
             }
@@ -151,6 +153,9 @@ namespace Game
                                     std::size_t rightWheelIndex,
                                     float stiffness,
                                     const DirectX::SimpleMath::Vector3& up);
+
+            // サスペンションのチューニング設定を生成する内部関数
+            [[nodiscard]] Data::SuspensionTuningProfile BuildTuningProfile() const;
 
 #ifdef _DEBUG
             void RecordTelemetry();

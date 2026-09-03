@@ -24,32 +24,36 @@ namespace Game
         {
             Collider::Initialize();
 
-            auto physics = API::Physics().GetPhysics();
-            if (!physics || !m_pRigidbody || !m_pxMaterial)
-            {
-                return;
-            }
-
-            auto actor = m_pRigidbody->GetPXRigidDynamic();
-            if (!actor)
+            if (!m_pRigidbody || !m_pxMaterial)
             {
                 return;
             }
 
             // PhysXのSphereGeometry作成（マテリアルはCollider::Initialize()で生成済み）
             physx::PxSphereGeometry geometry(m_radius);
-            m_pxShape = physics->createShape(geometry, *m_pxMaterial, true);
+            m_pxShape = API::Physics().CreateShape(geometry, *m_pxMaterial, true);
+
+            if (!m_pxShape)
+            {
+                return;
+            }
 
             SetTrigger(false);
             SetCenterOffset({0.0f, 0.0f, 0.0f});
 
             // アクターへのアタッチと、それに伴う質量・慣性の再計算
-            AttachShape();
+            if (!AttachShape())
+            {
+                m_pxShape->release();
+                m_pxShape = nullptr;
+            }
         }
 
-        void SphereCollider::SetRadius(float radius)
+        /// <summary>
+        /// 形状ジオメトリを再計算する内部関数
+        /// </summary>
+        void SphereCollider::CalulateShapeGeometry()
         {
-            m_radius = radius;
             if (m_pxShape)
             {
                 physx::PxSphereGeometry geometry(m_radius);
