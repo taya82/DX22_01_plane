@@ -13,6 +13,78 @@ namespace Game
 {
     namespace Component
     {
+        namespace
+        {
+            /// <summary>
+            /// Game側の ForceMode を PhysX の PxForceMode に変換する内部関数
+            /// </summary>
+            /// <param name="mode">変換するForceMode</param>
+            /// <returns>対応するPxForceMode</returns>
+            physx::PxForceMode::Enum ToPxForceMode(ForceMode mode)
+            {
+                switch (mode)
+                {
+                    case ForceMode::FORCE:
+                        return physx::PxForceMode::eFORCE;
+
+                    case ForceMode::IMPULSE:
+                        return physx::PxForceMode::eIMPULSE;
+
+                    case ForceMode::VELOCITY_CHANGE:
+                        return physx::PxForceMode::eVELOCITY_CHANGE;
+
+                    case ForceMode::ACCELERATION:
+                        return physx::PxForceMode::eACCELERATION;
+                }
+
+                return physx::PxForceMode::eFORCE;
+            }
+
+            /// <summary>
+            /// Game側の Constraints を PhysX の PxRigidDynamicLockFlags に変換する内部関数
+            /// </summary>
+            /// <param name="constraints">変換するConstraints</param>
+            /// <returns>対応するPxRigidDynamicLockFlags</returns>
+            physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints)
+            {
+                physx::PxRigidDynamicLockFlags flags;
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionX))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_X;
+                }
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionY))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Y;
+                }
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionZ))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Z;
+                }
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationX))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_X;
+                }
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationY))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y;
+                }
+                if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationZ))
+                {
+                    flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z;
+                }
+                return flags;
+            }
+        }
+
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        Rigidbody::Rigidbody() :
+            m_pxRigidDynamic(nullptr),
+            m_hasKinematicTarget(false),
+            m_constraints(RigidbodyConstraints::None)
+        {}
+
         /// <summary>
         /// アクターをデフォルト値で生成する。
         /// </summary>
@@ -145,27 +217,27 @@ namespace Game
         /// <summary>
         /// 指定したフラグを追加する
         /// </summary>
-        /// <param name="flag">追加する制約のフラグ</param>
-        void Rigidbody::AddConstraint(RigidbodyConstraints flag)
+        /// <param name="constraints">追加する制約のフラグ</param>
+        void Rigidbody::AddConstraints(RigidbodyConstraints constraints)
         {
-            if (m_pxRigidDynamic)
-            {
-                m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
-                                                           | ToPxLockFlags(flag));
-            }
+            SetConstraints(m_constraints | constraints);
         }
 
         /// <summary>
         /// 指定したフラグを解除する
         /// </summary>
-        /// <param name="flag">解除する制約のフラグ</param>
-        void Rigidbody::RemoveConstraint(RigidbodyConstraints flag)
+        /// <param name="constraints">解除する制約のフラグ</param>
+        void Rigidbody::RemoveConstraints(RigidbodyConstraints constraints)
         {
-            if (m_pxRigidDynamic)
-            {
-                m_pxRigidDynamic->setRigidDynamicLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags()
-                                                           & ~ToPxLockFlags(flag));
-            }
+            SetConstraints(m_constraints & ~constraints);
+        }
+
+        /// <summary>
+        /// すべての制約を解除する
+        /// </summary>
+        void Rigidbody::ClearConstraints()
+        {
+            SetConstraints(RigidbodyConstraints::None);
         }
 
         /// <summary>
@@ -201,7 +273,7 @@ namespace Game
                 return;
             }
 
-            SetPosition(position);
+            SetPose(Physics::ToVector3(pose.p), Physics::ToQuaternion(pose.q));
         }
 
         /// <summary>
@@ -215,8 +287,11 @@ namespace Game
                 return;
             }
 
+            DSMath::Quaternion normalizedRotation;
+            rotation.Normalize(normalizedRotation);
+
             physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
-            pose.q                  = Physics::ToPxQuat(rotation);
+            pose.q                  = Physics::ToPxQuat(normalizedRotation);
 
             if (IsKinematic() && m_pxRigidDynamic->getScene())
             {
@@ -226,7 +301,7 @@ namespace Game
                 return;
             }
 
-            SetRotation(rotation);
+            SetPose(Physics::ToVector3(pose.p), Physics::ToQuaternion(pose.q));
         }
 
         /// <summary>
@@ -248,53 +323,51 @@ namespace Game
         }
 
         /// <summary>
-        /// Rigidbodyの位置を即時に変更する
+        /// Rigidbodyの位置と回転を即時に変更する内部関数
         /// </summary>
         /// <param name="position">変更後の位置</param>
-        void Rigidbody::SetPosition(const DSMath::Vector3& position)
+        /// <param name="rotation">変更後の回転</param>
+        /// <returns>変更に成功したかどうか</returns>
+        void Rigidbody::ApplyPose(const DSMath::Vector3& position, const DSMath::Quaternion& rotation)
         {
             if (!m_pxRigidDynamic)
             {
                 return;
             }
 
-            physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
-            pose.p                  = Physics::ToPxVec3(position);
+            DSMath::Quaternion normalizedRotation;
+            rotation.Normalize(normalizedRotation);
+
+            const physx::PxTransform pose(Physics::ToPxVec3(position), Physics::ToPxQuat(normalizedRotation));
+
             m_pxRigidDynamic->setGlobalPose(pose);
+
             m_kinematicTarget    = pose;
             m_hasKinematicTarget = false;
 
+            // トランスフォームも同期させる
             if (m_pTransform)
             {
                 m_pTransform->SetPosition(position);
-            }
-        }
-
-        /// <summary>
-        /// Rigidbodyの回転を即時に変更する
-        /// </summary>
-        /// <param name="rotation">変更後の回転</param>
-        void Rigidbody::SetRotation(const DSMath::Quaternion& rotation)
-        {
-            if (!m_pxRigidDynamic)
-            {
-                return;
-            }
-
-            physx::PxTransform pose = m_pxRigidDynamic->getGlobalPose();
-            pose.q                  = Physics::ToPxQuat(rotation);
-            m_pxRigidDynamic->setGlobalPose(pose);
-            m_kinematicTarget    = pose;
-            m_hasKinematicTarget = false;
-
-            if (m_pTransform)
-            {
                 m_pTransform->SetRotation(rotation);
             }
         }
 
         /// <summary>
-        /// <para>PhysX側の計算結果をTransformへ反映する</para>
+        /// 現在のConstraintsをPhysX側に適用する内部関数
+        /// </summary>
+        void Rigidbody::ApplyConstraints()
+        {
+            if (!m_pxRigidDynamic)
+            {
+                return;
+            }
+
+            m_pxRigidDynamic->setRigidDynamicLockFlags(ToPxLockFlags(m_constraints));
+        }
+
+        /// <summary>
+        /// <para>PhysX側の計算結果をTransformへ反映する内部関数</para>
         /// <para>PhysicsManagerでインターフェースを通じて呼び出される</para>
         /// </summary>
         void Rigidbody::ApplyPhysicsResult()
@@ -313,101 +386,6 @@ namespace Game
             }
 
             m_hasKinematicTarget = false;
-        }
-
-        /// <summary>
-        /// Game側の ForceMode を PhysX の PxForceMode に変換する内部関数
-        /// </summary>
-        /// <param name="mode">変換するForceMode</param>
-        /// <returns>対応するPxForceMode</returns>
-        physx::PxForceMode::Enum Rigidbody::ToPxForceMode(ForceMode mode)
-        {
-            switch (mode)
-            {
-                case ForceMode::FORCE:
-                    return physx::PxForceMode::eFORCE;
-
-                case ForceMode::IMPULSE:
-                    return physx::PxForceMode::eIMPULSE;
-
-                case ForceMode::VELOCITY_CHANGE:
-                    return physx::PxForceMode::eVELOCITY_CHANGE;
-
-                case ForceMode::ACCELERATION:
-                    return physx::PxForceMode::eACCELERATION;
-            }
-
-            return physx::PxForceMode::eFORCE;
-        }
-
-        /// <summary>
-        /// Game側の Constraints を PhysX の PxRigidDynamicLockFlags に変換する内部関数
-        /// </summary>
-        /// <param name="constraints">変換するConstraints</param>
-        /// <returns>対応するPxRigidDynamicLockFlags</returns>
-        physx::PxRigidDynamicLockFlags Rigidbody::ToPxLockFlags(RigidbodyConstraints constraints)
-        {
-            physx::PxRigidDynamicLockFlags flags;
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionX))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_X;
-            }
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionY))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Y;
-            }
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezePositionZ))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Z;
-            }
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationX))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_X;
-            }
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationY))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y;
-            }
-            if (HasConstraint(constraints, RigidbodyConstraints::FreezeRotationZ))
-            {
-                flags |= physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z;
-            }
-            return flags;
-        }
-
-        /// <summary>
-        /// PhysX の PxRigidDynamicLockFlags を Game側の Constraints に変換する内部関数
-        /// </summary>
-        /// <param name="flags">変換するPxRigidDynamicLockFlags</param>
-        /// <returns>対応するConstraints</returns>
-        RigidbodyConstraints Rigidbody::FromPxLockFlags(physx::PxRigidDynamicLockFlags flags)
-        {
-            RigidbodyConstraints constraints = RigidbodyConstraints::None;
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_X)
-            {
-                constraints |= RigidbodyConstraints::FreezePositionX;
-            }
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Y)
-            {
-                constraints |= RigidbodyConstraints::FreezePositionY;
-            }
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Z)
-            {
-                constraints |= RigidbodyConstraints::FreezePositionZ;
-            }
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_X)
-            {
-                constraints |= RigidbodyConstraints::FreezeRotationX;
-            }
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y)
-            {
-                constraints |= RigidbodyConstraints::FreezeRotationY;
-            }
-            if (flags & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z)
-            {
-                constraints |= RigidbodyConstraints::FreezeRotationZ;
-            }
-            return constraints;
         }
     }  // namespace Component
 }  // namespace Game

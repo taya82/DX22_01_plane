@@ -362,7 +362,7 @@ namespace Game
 
             if (API::Input().IsKeyTrigger(VK_O))
             {
-                m_pRigidbody->SetPosition({0.0f, 25.0f, 0.0f});
+                m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
             }
 
             GameObject::Update();

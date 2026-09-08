@@ -110,7 +110,7 @@ namespace Game
             // Colliderが参照するPhysXアクターの位置も同時に更新する。
             if (m_pRigidbody)
             {
-                m_pRigidbody->SetPosition(position);
+                m_pRigidbody->SetPose(position, m_pTransform->GetRotationQuaternion());
             }
         }
 
@@ -172,7 +172,7 @@ namespace Game
 
             if (m_pRigidbody)
             {
-                m_pRigidbody->SetRotation(m_pTransform->GetRotationQuaternion());
+                m_pRigidbody->SetPose(m_pTransform->GetPosition(), m_pTransform->GetRotationQuaternion());
             }
         }
 

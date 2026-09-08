@@ -36,6 +36,8 @@ namespace Game
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
         public:
+            Rigidbody();
+
             void Initialize() override;
             void Finalize() override;
 
@@ -46,8 +48,9 @@ namespace Game
 
             void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
-            void AddConstraint(RigidbodyConstraints flag);
-            void RemoveConstraint(RigidbodyConstraints flag);
+            void AddConstraints(RigidbodyConstraints constraints);
+            void RemoveConstraints(RigidbodyConstraints constraints);
+            void ClearConstraints();
 
             // 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
             void RefreshMassAndInertia();
@@ -93,13 +96,10 @@ namespace Game
             [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
                 -> DirectX::SimpleMath::Vector3
             {
-                if (!m_pxRigidDynamic)
-                {
-                    return DirectX::SimpleMath::Vector3::Zero;
-                }
-
-                return Physics::ToVector3(
-                    physx::PxRigidBodyExt::getVelocityAtPos(*m_pxRigidDynamic, Physics::ToPxVec3(worldPosition)));
+                return m_pxRigidDynamic ? Physics::ToVector3(
+                                              physx::PxRigidBodyExt::getVelocityAtPos(*m_pxRigidDynamic,
+                                                                                      Physics::ToPxVec3(worldPosition)))
+                                        : DirectX::SimpleMath::Vector3::Zero;
             }
 
             [[nodiscard]] auto GetMass() const -> float
@@ -112,22 +112,23 @@ namespace Game
                 return m_pxRigidDynamic ? m_pxRigidDynamic->getLinearDamping() : 0.0f;
             }
 
-            [[nodiscard]] auto GetConstraints() const -> RigidbodyConstraints
-            {
-                return m_pxRigidDynamic ? FromPxLockFlags(m_pxRigidDynamic->getRigidDynamicLockFlags())
-                                        : RigidbodyConstraints::None;
-            }
-
             [[nodiscard]] auto GetActorHandle() const -> Physics::PhysicsActorHandle
             {
                 return Physics::PhysicsActorHandle(m_pxRigidDynamic);
             }
 
+            [[nodiscard]] RigidbodyConstraints GetConstraints() const
+            {
+                return m_constraints;
+            }
+
+
             // --- セッター ---
 
-            void SetPosition(const DirectX::SimpleMath::Vector3& position);
-
-            void SetRotation(const DirectX::SimpleMath::Quaternion& rotation);
+            void SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation)
+            {
+                ApplyPose(position, rotation);
+            }
 
             void SetVelocity(const DirectX::SimpleMath::Vector3& velocity)
             {
@@ -170,14 +171,6 @@ namespace Game
                 }
             }
 
-            void SetConstraints(RigidbodyConstraints constraints)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setRigidDynamicLockFlags(ToPxLockFlags(constraints));
-                }
-            }
-
             void SetKinematic(bool isKinematic)
             {
                 if (m_pxRigidDynamic)
@@ -190,10 +183,20 @@ namespace Game
                 }
             }
 
+            void SetConstraints(RigidbodyConstraints constraints)
+            {
+                if (m_constraints != constraints)
+                {
+                    m_constraints = constraints;
+                    ApplyConstraints();
+                }
+            }
+
         private:
-            physx::PxRigidDynamic* m_pxRigidDynamic = nullptr;
+            physx::PxRigidDynamic* m_pxRigidDynamic;
             physx::PxTransform m_kinematicTarget;
-            bool m_hasKinematicTarget = false;
+            bool m_hasKinematicTarget;
+            RigidbodyConstraints m_constraints;
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
@@ -202,11 +205,10 @@ namespace Game
             void OnEnable() override;
             void OnDisable() override;
 
+            void ApplyPose(const DirectX::SimpleMath::Vector3& position,
+                           const DirectX::SimpleMath::Quaternion& rotation);
+            void ApplyConstraints();
             void ApplyPhysicsResult() override;
-
-            static physx::PxForceMode::Enum ToPxForceMode(ForceMode mode);
-            static physx::PxRigidDynamicLockFlags ToPxLockFlags(RigidbodyConstraints constraints);
-            static RigidbodyConstraints FromPxLockFlags(physx::PxRigidDynamicLockFlags flags);
         };
     }  // namespace Component
 }  // namespace Game
