@@ -20,6 +20,9 @@ namespace Game
             m_radius(1.0f)
         {}
 
+        /// <summary>
+        /// 必要なコンポーネントの追加とジオメトリの生成
+        /// </summary>
         void SphereCollider::Initialize()
         {
             Collider::Initialize();

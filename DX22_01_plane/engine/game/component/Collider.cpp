@@ -125,6 +125,30 @@ namespace Game
         }
 
         /// <summary>
+        /// 衝突開始の通知を受け取り、登録された衝突コールバックを呼び出す内部関数
+        /// </summary>
+        /// <param name="other">衝突した相手の通知受信先（Colliderまたはその派生クラス）</param>
+        void Collider::OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other)
+        {
+            if (onCollisionEnter)
+            {
+                onCollisionEnter(my::observer_ptr<Collider>(static_cast<Collider*>(&other)));
+            }
+        }
+
+        /// <summary>
+        /// トリガー接触開始の通知を受け取り、登録されたトリガーコールバックを呼び出す内部関数
+        /// </summary>
+        /// <param name="other">トリガー接触した相手の通知受信先（Colliderまたはその派生クラス）</param>
+        void Collider::OnTriggerEnter(System::Physics::IPhysicsEventReceiver& other)
+        {
+            if (onTriggerEnter)
+            {
+                onTriggerEnter(my::observer_ptr<Collider>(static_cast<Collider*>(&other)));
+            }
+        }
+
+        /// <summary>
         /// 生成済みの m_pxShape を Rigidbody のアクターにアタッチし、
         /// 形状が増えたことに伴う質量・慣性の再計算をRigidbodyに依頼する内部関数
         /// </summary>
@@ -136,12 +160,14 @@ namespace Game
                 return false;
             }
 
+            // 接触イベントの通知先を登録
+            m_pxShape->userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
+
             if (!m_pRigidbody->AttachShape(*m_pxShape))
             {
                 return false;
             }
 
-            m_pxShape->userData = this;
             return true;
         }
 

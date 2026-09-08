@@ -21,6 +21,9 @@ namespace Game
             m_size(1.0f, 1.0f, 1.0f)
         {}
 
+        /// <summary>
+        /// 必要なコンポーネントの追加とジオメトリの生成
+        /// </summary>
         void BoxCollider::Initialize()
         {
             Collider::Initialize();

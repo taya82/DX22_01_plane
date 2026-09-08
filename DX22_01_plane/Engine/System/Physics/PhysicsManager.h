@@ -11,7 +11,7 @@
 #include "PhysicsEventCallback.h"
 #include "engine/common/Singleton.h"
 
-namespace Game
+namespace System
 {
     namespace Physics
     {
@@ -78,4 +78,4 @@ namespace Game
             ~PhysicsManager() = default;
         };
     }  // namespace Physics
-}  // namespace Game
+}  // namespace System

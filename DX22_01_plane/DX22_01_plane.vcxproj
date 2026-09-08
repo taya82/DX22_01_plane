@@ -205,8 +205,6 @@
     <ClCompile Include="engine\game\object\SuspensionUI.cpp" />
     <ClCompile Include="engine\game\object\UICamera.cpp" />
     <ClCompile Include="engine\game\object\UIObject.cpp" />
-    <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp" />
-    <ClCompile Include="engine\game\physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\game\scene\GameScene.cpp" />
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp" />
     <ClCompile Include="engine\game\scene\StageScene.cpp">
@@ -236,6 +234,8 @@
     <ClCompile Include="engine\system\debug\DebugPrimitive.cpp" />
     <ClCompile Include="engine\system\debug\DebugUI.cpp" />
     <ClCompile Include="engine\system\InputManager.cpp" />
+    <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
+    <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\system\render\RenderPipeline.cpp" />
     <ClCompile Include="engine\system\render\RenderSystem.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
@@ -316,11 +316,6 @@
     <ClInclude Include="engine\game\object\SuspensionUI.h" />
     <ClInclude Include="engine\game\object\UICamera.h" />
     <ClInclude Include="engine\game\object\UIObject.h" />
-    <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h" />
-    <ClInclude Include="Engine\Game\Physics\PhysicsActorHandle.h" />
-    <ClInclude Include="engine\game\physics\PhysicsEventCallback.h" />
-    <ClInclude Include="engine\game\physics\PhysicsManager.h" />
-    <ClInclude Include="Engine\Game\Physics\PhysXMathConversion.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />
     <ClInclude Include="engine\game\scene\FreeRunScene.h" />
     <ClInclude Include="engine\game\scene\StageScene.h">
@@ -361,6 +356,12 @@
     <ClInclude Include="engine\system\debug\DebugPrimitive.h" />
     <ClInclude Include="engine\system\debug\DebugUI.h" />
     <ClInclude Include="engine\system\InputManager.h" />
+    <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h" />
+    <ClInclude Include="Engine\System\Physics\IPhysicsResultReceiver.h" />
+    <ClInclude Include="Engine\System\Physics\PhysicsActorHandle.h" />
+    <ClInclude Include="Engine\System\Physics\PhysicsEventCallback.h" />
+    <ClInclude Include="Engine\System\Physics\PhysicsManager.h" />
+    <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
     <ClInclude Include="engine\system\render\RenderPipeline.h" />
     <ClInclude Include="engine\system\render\RenderSystem.h" />
     <ClInclude Include="Engine\System\Scene\Scene.h" />

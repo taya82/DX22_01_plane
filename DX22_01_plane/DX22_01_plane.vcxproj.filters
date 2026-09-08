@@ -85,12 +85,6 @@
     <Filter Include="ヘッダー ファイル\Game\Scene\Scenes">
       <UniqueIdentifier>{67a8df4b-15fc-4aaa-b5e2-34e2b0a001a7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ヘッダー ファイル\Game\Physics">
-      <UniqueIdentifier>{1ee77aa5-bddb-4b65-94f1-859f7b0428a5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="ソース ファイル\Game\Physics">
-      <UniqueIdentifier>{56138380-76e3-4b5d-9700-0acb89844e6f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ヘッダー ファイル\Game\Object\Objects">
       <UniqueIdentifier>{03fa7366-3e28-48f0-b1f8-6447d02966f4}</UniqueIdentifier>
     </Filter>
@@ -268,6 +262,12 @@
     <Filter Include="ソース ファイル\System\Scene">
       <UniqueIdentifier>{d6c79a0e-d843-4ca1-be4a-2b2fdcb4b8d1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\System\Physics">
+      <UniqueIdentifier>{9a149c9c-ca22-4cfb-9b1e-1bc9f21b0b0e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Physics">
+      <UniqueIdentifier>{260c0388-0121-4e38-a5f6-29bf73dd631c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -405,9 +405,6 @@
     <ClCompile Include="engine\game\math\Collision.cpp">
       <Filter>ソース ファイル\Game\Math</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\physics\PhysicsManager.cpp">
-      <Filter>ソース ファイル\Game\Physics</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\scene\StageScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
@@ -513,9 +510,6 @@
     <ClCompile Include="engine\Sprite.cpp">
       <Filter>ソース ファイル\Graphics\Assets</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp">
-      <Filter>ソース ファイル\Game\Physics</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\object\DefaultCamera.cpp">
       <Filter>ソース ファイル\Game\Object\Objects</Filter>
     </ClCompile>
@@ -551,6 +545,12 @@
     </ClCompile>
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp">
       <Filter>ソース ファイル\System\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp">
+      <Filter>ソース ファイル\System\Physics</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp">
+      <Filter>ソース ファイル\System\Physics</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -710,9 +710,6 @@
     <ClInclude Include="engine\game\math\Collision.h">
       <Filter>ヘッダー ファイル\Game\Math</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\physics\PhysicsManager.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\scene\GameScene.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
@@ -857,12 +854,6 @@
     <ClInclude Include="engine\Sprite.h">
       <Filter>ヘッダー ファイル\Graphics\Assets</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\physics\PhysicsEventCallback.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\physics\IPhysicsResultReceiver.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\object\DefaultCamera.h">
       <Filter>ヘッダー ファイル\Game\Object\Objects</Filter>
     </ClInclude>
@@ -902,14 +893,8 @@
     <ClInclude Include="engine\game\component\Animator2D.h">
       <Filter>ヘッダー ファイル\Game\Component\Components\Animator</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Physics\PhysXMathConversion.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Game\Math\RotationConversion.h">
       <Filter>ヘッダー ファイル\Game\Math</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Game\Physics\PhysicsActorHandle.h">
-      <Filter>ヘッダー ファイル\Game\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\Scene.h">
       <Filter>ヘッダー ファイル\System\Scene</Filter>
@@ -922,6 +907,24 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\SceneStack.h">
       <Filter>ヘッダー ファイル\System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\IPhysicsResultReceiver.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\PhysicsActorHandle.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\PhysicsEventCallback.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\PhysicsManager.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h">
+      <Filter>ヘッダー ファイル\System\Physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

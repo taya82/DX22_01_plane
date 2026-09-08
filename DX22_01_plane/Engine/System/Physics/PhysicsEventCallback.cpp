@@ -1,47 +1,49 @@
 ﻿//インクルード=================================================
 #include "PhysicsEventCallback.h"
 
-#include "engine/game/component/Collider.h"
+#include <my/observer_ptr.h>
 
-namespace Game
+#include "IPhysicsEventReceiver.h"
+
+namespace System
 {
     namespace Physics
     {
         namespace
         {
             /// <summary>
-            /// PxShapeから対応するColliderを取得する。
+            /// PxShapeに登録された接触イベントの通知先を取得する
             /// </summary>
-            /// <param name="shape">PxShapeのポインタ。</param>
-            /// <returns>対応するColliderのポインタ。shapeがnullptrの場合はnullptrを返す。</returns>
-            Game::Component::Collider* ToCollider(physx::PxShape* shape)
+            /// <param name="shape">通知先を取得するShape</param>
+            /// <returns>通知先のポインタ。Shapeまたは通知先が未設定の場合はnullptr</returns>
+            IPhysicsEventReceiver* ToReceiver(my::observer_ptr<const physx::PxShape> shape)
             {
-                return shape ? static_cast<Game::Component::Collider*>(shape->userData) : nullptr;
+                return shape ? static_cast<IPhysicsEventReceiver*>(shape->userData) : nullptr;
             }
 
             /// <summary>
-            /// Collider同士のトリガー接触を通知する。
+            /// 通知先にトリガー接触の開始を通知する
             /// </summary>
-            /// <param name="self">通知を受けるCollider。</param>
-            /// <param name="other">接触した相手のCollider。</param>
-            void InvokeTriggerEnter(Game::Component::Collider* self, Game::Component::Collider* other)
+            /// <param name="self">通知を受け取る対象</param>
+            /// <param name="other">接触した相手の通知先</param>
+            void InvokeTriggerEnter(my::observer_ptr<IPhysicsEventReceiver> self, my::observer_ptr<IPhysicsEventReceiver> other)
             {
-                if (self && other && self->onTriggerEnter)
+                if (self && other)
                 {
-                    self->onTriggerEnter(other);
+                    self->OnTriggerEnter(*other);
                 }
             }
 
             /// <summary>
-            /// Collider同士の通常接触を通知する。
+            /// 通知先に通常接触の開始を通知する
             /// </summary>
-            /// <param name="self">通知を受けるCollider。</param>
-            /// <param name="other">接触した相手のCollider。</param>
-            void InvokeCollisionEnter(Game::Component::Collider* self, Game::Component::Collider* other)
+            /// <param name="self">通知を受け取る対象</param>
+            /// <param name="other">接触した相手の通知先</param>
+            void InvokeCollisionEnter(IPhysicsEventReceiver* self, IPhysicsEventReceiver* other)
             {
-                if (self && other && self->onCollisionEnter)
+                if (self && other)
                 {
-                    self->onCollisionEnter(other);
+                    self->OnCollisionEnter(*other);
                 }
             }
         }  // namespace
@@ -53,12 +55,11 @@ namespace Game
         void PhysicsEventCallback::onSleep(physx::PxActor** actors, physx::PxU32 count) {}
 
         /// <summary>
-        /// PhysXから通常Collider同士の接触通知を受け取り、
-        /// 対応するColliderのonCollisionEnterコールバックを呼び出す。
+        /// PhysXから通常接触の通知を受け取り、接触した両側の通知先に接触開始を通知する
         /// </summary>
-        /// <param name="pairHeader">接触ペア全体のActor情報と状態フラグ。</param>
-        /// <param name="pairs">接触したShapeペアの配列。</param>
-        /// <param name="nbPairs">pairsの要素数。</param>
+        /// <param name="pairHeader">接触ペア全体のActor情報と状態フラグ</param>
+        /// <param name="pairs">接触したShapeペアの配列</param>
+        /// <param name="nbPairs">pairsの要素数</param>
         void PhysicsEventCallback::onContact(const physx::PxContactPairHeader& pairHeader,
                                              const physx::PxContactPair* pairs,
                                              physx::PxU32 nbPairs)
@@ -84,20 +85,19 @@ namespace Game
                     continue;
                 }
 
-                auto collider0 = ToCollider(pair.shapes[0]);
-                auto collider1 = ToCollider(pair.shapes[1]);
+                auto* receiver0 = ToReceiver(pair.shapes[0]);
+                auto* receiver1 = ToReceiver(pair.shapes[1]);
 
-                InvokeCollisionEnter(collider0, collider1);
-                InvokeCollisionEnter(collider1, collider0);
+                InvokeCollisionEnter(receiver0, receiver1);
+                InvokeCollisionEnter(receiver1, receiver0);
             }
         }
 
         /// <summary>
-        /// PhysXからトリガーCollider同士の接触通知を受け取り、
-        /// 対応するColliderのonTriggerEnterコールバックを呼び出す。
+        /// PhysXからトリガー接触の通知を受け取り、接触した両側の通知先に接触開始を通知する
         /// </summary>
-        /// <param name="pairs">接触したトリガーShapeペアの配列。</param>
-        /// <param name="count">pairsの要素数。</param>
+        /// <param name="pairs">接触したトリガーShapeペアの配列</param>
+        /// <param name="count">pairsの要素数</param>
         void PhysicsEventCallback::onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count)
         {
             for (physx::PxU32 i = 0; i < count; ++i)
@@ -110,8 +110,8 @@ namespace Game
                     continue;
                 }
 
-                auto trigger = ToCollider(pair.triggerShape);
-                auto other   = ToCollider(pair.otherShape);
+                auto* trigger = ToReceiver(pair.triggerShape);
+                auto* other   = ToReceiver(pair.otherShape);
                 InvokeTriggerEnter(trigger, other);
                 InvokeTriggerEnter(other, trigger);
             }
@@ -122,4 +122,4 @@ namespace Game
                                              const physx::PxU32 count)
         {}
     }  // namespace Physics
-}  // namespace Game
+}  // namespace System

@@ -5,7 +5,7 @@
 /// フィジックスマネージャーにアクセスするAPI
 /// </summary>
 /// <returns>フィジックスマネージャーのインスタンスへの参照</returns>
-Game::Physics::PhysicsManager& API::Physics()
+System::Physics::PhysicsManager& API::Physics()
 {
-    return Game::Physics::PhysicsManager::GetInstance();
+    return System::Physics::PhysicsManager::GetInstance();
 }

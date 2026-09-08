@@ -8,6 +8,7 @@
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/physics/IPhysicsEventReceiver.h"
 
 namespace Game
 {
@@ -20,7 +21,7 @@ namespace Game
         /// 当たり判定を表現する基底クラス
         /// 摩擦・反発係数(PxMaterial)は接触面の性質であるため、Rigidbodyではなくここで生成・保持する
         /// </summary>
-        class Collider : public Component
+        class Collider : public Component, public System::Physics::IPhysicsEventReceiver
         {
             TYPE_INFO(Collider, &Component::s_typeInfo);
 
@@ -138,6 +139,10 @@ namespace Game
         private:
             void OnEnable() override;
             void OnDisable() override;
+
+            // 物理側から通知を受け取る
+            void OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other) override;
+            void OnTriggerEnter(System::Physics::IPhysicsEventReceiver& other) override;
 
             virtual void CalulateShapeGeometry() = 0;
 

@@ -7,7 +7,7 @@
 // API
 #include "engine/api/TimerAPI.h"
 
-namespace Game
+namespace System
 {
     namespace Physics
     {
@@ -16,13 +16,13 @@ namespace Game
             /// <summary>
             /// レイキャストクエリのフィルター
             /// </summary>
-            class RaycastQueryFilter final : public physx::PxQueryFilterCallback
+            class RaycastQueryFilter : public physx::PxQueryFilterCallback
             {
             private:
-                const physx::PxRigidActor* m_ignoredActor;
+                my::observer_ptr<const physx::PxRigidActor> m_ignoredActor;
 
             public:
-                explicit RaycastQueryFilter(const physx::PxRigidActor* ignoredActor) :
+                explicit RaycastQueryFilter(my::observer_ptr<const physx::PxRigidActor> ignoredActor) :
                     m_ignoredActor(ignoredActor)
                 {}
 
@@ -306,7 +306,7 @@ namespace Game
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            const physx::PxRigidActor* ignoredPxActor = ignoredActor.m_actor;
+            my::observer_ptr<const physx::PxRigidActor> ignoredPxActor = ignoredActor.m_pActor;
 
             if (!m_scene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
             {
@@ -343,4 +343,4 @@ namespace Game
             return result;
         }
     }  // namespace Physics
-}  // namespace Game
+}  // namespace System

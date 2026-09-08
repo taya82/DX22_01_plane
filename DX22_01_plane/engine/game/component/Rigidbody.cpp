@@ -99,7 +99,7 @@ namespace Game
             // Transform の初期座標と回転を取得
             DSMath::Vector3 pos    = m_pTransform->GetPosition();
             DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
-            physx::PxTransform pxPose(Physics::ToPxVec3(pos), Physics::ToPxQuat(rot));
+            physx::PxTransform pxPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
             m_pxRigidDynamic  = API::Physics().CreateRigidDynamic(pxPose);
@@ -136,7 +136,7 @@ namespace Game
             // 非アクティブ中にTransformが変更されている可能性があるので、最新の姿勢をPhysXに適用
             DSMath::Vector3 pos    = m_pTransform->GetPosition();
             DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
-            physx::PxTransform currentPose(Physics::ToPxVec3(pos), Physics::ToPxQuat(rot));
+            physx::PxTransform currentPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             m_pxRigidDynamic->setGlobalPose(currentPose);
             m_kinematicTarget    = currentPose;
@@ -176,7 +176,7 @@ namespace Game
                 return;
             }
 
-            m_pxRigidDynamic->addForce(Physics::ToPxVec3(force), ToPxForceMode(mode));
+            m_pxRigidDynamic->addForce(System::Physics::ToPxVec3(force), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -191,7 +191,7 @@ namespace Game
                 return;
             }
 
-            m_pxRigidDynamic->addTorque(Physics::ToPxVec3(torque), ToPxForceMode(mode));
+            m_pxRigidDynamic->addTorque(System::Physics::ToPxVec3(torque), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -209,8 +209,8 @@ namespace Game
             }
 
             physx::PxRigidBodyExt::addForceAtLocalPos(*m_pxRigidDynamic,
-                                                      Physics::ToPxVec3(force),
-                                                      Physics::ToPxVec3(localPosition),
+                                                      System::Physics::ToPxVec3(force),
+                                                      System::Physics::ToPxVec3(localPosition),
                                                       ToPxForceMode(mode));
         }
 
@@ -263,7 +263,7 @@ namespace Game
             }
 
             physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
-            pose.p                  = Physics::ToPxVec3(position);
+            pose.p                  = System::Physics::ToPxVec3(position);
 
             if (IsKinematic() && m_pxRigidDynamic->getScene())
             {
@@ -273,7 +273,7 @@ namespace Game
                 return;
             }
 
-            SetPose(Physics::ToVector3(pose.p), Physics::ToQuaternion(pose.q));
+            SetPose(System::Physics::ToVector3(pose.p), System::Physics::ToQuaternion(pose.q));
         }
 
         /// <summary>
@@ -291,7 +291,7 @@ namespace Game
             rotation.Normalize(normalizedRotation);
 
             physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
-            pose.q                  = Physics::ToPxQuat(normalizedRotation);
+            pose.q                  = System::Physics::ToPxQuat(normalizedRotation);
 
             if (IsKinematic() && m_pxRigidDynamic->getScene())
             {
@@ -301,7 +301,7 @@ namespace Game
                 return;
             }
 
-            SetPose(Physics::ToVector3(pose.p), Physics::ToQuaternion(pose.q));
+            SetPose(System::Physics::ToVector3(pose.p), System::Physics::ToQuaternion(pose.q));
         }
 
         /// <summary>
@@ -338,7 +338,7 @@ namespace Game
             DSMath::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
-            const physx::PxTransform pose(Physics::ToPxVec3(position), Physics::ToPxQuat(normalizedRotation));
+            const physx::PxTransform pose(System::Physics::ToPxVec3(position), System::Physics::ToPxQuat(normalizedRotation));
 
             m_pxRigidDynamic->setGlobalPose(pose);
 
@@ -380,9 +380,9 @@ namespace Game
                 physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
 
                 // 位置の同期
-                m_pTransform->SetPosition(Physics::ToVector3(pxPose.p));
+                m_pTransform->SetPosition(System::Physics::ToVector3(pxPose.p));
                 // 回転の同期
-                m_pTransform->SetRotation(Physics::ToQuaternion(pxPose.q));
+                m_pTransform->SetRotation(System::Physics::ToQuaternion(pxPose.q));
             }
 
             m_hasKinematicTarget = false;

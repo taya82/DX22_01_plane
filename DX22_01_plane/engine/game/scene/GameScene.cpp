@@ -42,7 +42,7 @@ namespace Game
             OnInitialize();
 
 #ifdef _DEBUG
-            m_debugName = m_name + " Hierarchy";
+            m_debugName = GetName() + " Hierarchy";
             System::Debug::DebugUI::RegisterDebugFunction(m_debugName,
                                                           [this]()
                                                           {

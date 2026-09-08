@@ -3,7 +3,7 @@
 #include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
 
-namespace Game
+namespace System
 {
     namespace Physics
     {
@@ -47,4 +47,4 @@ namespace Game
             return physx::PxQuat(value.x, value.y, value.z, value.w);
         }
     }  // namespace Physics
-}  // namespace Game
+}  // namespace System

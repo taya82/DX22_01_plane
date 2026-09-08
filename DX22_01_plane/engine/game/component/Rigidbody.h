@@ -8,9 +8,9 @@
 #include "Component.h"
 #include "RigidbodyConstraints.h"
 #include "engine/common/TypeInfoMacro.h"
-#include "engine/game/physics/IPhysicsResultReceiver.h"
-#include "engine/game/physics/PhysXMathConversion.h"
-#include "engine/game/physics/PhysicsActorHandle.h"
+#include "engine/system/physics/IPhysicsResultReceiver.h"
+#include "engine/system/physics/PhysXMathConversion.h"
+#include "engine/system/physics/PhysicsActorHandle.h"
 
 namespace Game
 {
@@ -31,7 +31,7 @@ namespace Game
         /// パラメータは保持せず、すべてPhysX側(PxRigidDynamic)を正として扱う
         /// 摩擦・反発係数は接触面(Collider)の性質のため、ここでは持たない
         /// </summary>
-        class Rigidbody : public Component, public Physics::IPhysicsResultReceiver
+        class Rigidbody : public Component, public System::Physics::IPhysicsResultReceiver
         {
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
@@ -77,13 +77,13 @@ namespace Game
 
             [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3
             {
-                return m_pxRigidDynamic ? Physics::ToVector3(m_pxRigidDynamic->getLinearVelocity())
+                return m_pxRigidDynamic ? System::Physics::ToVector3(m_pxRigidDynamic->getLinearVelocity())
                                         : DirectX::SimpleMath::Vector3::Zero;
             }
 
             [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3
             {
-                return m_pxRigidDynamic ? Physics::ToVector3(m_pxRigidDynamic->getAngularVelocity())
+                return m_pxRigidDynamic ? System::Physics::ToVector3(m_pxRigidDynamic->getAngularVelocity())
                                         : DirectX::SimpleMath::Vector3::Zero;
             }
 
@@ -96,9 +96,9 @@ namespace Game
             [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
                 -> DirectX::SimpleMath::Vector3
             {
-                return m_pxRigidDynamic ? Physics::ToVector3(
+                return m_pxRigidDynamic ? System::Physics::ToVector3(
                                               physx::PxRigidBodyExt::getVelocityAtPos(*m_pxRigidDynamic,
-                                                                                      Physics::ToPxVec3(worldPosition)))
+                                                                                      System::Physics::ToPxVec3(worldPosition)))
                                         : DirectX::SimpleMath::Vector3::Zero;
             }
 
@@ -112,16 +112,15 @@ namespace Game
                 return m_pxRigidDynamic ? m_pxRigidDynamic->getLinearDamping() : 0.0f;
             }
 
-            [[nodiscard]] auto GetActorHandle() const -> Physics::PhysicsActorHandle
+            [[nodiscard]] auto GetActorHandle() const -> System::Physics::PhysicsActorHandle
             {
-                return Physics::PhysicsActorHandle(m_pxRigidDynamic);
+                return System::Physics::PhysicsActorHandle(m_pxRigidDynamic);
             }
 
             [[nodiscard]] RigidbodyConstraints GetConstraints() const
             {
                 return m_constraints;
             }
-
 
             // --- セッター ---
 
@@ -134,7 +133,7 @@ namespace Game
             {
                 if (m_pxRigidDynamic)
                 {
-                    m_pxRigidDynamic->setLinearVelocity(Physics::ToPxVec3(velocity));
+                    m_pxRigidDynamic->setLinearVelocity(System::Physics::ToPxVec3(velocity));
                 }
             }
 
@@ -142,7 +141,7 @@ namespace Game
             {
                 if (m_pxRigidDynamic)
                 {
-                    m_pxRigidDynamic->setAngularVelocity(Physics::ToPxVec3(angularVelocity));
+                    m_pxRigidDynamic->setAngularVelocity(System::Physics::ToPxVec3(angularVelocity));
                 }
             }
 

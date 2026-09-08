@@ -61,17 +61,7 @@ namespace Game
                 return m_container.RequestAddGameObject(name, layer, args);
             }
 
-        public:
-            // --- ゲッター ---
-
-            [[nodiscard]] const std::string& GetName() const
-            {
-                return m_name;
-            }
-
         protected:
-            std::string m_name;
-
             // ゲームオブジェクトを格納するコンテナ
             Game::Object::GameObjectContainer m_container;
             // カメラ
