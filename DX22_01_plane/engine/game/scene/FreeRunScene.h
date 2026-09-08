@@ -2,7 +2,7 @@
 
 #include <my/observer_ptr.h>
 
-#include "BaseScene.h"
+#include "GameScene.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace Game
@@ -14,9 +14,9 @@ namespace Game
 
     namespace Scene
     {
-        class FreeRunScene : public BaseScene
+        class FreeRunScene : public GameScene
         {
-            TYPE_INFO(FreeRunScene, &BaseScene::s_typeInfo);
+            TYPE_INFO(FreeRunScene, &GameScene::s_typeInfo);
 
         public:
             FreeRunScene();

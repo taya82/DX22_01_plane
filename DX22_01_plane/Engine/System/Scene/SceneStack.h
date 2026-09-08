@@ -9,11 +9,11 @@
 
 #include "engine/common/NonCopyable.h"
 
-namespace Game
+namespace System
 {
     namespace Scene
     {
-        class BaseScene;
+        class Scene;
 
         /// <summary>
         /// シーンの追加の仕方を表す列挙型
@@ -33,7 +33,7 @@ namespace Game
         public:
             SceneStack();
 
-            void Push(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized = false);
+            void Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized = false);
             void Pop();
 
             void Clear();
@@ -47,7 +47,7 @@ namespace Game
 
             void DrawAll();
 
-            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<BaseScene>;
+            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<Scene>;
 
             /// <summary>
             /// Overlayによって更新が停止しているシーンがあるか判定する
@@ -61,7 +61,7 @@ namespace Game
         private:
             struct SceneEntry
             {
-                std::unique_ptr<BaseScene> scene;
+                std::unique_ptr<Scene> scene;
                 SceneMode mode = SceneMode::Additive;
             };
 
@@ -75,7 +75,7 @@ namespace Game
             struct PendingOperation
             {
                 PendingOperationType type;
-                std::unique_ptr<BaseScene> scene;
+                std::unique_ptr<Scene> scene;
                 SceneMode mode   = SceneMode::Additive;
                 bool initialized = false;
             };
@@ -86,11 +86,11 @@ namespace Game
             bool m_isUpdateCycleActive = false;
 
         private:
-            void PushImmediate(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized);
+            void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);
             void PopImmediate();
             void ClearImmediate();
 
             [[nodiscard]] size_t UpdateBeginIndex() const;
         };
     }  // namespace Scene
-}  // namespace Game
+}  // namespace System

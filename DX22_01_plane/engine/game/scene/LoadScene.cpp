@@ -1,7 +1,6 @@
 ﻿//インクルード=================================================
 #include "LoadScene.h"
 
-#include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Camera.h"
@@ -9,6 +8,7 @@
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/LoadSceneObject.h"
 #include "engine/game/object/UICamera.h"
+#include "engine/system/scene/SceneFactory.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -29,7 +29,7 @@ namespace Game
         /// シーンの名前を初期化
         /// </summary>
         LoadScene::LoadScene() :
-            BaseScene("LoadScene")
+            GameScene("LoadScene")
         {}
 
         /// <summary>

@@ -4,16 +4,16 @@
 #include <chrono>
 #include <thread>
 
-#include "BaseScene.h"
+#include "Scene.h"
 #include "SceneFactory.h"
-#include "SceneTypes.h"
+#include "engine/game/scene/SceneTypes.h"
 #include "engine/System/Debug/DebugLogger.h"
 
 // API
 #include "engine/api/PhysicsManagerAPI.h"
 #include "engine/api/ThreadPoolAPI.h"
 
-namespace Game
+namespace System
 {
     namespace Scene
     {
@@ -28,14 +28,6 @@ namespace Game
         /// デフォルトデストラクタ
         /// </summary>
         SceneManager::~SceneManager() = default;
-
-        /// <summary>
-        /// 最初のシーンを作成する
-        /// </summary>
-        void SceneManager::OnAwake()
-        {
-            AddScene(TITLE_SCENE);
-        }
 
         /// <summary>
         /// 全てのシーンを破棄する
@@ -70,7 +62,7 @@ namespace Game
             m_isLoading = true;
 
             // ロード完了後の処理
-            m_onLoadComplete = [this, mode](std::unique_ptr<BaseScene> scene)
+            m_onLoadComplete = [this, mode](std::unique_ptr<Scene> scene)
             {
                 if (!scene)
                 {
@@ -121,7 +113,7 @@ namespace Game
                 transition.HasTransitionScene() && ShowTransitionScene(transition.transitionScene);
 
             // ロード完了後の処理
-            m_onLoadComplete = [this, transitionSceneShown](std::unique_ptr<BaseScene> scene)
+            m_onLoadComplete = [this, transitionSceneShown](std::unique_ptr<Scene> scene)
             {
                 if (!scene)
                 {
@@ -192,7 +184,7 @@ namespace Game
         /// </summary>
         /// <param name="sceneName">検索するシーンの名前</param>
         /// <returns>見つかったシーンのポインタ、見つからなければ nullptr</returns>
-        my::observer_ptr<BaseScene> SceneManager::FindScene(std::string_view sceneName)
+        my::observer_ptr<Scene> SceneManager::FindScene(std::string_view sceneName)
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
@@ -207,7 +199,7 @@ namespace Game
         /// </remarks>
         /// <param name="name">準備するシーンの名前</param>
         /// <returns>準備を完了したシーンのポインタ、失敗たら nullptr</returns>
-        std::unique_ptr<BaseScene> SceneManager::SceneSetUp(std::string_view name)
+        std::unique_ptr<Scene> SceneManager::SceneSetUp(std::string_view name)
         {
             auto scene = SceneFactory::Create(name);
             if (!scene)
@@ -238,7 +230,7 @@ namespace Game
 
             m_isLoading = false;
 
-            std::unique_ptr<BaseScene> newScene;
+            std::unique_ptr<Scene> newScene;
             try
             {
                 newScene = m_task.Get();

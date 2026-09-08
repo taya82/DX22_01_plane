@@ -7,11 +7,11 @@
 
 #include "engine/common/NonCopyable.h"
 
-namespace Game
+namespace System
 {
     namespace Scene
     {
-        class BaseScene;
+        class Scene;
 
         /// <summary>
         /// シーンを生成するクラス
@@ -19,7 +19,7 @@ namespace Game
         class SceneFactory : private Common::NonCopyable
         {
         public:
-            using Creator = std::function<std::unique_ptr<BaseScene>()>;
+            using Creator = std::function<std::unique_ptr<Scene>()>;
 
         public:
             SceneFactory() = delete;
@@ -44,7 +44,7 @@ namespace Game
             /// <para>生成されたシーンのポインタ</para>
             /// <para>存在しないシーン名が指定された場合は nullptr を返す</para>
             /// </returns>
-            [[nodiscard]] static std::unique_ptr<BaseScene> Create(std::string_view sceneName)
+            [[nodiscard]] static std::unique_ptr<Scene> Create(std::string_view sceneName)
             {
                 std::shared_lock lock(s_mutex);
 
@@ -85,22 +85,22 @@ namespace Game
             return pos == std::string_view::npos ? fullName : fullName.substr(pos + 1);
         }
     }  // namespace Scene
-}  // namespace Game
+}  // namespace System
 
-#define REGISTER_SCENE_IMPL(SceneType, Counter)                                                     \
-    namespace                                                                                       \
-    {                                                                                               \
-        struct SceneRegistrar_##Counter                                                             \
-        {                                                                                           \
-            SceneRegistrar_##Counter()                                                              \
-            {                                                                                       \
-                Game::Scene::SceneFactory::Register(Game::Scene::ExtractSceneClassName(#SceneType), \
-                                                    []()                                            \
-                                                    {                                               \
-                                                        return std::make_unique<SceneType>();       \
-                                                    });                                             \
-            }                                                                                       \
-        } s_registrar_##Counter;                                                                    \
+#define REGISTER_SCENE_IMPL(SceneType, Counter)                                                         \
+    namespace                                                                                           \
+    {                                                                                                   \
+        struct SceneRegistrar_##Counter                                                                 \
+        {                                                                                               \
+            SceneRegistrar_##Counter()                                                                  \
+            {                                                                                           \
+                System::Scene::SceneFactory::Register(System::Scene::ExtractSceneClassName(#SceneType), \
+                                                      []()                                              \
+                                                      {                                                 \
+                                                          return std::make_unique<SceneType>();         \
+                                                      });                                               \
+            }                                                                                           \
+        } s_registrar_##Counter;                                                                        \
     }
 
 /// <summary>

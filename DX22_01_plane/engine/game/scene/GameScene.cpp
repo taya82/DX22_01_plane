@@ -1,292 +1,232 @@
 ﻿//インクルード=================================================
 #include "GameScene.h"
 
-#include <sstream>
+#include <external/ImGui/imgui.h>
+#include <external/magic_enum/magic_enum.h>
 
-#include "SceneFactory.h"
-#include "SceneTypes.h"
-#include "engine/System/Debug/DebugUI.h"
-#include "engine/game/component/Camera.h"
-#include "engine/game/component/Renderer.h"
-#include "engine/game/component/Suspension.h"
+#include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
-#include "engine/game/data/SuspensionSettingsIO.h"
-#include "engine/game/object/BackGround.h"
-#include "engine/game/object/Car.h"
-#include "engine/game/object/GameObjectContainer.h"
-#include "engine/game/object/Ground.h"
-#include "engine/game/object/MainCamera.h"
-#include "engine/game/object/Pole.h"
-#include "engine/game/object/SunLight.h"
-#include "engine/game/object/UICamera.h"
-#include "engine/game/object/UIObject.h"
-
-// API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/SceneManagerAPI.h"
-#include "engine/api/TimerAPI.h"
-
-// シーンをファクトリーに登録
-REGISTER_SCENE(Game::Scene::GameScene);
+#include "engine/game/object/DefaultCamera.h"
+#include "engine/game/object/GameObject.h"
+#include "engine/system/debug/DebugUI.h"
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
-namespace Math            = DirectX::SimpleMath;
 
 namespace Game
 {
     namespace Scene
     {
-        namespace
-        {
-            bool g_isDefaultCamera = false;
-        }
-
         /// <summary>
         /// シーンの名前を初期化
         /// </summary>
-        GameScene::GameScene() :
-            BaseScene(GAME_SCENE)
+        /// <param name="name">シーンの名前</param>
+        GameScene::GameScene(std::string_view name) :
+            Scene(name)
         {}
 
         /// <summary>
-        /// ゲームシーンの初期化
+        /// コンテナと各種オブジェクトの初期化
         /// </summary>
-        void GameScene::OnInitialize()
+        void GameScene::Initialize()
         {
-            API::Audio().StopAll();
-
-            time = 0;
-
+            my::observer_ptr<Object::DefaultCamera> cam =
+                m_container.AddGameObject<Object::DefaultCamera>("DefaultCamera", Core::Layer::SYSTEM);
+            if (cam)
             {
-                auto lightObj = m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
-                if (lightObj)
-                {
-                    lightObj->Initialize();
-                    lightObj->Activation();
-                }
+                cam->Initialize();
+                cam->Activation();
+                m_cameras["default"] = cam->FindComponent<Component::PerspectiveCamera>();
             }
 
-            {
-                auto uiBack = m_container.AddGameObject<Object::UIObject>("uiback", Core::Layer::UI);
-                uiBack->Initialize();
-                uiBack->Activation();
-                uiBack->SetTexture("assets/texture/ui_back.png");
-                auto tf = uiBack->GetTransform();
-                tf->SetPosition(-475.0f, -300.0f, 0.0f);
-                tf->SetScale(270.0f, 75.0f, 0.0f);
-            }
+            OnInitialize();
 
-            {
-                auto number = m_container.AddGameObject<Object::UIObject>("number_1", Core::Layer::UI);
-                number->Initialize();
-                number->Activation();
-                number->SetTexture("assets/texture/number.png");
-                auto tf = number->GetTransform();
-                tf->SetPosition(-425.0f, -300.0f, 0.0f);
-                tf->SetScale(95.0f, 72.0f, 0.0f);
-                number->DivideSprite(10, 1);
-                number->SetFrame(1);
-            }
-
-            {
-                auto number = m_container.AddGameObject<Object::UIObject>("number_10", Core::Layer::UI);
-                number->Initialize();
-                number->Activation();
-                number->SetTexture("assets/texture/number.png");
-                auto tf = number->GetTransform();
-                tf->SetPosition(-520.0f, -300.0f, 0.0f);
-                tf->SetScale(95.0f, 72.0f, 0.0f);
-                number->DivideSprite(10, 1);
-                number->SetFrame(0);
-            }
-
-            {
-                auto number = m_container.AddGameObject<Object::UIObject>("poletext", Core::Layer::UI);
-                number->Initialize();
-                number->Activation();
-                number->SetTexture("assets/texture/poletext.png");
-                auto tf = number->GetTransform();
-                tf->SetPosition(-472.5f, -200.0f, 0.0f);
-                tf->SetScale(200.0f, 170.0f, 0.0f);
-                number->DivideSprite(1, 1);
-                number->SetFrame(0);
-            }
-
-            {
-                auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
-                ground->Initialize();
-                ground->Activation();
-            }
-
-            auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
-            ball->Initialize();
-            if (const auto suspension = ball->FindComponent<Component::Suspension>())
-            {
-                const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
-                const Data::SuspensionPresetCollection& presets = result.collection;
-                suspension->ApplyTuningProfile(
-                    presets.presets[presets.activePresetIndex].profile);
-            }
-            ball->Activation();
-            ball->SetState(0);
-
-            {
-                // MainCamera
-                my::observer_ptr<Object::MainCamera> mainCam =
-                    m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM);
-                if (mainCam)
-                {
-                    mainCam->Initialize();
-                    mainCam->Activation();
-                    mainCam->SetTarget(ball->GetTransform());  // カメラのターゲットを車に設定
-                    m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
-                }
-
-                // UICamera
-                my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
-                if (uiCam)
-                {
-                    uiCam->Initialize();
-                    uiCam->Activation();
-                    m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
-                }
-            }
-
-            /*{
-                for (int i = 0; i < clearCnt; i++)
-                {
-                    std::ostringstream oss;
-                    oss << "pole_" << i + 1;
-                    std::string pole = oss.str();
-
-                    auto polePtr = m_container.AddGameObject<Object::Pole>(pole);
-                    polePtr->Initialize();
-                }
-            }*/
-
-            //API::Audio().Play("GameSceneBGM");
+#ifdef _DEBUG
+            m_debugName = m_name + " Hierarchy";
+            System::Debug::DebugUI::RegisterDebugFunction(m_debugName,
+                                                          [this]()
+                                                          {
+                                                              DebugDrawHierarchy();
+                                                          });
+#endif
         }
 
         /// <summary>
-        /// ゲームシーンの終了処理
+        /// コンテナの後片付け
         /// </summary>
-        void GameScene::OnFinalize() {}
-
-        /// <summary>
-        /// ゲームシーンの更新処理
-        /// </summary>
-        void GameScene::OnUpdate()
+        void GameScene::Finalize()
         {
-            time += API::Timer().GetDeltaTime();
+#ifdef _DEBUG
+            System::Debug::DebugUI::UnregisterDebugFunction(m_debugName);
+#endif
 
-            auto ball = Object::GameObject::FindByName<Object::Car>("ball");
+            OnFinalize();
 
-            my::observer_ptr<Object::UIObject> count[2] = {};
-            count[0]                                    = Object::GameObject::FindByName<Object::UIObject>("number_1");
-            count[1]                                    = Object::GameObject::FindByName<Object::UIObject>("number_10");
-
-            if (!ball)
-            {
-                return;
-            }
-
-            poleCount = ball->GetState();
-            for (int i = 0; i < 2; i++)
-            {
-                int cnt = poleCount % (int)pow(10, i + 1) / (int)pow(10, i);
-                count[i]->SetFrame(cnt);
-            }
-
-            if (ball->GetState() >= clearCnt)
-            {
-                //API::Scene().ChangeScene<ResultScene>();
-            }
-
-            if (API::Input().IsKeyTrigger(VK_RETURN))
-            {
-                API::Scene().ChangeScene(RESULT_SCENE, {LOAD_SCENE});
-                //API::Scene().AddScene(LOAD_SCENE);
-            }
-
-            if (API::Input().IsKeyTrigger(VK_L))
-            {
-                g_isDefaultCamera = !g_isDefaultCamera;
-            }
+            m_container.Clear();
+            m_cameras.clear();
         }
 
         /// <summary>
-        /// ゲームシーンの描画処理
+        /// シーン内の固定更新処理を呼び出す
         /// </summary>
-        void GameScene::Draw()
+        void GameScene::FixedUpdate()
         {
-            // コンテナからゲームオブジェクトを取得
             const ObjectArrays& objects = m_container.GetLayerArrays();
-
-            if (g_isDefaultCamera)
+            for (const auto& vec : objects)
             {
-                // デフォルトカメラを使う場合は、カメラをセット
-                m_cameras["default"]->Adapt();
-            }
-            else
-            {
-                // デフォルトカメラを使わない場合は、MainCameraをセット
-                m_cameras["car"]->Adapt();
-            }
-            // 通常オブジェクトの描画
-            for (size_t i = 0; i < GameObjectContainer::LAYER_COUNT; ++i)
-            {
-                if (i == static_cast<size_t>(Core::Layer::UI))
+                for (const auto& obj : vec)
                 {
-                    continue;  // UIはスキップ
-                }
-
-                for (const auto& obj : objects[i])
-                {
-                    if (obj)
+                    if (obj && obj->IsExistence() && obj->IsActive())
                     {
-                        my::observer_ptr renderer = obj->FindComponent<Component::Renderer>();
-
-                        // 描画コンポーネントを持っていてアクティブなものだけ描画する
-                        if (renderer && renderer->IsActive())
-                        {
-                            // 描画範囲との当たり判定
-                            if (!m_cameras["car"]->Intersects(renderer->GetBounds()))
-                            {
-                                continue;  // 描画範囲外なら描画をスキップ
-                            }
-
-                            renderer->Draw();
-                        }
-                    }
-                }
-            }
-
-            // カメラをセット
-            m_cameras["ui"]->Adapt();
-
-            // UIオブジェクトの描画
-            for (const auto& obj : objects[static_cast<size_t>(Core::Layer::UI)])
-            {
-                if (obj)
-                {
-                    my::observer_ptr renderer = obj->FindComponent<Component::Renderer>();
-
-                    // 描画コンポーネントを持っていてアクティブなものだけ描画する
-                    if (renderer && renderer->IsActive())
-                    {
-                        // 描画範囲との当たり判定
-                        if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
-                        {
-                            continue;  // 描画範囲外の外なら描画をスキップ
-                        }
-
-                        renderer->Draw();
+                        obj->FixedUpdate();
                     }
                 }
             }
         }
+
+        /// <summary>
+        /// シーン内の更新処理を呼び出す
+        /// </summary>
+        void GameScene::Update()
+        {
+            OnUpdate();
+
+            const ObjectArrays& objects = m_container.GetLayerArrays();
+            for (const auto& vec : objects)
+            {
+                for (const auto& obj : vec)
+                {
+                    if (obj && obj->IsExistence() && obj->IsActive())
+                    {
+                        obj->Update();
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// シーン内の後更新処理を呼び出す
+        /// </summary>
+        void GameScene::LateUpdate()
+        {
+            const ObjectArrays& objects = m_container.GetLayerArrays();
+            for (const auto& vec : objects)
+            {
+                for (const auto& obj : vec)
+                {
+                    if (obj && obj->IsExistence() && obj->IsActive())
+                    {
+                        obj->LateUpdate();
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// <para>遅延生成や削除予約をシーン内コンテナへ反映する</para>
+        /// <para>デフォルトのカメラを適応する</para>
+        /// </summary>
+        void GameScene::Refresh()
+        {
+            m_container.Refresh();
+        }
+
+        /// <summary>
+        /// シーンの再開処理
+        /// </summary>
+        void GameScene::Resume()
+        {
+            OnResume();
+        }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// 現在のシーンに存在するゲームオブジェクトのリストをImGuiで表示する
+        /// </summary>
+        void GameScene::DebugDrawHierarchy()
+        {
+            ImGui::Begin("Hierarchy");
+
+            if (ImGui::BeginTable("ObjectsTable",
+                                  6,
+                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
+            {
+                // ヘッダーの設定
+                ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 40.0f);
+                ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("Layer", ImGuiTableColumnFlags_WidthFixed, 50.0f);
+                ImGui::TableSetupColumn("Position (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableSetupColumn("Rotation (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableSetupColumn("Scale (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableHeadersRow();
+
+                const auto& layerArrays = m_container.GetLayerArrays();
+                for (const auto& vec : layerArrays)
+                {
+                    for (const auto& obj : vec)
+                    {
+                        if (!obj || !obj->IsExistence())
+                        {
+                            continue;
+                        }
+
+                        ImGui::TableNextRow();
+
+                        // 1列目：ID
+                        ImGui::TableSetColumnIndex(0);
+                        ImGui::Text("%llu", static_cast<unsigned long long>(obj->GetId()));
+
+                        // 2列目：名前
+                        ImGui::TableSetColumnIndex(1);
+                        const std::string& name = obj->GetName();
+                        if (name.empty())
+                        {
+                            ImGui::TextDisabled("(No Name)");
+                        }
+                        else
+                        {
+                            ImGui::Text("%s", name.c_str());
+                        }
+
+                        // 3列目：レイヤー
+                        ImGui::TableSetColumnIndex(2);
+                        ImGui::Text("%s", magic_enum::enum_name(obj->GetLayer()).data());
+
+                        auto trans = obj->GetTransform();
+                        if (trans)
+                        {
+                            // 4列目：位置 (Position)
+                            ImGui::TableSetColumnIndex(3);
+                            auto pos = trans->GetPosition();
+                            ImGui::Text("%.1f, %.1f, %.1f", pos.x, pos.y, pos.z);
+
+                            // 5列目：ローテーション (Rotation) - 度数法
+                            ImGui::TableSetColumnIndex(4);
+                            auto rot = trans->GetRotation();
+                            ImGui::Text("%.1f, %.1f, %.1f", rot.x, rot.y, rot.z);
+
+                            // 6列目：サイズ (Scale)
+                            ImGui::TableSetColumnIndex(5);
+                            auto scl = trans->GetScale();
+                            ImGui::Text("%.1f, %.1f, %.1f", scl.x, scl.y, scl.z);
+                        }
+                        else
+                        {
+                            ImGui::TableSetColumnIndex(3);
+                            ImGui::TextDisabled("-");
+                            ImGui::TableSetColumnIndex(4);
+                            ImGui::TextDisabled("-");
+                            ImGui::TableSetColumnIndex(5);
+                            ImGui::TextDisabled("-");
+                        }
+                    }
+                }
+
+                ImGui::EndTable();
+            }
+
+            ImGui::End();
+        }
+#endif
     }  // namespace Scene
 }  // namespace Game

@@ -207,13 +207,16 @@
     <ClCompile Include="engine\game\object\UIObject.cpp" />
     <ClCompile Include="engine\game\physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="engine\game\physics\PhysicsManager.cpp" />
-    <ClCompile Include="engine\game\scene\BaseScene.cpp" />
-    <ClCompile Include="engine\game\scene\FreeRunScene.cpp" />
     <ClCompile Include="engine\game\scene\GameScene.cpp" />
+    <ClCompile Include="engine\game\scene\FreeRunScene.cpp" />
+    <ClCompile Include="engine\game\scene\StageScene.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="engine\game\scene\LoadScene.cpp" />
     <ClCompile Include="engine\game\scene\ResultScene.cpp" />
-    <ClCompile Include="engine\game\scene\SceneManager.cpp" />
-    <ClCompile Include="engine\game\scene\SceneStack.cpp" />
     <ClCompile Include="engine\game\scene\TitleScene.cpp" />
     <ClCompile Include="engine\main.cpp" />
     <ClCompile Include="engine\Material.cpp" />
@@ -235,6 +238,8 @@
     <ClCompile Include="engine\system\InputManager.cpp" />
     <ClCompile Include="engine\system\render\RenderPipeline.cpp" />
     <ClCompile Include="engine\system\render\RenderSystem.cpp" />
+    <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
+    <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
     <ClCompile Include="engine\system\ThreadPool.cpp" />
     <ClCompile Include="engine\system\ui\ImGuiLayer.cpp" />
     <ClCompile Include="engine\system\Window.cpp" />
@@ -316,14 +321,16 @@
     <ClInclude Include="engine\game\physics\PhysicsEventCallback.h" />
     <ClInclude Include="engine\game\physics\PhysicsManager.h" />
     <ClInclude Include="Engine\Game\Physics\PhysXMathConversion.h" />
-    <ClInclude Include="engine\game\scene\BaseScene.h" />
-    <ClInclude Include="engine\game\scene\FreeRunScene.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />
+    <ClInclude Include="engine\game\scene\FreeRunScene.h" />
+    <ClInclude Include="engine\game\scene\StageScene.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="engine\game\scene\LoadScene.h" />
     <ClInclude Include="engine\game\scene\ResultScene.h" />
-    <ClInclude Include="engine\game\scene\SceneFactory.h" />
-    <ClInclude Include="engine\game\scene\SceneManager.h" />
-    <ClInclude Include="engine\game\scene\SceneStack.h" />
     <ClInclude Include="engine\game\scene\SceneTypes.h" />
     <ClInclude Include="engine\game\scene\TitleScene.h" />
     <ClInclude Include="engine\IMesh.h" />
@@ -356,6 +363,10 @@
     <ClInclude Include="engine\system\InputManager.h" />
     <ClInclude Include="engine\system\render\RenderPipeline.h" />
     <ClInclude Include="engine\system\render\RenderSystem.h" />
+    <ClInclude Include="Engine\System\Scene\Scene.h" />
+    <ClInclude Include="Engine\System\Scene\SceneFactory.h" />
+    <ClInclude Include="Engine\System\Scene\SceneManager.h" />
+    <ClInclude Include="Engine\System\Scene\SceneStack.h" />
     <ClInclude Include="engine\system\TaskHandle.h" />
     <ClInclude Include="engine\system\ThreadPool.h" />
     <ClInclude Include="engine\system\ui\ImGuiLayer.h" />

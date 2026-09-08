@@ -1,9 +1,9 @@
 ﻿// インクルード=================================================
 #include "SceneStack.h"
 
-#include "BaseScene.h"
+#include "Scene.h"
 
-namespace Game
+namespace System
 {
     namespace Scene
     {
@@ -21,7 +21,7 @@ namespace Game
         /// <param name="scene">追加するシーン</param>
         /// <param name="mode">シーンの追加モード</param>
         /// <param name="isInitialized">シーンが既に初期化されているかどうか</param>
-        void SceneStack::Push(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized)
+        void SceneStack::Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized)
         {
             if (!scene)
             {
@@ -191,7 +191,7 @@ namespace Game
         /// </summary>
         /// <param name="sceneName">検索するシーンの5名前</param>
         /// <returns>見つかったシーンのポインタ、見つからなければ nullptr</returns>
-        my::observer_ptr<BaseScene> SceneStack::FindScene(std::string_view sceneName)
+        my::observer_ptr<Scene> SceneStack::FindScene(std::string_view sceneName)
         {
             for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
             {
@@ -210,7 +210,7 @@ namespace Game
         /// <param name="scene">追加するシーン</param>
         /// <param name="mode">シーンの追加モード</param>
         /// <param name="isInitialized">シーンが既に初期化されているかどうか</param>
-        void SceneStack::PushImmediate(std::unique_ptr<BaseScene> scene, SceneMode mode, bool isInitialized)
+        void SceneStack::PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized)
         {
             SceneEntry entry;
             entry.scene = std::move(scene);

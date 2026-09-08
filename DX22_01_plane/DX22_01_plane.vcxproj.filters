@@ -262,6 +262,12 @@
     <Filter Include="ソース ファイル\Game\Object\Objects\UI">
       <UniqueIdentifier>{291abf93-764a-4678-84ba-3a41bd929637}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\System\Scene">
+      <UniqueIdentifier>{33da6fc7-d6dc-414b-a513-1e7c9c868488}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Scene">
+      <UniqueIdentifier>{d6c79a0e-d843-4ca1-be4a-2b2fdcb4b8d1}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -402,7 +408,7 @@
     <ClCompile Include="engine\game\physics\PhysicsManager.cpp">
       <Filter>ソース ファイル\Game\Physics</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\scene\GameScene.cpp">
+    <ClCompile Include="engine\game\scene\StageScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\scene\LoadScene.cpp">
@@ -414,13 +420,7 @@
     <ClCompile Include="engine\game\scene\TitleScene.cpp">
       <Filter>ソース ファイル\Game\Scene\Scenes</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\scene\BaseScene.cpp">
-      <Filter>ソース ファイル\Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\scene\SceneManager.cpp">
-      <Filter>ソース ファイル\Game\Scene</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\scene\SceneStack.cpp">
+    <ClCompile Include="engine\game\scene\GameScene.cpp">
       <Filter>ソース ファイル\Game\Scene</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\Loop.cpp">
@@ -545,6 +545,12 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp">
       <Filter>ソース ファイル\Game\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Scene\SceneManager.cpp">
+      <Filter>ソース ファイル\System\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Scene\SceneStack.cpp">
+      <Filter>ソース ファイル\System\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -707,22 +713,13 @@
     <ClInclude Include="engine\game\physics\PhysicsManager.h">
       <Filter>ヘッダー ファイル\Game\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\scene\BaseScene.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\scene\SceneFactory.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\scene\SceneManager.h">
-      <Filter>ヘッダー ファイル\Game\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\scene\SceneStack.h">
+    <ClInclude Include="engine\game\scene\GameScene.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\scene\SceneTypes.h">
       <Filter>ヘッダー ファイル\Game\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\scene\GameScene.h">
+    <ClInclude Include="engine\game\scene\StageScene.h">
       <Filter>ヘッダー ファイル\Game\Scene\Scenes</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\scene\LoadScene.h">
@@ -913,6 +910,18 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Physics\PhysicsActorHandle.h">
       <Filter>ヘッダー ファイル\Game\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\Scene.h">
+      <Filter>ヘッダー ファイル\System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\SceneFactory.h">
+      <Filter>ヘッダー ファイル\System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\SceneManager.h">
+      <Filter>ヘッダー ファイル\System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\SceneStack.h">
+      <Filter>ヘッダー ファイル\System\Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

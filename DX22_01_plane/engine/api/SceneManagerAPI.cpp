@@ -5,7 +5,7 @@
 /// シーンマネージャーにアクセスするAPI
 /// </summary>
 /// <returns>シーンマネージャーのインスタンスへの参照</returns>
-Game::Scene::SceneManager& API::Scene()
+System::Scene::SceneManager& API::Scene()
 {
-    return Game::Scene::SceneManager::GetInstance();
+    return System::Scene::SceneManager::GetInstance();
 }

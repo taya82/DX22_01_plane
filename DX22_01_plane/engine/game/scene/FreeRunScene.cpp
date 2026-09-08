@@ -4,7 +4,6 @@
 #include <array>
 #include <string>
 
-#include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/Renderer.h"
@@ -18,6 +17,7 @@
 #include "engine/game/object/SunLight.h"
 #include "engine/game/object/SuspensionUI.h"
 #include "engine/game/object/UICamera.h"
+#include "engine/system/scene/SceneFactory.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -67,13 +67,13 @@ namespace Game
                 DSMath::Vector3(10.0f, BOX_POSITION_Y, 90.0f),
                 DSMath::Vector3(30.0f, BOX_POSITION_Y, 90.0f),
             };
-        }
+        }  // namespace
 
         /// <summary>
         /// シーンの名前を初期化
         /// </summary>
         FreeRunScene::FreeRunScene() :
-            BaseScene(FREE_RUN_SCENE)
+            GameScene(FREE_RUN_SCENE)
         {}
 
         /// <summary>
@@ -99,8 +99,7 @@ namespace Game
             }
 
             {
-                auto jumpRamp =
-                    m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT);
+                auto jumpRamp = m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT);
                 if (jumpRamp)
                 {
                     jumpRamp->SetSize(JUMP_RAMP_SIZE);
@@ -113,9 +112,8 @@ namespace Game
 
             for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)
             {
-                auto box = m_container.AddGameObject<Object::Box>(
-                    "Box_" + std::to_string(i + 1),
-                    Core::Layer::WORLD_OBJECT);
+                auto box =
+                    m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1), Core::Layer::WORLD_OBJECT);
                 if (!box)
                 {
                     continue;

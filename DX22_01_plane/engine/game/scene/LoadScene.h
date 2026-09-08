@@ -1,15 +1,15 @@
 ﻿#pragma once
 
-#include "BaseScene.h"
+#include "GameScene.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {
     namespace Scene
     {
-        class LoadScene : public BaseScene
+        class LoadScene : public GameScene
         {
-            TYPE_INFO(LoadScene, &BaseScene::s_typeInfo);
+            TYPE_INFO(LoadScene, &GameScene::s_typeInfo);
 
         public:
             LoadScene();

@@ -1,7 +1,6 @@
 ﻿//インクルード=================================================
 #include "TitleScene.h"
 
-#include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Camera.h"
@@ -11,6 +10,7 @@
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/game/object/UIObject.h"
+#include "engine/system/scene/SceneFactory.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -32,7 +32,7 @@ namespace Game
         /// シーンの名前を初期化
         /// </summary>
         TitleScene::TitleScene() :
-            BaseScene(TITLE_SCENE)
+            GameScene(TITLE_SCENE)
         {}
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace Game
                 tf->SetPosition(0.0f, 150.0f, 0.0f);
                 tf->SetScale(800.0f, 200.0f, 0.0f);
             }
-            
+
             /*API::Audio().Play("TitleSceneBGM");
         API::Audio().FadeOutMaster(3.0f);*/
         }

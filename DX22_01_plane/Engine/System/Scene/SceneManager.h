@@ -10,11 +10,11 @@
 #include "engine/common/Singleton.h"
 #include "engine/system/TaskHandle.h"
 
-namespace Game
+namespace System
 {
     namespace Scene
     {
-        class BaseScene;
+        class Scene;
 
         /// <summary>
         /// シーン遷移の設定を表す構造体
@@ -40,7 +40,6 @@ namespace Game
             friend class Common::Singleton<SceneManager>;
 
         public:
-            void OnAwake();
             void OnDispose();
 
             void Update(int fixedUpdateCount = 0);
@@ -51,7 +50,7 @@ namespace Game
 
             void ChangeScene(std::string_view sceneName, const SceneTransition& transition = {});
 
-            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<BaseScene>;
+            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<Scene>;
 
             /// <summary>
             /// シーンがロード中かどうかを取得する
@@ -64,7 +63,7 @@ namespace Game
             }
 
         private:
-            using SceneTask = System::TaskHandle<std::unique_ptr<BaseScene>>;
+            using SceneTask = System::TaskHandle<std::unique_ptr<Scene>>;
 
         private:
             SceneStack m_sceneStack;
@@ -72,7 +71,7 @@ namespace Game
             // 非同期読み込み用変数
             bool m_isLoading;
             SceneTask m_task;
-            std::function<void(std::unique_ptr<BaseScene>)> m_onLoadComplete;  // タスク完了時の動作を差し替え
+            std::function<void(std::unique_ptr<Scene>)> m_onLoadComplete;  // タスク完了時の動作を差し替え
 
             mutable std::recursive_mutex m_mtx;
 
@@ -80,7 +79,7 @@ namespace Game
             SceneManager();
             ~SceneManager();
 
-            [[nodiscard]] auto SceneSetUp(std::string_view name) -> std::unique_ptr<BaseScene>;
+            [[nodiscard]] auto SceneSetUp(std::string_view name) -> std::unique_ptr<Scene>;
             [[nodiscard]] bool ShowTransitionScene(std::string_view transitionSceneName);
 
             void ProcessLoadCompletion();

@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "engine/game/scene/SceneManager.h"
+#include "engine/system/scene/SceneManager.h"
 
 namespace API
 {
     /// <summary>
     /// シーンマネージャーにアクセスするAPI
     /// </summary>
-    Game::Scene::SceneManager& Scene();
+    System::Scene::SceneManager& Scene();
 }  // namespace API

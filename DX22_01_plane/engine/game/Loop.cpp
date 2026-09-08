@@ -5,6 +5,7 @@
 #include "engine/System/Debug/DebugPrimitive.h"
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
+#include "engine/game/scene/SceneTypes.h"
 #include "engine/system/Window.h"
 #include "engine/system/render/RenderPipeline.h"
 #include "engine/system/render/RenderSystem.h"
@@ -16,11 +17,6 @@
 #include "engine/api/PhysicsManagerAPI.h"
 #include "engine/api/SceneManagerAPI.h"
 #include "engine/api/TimerAPI.h"
-
-using namespace System;
-using namespace System::Render;
-using namespace System::UI;
-using namespace System::Debug;
 
 namespace Game
 {
@@ -74,7 +70,9 @@ namespace Game
 
         Common::AwakeAllSingletons();
 
-        ImGuiLayer::Initialize(Window::GetWindow(), RenderSystem::GetDevice(), RenderSystem::GetDeviceContext());
+        System::UI::ImGuiLayer::Initialize(System::Window::GetWindow(),
+                               System::Render::RenderSystem::GetDevice(),
+                               System::Render::RenderSystem::GetDeviceContext());
 
         InitializeDebug();
 
@@ -82,6 +80,8 @@ namespace Game
         API::Timer().SetTargetFPS(120);
 
         s_accumulator = 0.0f;
+
+        API::Scene().AddScene(Game::Scene::TITLE_SCENE);
 
         return true;
     }
@@ -95,7 +95,7 @@ namespace Game
 
         Common::DisposeAllSingletons();
 
-        ImGuiLayer::Shutdown();
+        System::UI::ImGuiLayer::Shutdown();
 
         FinalizeDirectX();
     }
@@ -106,18 +106,18 @@ namespace Game
     bool Loop::InitializeDirectX()
     {
         // DirectXの起動
-        bool result = RenderSystem::BootDirectX();
+        bool result = System::Render::RenderSystem::BootDirectX();
         if (!result)
         {
-            DebugLogger::ErrorToMessageBox("Failed to initialize DirectX.");
+            System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize DirectX.");
             return false;
         }
         // パイプラインの構築
-        result = RenderPipeline::ConstructionPipeline();
+        result = System::Render::RenderPipeline::ConstructionPipeline();
         if (!result)
         {
-            DebugLogger::ErrorToMessageBox("Failed to construct render pipeline.");
-            RenderSystem::ShutdownDirectX();
+            System::Debug::DebugLogger::ErrorToMessageBox("Failed to construct render pipeline.");
+            System::Render::RenderSystem::ShutdownDirectX();
             return false;
         }
 
@@ -129,8 +129,8 @@ namespace Game
     /// </summary>
     void Loop::FinalizeDirectX()
     {
-        RenderPipeline::FinalizePipeline();
-        RenderSystem::ShutdownDirectX();
+        System::Render::RenderPipeline::FinalizePipeline();
+        System::Render::RenderSystem::ShutdownDirectX();
     }
 
     /// <summary>
@@ -138,8 +138,8 @@ namespace Game
     /// </summary>
     void Loop::InitializeDebug()
     {
-        DebugPrimitive::Init();
-        DebugLogger::StartCommandLineListener();
+        System::Debug::DebugPrimitive::Init();
+        System::Debug::DebugLogger::StartCommandLineListener();
     }
 
     /// <summary>
@@ -147,8 +147,8 @@ namespace Game
     /// </summary>
     void Loop::FinalizeDebug()
     {
-        DebugLogger::ShutdownAndSaveLog();
-        DebugPrimitive::Uninit();
+        System::Debug::DebugLogger::ShutdownAndSaveLog();
+        System::Debug::DebugPrimitive::Uninit();
     }
 
     /// <summary>
@@ -175,12 +175,12 @@ namespace Game
     /// </summary>
     void Loop::Draw()
     {
-        RenderPipeline::Begin();
+        System::Render::RenderPipeline::Begin();
 
         API::Scene().Draw();
 
-        ImGuiLayer::Render();
+        System::UI::ImGuiLayer::Render();
 
-        RenderPipeline::End();
+        System::Render::RenderPipeline::End();
     }
 }  // namespace Game

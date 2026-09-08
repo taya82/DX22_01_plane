@@ -5,7 +5,6 @@
 #include <iostream>
 
 #include "GameScene.h"
-#include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Camera.h"
@@ -15,6 +14,7 @@
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/game/object/UIObject.h"
+#include "engine/system/scene/SceneFactory.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -35,7 +35,7 @@ namespace Game
         /// シーンの名前を初期化
         /// </summary>
         ResultScene::ResultScene() :
-            BaseScene(RESULT_SCENE)
+            GameScene(RESULT_SCENE)
         {}
 
         /// <summary>
@@ -202,7 +202,7 @@ namespace Game
         /// </summary>
         void ResultScene::SetScore()
         {
-            int clearTime = static_cast<int>(std::floor(GameScene::GetScore()));
+            /*int clearTime = static_cast<int>(std::floor(GameScene::GetScore()));
 
             std::cout << "Clear Time: " << clearTime << " seconds" << std::endl;
 
@@ -225,7 +225,7 @@ namespace Game
             {
                 int cnt = seconds % (int)pow(10, i + 1) / (int)pow(10, i);
                 count[i + 2]->SetFrame(cnt);
-            }
+            }*/
         }
     }  // namespace Scene
 }  // namespace Game
