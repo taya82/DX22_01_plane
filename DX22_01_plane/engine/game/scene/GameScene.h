@@ -25,7 +25,7 @@ namespace Game
         /// </summary>
         class GameScene : public System::Scene::Scene
         {
-            TYPE_INFO(GameScene);
+            TYPE_INFO(GameScene, &System::Scene::Scene::s_typeInfo);
 
         public:
             GameScene(std::string_view name = "GameScene");
