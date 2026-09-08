@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "engine/system/ThreadPool.h"
+#include "engine/system/Thread/ThreadPool.h"
 
 namespace API
 {
     /// <summary>
     /// スレッドプールにアクセスするAPI
     /// </summary>
-    System::ThreadPool& ThreadPool();
+    System::Thread::ThreadPool& ThreadPool();
 }  // namespace API

@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "engine/system/InputManager.h"
+#include "engine/system/Input/InputManager.h"
 
 namespace API
 {
     /// <summary>
     /// インプットマネージャーにアクセスするAPI
     /// </summary>
-    System::InputManager& Input();
+    System::Input::InputManager& Input();
 }  // namespace API

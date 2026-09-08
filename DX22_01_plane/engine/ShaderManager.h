@@ -7,7 +7,7 @@
 #include "ShaderContainer.h"
 #include "ShaderID.h"
 #include "common/Singleton.h"
-#include "system/TaskHandle.h"
+#include "system/Thread/TaskHandle.h"
 
 namespace Graphics
 {
@@ -53,7 +53,7 @@ namespace Graphics
             mutable std::shared_mutex m_mtx;
 
             // 解放タスク管理
-            std::vector<System::TaskHandle<void>> m_releaseTasks;
+            std::vector<System::Thread::TaskHandle<void>> m_releaseTasks;
             std::mutex m_releaseTasksMtx;
 
         private:

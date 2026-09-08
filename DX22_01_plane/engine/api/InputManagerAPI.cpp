@@ -5,7 +5,7 @@
 /// インプットマネージャーにアクセスするAPI
 /// </summary>
 /// <returns>インプットマネージャーのインスタンスへの参照</returns>
-System::InputManager& API::Input()
+System::Input::InputManager& API::Input()
 {
-    return System::InputManager::GetInstance();
+    return System::Input::InputManager::GetInstance();
 }

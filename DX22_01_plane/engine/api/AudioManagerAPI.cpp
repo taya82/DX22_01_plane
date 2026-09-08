@@ -5,7 +5,7 @@
 /// オーディオマネージャーにアクセスするAPI
 /// </summary>
 /// <returns>オーディオマネージャーのインスタンスへの参照</returns>
-System::AudioManager& API::Audio()
+System::Audio::AudioManager& API::Audio()
 {
-    return System::AudioManager::GetInstance();
+    return System::Audio::AudioManager::GetInstance();
 }

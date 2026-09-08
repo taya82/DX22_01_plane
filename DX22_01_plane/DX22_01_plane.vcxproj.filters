@@ -268,6 +268,24 @@
     <Filter Include="ソース ファイル\System\Physics">
       <UniqueIdentifier>{260c0388-0121-4e38-a5f6-29bf73dd631c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\System\Audio">
+      <UniqueIdentifier>{ecf24258-5957-4790-a549-ab4bdeb03e3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Audio">
+      <UniqueIdentifier>{d76f770f-91a7-4a21-9409-1faa0737290f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Input">
+      <UniqueIdentifier>{b5aa2903-8fdf-4ff1-af1d-6a552b498d6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\Input">
+      <UniqueIdentifier>{5ca17ac9-4af7-49ff-8c7a-04b2e8a38efb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Thread">
+      <UniqueIdentifier>{726464d3-bc8e-4724-a3e2-99a4e819b4c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\Thread">
+      <UniqueIdentifier>{7d863db4-46a8-4fae-8933-4540e2d6a540}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -296,15 +314,6 @@
     </ClCompile>
     <ClCompile Include="engine\api\ThreadPoolAPI.cpp">
       <Filter>ソース ファイル\API</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\system\AudioManager.cpp">
-      <Filter>ソース ファイル\System</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\system\InputManager.cpp">
-      <Filter>ソース ファイル\System</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\system\ThreadPool.cpp">
-      <Filter>ソース ファイル\System</Filter>
     </ClCompile>
     <ClCompile Include="engine\system\Window.cpp">
       <Filter>ソース ファイル\System</Filter>
@@ -552,6 +561,15 @@
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp">
       <Filter>ソース ファイル\System\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Audio\AudioManager.cpp">
+      <Filter>ソース ファイル\System\Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Input\InputManager.cpp">
+      <Filter>ソース ファイル\System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Thread\ThreadPool.cpp">
+      <Filter>ソース ファイル\System\Thread</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -580,18 +598,6 @@
     </ClInclude>
     <ClInclude Include="engine\api\TimerAPI.h">
       <Filter>ヘッダー ファイル\API</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\AudioManager.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\InputManager.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\TaskHandle.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\ThreadPool.h">
-      <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\Window.h">
       <Filter>ヘッダー ファイル\System</Filter>
@@ -925,6 +931,18 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h">
       <Filter>ヘッダー ファイル\System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Audio\AudioManager.h">
+      <Filter>ヘッダー ファイル\System\Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Thread\TaskHandle.h">
+      <Filter>ヘッダー ファイル\System\Thread</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Input\InputManager.h">
+      <Filter>ヘッダー ファイル\System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Thread\ThreadPool.h">
+      <Filter>ヘッダー ファイル\System\Thread</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

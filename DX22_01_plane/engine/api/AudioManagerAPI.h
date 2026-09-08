@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "engine/system/AudioManager.h"
+#include "engine/system/Audio/AudioManager.h"
 
 namespace API
 {
     /// <summary>
     /// オーディオマネージャーにアクセスするAPI
     /// </summary>
-    System::AudioManager& Audio();
+    System::Audio::AudioManager& Audio();
 }  // namespace API

@@ -8,7 +8,7 @@
 
 #include "SceneStack.h"
 #include "engine/common/Singleton.h"
-#include "engine/system/TaskHandle.h"
+#include "engine/system/Thread/TaskHandle.h"
 
 namespace System
 {
@@ -63,7 +63,7 @@ namespace System
             }
 
         private:
-            using SceneTask = System::TaskHandle<std::unique_ptr<Scene>>;
+            using SceneTask = System::Thread::TaskHandle<std::unique_ptr<Scene>>;
 
         private:
             SceneStack m_sceneStack;

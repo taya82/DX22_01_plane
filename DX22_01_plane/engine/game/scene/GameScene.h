@@ -28,7 +28,7 @@ namespace Game
             TYPE_INFO(GameScene, &System::Scene::Scene::s_typeInfo);
 
         public:
-            GameScene(std::string_view name = "GameScene");
+            explicit GameScene(std::string_view name);
             virtual ~GameScene() = default;
 
             void Initialize() final;

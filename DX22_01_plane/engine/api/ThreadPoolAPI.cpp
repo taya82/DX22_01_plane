@@ -5,7 +5,7 @@
 /// スレッドプールにアクセスするAPI
 /// </summary>
 /// <returns>スレッドプールのインスタンスへの参照</returns>
-System::ThreadPool& API::ThreadPool()
+System::Thread::ThreadPool& API::ThreadPool()
 {
-    return System::ThreadPool::GetInstance();
+    return System::Thread::ThreadPool::GetInstance();
 }
