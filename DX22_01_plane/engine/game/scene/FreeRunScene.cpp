@@ -37,8 +37,6 @@ namespace Game
     {
         namespace
         {
-            bool g_isDefaultCamera = false;
-
             // Groundの上面はY=1。Boxの下半分をGroundへ埋め、上半分だけ見える高さにする。
             constexpr float BOX_POSITION_Y = -0.5f;
             const DSMath::Vector3 BOX_SIZE(8.0f, 4.0f, 8.0f);
@@ -185,11 +183,6 @@ namespace Game
             {
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
             }
-
-            if (API::Input().IsKeyTrigger(VK_L))
-            {
-                g_isDefaultCamera = !g_isDefaultCamera;
-            }
         }
 
         /// <summary>
@@ -199,14 +192,7 @@ namespace Game
         {
             const ObjectArrays& objects = m_container.GetLayerArrays();
 
-            if (g_isDefaultCamera)
-            {
-                m_cameras["default"]->Adapt();
-            }
-            else
-            {
-                m_cameras["car"]->Adapt();
-            }
+            m_cameras["car"]->Adapt();
 
             for (size_t i = 0; i < GameObjectContainer::LAYER_COUNT; ++i)
             {
