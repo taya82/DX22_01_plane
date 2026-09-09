@@ -28,7 +28,7 @@ namespace Game
         {
             constexpr const char* COLLIDER_DEBUG_FUNCTION_NAME = "Collider Debug";
 
-            std::unordered_set<Game::Component::Collider*> g_colliders;
+            std::unordered_set<my::observer_ptr<Game::Component::Collider>> g_colliders;
             std::mutex g_collidersMutex;
             bool g_isColliderDebugDrawEnabled = false;
         }  // namespace
@@ -37,7 +37,8 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         Collider::Collider(Type type) :
-            m_type(type)
+            m_type(type),
+            m_isTrigger(false)
         {}
 
         /// <summary>
@@ -289,7 +290,7 @@ namespace Game
                 }
             }
 
-            for (const Collider* collider : g_colliders)
+            for (const my::observer_ptr<Collider> collider : g_colliders)
             {
                 if (collider)
                 {

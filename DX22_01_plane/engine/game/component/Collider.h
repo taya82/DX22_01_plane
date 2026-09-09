@@ -132,7 +132,7 @@ namespace Game
 
             physx::PxShape* m_pxShape       = nullptr;
             physx::PxMaterial* m_pxMaterial = nullptr;
-            bool m_isTrigger                = false;
+            bool m_isTrigger;
 
         protected:
             [[nodiscard]] bool AttachShape();

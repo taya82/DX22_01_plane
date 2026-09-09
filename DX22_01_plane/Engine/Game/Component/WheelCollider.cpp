@@ -92,18 +92,16 @@ namespace Game
                 return;
             }
 
-            SetTrigger(m_isTrigger);
+            SetTrigger(false);
             SetCenterOffset({0.0f, 0.0f, 0.0f});
 
-            // イベント通知先の登録と質量・慣性の更新は、既存の共通処理に任せる。
+            // アクターへのアタッチと、それに伴う質量・慣性の再計算
             if (!AttachShape())
             {
                 m_pxShape->userData = nullptr;
                 m_pxShape->release();
                 m_pxShape = nullptr;
             }
-
-            // 後片付けはCollider::Finalize()でShapeとともに行われる。
         }
 
         /// <summary>
