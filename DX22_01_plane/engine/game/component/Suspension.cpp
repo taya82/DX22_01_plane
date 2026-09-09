@@ -3,6 +3,7 @@
 
 #include "Rigidbody.h"
 #include "Transform.h"
+#include "WheelCollider.h"
 #include "engine/game/object/GameObject.h"
 
 #ifdef _DEBUG
@@ -10,9 +11,6 @@
 
     #include "engine/system/debug/DebugUI.h"
 #endif
-
-// API
-#include "engine/api/PhysicsManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -62,18 +60,21 @@ namespace Game
         /// <summary>
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
         /// </summary>
+        /// <param name="wheelColliders">同じ車体へアタッチした4輪のコライダー</param>
         /// <param name="settings">サスペンションホイールの設定配列</param>
         /// <param name="antiRollSettings">アンチロールの設定値</param>
-        Suspension::Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings) :
+        Suspension::Suspension(const WheelColliderArray& wheelColliders,
+                               const SettingsArray& settings,
+                               const AntiRollSettings& antiRollSettings) :
             m_settings(settings),
-            m_antiRollSettings(antiRollSettings)
+            m_antiRollSettings(antiRollSettings),
+            m_wheelColliders(wheelColliders)
         {
             // 設定値の妥当性をチェックし、必要に応じて補正する
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 auto& wheel           = m_settings[i];
                 wheel.restLength      = (std::max)(wheel.restLength, 0.0f);
-                wheel.wheelRadius     = (std::max)(wheel.wheelRadius, 0.0f);
                 wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
                 wheel.strokeLength =
                     wheel.restLength > 0.0f ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength) : 0.0f;
@@ -103,6 +104,7 @@ namespace Game
 
             m_pTransform = m_owner->GetTransform();
             m_pRigidbody = m_owner->FindComponent<Rigidbody>();
+            UpdateWheelOffsets();
 
 #ifdef _DEBUG
             // 複数の車が存在しても登録名が衝突しないよう、BehaviourのIDを使用する。
@@ -120,6 +122,7 @@ namespace Game
         /// </summary>
         void Suspension::Finalize()
         {
+            m_wheelColliders.fill(nullptr);
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
             {
@@ -142,7 +145,6 @@ namespace Game
             for (auto& wheel : m_settings)
             {
                 wheel.restLength      = (std::max)(wheel.restLength, 0.0f);
-                wheel.wheelRadius     = (std::max)(wheel.wheelRadius, 0.0f);
                 wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
                 wheel.strokeLength =
                     wheel.restLength > 0.0f ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength) : 0.0f;
@@ -156,6 +158,18 @@ namespace Game
             m_antiRollSettings.frontStiffness = (std::max)(m_antiRollSettings.frontStiffness, 0.0f);
             m_antiRollSettings.rearStiffness  = (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
             m_antiRollSettings.maxForce       = (std::max)(m_antiRollSettings.maxForce, 0.0f);
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                const auto& wheel = m_settings[i];
+                auto& state       = m_states[i];
+                state.currentLength =
+                    state.grounded
+                        ? std::clamp(state.currentLength, wheel.restLength - wheel.strokeLength, wheel.restLength)
+                        : wheel.restLength;
+                state.compression      = wheel.restLength - state.currentLength;
+                state.compressionRatio = wheel.strokeLength > 0.0f ? state.compression / wheel.strokeLength : 0.0f;
+            }
+            UpdateWheelOffsets();
         }
 
         /// <summary>
@@ -209,7 +223,9 @@ namespace Game
             }
             up.Normalize();
 
-            // レイを飛ばす方向はサスペンションの伸びる方向、つまり車体の下方向とする。
+            ValidateWheelColliders();
+
+            // タイヤ形状をスイープする方向は車体の下方向。
             const DSMath::Vector3 down = -up;
 
             // 各輪のローカル取付位置をワールド座標へ変換するため、現在の車体位置と回転を取得
@@ -221,8 +237,9 @@ namespace Game
             {
                 const SuspensionWheelSettings& settings = m_settings[i];
                 SuspensionWheelState& state             = m_states[i];
+                const auto collider                     = m_wheelColliders[i];
 
-                // この固定フレームのレイキャスト結果を書き込む前に、
+                // この固定フレームのスイープ結果を書き込む前に、
                 // 非接地かつサスペンションが自然長まで伸びた状態へリセットする。
                 state.grounded         = false;
                 state.currentLength    = settings.restLength;
@@ -239,16 +256,20 @@ namespace Game
                 const DSMath::Vector3 anchorWorld =
                     bodyPosition + DSMath::Vector3::Transform(settings.localAnchor, bodyRotation);
 
-                // レイは「サスペンション自然長 + タイヤ半径」だけ下方向へ飛ばす
-                // ヒットしなかった場合に備え、仮のヒット位置をレイ終端へ設定
-                const float rayLength = settings.restLength + settings.wheelRadius;
-                state.hitPosition     = anchorWorld + down * rayLength;
+                state.hitPosition = anchorWorld + down * settings.restLength;
+                if (!collider || !collider->IsExistence())
+                {
+                    continue;
+                }
 
-                // 車自身のColliderへレイが当たらないよう、自分のPhysX剛体を除外対象として地面を検索
-                const auto hit = API::Physics().Raycast(anchorWorld, down, rayLength, m_pRigidbody->GetActorHandle());
+                // 最大圧縮位置から自然長まで、実際のタイヤの半径・幅・操舵角で調べる。
+                // 距離がタイヤ中心の移動量なので、レイキャストのような半径の引き算は不要。
+                const float minLength = settings.restLength - settings.strokeLength;
+                const auto localStart = settings.localAnchor - DSMath::Vector3::UnitY * minLength;
+                // 壁など支持できない法線はクエリ内で除外し、その先の路面も検索する。
+                const auto hit = collider->Sweep(localStart, down, settings.strokeLength, 0.01f);
                 if (!hit)
                 {
-                    // 地面がレイの範囲内にないため、この輪から支持力は発生させない
                     continue;
                 }
 
@@ -257,10 +278,8 @@ namespace Game
                 state.hitPosition = hit->position;
                 state.hitNormal   = hit->normal;
 
-                // レイ距離は取付位置から地面までの距離なので、タイヤ半径を引いて
-                // 「取付位置からタイヤ中心まで」の現在のサスペンション長を求める
-                // 0～自然長に制限し、負の長さや自然長以上の伸びを防ぐ
-                state.currentLength = std::clamp(hit->distance - settings.wheelRadius, 0.0f, settings.restLength);
+                // タイヤの移動量をストローク内へ制限する。車体の支持はばねとバンプストップで行う。
+                state.currentLength = std::clamp(minLength + hit->distance, minLength, settings.restLength);
 
                 // 圧縮量 x = 自然長 - 現在長
                 // ストロークを超えた分は機械的に底突きした領域なので、ばね計算では最大ストロークへ制限する。
@@ -268,7 +287,7 @@ namespace Game
                 state.compression          = std::clamp(rawCompression, 0.0f, settings.strokeLength);
 
                 // 圧縮量をストロークで割り、0～1の圧縮率へ変換する。
-                // 自然長とは分離することで、車高やレイの到達距離を変えずにストロークだけを調整できる。
+                // 自然長とは分離することで、伸び切りの車高を変えずにストロークだけを調整できる。
                 float compressionRatio = 0.0f;
                 if (settings.strokeLength > 0.0001f)
                 {
@@ -318,6 +337,9 @@ namespace Game
                 }
             }
 
+            // 非接地の輪も自然長へ戻し、4輪とも次の物理ステップの前にShape位置を更新する。
+            UpdateWheelOffsets();
+
             // 4輪すべての接地状態と圧縮量が更新された後で、
             // 前後アクスルごとに左右ストローク差を使った復元力を加える。
             // 車輪順は「前右、後右、前左、後左」。
@@ -328,6 +350,49 @@ namespace Game
             // ImGuiの描画フレーム数ではなく、固定物理更新ごとに1サンプル記録する。
             RecordTelemetry();
 #endif
+        }
+
+        /// <summary>
+        /// ホイールコライダーの有効性を検証し、無効な参照をリセットする内部関数
+        /// </summary>
+        void Suspension::ValidateWheelColliders()
+        {
+            if (!m_owner)
+            {
+                return;
+            }
+            const auto attached = m_owner->FindComponents<WheelCollider>();
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                // 削除済み・別オブジェクト・重複した参照は使用しない。
+                const auto end = m_wheelColliders.begin() + i;
+                if (std::find(attached.begin(), attached.end(), m_wheelColliders[i]) == attached.end()
+                    || std::find(m_wheelColliders.begin(), end, m_wheelColliders[i]) != end)
+                {
+                    m_wheelColliders[i].reset();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 現在のサスペンション長に合わせて、ホイールコライダーのオフセットを更新する内部関数
+        /// </summary>
+        void Suspension::UpdateWheelOffsets()
+        {
+            if (!m_owner)
+            {
+                return;
+            }
+            ValidateWheelColliders();
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                if (const auto collider = m_wheelColliders[i])
+                {
+                    const auto& settings = m_settings[i];
+                    collider->SetCenterOffset(settings.localAnchor
+                                              - DSMath::Vector3::UnitY * m_states[i].currentLength);
+                }
+            }
         }
 
         /// <summary>
@@ -350,7 +415,7 @@ namespace Game
             SuspensionWheelState& leftState  = m_states[leftWheelIndex];
             SuspensionWheelState& rightState = m_states[rightWheelIndex];
 
-            // レイキャストタイヤには実体となるタイヤ質量がないため、
+            // 車輪は車体と同じ剛体に属し、独立したタイヤ質量を持たないため、
             // 片輪が浮いている場合は不自然な下向き力を発生させない。
             if (!leftState.grounded || !rightState.grounded)
             {

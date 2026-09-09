@@ -14,18 +14,30 @@ namespace System
         namespace
         {
             /// <summary>
-            /// レイキャストクエリのフィルター
+            /// レイキャストとスイープに共通のフィルター
             /// </summary>
-            class RaycastQueryFilter : public physx::PxQueryFilterCallback
+            class SceneQueryFilter : public physx::PxQueryFilterCallback
             {
             private:
                 my::observer_ptr<const physx::PxRigidActor> m_ignoredActor;
+                physx::PxVec3 m_supportDirection;
+                float m_minNormalDot;
 
             public:
-                explicit RaycastQueryFilter(my::observer_ptr<const physx::PxRigidActor> ignoredActor) :
-                    m_ignoredActor(ignoredActor)
+                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> ignoredActor,
+                                          const physx::PxVec3& supportDirection = physx::PxVec3(0.0f),
+                                          float minNormalDot                    = -1.0f) :
+                    m_ignoredActor(ignoredActor),
+                    m_supportDirection(supportDirection),
+                    m_minNormalDot(minNormalDot)
                 {}
 
+                /// <summary>
+                /// 無視対象のアクターとトリガー形状を、衝突判定の対象から除外します。
+                /// </summary>
+                /// <param name="shape">判定対象の形状。</param>
+                /// <param name="actor">判定対象のアクター。</param>
+                /// <returns>除外する場合は eNONE、それ以外は eBLOCK。</returns>
                 physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
                                                       const physx::PxShape* shape,
                                                       const physx::PxRigidActor* actor,
@@ -44,11 +56,23 @@ namespace System
                     return physx::PxQueryHitType::eBLOCK;
                 }
 
+                /// <summary>
+                /// 衝突面の法線と支持方向の内積が下限値を下回るヒットを除外します。
+                /// 下限値が -1 以下の場合は、法線による除外を行いません。
+                /// </summary>
+                /// <param name="hit">法線による判定を行うヒット情報。</param>
+                /// <returns>除外する場合は eNONE、それ以外は eBLOCK。</returns>
                 physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&,
-                                                       const physx::PxQueryHit&,
+                                                       const physx::PxQueryHit& hit,
                                                        const physx::PxShape*,
                                                        const physx::PxRigidActor*) override
                 {
+                    if (m_minNormalDot > -1.0f
+                        && static_cast<const physx::PxLocationHit&>(hit).normal.dot(m_supportDirection)
+                               < m_minNormalDot)
+                    {
+                        return physx::PxQueryHitType::eNONE;
+                    }
                     return physx::PxQueryHitType::eBLOCK;
                 }
             };
@@ -322,7 +346,7 @@ namespace System
 
             const physx::PxVec3 rayOrigin(origin.x, origin.y, origin.z);
             physx::PxRaycastBuffer hitBuffer;
-            RaycastQueryFilter queryFilter(ignoredPxActor);
+            SceneQueryFilter queryFilter(ignoredPxActor);
             physx::PxQueryFilterData filterData;
             filterData.flags |= physx::PxQueryFlag::ePREFILTER;
 
@@ -340,6 +364,56 @@ namespace System
             result.position = DirectX::SimpleMath::Vector3(hit.position.x, hit.position.y, hit.position.z);
             result.normal   = DirectX::SimpleMath::Vector3(hit.normal.x, hit.normal.y, hit.normal.z);
             result.distance = hit.distance;
+            return result;
+        }
+
+        /// <summary>
+        /// シーン内へジオメトリをスイープし、最も近い接触結果を取得する
+        /// </summary>
+        /// <param name="geometry">スイープするジオメトリ</param>
+        /// <param name="pose">ジオメトリの初期位置と回転</param>
+        /// <param name="direction">スイープの方向（正規化されている必要があります）</param>
+        /// <param name="maxDistance">スイープの最大距離</param>
+        /// <param name="ignoredActor">無視するアクター</param>
+        /// <param name="minNormalDot">法線の最小内積</param>
+        /// <returns>最も近い接触結果、接触がなければstd::nullopt</returns>
+        std::optional<SweepHit> PhysicsManager::Sweep(const physx::PxGeometry& geometry,
+                                                      const physx::PxTransform& pose,
+                                                      const DirectX::SimpleMath::Vector3& direction,
+                                                      float maxDistance,
+                                                      PhysicsActorHandle ignoredActor,
+                                                      float minNormalDot) const
+        {
+            std::lock_guard<std::recursive_mutex> lock(m_mtx);
+            physx::PxVec3 unitDirection(direction.x, direction.y, direction.z);
+            if (!m_scene || !pose.isValid() || !std::isfinite(maxDistance) || maxDistance < 0.0f
+                || !unitDirection.isFinite() || unitDirection.magnitudeSquared() <= 0.000001f)
+            {
+                return std::nullopt;
+            }
+            unitDirection.normalize();
+
+            physx::PxSweepBuffer hitBuffer;
+            SceneQueryFilter queryFilter(ignoredActor.m_pActor, -unitDirection, minNormalDot);
+            physx::PxQueryFilterData filterData;
+            filterData.flags |= physx::PxQueryFlag::ePREFILTER | physx::PxQueryFlag::ePOSTFILTER;
+            // 初期重なりでも実際の分離法線を取得し、壁への重なりを路面と誤認しない。
+            const physx::PxHitFlags hitFlags =
+                physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL | physx::PxHitFlag::eMTD;
+            if (!m_scene
+                     ->sweep(geometry, pose, unitDirection, maxDistance, hitBuffer, hitFlags, filterData, &queryFilter)
+                || !hitBuffer.hasBlock)
+            {
+                return std::nullopt;
+            }
+
+            const auto& hit = hitBuffer.block;
+            // 開始時に重なっていた場合、PhysXの接触位置は未定義なので中心を返す。
+            const auto position = hit.hadInitialOverlap() ? pose.p : hit.position;
+            SweepHit result;
+            result.position = {position.x, position.y, position.z};
+            result.normal   = {hit.normal.x, hit.normal.y, hit.normal.z};
+            result.distance = hit.hadInitialOverlap() ? 0.0f : hit.distance;
             return result;
         }
     }  // namespace Physics

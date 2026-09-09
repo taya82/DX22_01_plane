@@ -36,9 +36,10 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Collider::Collider(Type type) :
+        Collider::Collider(Type type, bool collisionResponse) :
             m_type(type),
-            m_isTrigger(false)
+            m_isTrigger(false),
+            m_collisionResponse(collisionResponse)
         {}
 
         /// <summary>
@@ -104,9 +105,7 @@ namespace Game
         {
             if (m_pxShape)
             {
-                // 物理演算とレイキャストの対象に復帰
-                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, !m_isTrigger);
-                m_pxShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, m_isTrigger);
+                SetTrigger(m_isTrigger);
                 m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true);
             }
         }

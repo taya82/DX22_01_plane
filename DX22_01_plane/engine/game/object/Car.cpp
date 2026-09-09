@@ -13,6 +13,7 @@
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
+#include "engine/game/component/WheelCollider.h"
 #include "ground.h"
 
 // API
@@ -44,7 +45,9 @@ namespace Game
                 WheelVisualInfo {"Monster Truck wheel rear left"},
             };
 
-            constexpr float MODEL_SCALE = 0.01f;
+            constexpr float MODEL_SCALE  = 0.01f;
+            constexpr float WHEEL_RADIUS = 0.9f;
+            constexpr float WHEEL_WIDTH  = 0.9f;
         }  // namespace
 
         Car::Car(Core::Layer layer) :
@@ -94,8 +97,10 @@ namespace Game
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
             mainCollider->SetSize({3.0f, 2.0f, 5.5f});
             mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
+            // 判定専用のタイヤは質量配分へ含めず、車体形状から重心と慣性を確定する。
+            m_pRigidbody->RefreshMassAndInertia();
 
-            // 4輪のレイキャスト式サスペンション。
+            // 車体に4つのWheelColliderを追加し、それぞれをサスペンションへ渡す。
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
             // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
             const Data::SuspensionTuningProfile defaultTuning;
@@ -104,7 +109,6 @@ namespace Game
             {
                 return Component::SuspensionWheelSettings {
                     localAnchor,
-                    0.9f,
                     0.9f,
                     tuning.springStiffness,
                     tuning.strokeLength,
@@ -116,17 +120,28 @@ namespace Game
                 };
             };
             const Component::Suspension::SettingsArray suspensionSettings = {
-                createWheelSettings({1.5f, 1.6f, 1.7f}, defaultTuning.front),
-                createWheelSettings({1.5f, 1.6f, -1.4f}, defaultTuning.rear),
-                createWheelSettings({-1.5f, 1.6f, 1.7f}, defaultTuning.front),
-                createWheelSettings({-1.5f, 1.6f, -1.4f}, defaultTuning.rear),
+                createWheelSettings({1.8f, 1.6f, 1.7f}, defaultTuning.front),
+                createWheelSettings({1.8f, 1.6f, -1.4f}, defaultTuning.rear),
+                createWheelSettings({-1.8f, 1.6f, 1.7f}, defaultTuning.front),
+                createWheelSettings({-1.8f, 1.6f, -1.4f}, defaultTuning.rear),
             };
             const Component::AntiRollSettings antiRollSettings {
                 defaultTuning.antiRoll.frontStiffness,
                 defaultTuning.antiRoll.rearStiffness,
                 defaultTuning.antiRoll.maxForce,
             };
-            m_pSuspension = AddComponent<Component::Suspension>(suspensionSettings, antiRollSettings);
+            for (std::size_t i = 0; i < m_wheelColliders.size(); ++i)
+            {
+                const auto& settings = suspensionSettings[i];
+                auto collider        = AddComponent<Component::WheelCollider>();
+                // 寸法は描画モデルのスケールを掛けない、物理空間の単位で指定する。
+                collider->SetRadius(WHEEL_RADIUS);
+                collider->SetWidth(WHEEL_WIDTH);
+                m_wheelRestOffsets[i] = settings.localAnchor - DSMath::Vector3::UnitY * settings.restLength;
+                collider->SetCenterOffset(m_wheelRestOffsets[i]);
+                m_wheelColliders[i] = collider;
+            }
+            m_pSuspension = AddComponent<Component::Suspension>(m_wheelColliders, suspensionSettings, antiRollSettings);
 
             //// トリガーの設定
             //mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
@@ -212,8 +227,7 @@ namespace Game
         {
             // 角速度 = 移動速度 / タイヤ半径
             // 前進時にモデルのタイヤが転がる向きになるよう符号を反転する。
-            constexpr float WHEEL_RADIUS = 0.9f;
-            constexpr float TWO_PI       = 6.28318530717958647692f;
+            constexpr float TWO_PI = 6.28318530717958647692f;
 
             m_wheelRotationAngle += (forwardSpeed / WHEEL_RADIUS) * deltaTime;
             m_wheelRotationAngle = std::remainder(m_wheelRotationAngle, TWO_PI);
@@ -452,17 +466,29 @@ namespace Game
             DSMath::Vector3 frictionForce = -right * driftSpeed * GRIP_FACTOR;
             m_pRigidbody->AddForce(frictionForce);
 
+            // スイープ前に前輪の当たり判定へ操舵角を反映する。
+            const auto steeringRotation =
+                DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, m_wheelSteeringAngle);
+            for (std::size_t i : {std::size_t(0), std::size_t(2)})
+            {
+                if (m_wheelColliders[i])
+                {
+                    m_wheelColliders[i]->SetRotationOffset(steeringRotation);
+                }
+            }
+
             GameObject::FixedUpdate();
 
             // Suspension::FixedUpdateで更新された接地状態を使って停止保持する。
             ApplyIdleAutoHold(dt);
 
-            // 物理空間の圧縮量(m)を、0.01倍で描画しているモデルのローカル単位へ変換する。
-            if (m_pSuspension)
+            // コライダーの実際の移動量(m)を描画モデルのローカル単位へ変換する。
+            for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
             {
-                for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
+                if (m_wheelColliders[i])
                 {
-                    m_wheelSuspensionOffsets[i] = m_pSuspension->GetState(i).compression / MODEL_SCALE;
+                    m_wheelSuspensionOffsets[i] =
+                        (m_wheelColliders[i]->GetCenterOffset().y - m_wheelRestOffsets[i].y) / MODEL_SCALE;
                 }
             }
             ApplyWheelTransforms();

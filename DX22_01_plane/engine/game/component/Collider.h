@@ -35,7 +35,7 @@ namespace Game
             };
 
         public:
-            explicit Collider(Type type);
+            explicit Collider(Type type, bool collisionResponse = true);
 
             // 衝突・トリガー時のコールバック
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
@@ -76,6 +76,12 @@ namespace Game
                 return m_pxMaterial ? m_pxMaterial->getRestitution() : 0.0f;
             }
 
+            [[nodiscard]] auto GetCenterOffset() const -> DirectX::SimpleMath::Vector3
+            {
+                const auto position = m_pxShape ? m_pxShape->getLocalPose().p : physx::PxVec3(0.0f);
+                return {position.x, position.y, position.z};
+            }
+
             // --- セッター ---
 
             void SetTrigger(bool isTrigger)
@@ -84,8 +90,13 @@ namespace Game
 
                 if (m_pxShape)
                 {
-                    m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, !isTrigger);
-                    m_pxShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, isTrigger);
+                    // 先に現在の種類を解除し、TriggerとSimulationが同時に有効になるのを防ぐ。
+                    m_pxShape->setFlag(
+                        isTrigger ? physx::PxShapeFlag::eSIMULATION_SHAPE : physx::PxShapeFlag::eTRIGGER_SHAPE,
+                        false);
+                    m_pxShape->setFlag(
+                        isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
+                        isTrigger || m_collisionResponse);
                 }
             }
 
@@ -93,8 +104,23 @@ namespace Game
             {
                 if (m_pxShape)
                 {
-                    physx::PxTransform localPose(physx::PxVec3(offset.x, offset.y, offset.z));
+                    auto localPose = m_pxShape->getLocalPose();
+                    localPose.p    = physx::PxVec3(offset.x, offset.y, offset.z);
                     m_pxShape->setLocalPose(localPose);
+                }
+            }
+
+            void SetRotationOffset(const DirectX::SimpleMath::Quaternion& rotation)
+            {
+                if (m_pxShape)
+                {
+                    const physx::PxQuat quaternion(rotation.x, rotation.y, rotation.z, rotation.w);
+                    if (quaternion.isFinite() && quaternion.magnitudeSquared() > 0.000001f)
+                    {
+                        auto localPose = m_pxShape->getLocalPose();
+                        localPose.q    = quaternion.getNormalized();
+                        m_pxShape->setLocalPose(localPose);
+                    }
                 }
             }
 
@@ -142,6 +168,9 @@ namespace Game
                                                          const DirectX::SimpleMath::Vector3& value);
 
         private:
+            // 通常接触による押し返しの有無。シーンクエリには影響しない。
+            const bool m_collisionResponse;
+
             void OnEnable() override;
             void OnDisable() override;
 

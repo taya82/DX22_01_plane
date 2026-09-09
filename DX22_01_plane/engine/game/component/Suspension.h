@@ -17,6 +17,7 @@ namespace Game
     {
         class Rigidbody;
         class Transform;
+        class WheelCollider;
 
         /// <summary>
         /// サスペンションホイールの設定
@@ -26,7 +27,6 @@ namespace Game
             DirectX::SimpleMath::Vector3 localAnchor =
                 DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
             float restLength      = 0.9f;            // サスペンションの自然長（最大ストロークを収容する）
-            float wheelRadius     = 0.9f;            // タイヤの半径
             float springStiffness = 1200.0f;         // スプリングの剛性（バネ定数）
             float strokeLength    = Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH;  // 最大圧縮ストローク
             float compressionDamperCoefficient = 140.0f;                                      // 縮み側のダンパー係数
@@ -54,7 +54,7 @@ namespace Game
             bool grounded          = false;  // 地面に接地しているかどうか
             float currentLength    = 0.0f;   // 現在のサスペンションの長さ
             float compression      = 0.0f;   // サスペンションの圧縮量
-            float compressionRatio = 0.0f;   // 自然長に対する圧縮率（0～1）
+            float compressionRatio = 0.0f;   // ストロークに対する圧縮率（0～1）
             float springForce      = 0.0f;   // バンプストップを含むばね力
             float damperForce      = 0.0f;   // 縮み・伸び方向を含むダンパー力
             float suspensionForce  = 0.0f;   // 通常サスペンションが加えた支持力
@@ -76,9 +76,13 @@ namespace Game
             static constexpr std::size_t WHEEL_COUNT = 4;
             using SettingsArray                      = std::array<SuspensionWheelSettings, WHEEL_COUNT>;
             using StateArray                         = std::array<SuspensionWheelState, WHEEL_COUNT>;
+            using WheelColliderArray                 = std::array<my::observer_ptr<WheelCollider>, WHEEL_COUNT>;
 
         public:
-            explicit Suspension(const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
+            // 各配列の順序は「前右、後右、前左、後左」。コライダーは同じ所有者へ先に追加する。
+            Suspension(const WheelColliderArray& wheelColliders,
+                       const SettingsArray& settings,
+                       const AntiRollSettings& antiRollSettings = {});
 
             void Initialize() override;
             void Finalize() override;
@@ -132,6 +136,7 @@ namespace Game
             SettingsArray m_settings;
             StateArray m_states;
             AntiRollSettings m_antiRollSettings;
+            WheelColliderArray m_wheelColliders;
 
             my::observer_ptr<Transform> m_pTransform;
             my::observer_ptr<Rigidbody> m_pRigidbody;
@@ -148,6 +153,9 @@ namespace Game
 #endif
 
         private:
+            void ValidateWheelColliders();
+            void UpdateWheelOffsets();
+
             // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
             void ApplyAntiRollForce(std::size_t leftWheelIndex,
                                     std::size_t rightWheelIndex,

@@ -17,7 +17,7 @@ namespace Game
         namespace
         {
             constexpr physx::PxU32 WHEEL_SEGMENT_COUNT = 32;
-            constexpr float TWO_PI = 6.28318530717958647692f;
+            constexpr float TWO_PI                     = 6.28318530717958647692f;
 
             /// <summary>
             /// 全幅1・半径1の車輪を32角柱の凸メッシュとして生成する
@@ -55,7 +55,7 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         WheelCollider::WheelCollider() :
-            Collider(Type::Wheel),
+            Collider(Type::Wheel, false),
             m_radius(0.5f),
             m_width(0.3f)
         {}
@@ -95,13 +95,50 @@ namespace Game
             SetTrigger(false);
             SetCenterOffset({0.0f, 0.0f, 0.0f});
 
-            // アクターへのアタッチと、それに伴う質量・慣性の再計算
+            // 同じ車体へ判定用Shapeをアタッチする。通常接触と質量・慣性の計算には含まれない。
             if (!AttachShape())
             {
                 m_pxShape->userData = nullptr;
                 m_pxShape->release();
                 m_pxShape = nullptr;
             }
+        }
+
+        /// <summary>
+        /// 指定したローカル中心位置に配置したコライダー形状を、ワールド方向へスイープして衝突を検出します。
+        /// </summary>
+        /// <param name="localCenter">リジッドボディのローカル座標系におけるスイープ開始位置の中心。</param>
+        /// <param name="worldDirection">ワールド座標系におけるスイープ方向。</param>
+        /// <param name="maxDistance">スイープする最大距離。</param>
+        /// <param name="minNormalDot">衝突面の法線による判定に使用する内積の下限値。</param>
+        /// <returns>
+        /// 衝突を検出した場合はヒット情報。衝突がない場合、またはスイープを実行できない場合は std::nullopt。
+        /// </returns>
+        std::optional<System::Physics::SweepHit> WheelCollider::Sweep(
+            const DirectX::SimpleMath::Vector3& localCenter,
+            const DirectX::SimpleMath::Vector3& worldDirection,
+            float maxDistance,
+            float minNormalDot) const
+        {
+            if (!m_pxShape || !m_pRigidbody || !IsActiveInHierarchy() || IsTrigger())
+            {
+                return std::nullopt;
+            }
+            const auto* actor = m_pxShape->getActor();
+            if (!actor)
+            {
+                return std::nullopt;
+            }
+
+            auto localPose       = m_pxShape->getLocalPose();
+            localPose.p          = physx::PxVec3(localCenter.x, localCenter.y, localCenter.z);
+            const auto& geometry = m_pxShape->getGeometry();
+            return API::Physics().Sweep(geometry,
+                                        actor->getGlobalPose() * localPose,
+                                        worldDirection,
+                                        maxDistance,
+                                        m_pRigidbody->GetActorHandle(),
+                                        minNormalDot);
         }
 
         /// <summary>
@@ -116,14 +153,8 @@ namespace Game
 
             const physx::PxGeometryHolder holder = m_pxShape->getGeometry();
             physx::PxConvexMeshGeometry geometry = holder.convexMesh();
-            geometry.scale = physx::PxMeshScale(physx::PxVec3(m_width, m_radius, m_radius));
+            geometry.scale                       = physx::PxMeshScale(physx::PxVec3(m_width, m_radius, m_radius));
             m_pxShape->setGeometry(geometry);
-
-            // 体積配分が変わったため、質量を維持したまま慣性テンソルを再計算する。
-            if (m_pRigidbody)
-            {
-                m_pRigidbody->RefreshMassAndInertia();
-            }
         }
     }  // namespace Component
 }  // namespace Game

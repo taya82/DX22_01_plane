@@ -2,13 +2,14 @@
 
 #include "Collider.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/physics/PhysicsManager.h"
 
 namespace Game
 {
     namespace Component
     {
         /// <summary>
-        /// 半径と幅を持つ車輪形状の当たり判定を表すコンポーネント
+        /// 半径と幅を持つ車輪形状の判定専用コンポーネント。衝突による押し返しは行わない。
         /// </summary>
         class WheelCollider : public Collider
         {
@@ -18,6 +19,14 @@ namespace Game
             WheelCollider();
 
             void Initialize() override;
+
+            // 自身の半径・幅・操舵角を使い、車体ローカルの指定位置から形状をスイープする。
+            // minNormalDotで移動方向の逆向きと法線の内積を制限し、支持できない面を除外できる。
+            [[nodiscard]] std::optional<System::Physics::SweepHit> Sweep(
+                const DirectX::SimpleMath::Vector3& localCenter,
+                const DirectX::SimpleMath::Vector3& worldDirection,
+                float maxDistance,
+                float minNormalDot = -1.0f) const;
 
         public:
             // --- ゲッター ---

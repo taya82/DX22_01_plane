@@ -16,6 +16,7 @@ namespace Game
         class MeshRenderer;
         class Rigidbody;
         class Suspension;
+        class WheelCollider;
     }  // namespace Component
 
     namespace Object
@@ -65,6 +66,8 @@ namespace Game
             my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             my::observer_ptr<Component::Suspension> m_pSuspension;
+            std::array<my::observer_ptr<Component::WheelCollider>, 4> m_wheelColliders = {};
+            std::array<DirectX::SimpleMath::Vector3, 4> m_wheelRestOffsets             = {};
 
             // 各タイヤノードのインデックス
             std::array<std::size_t, 4> m_wheelNodeIndices = {
