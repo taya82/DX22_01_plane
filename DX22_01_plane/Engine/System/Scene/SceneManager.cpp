@@ -180,18 +180,6 @@ namespace System
         }
 
         /// <summary>
-        /// 指定された名前のシーンを検索する
-        /// </summary>
-        /// <param name="sceneName">検索するシーンの名前</param>
-        /// <returns>見つかったシーンのポインタ、見つからなければ nullptr</returns>
-        my::observer_ptr<Scene> SceneManager::FindScene(std::string_view sceneName)
-        {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
-            return m_sceneStack.FindScene(sceneName);
-        }
-
-        /// <summary>
         /// シーンの準備を行う内部関数
         /// </summary>
         /// <remarks>

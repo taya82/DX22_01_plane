@@ -24,8 +24,7 @@ namespace System
             static constexpr std::string_view NONE = "";
             std::string_view transitionScene       = NONE;
 
-            [[nodiscard]]
-            bool HasTransitionScene() const
+            [[nodiscard]] bool HasTransitionScene() const
             {
                 return transitionScene != NONE;
             }
@@ -50,7 +49,18 @@ namespace System
 
             void ChangeScene(std::string_view sceneName, const SceneTransition& transition = {});
 
-            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<Scene>;
+            /// <summary>
+            /// 指定された名前と型に一致するシーンを検索する
+            /// </summary>
+            /// <typeparam name="T">検索するシーンの型</typeparam>
+            /// <param name="sceneName">検索するシーンの名前</param>
+            /// <returns>該当するシーン。存在しなければnullptr</returns>
+            template<typename T>
+            requires std::is_base_of_v<Scene, T>
+            [[nodiscard]] my::observer_ptr<T> FindScene(std::string_view sceneName) const
+            {
+                return m_sceneStack.Find<T>(sceneName);
+            }
 
             /// <summary>
             /// シーンがロード中かどうかを取得する

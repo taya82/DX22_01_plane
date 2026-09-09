@@ -39,6 +39,9 @@ namespace System
             virtual void Refresh() = 0;
             virtual void Resume()  = 0;
 
+        public:
+            /// --- ゲッター ---
+
             [[nodiscard]] const Name& GetName() const
             {
                 return m_name;

@@ -187,24 +187,6 @@ namespace System
         }
 
         /// <summary>
-        /// 指定された名前のシーンを検索する
-        /// </summary>
-        /// <param name="sceneName">検索するシーンの5名前</param>
-        /// <returns>見つかったシーンのポインタ、見つからなければ nullptr</returns>
-        my::observer_ptr<Scene> SceneStack::FindScene(std::string_view sceneName)
-        {
-            for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
-            {
-                if (it->scene && std::string_view(it->scene->GetName()) == sceneName)
-                {
-                    return my::observer_ptr(it->scene);
-                }
-            }
-
-            return nullptr;
-        }
-
-        /// <summary>
         /// シーンを即座にスタックに追加する内部関数
         /// </summary>
         /// <param name="scene">追加するシーン</param>
@@ -257,6 +239,38 @@ namespace System
             }
 
             m_stack.clear();
+        }
+
+        /// <summary>
+        /// 指定された名前と型に一致するシーンを検索する内部関数
+        /// </summary>
+        /// <param name="sceneName">検索するシーンの名前</param>
+        /// <param name="typeInfo">検索するシーンの型情報</param>
+        /// <returns>該当するシーン。存在しなければnullptr</returns>
+        my::observer_ptr<Scene> SceneStack::FindSceneByType(std::string_view sceneName,
+                                                            const my::type_info& typeInfo) const
+        {
+            for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
+            {
+                if (!it->scene)
+                {
+                    continue;
+                }
+
+                if (std::string_view(it->scene->GetName()) != sceneName)
+                {
+                    continue;
+                }
+
+                if (!it->scene->GetTypeInfo().is_derived_from(typeInfo))
+                {
+                    continue;
+                }
+
+                return it->scene.get();
+            }
+
+            return nullptr;
         }
 
         /// <summary>
