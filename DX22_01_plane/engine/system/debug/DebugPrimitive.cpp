@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "DebugPrimitive.h"
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -37,6 +38,7 @@ namespace System
             MakeSphere();
             MakeWireBox();
             MakeWireSphere();
+            MakeWireWheel();
         }
 
         /// <summary>
@@ -52,6 +54,7 @@ namespace System
             s_data.pSphereMesh.reset();
             s_data.pWireBoxMesh.reset();
             s_data.pWireSphereMesh.reset();
+            s_data.pWireWheelMesh.reset();
         }
 
         /// <summary>
@@ -155,6 +158,32 @@ namespace System
             s_data.pWireSphereMesh->Bind();
 
             Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireSphereMesh->GetDesc().indexCount, 0, 0);
+
+            // デプスを無効にしている場合は、描画後に再度有効にする
+            if (!depthEnable)
+            {
+                Render::RenderPipeline::SetDepthEnable(true);
+            }
+        }
+
+        /// <summary>
+        /// ワイヤーフレームのホイールの描画
+        /// </summary>
+        void DebugPrimitive::DrawWireWheel(bool depthEnable)
+        {
+            std::lock_guard<std::mutex> lock(s_mutex);
+
+            Render::RenderPipeline::SetDepthEnable(depthEnable);
+
+            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            BufferWriter::WriteBuffer("WorldBuffer", data);
+
+            API::Shader().Bind(s_data.pVS);
+            API::Shader().Bind(s_data.pPS);
+            s_data.pMtrl->Bind();
+            s_data.pWireWheelMesh->Bind();
+
+            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireWheelMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)
@@ -499,6 +528,58 @@ namespace System
             desc.topology          = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
             s_data.pWireSphereMesh = std::make_shared<Graphics::Resources::MeshBuffer>();
             (void)s_data.pWireSphereMesh->Create(desc);
+        }
+
+        /// <summary>
+        /// ワイヤーホイールのメッシュを作成する内部関数
+        /// </summary>
+        void DebugPrimitive::MakeWireWheel()
+        {
+            constexpr float radius       = 1.0f;  // 半径
+            constexpr float halfWidth    = 0.5f;  // 幅の半分（車軸はX軸）
+            constexpr uint32_t segments  = 32;    // 円周の分割数
+            constexpr uint32_t sideLines = 8;     // 左右の円周を結ぶ線の数
+
+            std::vector<Graphics::Data::DefaultVertex> wireWheelVtx;
+            std::vector<uint32_t> indices;
+            wireWheelVtx.reserve(segments * 2);
+            indices.reserve(segments * 4 + sideLines * 2);
+
+            // X = -0.5 と X = +0.5 に、YZ平面の円を作成する
+            for (uint32_t ring = 0; ring < 2; ++ring)
+            {
+                const float x = (ring == 0) ? -halfWidth : halfWidth;
+                for (uint32_t i = 0; i < segments; ++i)
+                {
+                    const float theta = static_cast<float>(i) * (DirectX::XM_2PI / segments);
+                    const float y     = std::cos(theta) * radius;
+                    const float z     = std::sin(theta) * radius;
+
+                    wireWheelVtx.emplace_back(DSMath::Vector3(x, y, z), DSMath::Color(1, 1, 1, 1));
+
+                    indices.emplace_back(ring * segments + i);
+                    indices.emplace_back(ring * segments + (i + 1) % segments);
+                }
+            }
+
+            // 左右の円周を結び、タイヤの幅を表示する
+            for (uint32_t i = 0; i < sideLines; ++i)
+            {
+                const uint32_t index = i * segments / sideLines;
+                indices.emplace_back(index);
+                indices.emplace_back(segments + index);
+            }
+
+            Graphics::Resources::MeshBuffer::Description desc {};
+            desc.pVertex          = wireWheelVtx.data();
+            desc.vertexSize       = sizeof(Graphics::Data::DefaultVertex);
+            desc.vertexCount      = static_cast<UINT>(wireWheelVtx.size());
+            desc.pIndex           = indices.data();
+            desc.indexSize        = sizeof(uint32_t);
+            desc.indexCount       = static_cast<UINT>(indices.size());
+            desc.topology         = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
+            s_data.pWireWheelMesh = std::make_shared<Graphics::Resources::MeshBuffer>();
+            (void)s_data.pWireWheelMesh->Create(desc);
         }
     }  // namespace Debug
 }  // namespace System

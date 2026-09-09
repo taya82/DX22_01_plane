@@ -54,6 +54,13 @@ namespace System
             static void DrawWireBox(bool depthEnable = true);
             static void DrawWireSphere(bool depthEnable = true);
 
+            /// <summary>
+            /// X軸を車軸とするワイヤーホイールを描画する（半径1、幅1、原点中心）
+            /// SetWorldMatrixで幅・半径・半径のスケールと姿勢・位置を指定する
+            /// </summary>
+            /// <param name="depthEnable">深度テストを有効にするか</param>
+            static void DrawWireWheel(bool depthEnable = true);
+
         private:
             struct Data
             {
@@ -70,6 +77,7 @@ namespace System
                 std::shared_ptr<Graphics::Resources::MeshBuffer> pSphereMesh;
                 std::shared_ptr<Graphics::Resources::MeshBuffer> pWireBoxMesh;
                 std::shared_ptr<Graphics::Resources::MeshBuffer> pWireSphereMesh;
+                std::shared_ptr<Graphics::Resources::MeshBuffer> pWireWheelMesh;
             };
 
         private:
@@ -83,6 +91,7 @@ namespace System
             static void MakeSphere();
             static void MakeWireBox();
             static void MakeWireSphere();
+            static void MakeWireWheel();
         };
     }  // namespace Debug
 }  // namespace System
