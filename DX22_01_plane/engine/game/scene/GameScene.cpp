@@ -147,6 +147,9 @@ namespace Game
         {
             ImGui::Begin("Hierarchy");
 
+            ImGui::Text("Scene: %s", GetName().c_str());
+            ImGui::Separator();
+
             if (ImGui::BeginTable("ObjectsTable",
                                   6,
                                   ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
