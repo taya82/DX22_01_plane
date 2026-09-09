@@ -33,8 +33,10 @@ namespace Game
 
             void SetRadius(float radius)
             {
-                m_radius = radius;
-                CalulateShapeGeometry();
+                if (TryUpdateDimension(m_radius, radius))
+                {
+                    CalulateShapeGeometry();
+                }
             }
 
         private:

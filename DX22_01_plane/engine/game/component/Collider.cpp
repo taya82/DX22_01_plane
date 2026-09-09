@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "Collider.h"
 
+#include <cmath>
 #include <external/ImGui/imgui.h>
 #include <mutex>
 #include <unordered_set>
@@ -171,6 +172,62 @@ namespace Game
             return true;
         }
 
+        /// <summary>
+        /// 寸法を検証し、変更がある場合だけ更新する内部関数
+        /// </summary>
+        /// <param name="current">更新対象の寸法</param>
+        /// <param name="value">指定された寸法</param>
+        /// <returns>寸法を変更した場合はtrue</returns>
+        bool Collider::TryUpdateDimension(float& current, float value)
+        {
+            if (!std::isfinite(value) || value <= 0.0f)
+            {
+                return false;
+            }
+
+            constexpr float MIN_DIMENSION = 0.001f;
+            const float newValue          = (std::max)(value, MIN_DIMENSION);
+
+            if (current == newValue)
+            {
+                return false;
+            }
+
+            current = newValue;
+            return true;
+        }
+
+        /// <summary>
+        /// 寸法を検証し、変更がある場合だけ更新する内部関数
+        /// </summary>
+        /// <param name="current">更新対象の寸法</param>
+        /// <param name="value">指定された寸法</param>
+        /// <returns>寸法を変更した場合はtrue</returns>
+        bool Collider::TryUpdateDimension(DSMath::Vector3& current, const DSMath::Vector3& value)
+        {
+            // 不正な成分があれば、どの軸も変更しない。
+            if (!std::isfinite(value.x) || value.x <= 0.0f || !std::isfinite(value.y) || value.y <= 0.0f
+                || !std::isfinite(value.z) || value.z <= 0.0f)
+            {
+                return false;
+            }
+
+            DSMath::Vector3 newValue = current;
+
+            // float版を使い、最小値の適用と変更判定を各軸で行う。
+            const bool changedX = TryUpdateDimension(newValue.x, value.x);
+            const bool changedY = TryUpdateDimension(newValue.y, value.y);
+            const bool changedZ = TryUpdateDimension(newValue.z, value.z);
+
+            if (!changedX && !changedY && !changedZ)
+            {
+                return false;
+            }
+
+            current = newValue;
+            return true;
+        }
+
 #ifdef _DEBUG
         /// <summary>
         /// 生存中Colliderの集合に自身を登録する。
@@ -242,7 +299,7 @@ namespace Game
         }
 
         /// <summary>
-        /// PhysXが保持する形状と姿勢から、実際の当たり判定の位置にワイヤーを描画する。
+        /// Colliderの種類に応じて、PhysXが保持する寸法と姿勢でワイヤーを描画する。
         /// </summary>
         void Collider::DebugDraw() const
         {
@@ -263,19 +320,47 @@ namespace Game
             const physx::PxGeometryHolder geometry = m_pxShape->getGeometry();
 
             DSMath::Vector3 scale;
-            switch (geometry.getType())
+            // 描画する種類は自前のTypeで選ぶ。
+            // PhysXの種類は、対応するジオメトリを安全に取得するために確認する。
+            switch (m_type)
             {
-                case physx::PxGeometryType::eBOX:
+                case Type::Box:
                 {
+                    if (geometry.getType() != physx::PxGeometryType::eBOX)
+                    {
+                        return;
+                    }
+
                     const physx::PxVec3 halfExtents = geometry.box().halfExtents;
                     scale = DSMath::Vector3(halfExtents.x * 2.0f, halfExtents.y * 2.0f, halfExtents.z * 2.0f);
                     break;
                 }
 
-                case physx::PxGeometryType::eSPHERE:
+                case Type::Sphere:
                 {
+                    if (geometry.getType() != physx::PxGeometryType::eSPHERE)
+                    {
+                        return;
+                    }
+
                     const float radius = geometry.sphere().radius;
                     scale              = DSMath::Vector3(radius, radius, radius);
+                    break;
+                }
+
+                case Type::Wheel:
+                {
+                    if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
+                    {
+                        return;
+                    }
+
+                    // WheelColliderとDrawWireWheelは、どちらもX軸を車軸とし、
+                    // 元のメッシュが全幅1・半径1になっている。
+                    // WheelColliderはメッシュのスケール軸を回転させずに使用する。
+                    // PhysXに適用済みの（全幅・半径・半径）をそのまま反映する。
+                    const physx::PxVec3 wheelScale = geometry.convexMesh().scale.scale;
+                    scale                          = DSMath::Vector3(wheelScale.x, wheelScale.y, wheelScale.z);
                     break;
                 }
 
@@ -287,7 +372,7 @@ namespace Game
                                          * DSMath::Matrix::CreateFromQuaternion(rotation)
                                          * DSMath::Matrix::CreateTranslation(position);
 
-            // トリガーは黄、通常のColliderは緑、無効中は灰色で表示する
+            // 無効中は灰色、トリガーは黄、通常のColliderは緑で表示する
             const DSMath::Color color = !IsActiveInHierarchy() ? DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f)
                                         : m_isTrigger          ? DSMath::Color(1.0f, 0.85f, 0.0f, 1.0f)
                                                                : DSMath::Color(0.0f, 1.0f, 0.25f, 1.0f);
@@ -295,13 +380,22 @@ namespace Game
             System::Debug::DebugPrimitive::SetColor(color);
             System::Debug::DebugPrimitive::SetWorldMatrix(world.Transpose());
 
-            if (geometry.getType() == physx::PxGeometryType::eBOX)
+            switch (m_type)
             {
-                System::Debug::DebugPrimitive::DrawWireBox(false);
-            }
-            else
-            {
-                System::Debug::DebugPrimitive::DrawWireSphere(false);
+                case Type::Box:
+                    System::Debug::DebugPrimitive::DrawWireBox(false);
+                    break;
+
+                case Type::Sphere:
+                    System::Debug::DebugPrimitive::DrawWireSphere(false);
+                    break;
+
+                case Type::Wheel:
+                    System::Debug::DebugPrimitive::DrawWireWheel(false);
+                    break;
+
+                default:
+                    break;
             }
         }
 #endif

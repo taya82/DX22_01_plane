@@ -31,6 +31,7 @@ namespace Game
             {
                 Sphere,
                 Box,
+                Wheel,
             };
 
         public:
@@ -135,6 +136,10 @@ namespace Game
 
         protected:
             [[nodiscard]] bool AttachShape();
+
+            [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
+            [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current,
+                                                         const DirectX::SimpleMath::Vector3& value);
 
         private:
             void OnEnable() override;

@@ -570,6 +570,9 @@
     <ClCompile Include="Engine\System\Thread\ThreadPool.cpp">
       <Filter>ソース ファイル\System\Thread</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\WheelCollider.cpp">
+      <Filter>ソース ファイル\Game\Component\Components\Collider\Colliders</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -943,6 +946,9 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Thread\ThreadPool.h">
       <Filter>ヘッダー ファイル\System\Thread</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\WheelCollider.h">
+      <Filter>ヘッダー ファイル\Game\Component\Components\Collider\Colliders</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

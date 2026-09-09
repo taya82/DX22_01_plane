@@ -31,8 +31,18 @@ namespace Game
 
             void SetSize(const DirectX::SimpleMath::Vector3& size)
             {
-                m_size = size;
-                CalulateShapeGeometry();
+                if (TryUpdateDimension(m_size, size))
+                {
+                    CalulateShapeGeometry();
+                }
+            }
+
+            void SetSize(float size)
+            {
+                if (TryUpdateDimension(m_size, {size, size, size}))
+                {
+                    CalulateShapeGeometry();
+                }
             }
 
         private:

@@ -185,6 +185,7 @@
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp" />
     <ClCompile Include="engine\game\component\Suspension.cpp" />
     <ClCompile Include="engine\game\component\Transform.cpp" />
+    <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="engine\game\core\Behaviour.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
@@ -292,6 +293,7 @@
     <ClInclude Include="engine\game\component\SpriteRenderer.h" />
     <ClInclude Include="engine\game\component\Suspension.h" />
     <ClInclude Include="engine\game\component\Transform.h" />
+    <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="engine\game\core\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
