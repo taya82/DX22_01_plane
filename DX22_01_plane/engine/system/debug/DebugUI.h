@@ -18,8 +18,7 @@ namespace System
 
             DebugUI() = delete;
 
-            static void RegisterDebugFunction(DebugFunctionName name,
-                                              DebugFunction function);
+            static void RegisterDebugFunction(DebugFunctionName name, DebugFunction function);
             static void UnregisterDebugFunction(const DebugFunctionName& name);
         };
     }  // namespace Debug

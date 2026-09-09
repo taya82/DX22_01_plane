@@ -54,14 +54,12 @@ namespace Game
 
                 // 静的メッシュは、所属ノードの現在グローバル行列を使用して
                 // メッシュローカル空間からモデル空間へ配置する。
-                if (subset.useNodeTransform &&
-                    subset.nodeIndex < m_nodeGlobalMatrices.size())
+                if (subset.useNodeTransform && subset.nodeIndex < m_nodeGlobalMatrices.size())
                 {
                     nodeGlobal = m_nodeGlobalMatrices[subset.nodeIndex];
                 }
 
-                const DSMath::Matrix subsetWorld =
-                    nodeGlobal * objectWorld;
+                const DSMath::Matrix subsetWorld = nodeGlobal * objectWorld;
                 WriteWorldBuffer(subsetWorld);
 
                 // マテリアル（シェーダーとテクスチャ等）のセット
@@ -227,7 +225,7 @@ namespace Game
             using BufferWriter = Graphics::Resources::BufferWriter;
 
             const DSMath::Matrix worldInv = world.Invert();
-            DSMath::Matrix data[2] = {
+            DSMath::Matrix data[2]        = {
                 world.Transpose(),
                 worldInv,
             };

@@ -71,8 +71,8 @@ namespace Game
         Common::AwakeAllSingletons();
 
         System::UI::ImGuiLayer::Initialize(System::Window::GetWindow(),
-                               System::Render::RenderSystem::GetDevice(),
-                               System::Render::RenderSystem::GetDeviceContext());
+                                           System::Render::RenderSystem::GetDevice(),
+                                           System::Render::RenderSystem::GetDeviceContext());
 
         InitializeDebug();
 

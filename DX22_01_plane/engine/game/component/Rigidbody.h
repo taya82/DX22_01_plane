@@ -96,9 +96,9 @@ namespace Game
             [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
                 -> DirectX::SimpleMath::Vector3
             {
-                return m_pxRigidDynamic ? System::Physics::ToVector3(
-                                              physx::PxRigidBodyExt::getVelocityAtPos(*m_pxRigidDynamic,
-                                                                                      System::Physics::ToPxVec3(worldPosition)))
+                return m_pxRigidDynamic ? System::Physics::ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(
+                                              *m_pxRigidDynamic,
+                                              System::Physics::ToPxVec3(worldPosition)))
                                         : DirectX::SimpleMath::Vector3::Zero;
             }
 

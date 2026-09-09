@@ -144,7 +144,8 @@ namespace Utility
             return m_materials;
         }
 
-        [[nodiscard]] auto GetTextures() const -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
+        [[nodiscard]] auto GetTextures() const
+            -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
         {
             return m_textures;
         }

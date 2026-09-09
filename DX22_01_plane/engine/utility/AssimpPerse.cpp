@@ -169,13 +169,12 @@ namespace Utility
 
         if (pScene->mRootNode != nullptr)
         {
-            m_rootNodeIndex = CollectNodeHierarchy(
-                pScene,
-                pScene->mRootNode,
-                INVALID_NODE_INDEX,
-                vertexBases,
-                indexBases,
-                referencedMeshes);
+            m_rootNodeIndex = CollectNodeHierarchy(pScene,
+                                                   pScene->mRootNode,
+                                                   INVALID_NODE_INDEX,
+                                                   vertexBases,
+                                                   indexBases,
+                                                   referencedMeshes);
         }
 
         // 通常はすべてのメッシュがノードから参照されるが、
@@ -190,18 +189,15 @@ namespace Utility
             const aiMesh* mesh = pScene->mMeshes[m];
 
             Subset subset {};
-            subset.meshName =
-                mesh->mName.length > 0
-                    ? std::string(mesh->mName.C_Str())
-                    : std::string("UnnamedMesh");
-            subset.materialName    = m_materials[mesh->mMaterialIndex].materialName;
-            subset.nodeIndex       = INVALID_NODE_INDEX;
+            subset.meshName = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
+            subset.materialName     = m_materials[mesh->mMaterialIndex].materialName;
+            subset.nodeIndex        = INVALID_NODE_INDEX;
             subset.useNodeTransform = false;
-            subset.materialIndex   = static_cast<int>(mesh->mMaterialIndex);
-            subset.vertexBase      = vertexBases[m];
-            subset.vertexNum       = static_cast<unsigned int>(m_vertices[m].size());
-            subset.indexBase       = indexBases[m];
-            subset.indexNum        = static_cast<unsigned int>(m_indices[m].size());
+            subset.materialIndex    = static_cast<int>(mesh->mMaterialIndex);
+            subset.vertexBase       = vertexBases[m];
+            subset.vertexNum        = static_cast<unsigned int>(m_vertices[m].size());
+            subset.indexBase        = indexBases[m];
+            subset.indexNum         = static_cast<unsigned int>(m_indices[m].size());
 
             m_subsets.emplace_back(std::move(subset));
         }
@@ -219,13 +215,12 @@ namespace Utility
     /// <param name="indexBases">メッシュごとのインデックスバッファのベース位置</param>
     /// <param name="outReferencedMeshes">ノードから参照されたメッシュかどうか</param>
     /// <returns>登録したノードのインデックス</returns>
-    std::size_t AssimpParser::CollectNodeHierarchy(
-        const aiScene* pScene,
-        const aiNode* node,
-        std::size_t parentIndex,
-        const std::vector<unsigned int>& vertexBases,
-        const std::vector<unsigned int>& indexBases,
-        std::vector<bool>& outReferencedMeshes)
+    std::size_t AssimpParser::CollectNodeHierarchy(const aiScene* pScene,
+                                                   const aiNode* node,
+                                                   std::size_t parentIndex,
+                                                   const std::vector<unsigned int>& vertexBases,
+                                                   const std::vector<unsigned int>& indexBases,
+                                                   std::vector<bool>& outReferencedMeshes)
     {
         if (pScene == nullptr || node == nullptr)
         {
@@ -236,10 +231,7 @@ namespace Utility
         const std::size_t nodeIndex = m_nodes.size();
 
         ModelNode modelNode {};
-        modelNode.name =
-            node->mName.length > 0
-                ? std::string(node->mName.C_Str())
-                : std::string("UnnamedNode");
+        modelNode.name = node->mName.length > 0 ? std::string(node->mName.C_Str()) : std::string("UnnamedNode");
         modelNode.initialLocalTransform = node->mTransformation;
         modelNode.parentIndex           = parentIndex;
         modelNode.childIndices.reserve(node->mNumChildren);
@@ -258,10 +250,7 @@ namespace Utility
             const aiMesh* mesh = pScene->mMeshes[meshIndex];
 
             Subset subset {};
-            subset.meshName =
-                mesh->mName.length > 0
-                    ? std::string(mesh->mName.C_Str())
-                    : std::string("UnnamedMesh");
+            subset.meshName = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
             subset.materialName = m_materials[mesh->mMaterialIndex].materialName;
             subset.nodeIndex    = nodeIndex;
 
@@ -284,13 +273,12 @@ namespace Utility
         // 子ノードを再帰的に登録し、親子関係をインデックスで保持する。
         for (unsigned int i = 0; i < node->mNumChildren; ++i)
         {
-            const std::size_t childIndex = CollectNodeHierarchy(
-                pScene,
-                node->mChildren[i],
-                nodeIndex,
-                vertexBases,
-                indexBases,
-                outReferencedMeshes);
+            const std::size_t childIndex = CollectNodeHierarchy(pScene,
+                                                                node->mChildren[i],
+                                                                nodeIndex,
+                                                                vertexBases,
+                                                                indexBases,
+                                                                outReferencedMeshes);
 
             if (childIndex != INVALID_NODE_INDEX)
             {

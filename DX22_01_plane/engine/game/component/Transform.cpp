@@ -75,7 +75,7 @@ namespace Game
             m_rotationQ.Normalize();
             m_rotationEuler = Math::QuaternionToEulerDegrees(m_rotationQ);
         }
-        
+
         /// <summary>
         /// ワールド行列を生成する内部関数
         /// </summary>

@@ -59,8 +59,7 @@ namespace Graphics
             using StaticMesh = Graphics::Resources::StaticMesh;
 
             // 同じファイルでも座標系変換の有無で内容が異なるため、flipもキャッシュキーへ含める。
-            const std::string cacheKey =
-                fileName + "@" + textureDirectory + (flip ? "@flip" : "@no_flip");
+            const std::string cacheKey = fileName + "@" + textureDirectory + (flip ? "@flip" : "@no_flip");
 
             {
                 std::shared_lock<std::shared_mutex> lock(m_mtx);
@@ -98,14 +97,8 @@ namespace Graphics
 
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result = mesh->Load(fileName,
-                                               textureDirectory,
-                                               flip,
-                                               nodes,
-                                               rootNodeIndex,
-                                               subsets,
-                                               materials,
-                                               bounds);
+            if (const bool result =
+                    mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds);
                 result == false)
             {
                 return nullptr;
@@ -117,16 +110,15 @@ namespace Graphics
             m_container.AddMesh(m_id, std::move(mesh));
 
             // アセットの作成
-            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(
-                MeshAsset::PassKey(),
-                m_id,
-                cacheKey,
-                std::move(nodes),
-                rootNodeIndex,
-                std::move(subsets),
-                std::move(materials),
-                std::move(bounds),
-                *this);
+            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(MeshAsset::PassKey(),
+                                                                                       m_id,
+                                                                                       cacheKey,
+                                                                                       std::move(nodes),
+                                                                                       rootNodeIndex,
+                                                                                       std::move(subsets),
+                                                                                       std::move(materials),
+                                                                                       std::move(bounds),
+                                                                                       *this);
             m_meshAssets.emplace(cacheKey, asset);
 
             return asset;
@@ -177,13 +169,7 @@ namespace Graphics
             Game::Math::Bounds bounds;
 
             std::unique_ptr<BoxMesh> mesh = std::make_unique<BoxMesh>(BoxMesh::PassKey());
-            if (const bool result = mesh->Create(
-                    nodes,
-                    rootNodeIndex,
-                    subsets,
-                    materials,
-                    bounds);
-                result == false)
+            if (const bool result = mesh->Create(nodes, rootNodeIndex, subsets, materials, bounds); result == false)
             {
                 return nullptr;
             }
@@ -191,16 +177,15 @@ namespace Graphics
             m_id++;
             m_container.AddMesh(m_id, std::move(mesh));
 
-            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(
-                MeshAsset::PassKey(),
-                m_id,
-                cacheKey,
-                std::move(nodes),
-                rootNodeIndex,
-                std::move(subsets),
-                std::move(materials),
-                std::move(bounds),
-                *this);
+            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(MeshAsset::PassKey(),
+                                                                                       m_id,
+                                                                                       cacheKey,
+                                                                                       std::move(nodes),
+                                                                                       rootNodeIndex,
+                                                                                       std::move(subsets),
+                                                                                       std::move(materials),
+                                                                                       std::move(bounds),
+                                                                                       *this);
             m_meshAssets.emplace(cacheKey, asset);
 
             return asset;

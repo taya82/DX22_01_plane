@@ -38,8 +38,7 @@ namespace System
             if (sts == IDYES)
             {
                 SaveLogToFile();
-                MessageBoxW(
-                    nullptr, L"ログ保存の実行結果を確認してからOKを押してください。", L"確認", MB_OK);
+                MessageBoxW(nullptr, L"ログ保存の実行結果を確認してからOKを押してください。", L"確認", MB_OK);
             }
 #endif
         }

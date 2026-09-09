@@ -13,8 +13,8 @@ namespace Game
         /// </summary>
         struct SuspensionAxleTuning
         {
-            static constexpr float MIN_STROKE_LENGTH = 0.1f;
-            static constexpr float MAX_STROKE_LENGTH = 0.9f;
+            static constexpr float MIN_STROKE_LENGTH           = 0.1f;
+            static constexpr float MAX_STROKE_LENGTH           = 0.9f;
             static constexpr float DEFAULT_FRONT_STROKE_LENGTH = 0.6f;
             static constexpr float DEFAULT_REAR_STROKE_LENGTH  = 0.75f;
 
@@ -76,7 +76,7 @@ namespace Game
             static constexpr int CURRENT_VERSION      = 2;
             static constexpr std::size_t PRESET_COUNT = 3;
 
-            int version = CURRENT_VERSION;
+            int version                   = CURRENT_VERSION;
             std::size_t activePresetIndex = 0;
             std::array<SuspensionPresetSlot, PRESET_COUNT> presets;
         };

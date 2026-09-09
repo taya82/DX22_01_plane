@@ -16,7 +16,7 @@ namespace Game
         struct SuspensionSettingsLoadResult
         {
             SuspensionPresetCollection collection;
-            bool succeeded = false;
+            bool succeeded            = false;
             bool migratedLegacyFormat = false;
             std::string message;
         };

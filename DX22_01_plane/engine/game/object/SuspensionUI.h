@@ -69,8 +69,8 @@ namespace Game
             bool m_isDrawerOpen                = false;
             bool m_focusDrawerOnNextFrame      = false;
             float m_drawerOpenAmount           = 0.0f;
-            TuningHelpItem m_selectedHelpItem = TuningHelpItem::NONE;
-            TuningSection m_selectedSection   = TuningSection::FRONT;
+            TuningHelpItem m_selectedHelpItem  = TuningHelpItem::NONE;
+            TuningSection m_selectedSection    = TuningSection::FRONT;
             std::string m_statusMessage;
             std::string m_uiFunctionName;
             std::string m_drawerTabName;

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <cstddef>
 #include <memory>
@@ -21,7 +21,7 @@ namespace Graphics
     {
         struct ModelNode;
         struct Subset;
-    }
+    }  // namespace Data
 
     namespace Assets
     {
@@ -52,12 +52,11 @@ namespace Graphics
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit BoxMesh(PassKey) {}
 
-            [[nodiscard]] bool Create(
-                std::vector<Graphics::Data::ModelNode>& outNodes,
-                std::size_t& outRootNodeIndex,
-                std::vector<Graphics::Data::Subset>& outSubsets,
-                std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-                Game::Math::Bounds& outBounds);
+            [[nodiscard]] bool Create(std::vector<Graphics::Data::ModelNode>& outNodes,
+                                      std::size_t& outRootNodeIndex,
+                                      std::vector<Graphics::Data::Subset>& outSubsets,
+                                      std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
+                                      Game::Math::Bounds& outBounds);
         };
     }  // namespace Resources
 }  // namespace Graphics

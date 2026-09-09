@@ -124,5 +124,5 @@ namespace System
             InputManager();   //コンストラクタ
             ~InputManager();  //デストラクタ
         };
-    }
+    }  // namespace Input
 }  // namespace System

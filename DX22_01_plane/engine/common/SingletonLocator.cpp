@@ -24,7 +24,7 @@ namespace Common
         // 登録の順番は依存関係を考慮して決める必要がある
         // 登録した逆順に破棄される
         SingletonLocator::Register(API::ThreadPool(),
-                                 std::thread::hardware_concurrency() > 0 ? std::thread::hardware_concurrency() : 4);
+                                   std::thread::hardware_concurrency() > 0 ? std::thread::hardware_concurrency() : 4);
         SingletonLocator::Register(API::Input());
         SingletonLocator::Register(API::Audio());
         SingletonLocator::Register(API::Timer());

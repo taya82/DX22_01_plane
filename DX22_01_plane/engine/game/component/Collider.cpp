@@ -18,7 +18,6 @@
 
 namespace DSMath = DirectX::SimpleMath;
 
-
 namespace Game
 {
     namespace Component

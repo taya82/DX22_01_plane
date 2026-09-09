@@ -340,8 +340,8 @@ namespace System
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
             RenderSystem::GetDeviceContext()->OMSetRenderTargets(1,
-                                                              m_pRenderTargetView.GetAddressOf(),
-                                                              m_pDepthStencilView.Get());
+                                                                 m_pRenderTargetView.GetAddressOf(),
+                                                                 m_pDepthStencilView.Get());
         }
 
         /// <summary>

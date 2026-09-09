@@ -71,7 +71,8 @@ namespace Game
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/car";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
+                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             // メッシュとマテリアルをセット
             m_pMeshRenderer->SetShader(
@@ -86,7 +87,7 @@ namespace Game
             // 2. Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
             m_pRigidbody->SetMass(250.0f);
-            m_pRigidbody->SetDrag(0.1f);   // 空気抵抗+転がり抵抗（調整が必要）
+            m_pRigidbody->SetDrag(0.1f);  // 空気抵抗+転がり抵抗（調整が必要）
             m_pRigidbody->SetUseGravity(true);
 
             // 3. Collider (当たり判定形状) 追加
@@ -98,8 +99,8 @@ namespace Game
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
             // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
             const Data::SuspensionTuningProfile defaultTuning;
-            const auto createWheelSettings = [](const DSMath::Vector3& localAnchor,
-                                                const Data::SuspensionAxleTuning& tuning)
+            const auto createWheelSettings =
+                [](const DSMath::Vector3& localAnchor, const Data::SuspensionAxleTuning& tuning)
             {
                 return Component::SuspensionWheelSettings {
                     localAnchor,
@@ -125,9 +126,7 @@ namespace Game
                 defaultTuning.antiRoll.rearStiffness,
                 defaultTuning.antiRoll.maxForce,
             };
-            m_pSuspension = AddComponent<Component::Suspension>(
-                suspensionSettings,
-                antiRollSettings);
+            m_pSuspension = AddComponent<Component::Suspension>(suspensionSettings, antiRollSettings);
 
             //// トリガーの設定
             //mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
@@ -252,8 +251,7 @@ namespace Game
         /// <param name="deltaTime">固定更新間隔</param>
         void Car::ApplyIdleAutoHold(float deltaTime)
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pSuspension || deltaTime <= 0.0f
-                || m_moveState != State::IDLE)
+            if (!m_pTransform || !m_pRigidbody || !m_pSuspension || deltaTime <= 0.0f || m_moveState != State::IDLE)
             {
                 return;
             }
@@ -285,9 +283,8 @@ namespace Game
             }
 
             constexpr float MAX_BRAKE_FORCE = 8000.0f;
-            const float brakeForce = std::clamp(-forwardSpeed * m_pRigidbody->GetMass() / deltaTime,
-                                                -MAX_BRAKE_FORCE,
-                                                MAX_BRAKE_FORCE);
+            const float brakeForce =
+                std::clamp(-forwardSpeed * m_pRigidbody->GetMass() / deltaTime, -MAX_BRAKE_FORCE, MAX_BRAKE_FORCE);
             m_pRigidbody->AddForce(groundForward * brakeForce);
 
             // PhysXの計算誤差程度の速度は明示的に0にし、微振動による往復を防ぐ。
@@ -322,16 +319,13 @@ namespace Game
                 }
 
                 // WHEELSの0番と2番が前輪。
-                const bool isFrontWheel = (i == 0 || i == 2);
+                const bool isFrontWheel   = (i == 0 || i == 2);
                 DSMath::Matrix wheelLocal = DSMath::Matrix::CreateRotationX(m_wheelRotationAngle);
                 if (isFrontWheel)
                 {
                     wheelLocal *= DSMath::Matrix::CreateRotationY(m_wheelSteeringAngle);
                 }
-                wheelLocal *= DSMath::Matrix::CreateTranslation(
-                    0.0f,
-                    m_wheelSuspensionOffsets[i],
-                    0.0f);
+                wheelLocal *= DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffsets[i], 0.0f);
 
                 m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, wheelLocal);
             }
@@ -396,7 +390,7 @@ namespace Game
             // ---------------------------------------------------------
             // アクセル / ブレーキ (W / S)
             // ---------------------------------------------------------
-            constexpr float ENGINE_POWER = 1800.0f;  // 250 kgの車重に合わせたゲーム向けの加速力
+            constexpr float ENGINE_POWER    = 1800.0f;  // 250 kgの車重に合わせたゲーム向けの加速力
             const bool gameplayInputBlocked = API::Input().IsGameplayInputBlocked();
 
             if (!gameplayInputBlocked && m_moveState == State::FORWARD)
@@ -436,13 +430,10 @@ namespace Game
                 targetYawSpeed      = steeringInput * MAX_YAW_SPEED * dirSign;
             }
 
-            const DSMath::Vector3 up = m_pTransform->GetUp();
+            const DSMath::Vector3 up    = m_pTransform->GetUp();
             const float currentYawSpeed = m_pRigidbody->GetAngularVelocity().Dot(up);
             const float yawSpeedError   = targetYawSpeed - currentYawSpeed;
-            const float yawTorque = std::clamp(
-                yawSpeedError * YAW_RESPONSE,
-                -MAX_YAW_TORQUE,
-                MAX_YAW_TORQUE);
+            const float yawTorque       = std::clamp(yawSpeedError * YAW_RESPONSE, -MAX_YAW_TORQUE, MAX_YAW_TORQUE);
 
             m_pRigidbody->AddTorque(up * yawTorque);
 
@@ -471,8 +462,7 @@ namespace Game
             {
                 for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
                 {
-                    m_wheelSuspensionOffsets[i] =
-                        m_pSuspension->GetState(i).compression / MODEL_SCALE;
+                    m_wheelSuspensionOffsets[i] = m_pSuspension->GetState(i).compression / MODEL_SCALE;
                 }
             }
             ApplyWheelTransforms();

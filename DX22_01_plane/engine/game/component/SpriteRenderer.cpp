@@ -54,7 +54,7 @@ namespace Game
             BeforeDraw();
 
             Render::RenderSystem::GetDeviceContext()->Draw(m_pSprite->GetBufferDesc().vertexCount,  // 頂点数
-                                                        0);
+                                                           0);
         }
 
         /// <summary>

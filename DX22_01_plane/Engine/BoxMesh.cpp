@@ -55,12 +55,11 @@ namespace Graphics
         /// <param name="outMaterials">出力用のマテリアル情報を格納するベクター</param>
         /// <param name="outBounds">出力用のメッシュの境界情報を格納する構造体</param>
         /// <returns>生成に成功したかどうか</returns>
-        bool BoxMesh::Create(
-            std::vector<Graphics::Data::ModelNode>& outNodes,
-            std::size_t& outRootNodeIndex,
-            std::vector<Graphics::Data::Subset>& outSubsets,
-            std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-            Game::Math::Bounds& outBounds)
+        bool BoxMesh::Create(std::vector<Graphics::Data::ModelNode>& outNodes,
+                             std::size_t& outRootNodeIndex,
+                             std::vector<Graphics::Data::Subset>& outSubsets,
+                             std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
+                             Game::Math::Bounds& outBounds)
         {
             System::Debug::DebugLogger::Log("Creating box mesh");
 
@@ -78,24 +77,12 @@ namespace Graphics
             const float h = BOX_HALF_SIZE;
 
             // 各面で異なる法線とUVを持たせるため、8頂点ではなく面ごとに4頂点を生成する。
-            AddFace(m_vertices,
-                    {{{-h, -h, -h}, {-h, h, -h}, {h, h, -h}, {h, -h, -h}}},
-                    {0.0f, 0.0f, -1.0f});  // 前面
-            AddFace(m_vertices,
-                    {{{h, -h, h}, {h, h, h}, {-h, h, h}, {-h, -h, h}}},
-                    {0.0f, 0.0f, 1.0f});  // 背面
-            AddFace(m_vertices,
-                    {{{-h, -h, h}, {-h, h, h}, {-h, h, -h}, {-h, -h, -h}}},
-                    {-1.0f, 0.0f, 0.0f});  // 左面
-            AddFace(m_vertices,
-                    {{{h, -h, -h}, {h, h, -h}, {h, h, h}, {h, -h, h}}},
-                    {1.0f, 0.0f, 0.0f});  // 右面
-            AddFace(m_vertices,
-                    {{{-h, h, -h}, {-h, h, h}, {h, h, h}, {h, h, -h}}},
-                    {0.0f, 1.0f, 0.0f});  // 上面
-            AddFace(m_vertices,
-                    {{{-h, -h, h}, {-h, -h, -h}, {h, -h, -h}, {h, -h, h}}},
-                    {0.0f, -1.0f, 0.0f});  // 下面
+            AddFace(m_vertices, {{{-h, -h, -h}, {-h, h, -h}, {h, h, -h}, {h, -h, -h}}}, {0.0f, 0.0f, -1.0f});  // 前面
+            AddFace(m_vertices, {{{h, -h, h}, {h, h, h}, {-h, h, h}, {-h, -h, h}}}, {0.0f, 0.0f, 1.0f});       // 背面
+            AddFace(m_vertices, {{{-h, -h, h}, {-h, h, h}, {-h, h, -h}, {-h, -h, -h}}}, {-1.0f, 0.0f, 0.0f});  // 左面
+            AddFace(m_vertices, {{{h, -h, -h}, {h, h, -h}, {h, h, h}, {h, -h, h}}}, {1.0f, 0.0f, 0.0f});       // 右面
+            AddFace(m_vertices, {{{-h, h, -h}, {-h, h, h}, {h, h, h}, {h, h, -h}}}, {0.0f, 1.0f, 0.0f});       // 上面
+            AddFace(m_vertices, {{{-h, -h, h}, {-h, -h, -h}, {h, -h, -h}, {h, -h, h}}}, {0.0f, -1.0f, 0.0f});  // 下面
 
             for (uint32_t face = 0; face < 6; ++face)
             {
@@ -118,8 +105,7 @@ namespace Graphics
 
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox(
-                    "BoxMesh Create Error (MeshBuffer)");
+                System::Debug::DebugLogger::ErrorToMessageBox("BoxMesh Create Error (MeshBuffer)");
                 return false;
             }
 
@@ -151,15 +137,12 @@ namespace Graphics
             auto material = std::make_unique<Assets::Material>();
             if (const bool result = material->Create(materialData); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox(
-                    "BoxMesh Create Error (Material)");
+                System::Debug::DebugLogger::ErrorToMessageBox("BoxMesh Create Error (Material)");
                 return false;
             }
             outMaterials.emplace_back(std::move(material));
 
-            outBounds = Game::Math::Bounds(
-                DirectX::SimpleMath::Vector3::Zero,
-                DirectX::SimpleMath::Vector3(h, h, h));
+            outBounds = Game::Math::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
 
             System::Debug::DebugLogger::Log("BoxMesh created successfully");
             return true;

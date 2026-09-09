@@ -303,7 +303,7 @@ namespace Game
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
                 axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
-                axle.strokeLength = ClampFinite(axle.strokeLength,
+                axle.strokeLength    = ClampFinite(axle.strokeLength,
                                                 SuspensionAxleTuning::MIN_STROKE_LENGTH,
                                                 SuspensionAxleTuning::MAX_STROKE_LENGTH,
                                                 fallback.strokeLength);

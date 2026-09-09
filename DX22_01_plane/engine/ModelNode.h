@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-
 #include <cstddef>
 #include <limits>
 #include <string>
@@ -12,8 +11,7 @@ namespace Graphics
     namespace Data
     {
         // 有効なノードを参照していないことを表すインデックス
-        inline constexpr std::size_t INVALID_NODE_INDEX =
-            (std::numeric_limits<std::size_t>::max)();
+        inline constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
 
         /// <summary>
         /// モデル内のノード階層情報
@@ -23,11 +21,10 @@ namespace Graphics
             std::string name;  // ノード名
 
             // 親ノードから見た、モデルファイル内の初期ローカル変換
-            DirectX::SimpleMath::Matrix initialLocalTransform =
-                DirectX::SimpleMath::Matrix::Identity;
+            DirectX::SimpleMath::Matrix initialLocalTransform = DirectX::SimpleMath::Matrix::Identity;
 
             std::size_t parentIndex = INVALID_NODE_INDEX;  // 親ノードのインデックス
-            std::vector<std::size_t> childIndices;          // 子ノードのインデックス一覧
+            std::vector<std::size_t> childIndices;         // 子ノードのインデックス一覧
         };
     }  // namespace Data
 }  // namespace Graphics

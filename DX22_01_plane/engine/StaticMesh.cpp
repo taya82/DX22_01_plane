@@ -22,11 +22,22 @@ namespace
     [[nodiscard]] DSMath::Matrix ToSimpleMathMatrix(const aiMatrix4x4& matrix)
     {
         // Assimpは列ベクトル、SimpleMathは行ベクトルとして扱うため転置して格納する。
-        return DSMath::Matrix(
-            matrix.a1, matrix.b1, matrix.c1, matrix.d1,
-            matrix.a2, matrix.b2, matrix.c2, matrix.d2,
-            matrix.a3, matrix.b3, matrix.c3, matrix.d3,
-            matrix.a4, matrix.b4, matrix.c4, matrix.d4);
+        return DSMath::Matrix(matrix.a1,
+                              matrix.b1,
+                              matrix.c1,
+                              matrix.d1,
+                              matrix.a2,
+                              matrix.b2,
+                              matrix.c2,
+                              matrix.d2,
+                              matrix.a3,
+                              matrix.b3,
+                              matrix.c3,
+                              matrix.d3,
+                              matrix.a4,
+                              matrix.b4,
+                              matrix.c4,
+                              matrix.d4);
     }
 
     /// <summary>
@@ -37,9 +48,7 @@ namespace
     [[nodiscard]] std::vector<DSMath::Matrix> CreateInitialGlobalMatrices(
         const std::vector<Graphics::Data::ModelNode>& nodes)
     {
-        std::vector<DSMath::Matrix> globalMatrices(
-            nodes.size(),
-            DSMath::Matrix::Identity);
+        std::vector<DSMath::Matrix> globalMatrices(nodes.size(), DSMath::Matrix::Identity);
 
         // AssimpParserは親ノードを子ノードより先に登録するため、
         // 先頭から順番に計算すれば親のグローバル行列を参照できる。
@@ -61,8 +70,7 @@ namespace
             }
 
             // SimpleMathの行ベクトル方式では、ローカル変換の後ろに親変換を掛ける。
-            globalMatrices[i] =
-                node.initialLocalTransform * globalMatrices[node.parentIndex];
+            globalMatrices[i] = node.initialLocalTransform * globalMatrices[node.parentIndex];
         }
 
         return globalMatrices;
@@ -210,11 +218,9 @@ namespace Graphics
                 outSubsets.emplace_back(subset);
 
                 // Boundsだけは、初期ノード階層を適用したモデル空間上の位置から計算する。
-                DirectX::SimpleMath::Matrix initialNodeGlobal =
-                    DirectX::SimpleMath::Matrix::Identity;
+                DirectX::SimpleMath::Matrix initialNodeGlobal = DirectX::SimpleMath::Matrix::Identity;
 
-                if (sub.useNodeTransform &&
-                    sub.nodeIndex < initialGlobalMatrices.size())
+                if (sub.useNodeTransform && sub.nodeIndex < initialGlobalMatrices.size())
                 {
                     initialNodeGlobal = initialGlobalMatrices[sub.nodeIndex];
                 }
@@ -226,9 +232,8 @@ namespace Graphics
                 {
                     for (size_t vertexIndex = vertexBegin; vertexIndex < vertexEnd; ++vertexIndex)
                     {
-                        positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(
-                            m_vertices[vertexIndex].position,
-                            initialNodeGlobal));
+                        positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(m_vertices[vertexIndex].position,
+                                                                                       initialNodeGlobal));
                     }
                 }
             }

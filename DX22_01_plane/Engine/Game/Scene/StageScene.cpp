@@ -1,8 +1,7 @@
 ﻿//インクルード=================================================
-#include "GameScene.h"
-
 #include <sstream>
 
+#include "GameScene.h"
 #include "SceneFactory.h"
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
@@ -126,8 +125,7 @@ namespace Game
             {
                 const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
                 const Data::SuspensionPresetCollection& presets = result.collection;
-                suspension->ApplyTuningProfile(
-                    presets.presets[presets.activePresetIndex].profile);
+                suspension->ApplyTuningProfile(presets.presets[presets.activePresetIndex].profile);
             }
             ball->Activation();
             ball->SetState(0);

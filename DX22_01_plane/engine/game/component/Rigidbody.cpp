@@ -74,7 +74,7 @@ namespace Game
                 }
                 return flags;
             }
-        }
+        }  // namespace
 
         /// <summary>
         /// メンバ変数の初期化
@@ -338,7 +338,8 @@ namespace Game
             DSMath::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
-            const physx::PxTransform pose(System::Physics::ToPxVec3(position), System::Physics::ToPxQuat(normalizedRotation));
+            const physx::PxTransform pose(System::Physics::ToPxVec3(position),
+                                          System::Physics::ToPxQuat(normalizedRotation));
 
             m_pxRigidDynamic->setGlobalPose(pose);
 

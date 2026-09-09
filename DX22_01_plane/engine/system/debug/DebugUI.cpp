@@ -11,8 +11,7 @@ namespace System
         /// <summary>
         /// Debugビルドの場合だけ、開発用UIを共通ImGuiLayerへ登録する
         /// </summary>
-        void DebugUI::RegisterDebugFunction(DebugFunctionName name,
-                                            DebugFunction function)
+        void DebugUI::RegisterDebugFunction(DebugFunctionName name, DebugFunction function)
         {
 #ifdef _DEBUG
             UI::ImGuiLayer::RegisterPanel(std::move(name), std::move(function));

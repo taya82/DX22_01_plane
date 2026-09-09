@@ -26,7 +26,8 @@ namespace System
             /// </summary>
             /// <param name="self">通知を受け取る対象</param>
             /// <param name="other">接触した相手の通知先</param>
-            void InvokeTriggerEnter(my::observer_ptr<IPhysicsEventReceiver> self, my::observer_ptr<IPhysicsEventReceiver> other)
+            void InvokeTriggerEnter(my::observer_ptr<IPhysicsEventReceiver> self,
+                                    my::observer_ptr<IPhysicsEventReceiver> other)
             {
                 if (self && other)
                 {

@@ -22,7 +22,7 @@ namespace Graphics
     {
         struct ModelNode;
         struct Subset;
-    }
+    }  // namespace Data
 
     namespace Assets
     {

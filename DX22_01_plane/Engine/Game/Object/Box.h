@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
@@ -13,7 +13,7 @@ namespace Game
         class BoxCollider;
         class MeshRenderer;
         class Rigidbody;
-    }
+    }  // namespace Component
 
     namespace Object
     {

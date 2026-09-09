@@ -6,8 +6,8 @@
 
 #include "Scene.h"
 #include "SceneFactory.h"
-#include "engine/game/scene/SceneTypes.h"
 #include "engine/System/Debug/DebugLogger.h"
+#include "engine/game/scene/SceneTypes.h"
 
 // API
 #include "engine/api/PhysicsManagerAPI.h"
@@ -275,4 +275,4 @@ namespace System
             return true;
         }
     }  // namespace Scene
-}  // namespace Game
+}  // namespace System

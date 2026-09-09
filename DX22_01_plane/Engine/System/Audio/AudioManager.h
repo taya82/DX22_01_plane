@@ -97,5 +97,5 @@ namespace System
             void SetVolumeInternal(SoundData& data, float volume);
             void StopInternal(SoundData& data);
         };
-    }
+    }  // namespace Audio
 }  // namespace System

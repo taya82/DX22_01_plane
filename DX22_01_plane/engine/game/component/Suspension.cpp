@@ -57,7 +57,7 @@ namespace Game
 
                 return tuning;
             }
-        }
+        }  // namespace
 
         /// <summary>
         /// サスペンションの設定値を受け取り、コンポーネントを初期化する
@@ -71,13 +71,12 @@ namespace Game
             // 設定値の妥当性をチェックし、必要に応じて補正する
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                auto& wheel                        = m_settings[i];
-                wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
-                wheel.wheelRadius                  = (std::max)(wheel.wheelRadius, 0.0f);
-                wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
-                wheel.strokeLength = wheel.restLength > 0.0f
-                                         ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength)
-                                         : 0.0f;
+                auto& wheel           = m_settings[i];
+                wheel.restLength      = (std::max)(wheel.restLength, 0.0f);
+                wheel.wheelRadius     = (std::max)(wheel.wheelRadius, 0.0f);
+                wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.strokeLength =
+                    wheel.restLength > 0.0f ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength) : 0.0f;
                 wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
                 wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
                 // 1.0ではバンプストップ区間の幅が0になるため、1.0未満に制限する
@@ -142,12 +141,11 @@ namespace Game
 
             for (auto& wheel : m_settings)
             {
-                wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
-                wheel.wheelRadius                  = (std::max)(wheel.wheelRadius, 0.0f);
-                wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
-                wheel.strokeLength = wheel.restLength > 0.0f
-                                         ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength)
-                                         : 0.0f;
+                wheel.restLength      = (std::max)(wheel.restLength, 0.0f);
+                wheel.wheelRadius     = (std::max)(wheel.wheelRadius, 0.0f);
+                wheel.springStiffness = (std::max)(wheel.springStiffness, 0.0f);
+                wheel.strokeLength =
+                    wheel.restLength > 0.0f ? std::clamp(wheel.strokeLength, 0.0001f, wheel.restLength) : 0.0f;
                 wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
                 wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
                 wheel.bumpStopStartRatio           = std::clamp(wheel.bumpStopStartRatio, 0.0f, 0.999f);
