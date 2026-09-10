@@ -1,15 +1,17 @@
 ﻿#pragma once
 
+#include <cmath>
+#include <memory>
+
 #include "Collider.h"
 #include "engine/common/TypeInfoMacro.h"
-#include "engine/system/physics/PhysicsManager.h"
 
 namespace Game
 {
     namespace Component
     {
         /// <summary>
-        /// 半径と幅を持つ車輪形状の判定専用コンポーネント。衝突による押し返しは行わない。
+        /// 車輪のRigidbodyに付ける、半径と幅を持つ円柱形状のコライダー。
         /// </summary>
         class WheelCollider : public Collider
         {
@@ -17,16 +19,10 @@ namespace Game
 
         public:
             WheelCollider();
+            ~WheelCollider() override;
 
             void Initialize() override;
-
-            // 自身の半径・幅・操舵角を使い、車体ローカルの指定位置から形状をスイープする。
-            // minNormalDotで移動方向の逆向きと法線の内積を制限し、支持できない面を除外できる。
-            [[nodiscard]] std::optional<System::Physics::SweepHit> Sweep(
-                const DirectX::SimpleMath::Vector3& localCenter,
-                const DirectX::SimpleMath::Vector3& worldDirection,
-                float maxDistance,
-                float minNormalDot = -1.0f) const;
+            void Finalize() override;
 
         public:
             // --- ゲッター ---
@@ -60,6 +56,10 @@ namespace Game
             }
 
         private:
+            // PhysXの円柱コールバックはcppへ隠し、シェイプが参照する間は保持する。
+            struct CylinderData;
+            std::unique_ptr<CylinderData> m_cylinderData;
+
             float m_radius;  // 車輪の半径（ローカルYZ平面）
             float m_width;   // 車輪の全幅（ローカルX軸方向）
 

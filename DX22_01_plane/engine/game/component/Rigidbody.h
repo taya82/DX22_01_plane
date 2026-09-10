@@ -191,6 +191,40 @@ namespace Game
                 }
             }
 
+            void SetAngularDrag(float drag)
+            {
+                if (m_pxRigidDynamic)
+                {
+                    m_pxRigidDynamic->setAngularDamping((std::max)(drag, 0.0f));
+                }
+            }
+
+            void SetMaxAngularVelocity(float speed)
+            {
+                if (m_pxRigidDynamic)
+                {
+                    m_pxRigidDynamic->setMaxAngularVelocity((std::max)(speed, 0.0f));
+                }
+            }
+
+            void SetSolverIterations(unsigned int position, unsigned int velocity)
+            {
+                if (m_pxRigidDynamic)
+                {
+                    m_pxRigidDynamic->setSolverIterationCounts(std::clamp(position, 1u, 255u),
+                                                               std::clamp(velocity, 1u, 255u));
+                }
+            }
+
+            void SetUseSpeculativeCCD(bool enabled)
+            {
+                // 予測接触をジョイントと同じソルバーで解き、接続された軽い剛体の高速落下を扱う。
+                if (m_pxRigidDynamic)
+                {
+                    m_pxRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eENABLE_SPECULATIVE_CCD, enabled);
+                }
+            }
+
         private:
             physx::PxRigidDynamic* m_pxRigidDynamic;
             physx::PxTransform m_kinematicTarget;

@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "Pole.h"
+#include "Wheel.h"
 #include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
@@ -14,6 +15,7 @@
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/component/WheelCollider.h"
+#include "engine/game/scene/GameScene.h"
 #include "ground.h"
 
 // API
@@ -36,8 +38,7 @@ namespace Game
                 std::string_view nodeName;
             };
 
-            // ノード変換を頂点へ焼き込まないため、
-            // モデルツール側で設定した各タイヤノードの原点を回転中心として使用する。
+            // 物理車輪と同期するモデル内のタイヤノード。
             constexpr std::array<WheelVisualInfo, 4> WHEELS = {
                 WheelVisualInfo {"Monster Truck wheel front right"},
                 WheelVisualInfo {"Monster Truck wheel rear right"},
@@ -48,17 +49,55 @@ namespace Game
             constexpr float MODEL_SCALE  = 0.01f;
             constexpr float WHEEL_RADIUS = 0.9f;
             constexpr float WHEEL_WIDTH  = 0.9f;
+
+            constexpr float FRONT_AXLE_Z = 1.7f;
+            constexpr float REAR_AXLE_Z  = -1.4f;
+
+            // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
+            constexpr float LOW_SPEED_STEERING_DEGREES  = 45.0f;
+            constexpr float HIGH_SPEED_STEERING_DEGREES = 35.0f;
+            constexpr float STEERING_FADE_START_SPEED   = 8.0f;
+            constexpr float STEERING_FADE_END_SPEED     = 30.0f;
+            constexpr float STEERING_SPEED_DEGREES      = 240.0f;
+            constexpr float STEERING_RETURN_DEGREES     = 300.0f;
+
+            /// <summary>
+            /// ホイール設定を作成する
+            /// </summary>
+            /// <param name="localAnchor">ローカルアンカー位置</param>
+            /// <param name="tuning">サスペンションチューニング設定</param>
+            /// <returns>サスペンションホイール設定</returns>
+            Component::SuspensionWheelSettings CreateWheelSettings(const DSMath::Vector3& localAnchor,
+                                                                   const Data::SuspensionAxleTuning& tuning)
+            {
+                return Component::SuspensionWheelSettings {
+                    localAnchor,
+                    0.9f,
+                    tuning.springStiffness,
+                    tuning.strokeLength,
+                    tuning.compressionDamping,
+                    tuning.reboundDamping,
+                    tuning.bumpStopStartRatio,
+                    tuning.bumpStopMaxForce,
+                    tuning.maxForce,
+                };
+            }
         }  // namespace
 
-        Car::Car(Core::Layer layer) :
-            GameObject(layer)
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属しているシーン</param>
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         Car::~Car() = default;
 
-        //=======================================
-        //初期化処理
-        //=======================================
+        /// <summary>
+        /// コンポーネントの追加と初期化
+        /// </summary>
         void Car::Initialize()
         {
             GameObject::Initialize();
@@ -92,56 +131,44 @@ namespace Game
             m_pRigidbody->SetMass(250.0f);
             m_pRigidbody->SetDrag(0.1f);  // 空気抵抗+転がり抵抗（調整が必要）
             m_pRigidbody->SetUseGravity(true);
+            m_pRigidbody->SetSolverIterations(32, 8);
+            m_pRigidbody->SetUseSpeculativeCCD(true);
 
             // 3. Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
             mainCollider->SetSize({3.0f, 2.0f, 5.5f});
             mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
-            // 判定専用のタイヤは質量配分へ含めず、車体形状から重心と慣性を確定する。
+            // 車体の重心と慣性を確定する。各タイヤの質量は独立したRigidbodyで扱う。
             m_pRigidbody->RefreshMassAndInertia();
 
-            // 車体に4つのWheelColliderを追加し、それぞれをサスペンションへ渡す。
+            // 4輪を独立した物理オブジェクトとして作り、サスペンションへ渡す。
             // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
             // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
             const Data::SuspensionTuningProfile defaultTuning;
-            const auto createWheelSettings =
-                [](const DSMath::Vector3& localAnchor, const Data::SuspensionAxleTuning& tuning)
-            {
-                return Component::SuspensionWheelSettings {
-                    localAnchor,
-                    0.9f,
-                    tuning.springStiffness,
-                    tuning.strokeLength,
-                    tuning.compressionDamping,
-                    tuning.reboundDamping,
-                    tuning.bumpStopStartRatio,
-                    tuning.bumpStopMaxForce,
-                    tuning.maxForce,
-                };
-            };
+
             const Component::Suspension::SettingsArray suspensionSettings = {
-                createWheelSettings({1.8f, 1.6f, 1.7f}, defaultTuning.front),
-                createWheelSettings({1.8f, 1.6f, -1.4f}, defaultTuning.rear),
-                createWheelSettings({-1.8f, 1.6f, 1.7f}, defaultTuning.front),
-                createWheelSettings({-1.8f, 1.6f, -1.4f}, defaultTuning.rear),
+                CreateWheelSettings({1.8f, 1.6f, FRONT_AXLE_Z}, defaultTuning.front),
+                CreateWheelSettings({1.8f, 1.6f, REAR_AXLE_Z}, defaultTuning.rear),
+                CreateWheelSettings({-1.8f, 1.6f, FRONT_AXLE_Z}, defaultTuning.front),
+                CreateWheelSettings({-1.8f, 1.6f, REAR_AXLE_Z}, defaultTuning.rear),
             };
             const Component::AntiRollSettings antiRollSettings {
                 defaultTuning.antiRoll.frontStiffness,
                 defaultTuning.antiRoll.rearStiffness,
                 defaultTuning.antiRoll.maxForce,
             };
-            for (std::size_t i = 0; i < m_wheelColliders.size(); ++i)
+
+            Component::Suspension::WheelArray wheels {};
+            for (std::size_t i = 0; i < m_wheels.size(); ++i)
             {
-                const auto& settings = suspensionSettings[i];
-                auto collider        = AddComponent<Component::WheelCollider>();
-                // 寸法は描画モデルのスケールを掛けない、物理空間の単位で指定する。
-                collider->SetRadius(WHEEL_RADIUS);
-                collider->SetWidth(WHEEL_WIDTH);
-                m_wheelRestOffsets[i] = settings.localAnchor - DSMath::Vector3::UnitY * settings.restLength;
-                collider->SetCenterOffset(m_wheelRestOffsets[i]);
-                m_wheelColliders[i] = collider;
+                m_wheels[i] = m_pScene->AddGameObject<Wheel>("Wheel_" + std::to_string(i), GetLayer());
+                m_wheels[i]->Initialize();
+                m_wheels[i]->GetCollider()->SetRadius(WHEEL_RADIUS);
+                m_wheels[i]->GetCollider()->SetWidth(WHEEL_WIDTH);
+                wheels[i] = m_wheels[i];
             }
-            m_pSuspension = AddComponent<Component::Suspension>(m_wheelColliders, suspensionSettings, antiRollSettings);
+
+            m_pSuspension = AddComponent<Component::Suspension>(wheels, suspensionSettings, antiRollSettings);
 
             //// トリガーの設定
             //mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
@@ -181,170 +208,56 @@ namespace Game
             //};
         }
 
-        //=======================================
-        //終了処理
-        //=======================================
+        /// <summary>
+        /// コンポーネントの終了処理
+        /// </summary>
         void Car::Finalize()
         {
+            // ジョイントを持つSuspensionを先に終了し、その後に車輪Actorを破棄する。
             GameObject::Finalize();
-        }
-
-        /// <summary>
-        /// タイヤノードのインデックスを取得する
-        /// </summary>
-        void Car::InitializeWheelNodes()
-        {
-            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
-
-            if (!m_pMeshRenderer)
+            for (auto& wheel : m_wheels)
             {
-                return;
-            }
-
-            for (std::size_t i = 0; i < WHEELS.size(); ++i)
-            {
-                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(WHEELS[i].nodeName);
-
-                if (!nodeIndex)
+                if (wheel)
                 {
-                    std::cout << "タイヤのノードが見つかりません: " << WHEELS[i].nodeName << std::endl;
-                    continue;
+                    wheel->Destroy();
                 }
-
-                m_wheelNodeIndices[i] = *nodeIndex;
-
-                // ゲーム開始時は追加のローカル変換を適用しない。
-                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
+                wheel.reset();
             }
         }
 
         /// <summary>
-        /// 車体前方の移動速度に合わせてタイヤを回転させる
+        /// タイヤを有効にする
         /// </summary>
-        /// <param name="deltaTime">固定更新間隔</param>
-        /// <param name="forwardSpeed">車体前方を正とした移動速度</param>
-        void Car::UpdateWheelRotation(float deltaTime, float forwardSpeed)
+        void Car::OnEnable()
         {
-            // 角速度 = 移動速度 / タイヤ半径
-            // 前進時にモデルのタイヤが転がる向きになるよう符号を反転する。
-            constexpr float TWO_PI = 6.28318530717958647692f;
-
-            m_wheelRotationAngle += (forwardSpeed / WHEEL_RADIUS) * deltaTime;
-            m_wheelRotationAngle = std::remainder(m_wheelRotationAngle, TWO_PI);
-        }
-
-        /// <summary>
-        /// 左右の旋回入力に合わせて前輪のステアリング角を更新する
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔</param>
-        void Car::UpdateWheelSteering(float deltaTime)
-        {
-            constexpr float MAX_STEERING_ANGLE = DirectX::XMConvertToRadians(30.0f);
-            constexpr float STEERING_SPEED     = DirectX::XMConvertToRadians(120.0f);
-
-            float targetAngle = 0.0f;
-
-            if (m_turnState == LeftRightState::LEFT)
+            for (const auto& wheel : m_wheels)
             {
-                targetAngle = -MAX_STEERING_ANGLE;
-            }
-            else if (m_turnState == LeftRightState::RIGHT)
-            {
-                targetAngle = MAX_STEERING_ANGLE;
-            }
-
-            const float maxAngleChange  = STEERING_SPEED * deltaTime;
-            const float angleDifference = targetAngle - m_wheelSteeringAngle;
-
-            m_wheelSteeringAngle += std::clamp(angleDifference, -maxAngleChange, maxAngleChange);
-        }
-
-        /// <summary>
-        /// 操作していない車が、サスペンション力の水平成分で徐々に動くのを防ぐ
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔</param>
-        void Car::ApplyIdleAutoHold(float deltaTime)
-        {
-            if (!m_pTransform || !m_pRigidbody || !m_pSuspension || deltaTime <= 0.0f || m_moveState != State::IDLE)
-            {
-                return;
-            }
-
-            // 着地時だけ駐車ブレーキとして働かせ、ジャンプ中の速度は変更しない。
-            constexpr std::size_t MINIMUM_GROUNDED_WHEELS = 2;
-            if (m_pSuspension->GetGroundedWheelCount() < MINIMUM_GROUNDED_WHEELS)
-            {
-                return;
-            }
-
-            // 車体のピッチ角に影響されない、地面上の前後方向を使う。
-            DSMath::Vector3 groundForward = m_pTransform->GetForward();
-            groundForward.y               = 0.0f;
-            if (groundForward.LengthSquared() <= 0.000001f)
-            {
-                return;
-            }
-            groundForward.Normalize();
-
-            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
-            const float forwardSpeed = velocity.Dot(groundForward);
-
-            // 走行中の惰性は残し、微速域に入ったときだけオートホールドする。
-            constexpr float AUTO_HOLD_MAX_SPEED = 0.5f;
-            if (std::abs(forwardSpeed) > AUTO_HOLD_MAX_SPEED)
-            {
-                return;
-            }
-
-            constexpr float MAX_BRAKE_FORCE = 8000.0f;
-            const float brakeForce =
-                std::clamp(-forwardSpeed * m_pRigidbody->GetMass() / deltaTime, -MAX_BRAKE_FORCE, MAX_BRAKE_FORCE);
-            m_pRigidbody->AddForce(groundForward * brakeForce);
-
-            // PhysXの計算誤差程度の速度は明示的に0にし、微振動による往復を防ぐ。
-            constexpr float STOP_SPEED = 0.03f;
-            if (std::abs(forwardSpeed) <= STOP_SPEED)
-            {
-                velocity -= groundForward * forwardSpeed;
-                m_pRigidbody->SetVelocity(velocity);
-            }
-        }
-
-        /// <summary>
-        /// タイヤノードのローカル原点を基準に回転させ、
-        /// 前輪のステアリングとサスペンション移動も同時に適用する
-        /// </summary>
-        void Car::ApplyWheelTransforms()
-        {
-            if (!m_pMeshRenderer)
-            {
-                return;
-            }
-
-            // 頂点へノード変換を焼き込んでいないため、
-            // モデルツール側で設定したタイヤノードの原点を中心にそのまま回転できる。
-            for (std::size_t i = 0; i < m_wheelNodeIndices.size(); ++i)
-            {
-                const std::size_t nodeIndex = m_wheelNodeIndices[i];
-
-                if (nodeIndex == INVALID_NODE_INDEX)
+                if (wheel)
                 {
-                    continue;
+                    wheel->Activation();
                 }
+            }
+            GameObject::OnEnable();
+        }
 
-                // WHEELSの0番と2番が前輪。
-                const bool isFrontWheel   = (i == 0 || i == 2);
-                DSMath::Matrix wheelLocal = DSMath::Matrix::CreateRotationX(m_wheelRotationAngle);
-                if (isFrontWheel)
+        /// <summary>
+        /// タイヤを無効化する
+        /// </summary>
+        void Car::OnDisable()
+        {
+            GameObject::OnDisable();
+            for (const auto& wheel : m_wheels)
+            {
+                if (wheel)
                 {
-                    wheelLocal *= DSMath::Matrix::CreateRotationY(m_wheelSteeringAngle);
+                    wheel->Deactivation();
                 }
-                wheelLocal *= DSMath::Matrix::CreateTranslation(0.0f, m_wheelSuspensionOffsets[i], 0.0f);
-
-                m_pMeshRenderer->SetNodeLocalMatrix(nodeIndex, wheelLocal);
             }
         }
 
+        /// <summary>
+        /// 更新
+        /// </summary>
         void Car::Update()
         {
             m_moveState = State::IDLE;
@@ -371,127 +284,220 @@ namespace Game
             if (API::Input().IsKeyTrigger(VK_O))
             {
                 m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
+                m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
+                m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+                m_appliedDriveForce = 0.0f;
+                m_pSuspension->ResetWheelPoses();
             }
 
             GameObject::Update();
         }
 
+        /// <summary>
+        /// 後更新
+        /// </summary>
+        void Car::LateUpdate()
+        {
+            GameObject::LateUpdate();
+            ApplyWheelTransforms();
+        }
+
+        /// <summary>
+        /// タイヤに駆動力を加え、車体の横滑りを抑える
+        /// </summary>
         void Car::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody)
+            if (!m_pTransform || !m_pRigidbody || !m_pSuspension)
             {
                 return;
             }
 
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
-            // 速度情報はRigidbodyから取得
-            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
-
-            // 入力ではなく実際の前後速度を使うため、惰性走行でも回転する。
-            DSMath::Vector3 forward = m_pTransform->GetForward();
-            UpdateWheelRotation(dt, velocity.Dot(forward));
             UpdateWheelSteering(dt);
-
-            constexpr float MAX_SPEED = 10.0f;
-            if (velocity.LengthSquared() > MAX_SPEED * MAX_SPEED)
-            {
-                velocity.Normalize();
-                velocity *= MAX_SPEED;
-                m_pRigidbody->SetVelocity(velocity);
-            }
 
             // ---------------------------------------------------------
             // アクセル / ブレーキ (W / S)
             // ---------------------------------------------------------
-            constexpr float ENGINE_POWER    = 1800.0f;  // 250 kgの車重に合わせたゲーム向けの加速力
-            const bool gameplayInputBlocked = API::Input().IsGameplayInputBlocked();
+            constexpr float ENGINE_POWER            = 4000.0f;
+            constexpr float BRAKE_FORCE             = 1600.0f;
+            constexpr float DIRECTION_SWITCH_SPEED  = 0.3f;
+            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
+            const bool gameplayInputBlocked         = API::Input().IsGameplayInputBlocked();
 
+            float driveDirection = 0.0f;
             if (!gameplayInputBlocked && m_moveState == State::FORWARD)
             {
-                m_pRigidbody->AddForce(forward * ENGINE_POWER);
+                driveDirection = 1.0f;
             }
             else if (!gameplayInputBlocked && m_moveState == State::BACKWARD)
             {
-                m_pRigidbody->AddForce(forward * -ENGINE_POWER);
+                driveDirection = -1.0f;
             }
 
-            // ---------------------------------------------------------
-            // ステアリング操作 (A / D で回転)
-            // ---------------------------------------------------------
-            constexpr float MIN_STEERING_SPEED = 1.6f;
-            constexpr float MAX_YAW_SPEED      = DirectX::XMConvertToRadians(85.0f);
-            constexpr float YAW_RESPONSE       = 1000.0f;
-            constexpr float MAX_YAW_TORQUE     = 1500.0f;
-
-            float steeringInput = 0.0f;
-            if (!gameplayInputBlocked && m_turnState == LeftRightState::LEFT)
+            // 入力と逆向きに走っている間は制動し、ほぼ停止してから駆動へ切り替える。
+            const float forwardSpeed = m_pRigidbody->GetVelocity().Dot(m_pTransform->GetForward());
+            const bool braking = driveDirection != 0.0f && forwardSpeed * driveDirection < -DIRECTION_SWITCH_SPEED;
+            if (braking || driveDirection == 0.0f)
             {
-                steeringInput = -1.0f;
+                m_appliedDriveForce = 0.0f;
             }
-            else if (!gameplayInputBlocked && m_turnState == LeftRightState::RIGHT)
+            else
             {
-                steeringInput = 1.0f;
+                // 停止付近で入力が反転した場合も、以前の駆動力を持ち越さない。
+                if (m_appliedDriveForce * driveDirection < 0.0f)
+                {
+                    m_appliedDriveForce = 0.0f;
+                }
+                const float targetForce = driveDirection * ENGINE_POWER;
+                const float maxChange   = DRIVE_FORCE_CHANGE_RATE * dt;
+                m_appliedDriveForce += std::clamp(targetForce - m_appliedDriveForce, -maxChange, maxChange);
             }
 
-            const float horizontalSpeed = m_pRigidbody->GetHorizontalVelocity().Length();
-            float targetYawSpeed        = 0.0f;
+            constexpr float MAX_SPEED      = 25.0f;
+            const auto bodyAngularVelocity = m_pRigidbody->GetAngularVelocity();
 
-            if (horizontalSpeed > MIN_STEERING_SPEED)
+            // 総駆動力を車輪へ均等に配分する。
+            for (const auto& wheel : m_wheels)
             {
-                // 後退時は同じハンドル入力でも旋回方向を反転する。
-                const float dirSign = (forward.Dot(velocity) >= 0.0f) ? 1.0f : -1.0f;
-                targetYawSpeed      = steeringInput * MAX_YAW_SPEED * dirSign;
+                if (!wheel)
+                {
+                    continue;
+                }
+
+                if (braking)
+                {
+                    wheel->ApplyBrakeForce(BRAKE_FORCE / static_cast<float>(m_wheels.size()), dt, bodyAngularVelocity);
+                }
+                else
+                {
+                    wheel->ApplyDriveForce(m_appliedDriveForce / static_cast<float>(m_wheels.size()), MAX_SPEED);
+                }
             }
-
-            const DSMath::Vector3 up    = m_pTransform->GetUp();
-            const float currentYawSpeed = m_pRigidbody->GetAngularVelocity().Dot(up);
-            const float yawSpeedError   = targetYawSpeed - currentYawSpeed;
-            const float yawTorque       = std::clamp(yawSpeedError * YAW_RESPONSE, -MAX_YAW_TORQUE, MAX_YAW_TORQUE);
-
-            m_pRigidbody->AddTorque(up * yawTorque);
 
             // ---------------------------------------------------------
             // 車の横滑りを抑える
             // ---------------------------------------------------------
-            DSMath::Vector3 right = m_pTransform->GetRight();  // 車の右方向ベクトル
+            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
+            DSMath::Vector3 right    = m_pTransform->GetRight();
 
             // 内積を使って「横方向の速度成分」だけを取り出す
             float driftSpeed = velocity.Dot(right);
 
             // 横滑りを打ち消す力を加える
             // 横に滑っている速度の逆方向に力を加えることでグリップさせる
-            constexpr float GRIP_FACTOR = 2000.0f;  // グリップ力の調整用定数
+            constexpr float GRIP_FACTOR = 5000.0f;  // グリップ力の調整用定数
 
             DSMath::Vector3 frictionForce = -right * driftSpeed * GRIP_FACTOR;
             m_pRigidbody->AddForce(frictionForce);
 
-            // スイープ前に前輪の当たり判定へ操舵角を反映する。
-            const auto steeringRotation =
-                DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, m_wheelSteeringAngle);
-            for (std::size_t i : {std::size_t(0), std::size_t(2)})
-            {
-                if (m_wheelColliders[i])
-                {
-                    m_wheelColliders[i]->SetRotationOffset(steeringRotation);
-                }
-            }
+            m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
 
             GameObject::FixedUpdate();
+        }
 
-            // Suspension::FixedUpdateで更新された接地状態を使って停止保持する。
-            ApplyIdleAutoHold(dt);
+        /// <summary>
+        /// タイヤノードのインデックスを取得する内部関数
+        /// </summary>
+        void Car::InitializeWheelNodes()
+        {
+            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
 
-            // コライダーの実際の移動量(m)を描画モデルのローカル単位へ変換する。
-            for (std::size_t i = 0; i < m_wheelSuspensionOffsets.size(); ++i)
+            if (!m_pMeshRenderer)
             {
-                if (m_wheelColliders[i])
-                {
-                    m_wheelSuspensionOffsets[i] =
-                        (m_wheelColliders[i]->GetCenterOffset().y - m_wheelRestOffsets[i].y) / MODEL_SCALE;
-                }
+                return;
             }
-            ApplyWheelTransforms();
+
+            for (std::size_t i = 0; i < WHEELS.size(); ++i)
+            {
+                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(WHEELS[i].nodeName);
+
+                if (!nodeIndex)
+                {
+                    std::cout << "タイヤのノードが見つかりません: " << WHEELS[i].nodeName << std::endl;
+                    continue;
+                }
+
+                const auto initial = m_pMeshRenderer->GetNodeInitialModelMatrix(*nodeIndex);
+                const auto bounds  = m_pMeshRenderer->GetNodeLocalBounds(*nodeIndex);
+                if (!initial || !bounds)
+                {
+                    continue;
+                }
+
+                m_wheelNodeIndices[i] = *nodeIndex;
+                m_wheelMeshToBody[i]  = *initial * DSMath::Matrix::CreateScale(MODEL_SCALE);
+                // モデルの原点ではなく、タイヤ形状の中心を物理車輪の中心に合わせる。
+                m_wheelMeshToBody[i].Translation(
+                    -DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
+                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
+            }
+        }
+
+        /// <summary>
+        /// 左右の旋回入力に合わせて前輪のステアリング角を更新する　内部関数
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔</param>
+        void Car::UpdateWheelSteering(float deltaTime)
+        {
+            if (!m_pTransform || !m_pRigidbody || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
+            {
+                return;
+            }
+
+            const auto bodyUp   = m_pTransform->GetUp();
+            const auto velocity = m_pRigidbody->GetVelocity();
+            const float speed   = (velocity - bodyUp * velocity.Dot(bodyUp)).Length();
+            if (!std::isfinite(speed))
+            {
+                return;
+            }
+            const float speedRatio =
+                std::clamp((speed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED),
+                           0.0f,
+                           1.0f);
+            const float maxAngle = DirectX::XMConvertToRadians(
+                LOW_SPEED_STEERING_DEGREES + (HIGH_SPEED_STEERING_DEGREES - LOW_SPEED_STEERING_DEGREES) * speedRatio);
+            const bool inputBlocked = API::Input().IsGameplayInputBlocked();
+
+            float targetAngle = 0.0f;
+
+            if (!inputBlocked && m_turnState == LeftRightState::LEFT)
+            {
+                targetAngle = -maxAngle;
+            }
+            else if (!inputBlocked && m_turnState == LeftRightState::RIGHT)
+            {
+                targetAngle = maxAngle;
+            }
+
+            const float steeringSpeed =
+                DirectX::XMConvertToRadians(targetAngle == 0.0f ? STEERING_RETURN_DEGREES : STEERING_SPEED_DEGREES);
+            const float maxAngleChange  = steeringSpeed * deltaTime;
+            const float angleDifference = targetAngle - m_wheelSteeringAngle;
+
+            m_wheelSteeringAngle += std::clamp(angleDifference, -maxAngleChange, maxAngleChange);
+        }
+
+        /// <summary>
+        /// タイヤノードを独立した物理車輪の位置・回転へ同期する内部関数
+        /// </summary>
+        void Car::ApplyWheelTransforms()
+        {
+            if (!m_pMeshRenderer)
+            {
+                return;
+            }
+            for (std::size_t i = 0; i < m_wheels.size(); ++i)
+            {
+                if (!m_wheels[i] || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
+                {
+                    continue;
+                }
+                m_pMeshRenderer->SetNodeWorldMatrix(
+                    m_wheelNodeIndices[i],
+                    m_wheelMeshToBody[i] * m_wheels[i]->GetTransform()->GetWorldMatrix(false));
+            }
         }
     }  // namespace Object
 }  // namespace Game

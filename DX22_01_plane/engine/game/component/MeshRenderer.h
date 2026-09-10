@@ -41,6 +41,19 @@ namespace Game
             void ResetNodeLocalMatrices();
 
         public:
+            // --- ゲッター ---
+
+            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> GetNodeInitialModelMatrix(
+                std::size_t nodeIndex) const
+            {
+                return CalculateNodeInitialModelMatrix(nodeIndex);
+            }
+
+            [[nodiscard]] std::optional<Game::Math::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
+            {
+                return ReadNodeLocalBounds(nodeIndex);
+            }
+
             // --- セッター ---
 
             void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
@@ -54,6 +67,15 @@ namespace Game
                 if (nodeIndex < m_nodeLocalMatrices.size())
                 {
                     m_nodeLocalMatrices[nodeIndex] = matrix;
+                    m_nodeWorldOverrides[nodeIndex].reset();
+                }
+            }
+
+            void SetNodeWorldMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& world)
+            {
+                if (nodeIndex < m_nodeWorldOverrides.size())
+                {
+                    m_nodeWorldOverrides[nodeIndex] = world;
                 }
             }
 
@@ -71,6 +93,7 @@ namespace Game
 
             // 親子階層を反映したノードごとの現在グローバル行列
             std::vector<DirectX::SimpleMath::Matrix> m_nodeGlobalMatrices;
+            std::vector<std::optional<DirectX::SimpleMath::Matrix>> m_nodeWorldOverrides;
 
             // ボーン行列
             std::vector<DirectX::SimpleMath::Matrix> m_boneMatrices;
@@ -80,6 +103,10 @@ namespace Game
 
             // ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
             void UpdateNodeMatrices();
+
+            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(
+                std::size_t nodeIndex) const;
+            [[nodiscard]] std::optional<Game::Math::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
 
             // 指定したワールド行列を定数バッファへ書き込む
             void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;

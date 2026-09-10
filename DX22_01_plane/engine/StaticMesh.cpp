@@ -232,8 +232,16 @@ namespace Graphics
                 {
                     for (size_t vertexIndex = vertexBegin; vertexIndex < vertexEnd; ++vertexIndex)
                     {
-                        positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(m_vertices[vertexIndex].position,
-                                                                                       initialNodeGlobal));
+                        const auto& position = m_vertices[vertexIndex].position;
+                        positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(position, initialNodeGlobal));
+
+                        if (sub.useNodeTransform && sub.nodeIndex < outNodes.size())
+                        {
+                            auto& bounds = outNodes[sub.nodeIndex].localBounds;
+                            const auto minimum = bounds ? DirectX::SimpleMath::Vector3::Min(bounds->GetMin(), position) : position;
+                            const auto maximum = bounds ? DirectX::SimpleMath::Vector3::Max(bounds->GetMax(), position) : position;
+                            bounds = Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                        }
                     }
                 }
             }

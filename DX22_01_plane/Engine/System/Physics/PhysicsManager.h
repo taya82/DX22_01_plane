@@ -26,16 +26,6 @@ namespace System
         };
 
         /// <summary>
-        /// 形状を移動して調べた接触結果。distanceは形状の中心の移動距離。
-        /// </summary>
-        struct SweepHit
-        {
-            DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
-            DirectX::SimpleMath::Vector3 normal   = DirectX::SimpleMath::Vector3::Up;
-            float distance                        = 0.0f;
-        };
-
-        /// <summary>
         /// 当たり判定を統括するクラス
         /// </summary>
         class PhysicsManager : public Common::Singleton<PhysicsManager>
@@ -49,6 +39,12 @@ namespace System
             void Step();
 
             [[nodiscard]] physx::PxRigidDynamic* CreateRigidDynamic(const physx::PxTransform& pose);
+
+            // 返されたジョイントは所有側がActorより先にreleaseする。
+            [[nodiscard]] physx::PxD6Joint* CreateD6Joint(PhysicsActorHandle actor0,
+                                                         const physx::PxTransform& localPose0,
+                                                         PhysicsActorHandle actor1,
+                                                         const physx::PxTransform& localPose1);
 
             [[nodiscard]] physx::PxMaterial* CreateMaterial(float staticFriction,
                                                             float dynamicFriction,
@@ -70,14 +66,6 @@ namespace System
                                                             const DirectX::SimpleMath::Vector3& direction,
                                                             float maxDistance,
                                                             PhysicsActorHandle ignoredActor = {}) const;
-
-            // minNormalDotは法線と移動方向の逆向きの内積の下限。-1で法線による除外を無効にする。
-            [[nodiscard]] std::optional<SweepHit> Sweep(const physx::PxGeometry& geometry,
-                                                        const physx::PxTransform& pose,
-                                                        const DirectX::SimpleMath::Vector3& direction,
-                                                        float maxDistance,
-                                                        PhysicsActorHandle ignoredActor = {},
-                                                        float minNormalDot              = -1.0f) const;
 
         private:
             physx::PxDefaultAllocator m_allocator;

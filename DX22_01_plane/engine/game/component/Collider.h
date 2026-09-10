@@ -5,6 +5,9 @@
 #include <algorithm>
 #include <functional>
 #include <my/observer_ptr.h>
+#include <optional>
+#include <unordered_map>
+#include <vector>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -35,7 +38,7 @@ namespace Game
             };
 
         public:
-            explicit Collider(Type type, bool collisionResponse = true);
+            explicit Collider(Type type);
 
             // 衝突・トリガー時のコールバック
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
@@ -43,6 +46,19 @@ namespace Game
 
             void Initialize() override;
             void Finalize() override;
+
+            // 条件を満たす接触点の中から、法線が指定した上方向に最も向いているものを探す
+            [[nodiscard]] std::optional<System::Physics::ContactPoint> FindSupportContact(
+                const DirectX::SimpleMath::Vector3& up,
+                float minNormalDot = 0.1f) const;
+
+            /// <summary>
+            /// 接触情報をクリアする
+            /// </summary>
+            void ClearContacts()
+            {
+                m_contacts.clear();
+            }
 
             /// <summary>
             /// トリガーモードかどうかを返す
@@ -86,6 +102,10 @@ namespace Game
 
             void SetTrigger(bool isTrigger)
             {
+                if (m_isTrigger != isTrigger)
+                {
+                    ClearContacts();
+                }
                 m_isTrigger = isTrigger;
 
                 if (m_pxShape)
@@ -96,7 +116,7 @@ namespace Game
                         false);
                     m_pxShape->setFlag(
                         isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
-                        isTrigger || m_collisionResponse);
+                        true);
                 }
             }
 
@@ -107,20 +127,6 @@ namespace Game
                     auto localPose = m_pxShape->getLocalPose();
                     localPose.p    = physx::PxVec3(offset.x, offset.y, offset.z);
                     m_pxShape->setLocalPose(localPose);
-                }
-            }
-
-            void SetRotationOffset(const DirectX::SimpleMath::Quaternion& rotation)
-            {
-                if (m_pxShape)
-                {
-                    const physx::PxQuat quaternion(rotation.x, rotation.y, rotation.z, rotation.w);
-                    if (quaternion.isFinite() && quaternion.magnitudeSquared() > 0.000001f)
-                    {
-                        auto localPose = m_pxShape->getLocalPose();
-                        localPose.q    = quaternion.getNormalized();
-                        m_pxShape->setLocalPose(localPose);
-                    }
                 }
             }
 
@@ -160,6 +166,9 @@ namespace Game
             physx::PxMaterial* m_pxMaterial = nullptr;
             bool m_isTrigger;
 
+            // 接触情報
+            std::unordered_map<std::uintptr_t, std::vector<System::Physics::ContactPoint>> m_contacts;
+
         protected:
             [[nodiscard]] bool AttachShape();
 
@@ -168,8 +177,9 @@ namespace Game
                                                          const DirectX::SimpleMath::Vector3& value);
 
         private:
-            // 通常接触による押し返しの有無。シーンクエリには影響しない。
-            const bool m_collisionResponse;
+            void OnContactUpdate(std::uintptr_t contactId,
+                                 std::span<const System::Physics::ContactPoint> contacts) override;
+            void OnContactLost(std::uintptr_t contactId) override;
 
             void OnEnable() override;
             void OnDisable() override;

@@ -127,10 +127,14 @@ namespace Game
         }
 
         /// <summary>
-        /// 全ノードの追加ローカル行列を単位行列へ戻す
+        /// 全ノードの追加変換を初期状態へ戻す
         /// </summary>
         void MeshRenderer::ResetNodeLocalMatrices()
         {
+            for (auto& matrix : m_nodeWorldOverrides)
+            {
+                matrix.reset();
+            }
             std::fill(m_nodeLocalMatrices.begin(), m_nodeLocalMatrices.end(), DSMath::Matrix::Identity);
         }
 
@@ -186,11 +190,18 @@ namespace Game
                 return;
             }
 
+            const auto worldInverse = m_pTransform->GetWorldMatrix(false).Invert();
             // AssimpParserは親ノードを子ノードより先に登録するため、
             // 先頭から順番に計算すれば親の現在グローバル行列を参照できる。
             for (std::size_t i = 0; i < nodes.size(); ++i)
             {
                 const auto& node = nodes[i];
+
+                if (m_nodeWorldOverrides[i])
+                {
+                    m_nodeGlobalMatrices[i] = *m_nodeWorldOverrides[i] * worldInverse;
+                    continue;
+                }
 
                 // 追加変換をノード自身のローカル空間で適用した後、
                 // モデルファイル内の初期ローカル変換を適用する。
@@ -217,6 +228,65 @@ namespace Game
         }
 
         /// <summary>
+        /// 親ノードの初期変換を累積し、指定ノードのモデル空間での初期行列を計算する
+        /// </summary>
+        /// <param name="nodeIndex">対象ノードのインデックス</param>
+        /// <returns>モデル空間での初期行列。メッシュが未設定、またはノードや階層が不正な場合は std::nullopt</returns>
+        std::optional<DSMath::Matrix> MeshRenderer::CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const
+        {
+            if (!m_pMesh)
+            {
+                return std::nullopt;
+            }
+
+            const auto& nodes = m_pMesh->GetNodes();
+
+            if (nodeIndex >= nodes.size())
+            {
+                return std::nullopt;
+            }
+
+            DSMath::Matrix result = DSMath::Matrix::Identity;
+
+            // 親をたどりながらローカル行列をモデル空間へ累積する
+            for (std::size_t depth = 0; nodeIndex != Graphics::Data::INVALID_NODE_INDEX; ++depth)
+            {
+                // 不正な親インデックスと循環参照を検出
+                if (nodeIndex >= nodes.size() || depth >= nodes.size())
+                {
+                    return std::nullopt;
+                }
+
+                result *= nodes[nodeIndex].initialLocalTransform;
+                nodeIndex = nodes[nodeIndex].parentIndex;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// ノードのローカル空間での境界情報を取得する
+        /// </summary>
+        /// <param name="nodeIndex">対象ノードのインデックス</param>
+        /// <returns>ノードのローカル空間での境界情報。メッシュが未設定、またはノードが不正な場合は std::nullopt</returns>
+        std::optional<Game::Math::Bounds> MeshRenderer::ReadNodeLocalBounds(std::size_t nodeIndex) const
+        {
+            if (!m_pMesh)
+            {
+                return std::nullopt;
+            }
+
+            const auto& nodes = m_pMesh->GetNodes();
+
+            if (nodeIndex >= nodes.size())
+            {
+                return std::nullopt;
+            }
+
+            return nodes[nodeIndex].localBounds;
+        }
+
+        /// <summary>
         /// ワールド行列と逆行列を定数バッファへ書き込む内部関数
         /// </summary>
         /// <param name="world">転置前のワールド行列</param>
@@ -240,6 +310,7 @@ namespace Game
         {
             m_nodeLocalMatrices.clear();
             m_nodeGlobalMatrices.clear();
+            m_nodeWorldOverrides.clear();
 
             if (!m_pMesh)
             {
@@ -253,6 +324,7 @@ namespace Game
             const std::size_t nodeCount = m_pMesh->GetNodes().size();
             m_nodeLocalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
             m_nodeGlobalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
+            m_nodeWorldOverrides.resize(nodeCount);
 
             // メッシュのローカル空間でのBoundsを保存
             m_localBounds = m_pMesh->GetBounds();

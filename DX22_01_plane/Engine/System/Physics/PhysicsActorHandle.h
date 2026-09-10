@@ -23,7 +23,7 @@ namespace System
         public:
             PhysicsActorHandle() = default;
 
-            explicit PhysicsActorHandle(my::observer_ptr<const physx::PxRigidActor> actor) :
+            explicit PhysicsActorHandle(my::observer_ptr<physx::PxRigidActor> actor) :
                 m_pActor(actor)
             {}
 
@@ -37,7 +37,7 @@ namespace System
             }
 
         private:
-            my::observer_ptr<const physx::PxRigidActor> m_pActor = nullptr;
+            my::observer_ptr<physx::PxRigidActor> m_pActor = nullptr;
         };
     }  // namespace Physics
 }  // namespace System
