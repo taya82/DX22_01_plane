@@ -29,7 +29,7 @@ namespace Game
             TYPE_INFO(BackGround, &GameObject::s_typeInfo);
 
         public:
-            explicit BackGround(Core::Layer layer);
+            explicit BackGround(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~BackGround() override;
 
             void Initialize() override;

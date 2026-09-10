@@ -25,7 +25,7 @@ namespace Game
             TYPE_INFO(Box, &GameObject::s_typeInfo);
 
         public:
-            explicit Box(Core::Layer layer);
+            explicit Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Box() override;
 
             void Initialize() override;

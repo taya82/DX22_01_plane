@@ -15,7 +15,7 @@ namespace Game
             TYPE_INFO(UICamera, &GameObject::s_typeInfo);
 
         public:
-            explicit UICamera(Core::Layer layer);
+            explicit UICamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
         };

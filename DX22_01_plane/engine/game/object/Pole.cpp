@@ -18,8 +18,8 @@ namespace Game
 {
     namespace Object
     {
-        Pole::Pole(Core::Layer layer) :
-            GameObject(layer),
+        Pole::Pole(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene),
             m_collisionFg(false)
         {}
 

@@ -28,7 +28,7 @@ namespace Game
             TYPE_INFO(LoadSceneObject, &GameObject::s_typeInfo);
 
         public:
-            explicit LoadSceneObject(Core::Layer layer);
+            explicit LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~LoadSceneObject() override;
 
             void Initialize() override;

@@ -18,8 +18,8 @@ namespace Game
 {
     namespace Object
     {
-        UIObject::UIObject(Core::Layer layer) :
-            GameObject(layer),
+        UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene),
             m_pSpriteRenderer(nullptr)
         {}
 

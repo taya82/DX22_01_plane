@@ -31,7 +31,7 @@ namespace Game
         void GameScene::Initialize()
         {
             my::observer_ptr<Object::DefaultCamera> cam =
-                m_container.AddGameObject<Object::DefaultCamera>("DefaultCamera", Core::Layer::SYSTEM);
+                m_container.AddGameObject<Object::DefaultCamera>("DefaultCamera", Core::Layer::SYSTEM, this);
             if (cam)
             {
                 cam->Initialize();

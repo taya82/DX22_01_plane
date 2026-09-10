@@ -234,9 +234,12 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         /// <param name="layer">レイヤー</param>
+        /// /// <param name="scene">所属しているシーン</param>
         /// <param name="suspension">サスペンションコンポーネントへの参照</param>
-        SuspensionUI::SuspensionUI(Core::Layer layer, my::observer_ptr<Component::Suspension> suspension) :
-            GameObject(layer),
+        SuspensionUI::SuspensionUI(Core::Layer layer,
+                                   my::observer_ptr<Scene::GameScene> scene,
+                                   my::observer_ptr<Component::Suspension> suspension) :
+            GameObject(layer, scene),
             m_pSuspension(suspension)
         {}
 

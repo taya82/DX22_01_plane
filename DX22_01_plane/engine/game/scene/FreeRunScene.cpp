@@ -82,7 +82,8 @@ namespace Game
             API::Audio().StopAll();
 
             {
-                auto lightObj = m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
+                auto lightObj =
+                    m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
                 if (lightObj)
                 {
                     lightObj->Initialize();
@@ -91,13 +92,13 @@ namespace Game
             }
 
             {
-                auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
+                auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
                 ground->Initialize();
                 ground->Activation();
             }
 
             {
-                auto jumpRamp = m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT);
+                auto jumpRamp = m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT, this);
                 if (jumpRamp)
                 {
                     jumpRamp->SetSize(JUMP_RAMP_SIZE);
@@ -110,8 +111,9 @@ namespace Game
 
             for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)
             {
-                auto box =
-                    m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1), Core::Layer::WORLD_OBJECT);
+                auto box = m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1),
+                                                                  Core::Layer::WORLD_OBJECT,
+                                                                  this);
                 if (!box)
                 {
                     continue;
@@ -123,7 +125,7 @@ namespace Game
                 box->Activation();
             }
 
-            auto car = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
+            auto car = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT, this);
             car->Initialize();
             car->Activation();
             car->SetState(0);
@@ -131,7 +133,7 @@ namespace Game
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
             const auto suspension = car->FindComponent<Component::Suspension>();
             m_pSuspensionUI =
-                m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, suspension);
+                m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, suspension);
             if (m_pSuspensionUI)
             {
                 m_pSuspensionUI->Initialize();
@@ -140,7 +142,7 @@ namespace Game
 
             {
                 my::observer_ptr<Object::MainCamera> mainCam =
-                    m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM);
+                    m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 if (mainCam)
                 {
                     mainCam->Initialize();
@@ -150,7 +152,7 @@ namespace Game
                 }
 
                 my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
+                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 if (uiCam)
                 {
                     uiCam->Initialize();

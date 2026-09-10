@@ -40,7 +40,7 @@ namespace Game
             {
                 // UICamera
                 my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
+                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 if (uiCam)
                 {
                     uiCam->Initialize();
@@ -49,7 +49,7 @@ namespace Game
                 }
             }
 
-            auto load = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI);
+            auto load = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
             load->Initialize();
             load->Activation();
         }

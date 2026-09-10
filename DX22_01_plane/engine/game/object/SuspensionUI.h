@@ -25,7 +25,9 @@ namespace Game
             TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
 
         public:
-            SuspensionUI(Core::Layer layer, my::observer_ptr<Component::Suspension> suspension);
+            SuspensionUI(Core::Layer layer,
+                         my::observer_ptr<Scene::GameScene> scene,
+                         my::observer_ptr<Component::Suspension> suspension);
             ~SuspensionUI() override;
 
             void Initialize() override;

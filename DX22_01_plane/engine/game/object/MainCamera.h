@@ -21,7 +21,7 @@ namespace Game
             TYPE_INFO(MainCamera, &GameObject::s_typeInfo);
 
         public:
-            explicit MainCamera(Core::Layer layer);
+            explicit MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
             void LateUpdate() override;

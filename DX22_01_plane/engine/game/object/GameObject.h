@@ -15,6 +15,10 @@ namespace Game
     {
         enum class Layer;
     }
+    namespace Scene
+    {
+        class GameScene;
+    }
     namespace Component
     {
         class Component;
@@ -36,7 +40,7 @@ namespace Game
             TYPE_INFO(GameObject, &Core::Behaviour::s_typeInfo);
 
         public:
-            explicit GameObject(Core::Layer layer);
+            explicit GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~GameObject() = 0;
 
             void Initialize() override;
@@ -275,6 +279,8 @@ namespace Game
         protected:
             Core::Layer m_layer;
             ComponentContainer m_components;
+
+            my::observer_ptr<Scene::GameScene> m_pScene;
 
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 

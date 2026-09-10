@@ -11,8 +11,9 @@ namespace Game
         /// レイヤーを設定
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
-        UICamera::UICamera(Core::Layer layer) :
-            GameObject(layer)
+        /// <param name="scene">所属しているシーン</param>
+        UICamera::UICamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         /// <summary>

@@ -42,6 +42,15 @@ namespace Game
             void Resume() final;
 
         public:
+            template<typename T, typename... Args>
+            requires std::is_base_of_v<Object::GameObject, T>
+            [[nodiscard]] my::observer_ptr<T> AddGameObject(const Object::GameObject::Name& name,
+                                                            Core::Layer layer,
+                                                            Args&&... args)
+            {
+                return m_container.AddGameObject<T>(name, layer, this, std::forward<Args>(args)...);
+            }
+
             /// <summary>
             /// <para>シーンにゲームオブジェクトを登録</para>
             /// <para>呼び出し元で必ずstd::futureからポインタを取得し明示的に初期化すること（AddGameObject内では呼ばない）</para>
@@ -54,11 +63,11 @@ namespace Game
             /// <returns>Refresh()後にポインタを取得できるstd::future</returns>
             template<typename T, typename... Args>
             requires std::is_base_of_v<Object::GameObject, T>
-            [[nodiscard]] std::future<my::observer_ptr<T>> AddGameObject(const Object::GameObject::Name& name,
-                                                                         Core::Layer layer,
-                                                                         Args&&... args)
+            [[nodiscard]] std::future<my::observer_ptr<T>> RequestAddGameObject(const Object::GameObject::Name& name,
+                                                                                Core::Layer layer,
+                                                                                Args&&... args)
             {
-                return m_container.RequestAddGameObject(name, layer, args);
+                return m_container.RequestAddGameObject<T>(name, layer, this, std::forward<Args>(args)...);
             }
 
         protected:

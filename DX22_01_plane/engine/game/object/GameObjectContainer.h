@@ -15,6 +15,11 @@
 
 namespace Game
 {
+    namespace Scene
+    {
+        class GameScene;
+    }
+
     namespace Object
     {
         /// <summary>
@@ -49,6 +54,7 @@ namespace Game
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
             /// <param name="name">登録するゲームオブジェクトの名前</param>
             /// <param name="layer">登録するゲームオブジェクトのレイヤー</param>
+            /// <param name="scene">登録するゲームオブジェクトの所属しているシーン</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
             /// <returns>
             /// <para>登録に成功した場合はゲームオブジェクトのポインタ</para>
@@ -58,9 +64,10 @@ namespace Game
             requires std::is_base_of_v<GameObject, T>
             [[nodiscard]] my::observer_ptr<T> AddGameObject(const GameObject::Name& name,
                                                             Core::Layer layer,
+                                                            my::observer_ptr<Scene::GameScene> scene,
                                                             Args&&... args)
             {
-                auto obj = std::make_unique<T>(layer, std::forward<Args>(args)...);
+                auto obj = std::make_unique<T>(layer, scene, std::forward<Args>(args)...);
                 my::observer_ptr<T> obsPtr(obj);
 
                 // ゲームオブジェクトのIDを取得
@@ -104,21 +111,23 @@ namespace Game
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
             /// <param name="name">登録するゲームオブジェクトの名前</param>
             /// <param name="layer">登録するゲームオブジェクトのレイヤー</param>
+            /// <param name="scene">登録するゲームオブジェクトの所属しているシーン</param>
             /// <param name="args">コンストラクタに渡す引数（可変長）</param>
             /// <returns>Refresh()後にポインタを取得できるstd::future</returns>
             template<typename T, typename... Args>
             requires std::is_base_of_v<GameObject, T>
             [[nodiscard]] std::future<my::observer_ptr<T>> RequestAddGameObject(const GameObject::Name& name,
                                                                                 Core::Layer layer,
+                                                                                my::observer_ptr<Scene::GameScene> scene,
                                                                                 Args&&... args)
             {
                 auto promise                            = std::make_shared<std::promise<my::observer_ptr<T>>>();
                 std::future<my::observer_ptr<T>> future = promise->get_future();
 
                 m_delayCreates.emplace_back(
-                    [this, promise, name, layer, ... args = std::forward<Args>(args)]() mutable
+                    [this, promise, name, layer, scene, ... args = std::forward<Args>(args)]() mutable
                     {
-                        my::observer_ptr<T> result = this->AddGameObject<T>(name, layer, std::move(args)...);
+                        my::observer_ptr<T> result = this->AddGameObject<T>(name, layer, scene, std::move(args)...);
                         promise->set_value(result);
                     });
 

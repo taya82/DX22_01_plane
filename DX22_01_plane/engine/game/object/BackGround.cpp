@@ -19,8 +19,8 @@ namespace Game
 {
     namespace Object
     {
-        BackGround::BackGround(Core::Layer layer) :
-            GameObject(layer)
+        BackGround::BackGround(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         BackGround::~BackGround() = default;

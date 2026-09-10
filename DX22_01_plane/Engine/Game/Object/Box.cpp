@@ -24,8 +24,9 @@ namespace Game
         /// レイヤーを設定する
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
-        Box::Box(Core::Layer layer) :
-            GameObject(layer),
+        /// <param name="scene">所属しているシーン</param>
+        Box::Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene),
             m_position(DSMath::Vector3::Zero),
             m_size(DSMath::Vector3::One),
             m_rotation(DSMath::Vector3::Zero)

@@ -29,7 +29,7 @@ namespace Game
             TYPE_INFO(UIObject, &GameObject::s_typeInfo);
 
         public:
-            explicit UIObject(Core::Layer layer);
+            explicit UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~UIObject() override;
 
             void Initialize() override;

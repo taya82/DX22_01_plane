@@ -11,8 +11,9 @@ namespace Game
         /// レイヤーを設定
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
-        SunLight::SunLight(Core::Layer layer) :
-            GameObject(layer)
+        /// <param name="scene">所属しているシーン</param>
+        SunLight::SunLight(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         /// <summary>

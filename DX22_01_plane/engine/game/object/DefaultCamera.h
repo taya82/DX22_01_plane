@@ -23,7 +23,7 @@ namespace Game
             TYPE_INFO(DefaultCamera, &GameObject::s_typeInfo);
 
         public:
-            explicit DefaultCamera(Core::Layer layer);
+            explicit DefaultCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
 

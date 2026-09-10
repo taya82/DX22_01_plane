@@ -18,8 +18,8 @@ namespace Game
 {
     namespace Object
     {
-        Ground::Ground(Core::Layer layer) :
-            GameObject(layer),
+        Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene),
             m_sizeX(40),
             m_sizeY(40)
         {}

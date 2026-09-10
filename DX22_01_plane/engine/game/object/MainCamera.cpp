@@ -42,8 +42,9 @@ namespace Game
         /// レイヤーを設定とメンバ変数の初期化
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
-        MainCamera::MainCamera(Core::Layer layer) :
-            GameObject(layer),
+        /// <param name="scene">所属しているシーン</param>
+        MainCamera::MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene),
             m_isBonnetView(false)
         {}
 

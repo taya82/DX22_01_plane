@@ -12,8 +12,11 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        GameObject::GameObject(Core::Layer layer) :
-            m_layer(layer)
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属しているシーン</param>
+        GameObject::GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            m_layer(layer),
+            m_pScene(scene)
         {}
 
         /// <summary>
@@ -49,6 +52,7 @@ namespace Game
 
             m_components.clear();
             m_pTransform.reset();
+            m_pScene.reset();
         }
 
         /// <summary>

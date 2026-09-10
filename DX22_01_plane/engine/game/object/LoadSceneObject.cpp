@@ -17,8 +17,8 @@ namespace Game
 {
     namespace Object
     {
-        LoadSceneObject::LoadSceneObject(Core::Layer layer) :
-            GameObject(layer)
+        LoadSceneObject::LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         LoadSceneObject::~LoadSceneObject() = default;
