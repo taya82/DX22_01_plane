@@ -50,6 +50,12 @@ namespace Game
             constexpr float FRONT_AXLE_Z = 1.7f;
             constexpr float REAR_AXLE_Z  = -1.4f;
 
+            // 発進補助は徐々に立ち上げ、速度の上昇に合わせて弱める。
+            constexpr float LAUNCH_START_SPEED = 10.0f;    // 補助を開始できる速度
+            constexpr float LAUNCH_END_SPEED   = 20.0f;    // 補助が終了する速度
+            constexpr float LAUNCH_FORCE       = 2400.0f;  // 車体へ加える最大の力
+            constexpr float LAUNCH_RAMP_TIME   = 2.8f;     // 補助の立ち上がり時間 (秒)
+
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
             constexpr float LOW_SPEED_STEERING_DEGREES  = 45.0f;
             constexpr float HIGH_SPEED_STEERING_DEGREES = 35.0f;
@@ -269,8 +275,10 @@ namespace Game
         {
             m_controlInput = {};
             m_driveState.Reset();
-            m_driveForce = 0.0f;
-            m_wheelSteeringAngle = 0.0f;
+            m_driveForce          = 0.0f;
+            m_launchAssistActive  = false;
+            m_launchAssistElapsed = 0.0f;
+            m_wheelSteeringAngle  = 0.0f;
             if (m_pSuspension)
             {
                 m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
@@ -323,10 +331,21 @@ namespace Game
             {
                 // 状態が切り替わったら、以前の駆動力を持ち越さない。
                 m_driveForce = 0.0f;
+
+                // 無入力からの発進で補助を開始し、入力解除・方向変更・制動で終了する。
+                // 横滑りや落下中を停止とみなさないよう、前後速度ではなく全体の速さで判定する。
+                const auto currentState = m_driveState.GetState();
+                m_launchAssistActive =
+                    previousState == State::CarDriveState::State::Coasting
+                    && (currentState == State::CarDriveState::State::Forward
+                        || currentState == State::CarDriveState::State::Reverse)
+                    && m_pRigidbody->GetVelocity().LengthSquared() <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
+                m_launchAssistElapsed = 0.0f;
             }
             UpdateDriveForce(dt);
             UpdateWheelSteering(input.steering, dt);
             ApplyWheelForces(dt);
+            ApplyLaunchAssist(dt);
             ApplyLateralGrip();
             m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
 
@@ -334,11 +353,40 @@ namespace Game
         }
 
         /// <summary>
+        /// 発進中だけ車体に連続的な力を加え、終了速度に向けて滑らかに弱める。
+        /// </summary>
+        void Car::ApplyLaunchAssist(float deltaTime)
+        {
+            if (!m_launchAssistActive)
+            {
+                return;
+            }
+
+            const float speed = m_pRigidbody->GetVelocity().Length();
+            if (!std::isfinite(speed) || speed >= LAUNCH_END_SPEED)
+            {
+                // 一度終了したら、押し続けたまま減速しても補助を再開しない。
+                m_launchAssistActive = false;
+                return;
+            }
+
+            m_launchAssistElapsed  = (std::min)(m_launchAssistElapsed + deltaTime, LAUNCH_RAMP_TIME);
+            const float ramp       = m_launchAssistElapsed / LAUNCH_RAMP_TIME;
+            const float speedRatio = std::clamp(speed / LAUNCH_END_SPEED, 0.0f, 1.0f);
+            // Smoothstepで開始時・終了速度付近の力の変化を緩やかにする。
+            const float rampScale  = ramp * ramp * (3.0f - 2.0f * ramp);
+            const float speedScale = 1.0f - speedRatio * speedRatio * (3.0f - 2.0f * speedRatio);
+            const float direction  = m_driveState.GetState() == State::CarDriveState::State::Forward ? 1.0f : -1.0f;
+            m_pRigidbody->AddForce(m_pTransform->GetForward() * (direction * LAUNCH_FORCE * rampScale * speedScale),
+                                   Component::ForceMode::ACCELERATION);
+        }
+
+        /// <summary>
         /// 走行状態に応じて、車の駆動力を徐々に立ち上げる。
         /// </summary>
         void Car::UpdateDriveForce(float deltaTime)
         {
-            constexpr float ENGINE_FORCE = 4000.0f;
+            constexpr float ENGINE_FORCE            = 4000.0f;
             constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
 
             if (!std::isfinite(deltaTime) || deltaTime <= 0.0f)
@@ -374,9 +422,9 @@ namespace Game
             constexpr float MAX_SPEED      = 25.0f;
             constexpr float BRAKE_FORCE    = 4400.0f;
             const auto bodyAngularVelocity = m_pRigidbody->GetAngularVelocity();
-            const float wheelCount = static_cast<float>(m_wheels.size());
-            const float driveForce = m_driveForce / wheelCount;
-            const float brakeForce = BRAKE_FORCE / wheelCount;
+            const float wheelCount         = static_cast<float>(m_wheels.size());
+            const float driveForce         = m_driveForce / wheelCount;
+            const float brakeForce         = BRAKE_FORCE / wheelCount;
 
             for (const auto& wheel : m_wheels)
             {

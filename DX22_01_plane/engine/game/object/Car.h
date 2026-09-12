@@ -79,6 +79,10 @@ namespace Game
             // 駆動力の立ち上げは車側で管理する。
             float m_driveForce = 0.0f;
 
+            // 発進補助は終了速度に達するまでの一回の発進に限定する。
+            bool m_launchAssistActive = false;
+            float m_launchAssistElapsed = 0.0f;
+
         private:
             // タイヤノードのインデックスを取得する
             void InitializeWheelNodes();
@@ -91,6 +95,7 @@ namespace Game
             void ResetVehiclePose();
             void UpdateDriveForce(float deltaTime);
             void ApplyWheelForces(float deltaTime);
+            void ApplyLaunchAssist(float deltaTime);
             void ApplyLateralGrip();
 
             void OnEnable() override;
