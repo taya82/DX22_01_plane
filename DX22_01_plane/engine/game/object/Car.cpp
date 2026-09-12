@@ -340,16 +340,17 @@ namespace Game
                 // 状態が切り替わったら、以前の駆動力を持ち越さない。
                 m_driveForce = 0.0f;
 
-                // 無入力からの発進で補助を開始し、入力解除・方向変更・制動で終了する。
+                // 前進・後退への切り替えで補助を開始する。制動後の発進・低速での切り返しも対象。
+                // 入力解除・制動では補助を終了し、次の発進では立ち上がり時間をリセットする。
                 // 横滑りや落下中を停止とみなさないよう、前後速度ではなく全体の速さで判定する。
                 const auto currentState = m_driveState.GetState();
                 m_launchAssistActive =
-                    previousState == State::CarDriveState::State::Coasting
-                    && (currentState == State::CarDriveState::State::Forward
-                        || currentState == State::CarDriveState::State::Reverse)
+                    (currentState == State::CarDriveState::State::Forward
+                     || currentState == State::CarDriveState::State::Reverse)
                     && m_pRigidbody->GetVelocity().LengthSquared() <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
                 m_launchAssistElapsed = 0.0f;
             }
+
             UpdateDriveForce(dt);
             UpdateWheelSteering(input.steering, dt);
             ApplyWheelForces(dt);
@@ -364,13 +365,16 @@ namespace Game
         /// <summary>
         /// 発進中だけ車体に連続的な力を加え、終了速度に向けて滑らかに弱める。
         /// </summary>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
         void Car::ApplyLaunchAssist(float deltaTime)
         {
+            // 補助の開始・入力解除による終了は、FixedUpdateの走行状態切り替えで管理する。
             if (!m_launchAssistActive)
             {
                 return;
             }
 
+            // 横滑り・上下移動も含む車体の速さで、補助の終了を判定する。
             const float speed = m_pRigidbody->GetVelocity().Length();
             if (!std::isfinite(speed) || speed >= LAUNCH_END_SPEED)
             {
@@ -379,16 +383,23 @@ namespace Game
                 return;
             }
 
-            m_launchAssistElapsed  = (std::min)(m_launchAssistElapsed + deltaTime, LAUNCH_RAMP_TIME);
-            const float ramp       = m_launchAssistElapsed / LAUNCH_RAMP_TIME;
-            const float speedRatio = std::clamp(speed / LAUNCH_END_SPEED, 0.0f, 1.0f);
-            // Smoothstepで開始時・終了速度付近の力の変化を緩やかにする。
-            const float rampScale  = ramp * ramp * (3.0f - 2.0f * ramp);
-            const float speedScale = 1.0f - speedRatio * speedRatio * (3.0f - 2.0f * speedRatio);
-            const float direction  = m_driveState.GetState() == State::CarDriveState::State::Forward ? 1.0f : -1.0f;
-            m_pRigidbody->AddForce(
-                m_pTransform->GetForward() * (direction * LAUNCH_ACCELERATION * rampScale * speedScale),
-                Component::ForceMode::ACCELERATION);
+            // 経過時間を0～1へ変換し、Smoothstep（t*t*(3-2*t)）で補助を滑らかに立ち上げる。
+            m_launchAssistElapsed    = (std::min)(m_launchAssistElapsed + deltaTime, LAUNCH_RAMP_TIME);
+            const float rampProgress = m_launchAssistElapsed / LAUNCH_RAMP_TIME;
+            const float rampScale    = rampProgress * rampProgress * (3.0f - 2.0f * rampProgress);
+
+            // 速度側は逆向きのSmoothstep。終了速度に近づくほど補助が0へ近づく。
+            const float speedProgress = std::clamp(speed / LAUNCH_END_SPEED, 0.0f, 1.0f);
+            const float speedScale    = 1.0f - speedProgress * speedProgress * (3.0f - 2.0f * speedProgress);
+
+            // 切り返し時も、新しく入力した駆動方向へ加速する。
+            const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
+            const float driveDirection = isForward ? 1.0f : -1.0f;
+            const float acceleration   = driveDirection * LAUNCH_ACCELERATION * rampScale * speedScale;
+            const auto forward         = m_pTransform->GetForward();
+
+            // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。
+            m_pRigidbody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>
@@ -457,34 +468,47 @@ namespace Game
         /// <summary>
         /// 接地中、ステアリング角に応じた旋回速度へ車体の回転を補助する。
         /// </summary>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
         void Car::ApplyTurnAssist(float deltaTime)
         {
+            // 物理計算できない時間間隔、または力で動かない車体には補助を加えない。
             if (!std::isfinite(deltaTime) || deltaTime <= 0.0f || m_pRigidbody->IsKinematic())
             {
                 return;
             }
 
-            const auto up                  = m_pTransform->GetUp();
-            std::size_t groundedWheelCount = 0;
+            // 車体の上方向に対して十分に上を向く接触法線だけを、車輪を支える接触とみなす。
+            // Suspensionの固定更新より前なので、最新の接触情報を直接参照する。
+            constexpr float MIN_SUPPORT_NORMAL_DOT = 0.5f;
+            const auto bodyUp                      = m_pTransform->GetUp();
+            std::size_t groundedWheelCount         = 0;
             for (const auto& wheel : m_wheels)
             {
-                // Suspensionの固定更新より前なので、最新の接触情報を直接参照する。
-                if (wheel && wheel->IsActive() && wheel->GetCollider()
-                    && wheel->GetCollider()->FindSupportContact(up, 0.5f))
+                if (!wheel || !wheel->IsActive())
+                {
+                    continue;
+                }
+
+                const auto collider = wheel->GetCollider();
+                if (collider && collider->FindSupportContact(bodyUp, MIN_SUPPORT_NORMAL_DOT))
                 {
                     ++groundedWheelCount;
                 }
             }
             if (groundedWheelCount == 0)
             {
+                // 空中ではステアリングによる姿勢変更や回転の抑制を行わない。
                 return;
             }
 
-            const auto velocity      = m_pRigidbody->GetVelocity();
-            const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
-            const float planarSpeed  = (velocity - up * velocity.Dot(up)).Length();
-            const float yawRate      = m_pRigidbody->GetAngularVelocity().Dot(up);
-            if (!std::isfinite(forwardSpeed) || !std::isfinite(planarSpeed) || !std::isfinite(yawRate)
+            // 前後速度は進行方向の判定に、車体の上下成分を除いた速さは高速時の制限に使う。
+            // ヨー角速度は車体の上下軸まわりだけを取り出し、ロール・ピッチとは分けて扱う。
+            const auto velocity        = m_pRigidbody->GetVelocity();
+            const auto planarVelocity  = velocity - bodyUp * velocity.Dot(bodyUp);
+            const float forwardSpeed   = velocity.Dot(m_pTransform->GetForward());
+            const float planarSpeed    = planarVelocity.Length();
+            const float currentYawRate = m_pRigidbody->GetAngularVelocity().Dot(bodyUp);
+            if (!std::isfinite(forwardSpeed) || !std::isfinite(planarSpeed) || !std::isfinite(currentYawRate)
                 || !std::isfinite(m_wheelSteeringAngle))
             {
                 return;
@@ -500,6 +524,8 @@ namespace Game
             {
                 return;
             }
+
+            // ステアリングと同じ速度帯で、目標旋回速度の上限を低速用から高速用へ補間する。
             const float highSpeedRatio = std::clamp(
                 (planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED),
                 0.0f,
@@ -507,17 +533,29 @@ namespace Game
             const float maxYawRate = DirectX::XMConvertToRadians(
                 TURN_ASSIST_LOW_SPEED_YAW_RATE
                 + (TURN_ASSIST_HIGH_SPEED_YAW_RATE - TURN_ASSIST_LOW_SPEED_YAW_RATE) * highSpeedRatio);
+
+            // 既に滑らかに変化している操舵角を使用する。低速時の最大舵角を基準に-1～1へ正規化。
             const float steeringRatio =
                 std::clamp(m_wheelSteeringAngle / DirectX::XMConvertToRadians(LOW_SPEED_STEERING_DEGREES), -1.0f, 1.0f);
             // 駆動入力ではなく実際の移動方向で反転するため、惰性走行・制動中も方向が一致する。
-            const float targetYawRate = steeringRatio * maxYawRate * lowSpeedScale * std::copysign(1.0f, forwardSpeed);
-            const float response      = (std::min)(TURN_ASSIST_RESPONSE, 1.0f / deltaTime);
-            const float maxAcceleration = DirectX::XMConvertToRadians(TURN_ASSIST_MAX_ACCELERATION);
-            const float acceleration =
-                std::clamp((targetYawRate - yawRate) * response, -maxAcceleration, maxAcceleration);
+            const float travelDirection = std::copysign(1.0f, forwardSpeed);
+            const float targetYawRate   = steeringRatio * maxYawRate * lowSpeedScale * travelDirection;
+
+            // 目標との差に比例して加減速する。舵角が0へ戻ると、残っているヨー回転を抑える。
+            // 補助単体で1ステップの間に目標を通り越さないよう、追従係数にも上限を設ける。
+            constexpr float MAX_ACCELERATION = DirectX::XMConvertToRadians(TURN_ASSIST_MAX_ACCELERATION);
+
+            const float yawRateError = targetYawRate - currentYawRate;
+            const float response     = (std::min)(TURN_ASSIST_RESPONSE, 1.0f / deltaTime);
+
+            const float angularAcceleration = std::clamp(yawRateError * response, -MAX_ACCELERATION, MAX_ACCELERATION);
+
+            // 停止付近と一部の車輪しか接地していない状態では、補助の角加速度を弱める。
             const float groundScale = static_cast<float>(groundedWheelCount) / static_cast<float>(m_wheels.size());
-            m_pRigidbody->AddTorque(up * (acceleration * lowSpeedScale * groundScale),
-                                    Component::ForceMode::ACCELERATION);
+            const float assistedAngularAcceleration = angularAcceleration * lowSpeedScale * groundScale;
+
+            // ACCELERATIONには角加速度（rad/s^2）を渡す。車体の上下軸まわりにだけ作用させる。
+            m_pRigidbody->AddTorque(bodyUp * assistedAngularAcceleration, Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>
