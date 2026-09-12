@@ -585,6 +585,9 @@
     <ClCompile Include="CarDriveState.cpp">
       <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\WheelVisual.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -967,6 +970,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\State\CarDriveState.h">
       <Filter>ヘッダー ファイル\04_Game\State</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\WheelVisual.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

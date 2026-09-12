@@ -125,7 +125,7 @@ namespace Game
                 box->Activation();
             }
 
-            auto car = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT, this);
+            auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
             car->Initialize();
             car->Activation();
 

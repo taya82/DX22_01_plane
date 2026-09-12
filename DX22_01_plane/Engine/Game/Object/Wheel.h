@@ -14,7 +14,9 @@ namespace Game
 
     namespace Object
     {
-        // 描画はCarのモデル内のタイヤノードを使い、ここでは各輪の物理状態だけを持つ。
+        /// <summary>
+        /// 車輪を表すゲームオブジェクト
+        /// </summary>
         class Wheel : public GameObject
         {
             TYPE_INFO(Wheel, &GameObject::s_typeInfo);

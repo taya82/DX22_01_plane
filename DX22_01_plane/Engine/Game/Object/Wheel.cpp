@@ -54,7 +54,7 @@ namespace Game
         }
 
         /// <summary>
-        /// Wheelにトルクを与える
+        /// 車輪にトルクを与える
         /// </summary>
         /// <param name="force">当たる力量</param>
         /// <param name="maxSpeed">最大速度</param>

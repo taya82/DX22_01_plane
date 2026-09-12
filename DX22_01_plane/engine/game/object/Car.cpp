@@ -1,10 +1,8 @@
 ﻿#include "Car.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
-#include <iostream>
-#include <string_view>
+#include <string>
 
 #include "Wheel.h"
 #include "engine/ShaderType.h"
@@ -14,6 +12,7 @@
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/component/WheelCollider.h"
+#include "engine/game/component/WheelVisual.h"
 #include "engine/game/scene/GameScene.h"
 
 // API
@@ -30,17 +29,12 @@ namespace Game
     {
         namespace
         {
-            struct WheelVisualInfo
-            {
-                std::string_view nodeName;
-            };
-
-            // 物理車輪と同期するモデル内のタイヤノード。
-            constexpr std::array<WheelVisualInfo, 4> WHEELS = {
-                WheelVisualInfo {"Monster Truck wheel front right"},
-                WheelVisualInfo {"Monster Truck wheel rear right"},
-                WheelVisualInfo {"Monster Truck wheel front left"},
-                WheelVisualInfo {"Monster Truck wheel rear left"},
+            // 物理車輪と同期するモデル内の車輪ノード（前右、後右、前左、後左）。
+            const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
+                "Monster Truck wheel front right",
+                "Monster Truck wheel rear right",
+                "Monster Truck wheel front left",
+                "Monster Truck wheel rear left",
             };
 
             constexpr float MODEL_SCALE  = 0.01f;
@@ -113,7 +107,7 @@ namespace Game
         {
             GameObject::Initialize();
 
-            m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
+            const auto meshRenderer = AddComponent<Component::MeshRenderer>();
 
             m_pTransform->SetPosition(0.0f, 25.0f, 0.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
@@ -128,16 +122,13 @@ namespace Game
                 API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             // メッシュとマテリアルをセット
-            m_pMeshRenderer->SetShader(
+            meshRenderer->SetShader(
                 API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            m_pMeshRenderer->SetShader(
+            meshRenderer->SetShader(
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
-            m_pMeshRenderer->SetMesh(std::move(mesh));
+            meshRenderer->SetMesh(std::move(mesh));
 
-            // タイヤノードのインデックスを取得する
-            InitializeWheelNodes();
-
-            // 2. Rigidbody (物理) 追加
+            // Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
             m_pRigidbody->SetMass(250.0f);
             m_pRigidbody->SetDrag(0.1f);  // 空気抵抗+転がり抵抗（調整が必要）
@@ -145,15 +136,15 @@ namespace Game
             m_pRigidbody->SetSolverIterations(32, 8);
             m_pRigidbody->SetUseSpeculativeCCD(true);
 
-            // 3. Collider (当たり判定形状) 追加
+            // Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
             mainCollider->SetSize({3.0f, 2.0f, 5.5f});
             mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
-            // 車体の重心と慣性を確定する。各タイヤの質量は独立したRigidbodyで扱う。
+            // 車体の重心と慣性を確定する。各車輪の質量は独立したRigidbodyで扱う。
             m_pRigidbody->RefreshMassAndInertia();
 
             // 4輪を独立した物理オブジェクトとして作り、サスペンションへ渡す。
-            // WHEELSと同じ順序（前右、後右、前左、後左）で設定する。
+            // WHEEL_NODE_NAMESと同じ順序（前右、後右、前左、後左）で設定する。
             // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
             const Data::SuspensionTuningProfile defaultTuning;
 
@@ -180,6 +171,8 @@ namespace Game
             }
 
             m_pSuspension = AddComponent<Component::Suspension>(wheels, suspensionSettings, antiRollSettings);
+
+            AddComponent<Component::WheelVisual>(m_wheels, WHEEL_NODE_NAMES, MODEL_SCALE);
         }
 
         /// <summary>
@@ -200,7 +193,7 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤを有効にする
+        /// 車輪を有効にする
         /// </summary>
         void Car::OnEnable()
         {
@@ -215,7 +208,7 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤを無効化する
+        /// 車輪を無効化する
         /// </summary>
         void Car::OnDisable()
         {
@@ -246,80 +239,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 操作入力を収集する。走行状態の決定は固定更新で行う。
-        /// </summary>
-        void Car::ReadControlInput()
-        {
-            m_controlInput = {};
-            if (API::Input().IsGameplayInputBlocked())
-            {
-                return;
-            }
-
-            // 同時押し時の優先順位は従来どおりWとDを優先する。
-            if (API::Input().IsKeyPress(VK_W))
-            {
-                m_controlInput.drive = State::CarDriveState::Input::Forward;
-            }
-            else if (API::Input().IsKeyPress(VK_S))
-            {
-                m_controlInput.drive = State::CarDriveState::Input::Reverse;
-            }
-
-            if (API::Input().IsKeyPress(VK_D))
-            {
-                m_controlInput.steering = 1.0f;
-            }
-            else if (API::Input().IsKeyPress(VK_A))
-            {
-                m_controlInput.steering = -1.0f;
-            }
-        }
-
-        /// <summary>
-        /// リセット・無効化で古い入力と駆動状態を残さない。
-        /// </summary>
-        void Car::ResetControls()
-        {
-            m_controlInput = {};
-            m_driveState.Reset();
-            m_driveForce          = 0.0f;
-            m_launchAssistActive  = false;
-            m_launchAssistElapsed = 0.0f;
-            m_wheelSteeringAngle  = 0.0f;
-            if (m_pSuspension)
-            {
-                m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
-            }
-        }
-
-        /// <summary>
-        /// 車体と車輪を初期位置へ戻す。
-        /// </summary>
-        void Car::ResetVehiclePose()
-        {
-            ResetControls();
-            if (!m_pTransform || !m_pRigidbody || !m_pSuspension)
-            {
-                return;
-            }
-            m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
-            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
-            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
-            m_pSuspension->ResetWheelPoses();
-        }
-
-        /// <summary>
-        /// 後更新
-        /// </summary>
-        void Car::LateUpdate()
-        {
-            GameObject::LateUpdate();
-            ApplyWheelTransforms();
-        }
-
-        /// <summary>
-        /// タイヤに駆動力を加え、車体の横滑りを抑える
+        /// 車輪に駆動力を加える
         /// </summary>
         void Car::FixedUpdate()
         {
@@ -363,7 +283,37 @@ namespace Game
         }
 
         /// <summary>
-        /// 発進中だけ車体に連続的な力を加え、終了速度に向けて滑らかに弱める。
+        /// 車側で管理する駆動力・制動力を4輪へ配分する内部関数
+        /// </summary>
+        void Car::ApplyWheelForces(float deltaTime)
+        {
+            constexpr float MAX_SPEED      = 25.0f;
+            constexpr float BRAKE_FORCE    = 4400.0f;
+            const auto bodyAngularVelocity = m_pRigidbody->GetAngularVelocity();
+            const float wheelCount         = static_cast<float>(m_wheels.size());
+            const float driveForce         = m_driveForce / wheelCount;
+            const float brakeForce         = BRAKE_FORCE / wheelCount;
+
+            for (const auto& wheel : m_wheels)
+            {
+                if (!wheel)
+                {
+                    continue;
+                }
+
+                if (m_driveState.GetState() == State::CarDriveState::State::Braking)
+                {
+                    wheel->ApplyBrakeForce(brakeForce, deltaTime, bodyAngularVelocity);
+                }
+                else
+                {
+                    wheel->ApplyDriveForce(driveForce, MAX_SPEED);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 発進中だけ車体に補助的な力を加える内部関数
         /// </summary>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         void Car::ApplyLaunchAssist(float deltaTime)
@@ -403,70 +353,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 走行状態に応じて、車の駆動力を徐々に立ち上げる。
-        /// </summary>
-        void Car::UpdateDriveForce(float deltaTime)
-        {
-            constexpr float ENGINE_FORCE            = 4000.0f;
-            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
-
-            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f)
-            {
-                m_driveForce = 0.0f;
-                return;
-            }
-
-            float targetForce = 0.0f;
-            switch (m_driveState.GetState())
-            {
-                case State::CarDriveState::State::Forward:
-                    targetForce = ENGINE_FORCE;
-                    break;
-                case State::CarDriveState::State::Reverse:
-                    targetForce = -ENGINE_FORCE;
-                    break;
-                case State::CarDriveState::State::Coasting:
-                case State::CarDriveState::State::Braking:
-                    m_driveForce = 0.0f;
-                    return;
-            }
-
-            const float maxChange = DRIVE_FORCE_CHANGE_RATE * deltaTime;
-            m_driveForce += std::clamp(targetForce - m_driveForce, -maxChange, maxChange);
-        }
-
-        /// <summary>
-        /// 車側で管理する駆動力・制動力を4輪へ配分する。
-        /// </summary>
-        void Car::ApplyWheelForces(float deltaTime)
-        {
-            constexpr float MAX_SPEED      = 25.0f;
-            constexpr float BRAKE_FORCE    = 4400.0f;
-            const auto bodyAngularVelocity = m_pRigidbody->GetAngularVelocity();
-            const float wheelCount         = static_cast<float>(m_wheels.size());
-            const float driveForce         = m_driveForce / wheelCount;
-            const float brakeForce         = BRAKE_FORCE / wheelCount;
-
-            for (const auto& wheel : m_wheels)
-            {
-                if (!wheel)
-                {
-                    continue;
-                }
-
-                if (m_driveState.GetState() == State::CarDriveState::State::Braking)
-                {
-                    wheel->ApplyBrakeForce(brakeForce, deltaTime, bodyAngularVelocity);
-                }
-                else
-                {
-                    wheel->ApplyDriveForce(driveForce, MAX_SPEED);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 接地中、ステアリング角に応じた旋回速度へ車体の回転を補助する。
+        /// 接地中、ステアリング角に応じた旋回速度へ車体の回転を補助する内部関数
         /// </summary>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         void Car::ApplyTurnAssist(float deltaTime)
@@ -559,7 +446,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 車体の横滑りを力で抑える。
+        /// 車体の横滑りを力で抑える内部関数
         /// </summary>
         void Car::ApplyLateralGrip()
         {
@@ -578,41 +465,37 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤノードのインデックスを取得する内部関数
+        /// 走行状態に応じて、車の駆動力を徐々に立ち上げる内部関数
         /// </summary>
-        void Car::InitializeWheelNodes()
+        /// <param name="deltaTime">固定更新間隔</param>
+        void Car::UpdateDriveForce(float deltaTime)
         {
-            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
+            constexpr float ENGINE_FORCE            = 4000.0f;
+            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
 
-            if (!m_pMeshRenderer)
+            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
+                m_driveForce = 0.0f;
                 return;
             }
 
-            for (std::size_t i = 0; i < WHEELS.size(); ++i)
+            float targetForce = 0.0f;
+            switch (m_driveState.GetState())
             {
-                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(WHEELS[i].nodeName);
-
-                if (!nodeIndex)
-                {
-                    std::cout << "タイヤのノードが見つかりません: " << WHEELS[i].nodeName << std::endl;
-                    continue;
-                }
-
-                const auto initial = m_pMeshRenderer->GetNodeInitialModelMatrix(*nodeIndex);
-                const auto bounds  = m_pMeshRenderer->GetNodeLocalBounds(*nodeIndex);
-                if (!initial || !bounds)
-                {
-                    continue;
-                }
-
-                m_wheelNodeIndices[i] = *nodeIndex;
-                m_wheelMeshToBody[i]  = *initial * DSMath::Matrix::CreateScale(MODEL_SCALE);
-                // モデルの原点ではなく、タイヤ形状の中心を物理車輪の中心に合わせる。
-                m_wheelMeshToBody[i].Translation(
-                    -DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
-                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
+                case State::CarDriveState::State::Forward:
+                    targetForce = ENGINE_FORCE;
+                    break;
+                case State::CarDriveState::State::Reverse:
+                    targetForce = -ENGINE_FORCE;
+                    break;
+                case State::CarDriveState::State::Coasting:
+                case State::CarDriveState::State::Braking:
+                    m_driveForce = 0.0f;
+                    return;
             }
+
+            const float maxChange = DRIVE_FORCE_CHANGE_RATE * deltaTime;
+            m_driveForce += std::clamp(targetForce - m_driveForce, -maxChange, maxChange);
         }
 
         /// <summary>
@@ -651,24 +534,67 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤノードを独立した物理車輪の位置・回転へ同期する内部関数
+        /// 操作入力を収集する内部関数
         /// </summary>
-        void Car::ApplyWheelTransforms()
+        void Car::ReadControlInput()
         {
-            if (!m_pMeshRenderer)
+            m_controlInput = {};
+            if (API::Input().IsGameplayInputBlocked())
             {
                 return;
             }
-            for (std::size_t i = 0; i < m_wheels.size(); ++i)
+
+            // 同時押し時の優先順位は従来どおりWとDを優先する。
+            if (API::Input().IsKeyPress(VK_W))
             {
-                if (!m_wheels[i] || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
-                {
-                    continue;
-                }
-                m_pMeshRenderer->SetNodeWorldMatrix(
-                    m_wheelNodeIndices[i],
-                    m_wheelMeshToBody[i] * m_wheels[i]->GetTransform()->GetWorldMatrix(false));
+                m_controlInput.drive = State::CarDriveState::Input::Forward;
             }
+            else if (API::Input().IsKeyPress(VK_S))
+            {
+                m_controlInput.drive = State::CarDriveState::Input::Reverse;
+            }
+
+            if (API::Input().IsKeyPress(VK_D))
+            {
+                m_controlInput.steering = 1.0f;
+            }
+            else if (API::Input().IsKeyPress(VK_A))
+            {
+                m_controlInput.steering = -1.0f;
+            }
+        }
+
+        /// <summary>
+        /// リセット・無効化で古い入力と駆動状態を残さないようにする内部関数
+        /// </summary>
+        void Car::ResetControls()
+        {
+            m_controlInput = {};
+            m_driveState.Reset();
+            m_driveForce          = 0.0f;
+            m_launchAssistActive  = false;
+            m_launchAssistElapsed = 0.0f;
+            m_wheelSteeringAngle  = 0.0f;
+            if (m_pSuspension)
+            {
+                m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
+            }
+        }
+
+        /// <summary>
+        /// 車体と車輪を初期位置へ戻す内部関数
+        /// </summary>
+        void Car::ResetVehiclePose()
+        {
+            ResetControls();
+            if (!m_pTransform || !m_pRigidbody || !m_pSuspension)
+            {
+                return;
+            }
+            m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
+            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
+            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+            m_pSuspension->ResetWheelPoses();
         }
     }  // namespace Object
 }  // namespace Game

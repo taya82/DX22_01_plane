@@ -1,0 +1,60 @@
+﻿#pragma once
+
+#include <SimpleMath.h>
+#include <array>
+#include <cstddef>
+#include <limits>
+#include <string>
+
+#include "Component.h"
+#include "engine/common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Object
+    {
+        class Wheel;
+    }
+
+    namespace Component
+    {
+        class MeshRenderer;
+
+        /// <summary>
+        /// 車輪の見た目を物理状態に合わせる
+        /// </summary>
+        class WheelVisual : public Component
+        {
+            TYPE_INFO(WheelVisual, &Component::s_typeInfo);
+
+        public:
+            static constexpr std::size_t WHEEL_COUNT = 4;
+            using WheelArray                         = std::array<my::observer_ptr<Object::Wheel>, WHEEL_COUNT>;
+            using NodeNames                          = std::array<std::string, WHEEL_COUNT>;
+
+        public:
+            // 車輪とノード名は同じ順序で渡す
+            WheelVisual(const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
+
+            void Initialize() override;
+            void Finalize() override;
+            void LateUpdate() override;
+
+        private:
+            static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
+
+            WheelArray m_wheels;    // 車輪の参照
+            NodeNames m_nodeNames;  // 車輪のノード名
+
+            std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;                 // MeshRendererのノードインデックス
+            std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
+
+            float m_modelScale;
+
+            my::observer_ptr<MeshRenderer> m_pMeshRenderer;
+
+        private:
+            void InitializeWheelNodes();
+        };
+    }  // namespace Component
+}  // namespace Game
