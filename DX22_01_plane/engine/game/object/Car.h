@@ -9,6 +9,7 @@
 
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/state/CarDriveState.h"
 
 namespace Game
 {
@@ -37,27 +38,17 @@ namespace Game
             void FixedUpdate() override;
             void LateUpdate() override;
 
-            void SetState(int s)
+            [[nodiscard]] State::CarDriveState::State GetDriveState() const
             {
-                m_state = s;
-            }
-            int GetState() const
-            {
-                return m_state;
+                return m_driveState.GetState();
             }
 
         private:
-            enum class State
+            // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
+            struct ControlInput
             {
-                IDLE,
-                FORWARD,
-                BACKWARD,
-            };
-            enum class LeftRightState
-            {
-                IDLE,
-                LEFT,
-                RIGHT,
+                State::CarDriveState::Input drive = State::CarDriveState::Input::None;
+                float steering                  = 0.0f;  // 左=-1、中央=0、右=1
             };
 
         private:
@@ -82,21 +73,25 @@ namespace Game
             // 前輪のステアリング角（ラジアン）
             float m_wheelSteeringAngle = 0.0f;
 
-            // ブレーキ解除後も駆動力を急変させず、徐々に立ち上げる。
-            float m_appliedDriveForce = 0.0f;
+            ControlInput m_controlInput;
+            State::CarDriveState m_driveState;
 
-            int m_state     = 0;
-            int m_stopCount = 0;
-
-            State m_moveState          = State::IDLE;
-            LeftRightState m_turnState = LeftRightState::IDLE;
+            // 駆動力の立ち上げは車側で管理する。
+            float m_driveForce = 0.0f;
 
         private:
             // タイヤノードのインデックスを取得する
             void InitializeWheelNodes();
 
             // 左右の旋回入力に合わせて前輪のステアリング角を更新する
-            void UpdateWheelSteering(float deltaTime);
+            void UpdateWheelSteering(float steeringInput, float deltaTime);
+
+            void ReadControlInput();
+            void ResetControls();
+            void ResetVehiclePose();
+            void UpdateDriveForce(float deltaTime);
+            void ApplyWheelForces(float deltaTime);
+            void ApplyLateralGrip();
 
             void OnEnable() override;
             void OnDisable() override;

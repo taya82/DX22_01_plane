@@ -128,7 +128,7 @@ namespace Game
                 suspension->ApplyTuningProfile(presets.presets[presets.activePresetIndex].profile);
             }
             ball->Activation();
-            ball->SetState(0);
+            ball->SetCollectedPoleCount(0);
 
             {
                 // MainCamera
@@ -191,14 +191,14 @@ namespace Game
                 return;
             }
 
-            poleCount = ball->GetState();
+            poleCount = ball->GetCollectedPoleCount();
             for (int i = 0; i < 2; i++)
             {
                 int cnt = poleCount % (int)pow(10, i + 1) / (int)pow(10, i);
                 count[i]->SetFrame(cnt);
             }
 
-            if (ball->GetState() >= clearCnt)
+            if (ball->GetCollectedPoleCount() >= clearCnt)
             {
                 //API::Scene().ChangeScene<ResultScene>();
             }

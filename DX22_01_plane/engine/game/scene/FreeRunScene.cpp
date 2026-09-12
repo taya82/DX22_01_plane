@@ -128,7 +128,6 @@ namespace Game
             auto car = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT, this);
             car->Initialize();
             car->Activation();
-            car->SetState(0);
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
             const auto suspension = car->FindComponent<Component::Suspension>();

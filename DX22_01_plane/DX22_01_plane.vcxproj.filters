@@ -286,6 +286,12 @@
     <Filter Include="ヘッダー ファイル\06_API">
       <UniqueIdentifier>{5d47271b-c640-442e-b57c-49a3858c9a89}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\04_Game\State">
+      <UniqueIdentifier>{a8dd2df7-85ab-496f-a23b-4d0d1d3edcba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\04_Game\State">
+      <UniqueIdentifier>{8aa18592-f1b8-441f-912d-d742c5db08c3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -575,6 +581,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
+    </ClCompile>
+    <ClCompile Include="CarDriveState.cpp">
+      <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -955,6 +964,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\WheelCollider.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\State\CarDriveState.h">
+      <Filter>ヘッダー ファイル\04_Game\State</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

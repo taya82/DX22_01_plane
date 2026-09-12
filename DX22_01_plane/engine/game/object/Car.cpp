@@ -6,7 +6,6 @@
 #include <iostream>
 #include <string_view>
 
-#include "Pole.h"
 #include "Wheel.h"
 #include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
@@ -16,10 +15,8 @@
 #include "engine/game/component/Transform.h"
 #include "engine/game/component/WheelCollider.h"
 #include "engine/game/scene/GameScene.h"
-#include "ground.h"
 
 // API
-#include "engine/api/AudioManagerAPI.h"
 #include "engine/api/InputManagerAPI.h"
 #include "engine/api/MeshManagerAPI.h"
 #include "engine/api/ShaderManagerAPI.h"
@@ -169,43 +166,6 @@ namespace Game
             }
 
             m_pSuspension = AddComponent<Component::Suspension>(wheels, suspensionSettings, antiRollSettings);
-
-            //// トリガーの設定
-            //mainCollider->onTriggerEnter = [this](my::observer_ptr<Game::Component::Collider> other)
-            //{
-            //    // 相手がトリガー（IsTrigger == true）でなければ無視
-            //    if (!other->IsTrigger())
-            //    {
-            //        return;
-            //    }
-
-            //    // 相手の親オブジェクトを取得
-            //    my::observer_ptr<GameObject> hitObject = other->owner();
-            //    if (!hitObject)
-            //    {
-            //        return;
-            //    }
-
-            //    // 3. シーン内の Pole（カップ）をすべて取得
-            //    std::vector<my::observer_ptr<Pole>> poles = FindAll<Pole>();
-
-            //    // アドレス比較判定
-            //    // 「当たった相手」が「Poleリストの中のどれか」と一致するか確認
-            //    for (const auto& pole : poles)
-            //    {
-            //        if (hitObject == pole)
-            //        {
-            //            // 一致した = カップに当たった！
-            //            this->m_state++;
-            //            pole->Destroy();
-
-            //            API::Audio().Play("GetSE01");
-
-            //            // 見つかったのでループ終了
-            //            return;
-            //        }
-            //    }
-            //};
         }
 
         /// <summary>
@@ -245,6 +205,7 @@ namespace Game
         /// </summary>
         void Car::OnDisable()
         {
+            ResetControls();
             GameObject::OnDisable();
             for (const auto& wheel : m_wheels)
             {
@@ -260,37 +221,76 @@ namespace Game
         /// </summary>
         void Car::Update()
         {
-            m_moveState = State::IDLE;
-            m_turnState = LeftRightState::IDLE;
-
-            if (API::Input().IsKeyPress(VK_W))
-            {
-                m_moveState = State::FORWARD;
-            }
-            else if (API::Input().IsKeyPress(VK_S))
-            {
-                m_moveState = State::BACKWARD;
-            }
-
-            if (API::Input().IsKeyPress(VK_A))
-            {
-                m_turnState = LeftRightState::LEFT;
-            }
-            if (API::Input().IsKeyPress(VK_D))
-            {
-                m_turnState = LeftRightState::RIGHT;
-            }
+            ReadControlInput();
 
             if (API::Input().IsKeyTrigger(VK_O))
             {
-                m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
-                m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
-                m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
-                m_appliedDriveForce = 0.0f;
-                m_pSuspension->ResetWheelPoses();
+                ResetVehiclePose();
             }
 
             GameObject::Update();
+        }
+
+        /// <summary>
+        /// 操作入力を収集する。走行状態の決定は固定更新で行う。
+        /// </summary>
+        void Car::ReadControlInput()
+        {
+            m_controlInput = {};
+            if (API::Input().IsGameplayInputBlocked())
+            {
+                return;
+            }
+
+            // 同時押し時の優先順位は従来どおりWとDを優先する。
+            if (API::Input().IsKeyPress(VK_W))
+            {
+                m_controlInput.drive = State::CarDriveState::Input::Forward;
+            }
+            else if (API::Input().IsKeyPress(VK_S))
+            {
+                m_controlInput.drive = State::CarDriveState::Input::Reverse;
+            }
+
+            if (API::Input().IsKeyPress(VK_D))
+            {
+                m_controlInput.steering = 1.0f;
+            }
+            else if (API::Input().IsKeyPress(VK_A))
+            {
+                m_controlInput.steering = -1.0f;
+            }
+        }
+
+        /// <summary>
+        /// リセット・無効化で古い入力と駆動状態を残さない。
+        /// </summary>
+        void Car::ResetControls()
+        {
+            m_controlInput = {};
+            m_driveState.Reset();
+            m_driveForce = 0.0f;
+            m_wheelSteeringAngle = 0.0f;
+            if (m_pSuspension)
+            {
+                m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
+            }
+        }
+
+        /// <summary>
+        /// 車体と車輪を初期位置へ戻す。
+        /// </summary>
+        void Car::ResetVehiclePose()
+        {
+            ResetControls();
+            if (!m_pTransform || !m_pRigidbody || !m_pSuspension)
+            {
+                return;
+            }
+            m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
+            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
+            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+            m_pSuspension->ResetWheelPoses();
         }
 
         /// <summary>
@@ -314,50 +314,70 @@ namespace Game
 
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
-            UpdateWheelSteering(dt);
-
-            // ---------------------------------------------------------
-            // アクセル / ブレーキ (W / S)
-            // ---------------------------------------------------------
-            constexpr float ENGINE_POWER            = 4000.0f;
-            constexpr float BRAKE_FORCE             = 1600.0f;
-            constexpr float DIRECTION_SWITCH_SPEED  = 0.3f;
-            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
-            const bool gameplayInputBlocked         = API::Input().IsGameplayInputBlocked();
-
-            float driveDirection = 0.0f;
-            if (!gameplayInputBlocked && m_moveState == State::FORWARD)
-            {
-                driveDirection = 1.0f;
-            }
-            else if (!gameplayInputBlocked && m_moveState == State::BACKWARD)
-            {
-                driveDirection = -1.0f;
-            }
-
-            // 入力と逆向きに走っている間は制動し、ほぼ停止してから駆動へ切り替える。
+            // Update後にUIが入力を遮断した場合も、この物理ステップから無入力にする。
+            const ControlInput input = API::Input().IsGameplayInputBlocked() ? ControlInput {} : m_controlInput;
             const float forwardSpeed = m_pRigidbody->GetVelocity().Dot(m_pTransform->GetForward());
-            const bool braking = driveDirection != 0.0f && forwardSpeed * driveDirection < -DIRECTION_SWITCH_SPEED;
-            if (braking || driveDirection == 0.0f)
+            const auto previousState = m_driveState.GetState();
+            m_driveState.Update(input.drive, forwardSpeed);
+            if (m_driveState.GetState() != previousState)
             {
-                m_appliedDriveForce = 0.0f;
+                // 状態が切り替わったら、以前の駆動力を持ち越さない。
+                m_driveForce = 0.0f;
             }
-            else
+            UpdateDriveForce(dt);
+            UpdateWheelSteering(input.steering, dt);
+            ApplyWheelForces(dt);
+            ApplyLateralGrip();
+            m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
+
+            GameObject::FixedUpdate();
+        }
+
+        /// <summary>
+        /// 走行状態に応じて、車の駆動力を徐々に立ち上げる。
+        /// </summary>
+        void Car::UpdateDriveForce(float deltaTime)
+        {
+            constexpr float ENGINE_FORCE = 4000.0f;
+            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
+
+            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
-                // 停止付近で入力が反転した場合も、以前の駆動力を持ち越さない。
-                if (m_appliedDriveForce * driveDirection < 0.0f)
-                {
-                    m_appliedDriveForce = 0.0f;
-                }
-                const float targetForce = driveDirection * ENGINE_POWER;
-                const float maxChange   = DRIVE_FORCE_CHANGE_RATE * dt;
-                m_appliedDriveForce += std::clamp(targetForce - m_appliedDriveForce, -maxChange, maxChange);
+                m_driveForce = 0.0f;
+                return;
             }
 
+            float targetForce = 0.0f;
+            switch (m_driveState.GetState())
+            {
+                case State::CarDriveState::State::Forward:
+                    targetForce = ENGINE_FORCE;
+                    break;
+                case State::CarDriveState::State::Reverse:
+                    targetForce = -ENGINE_FORCE;
+                    break;
+                case State::CarDriveState::State::Coasting:
+                case State::CarDriveState::State::Braking:
+                    m_driveForce = 0.0f;
+                    return;
+            }
+
+            const float maxChange = DRIVE_FORCE_CHANGE_RATE * deltaTime;
+            m_driveForce += std::clamp(targetForce - m_driveForce, -maxChange, maxChange);
+        }
+
+        /// <summary>
+        /// 車側で管理する駆動力・制動力を4輪へ配分する。
+        /// </summary>
+        void Car::ApplyWheelForces(float deltaTime)
+        {
             constexpr float MAX_SPEED      = 25.0f;
+            constexpr float BRAKE_FORCE    = 4400.0f;
             const auto bodyAngularVelocity = m_pRigidbody->GetAngularVelocity();
+            const float wheelCount = static_cast<float>(m_wheels.size());
+            const float driveForce = m_driveForce / wheelCount;
+            const float brakeForce = BRAKE_FORCE / wheelCount;
 
-            // 総駆動力を車輪へ均等に配分する。
             for (const auto& wheel : m_wheels)
             {
                 if (!wheel)
@@ -365,19 +385,22 @@ namespace Game
                     continue;
                 }
 
-                if (braking)
+                if (m_driveState.GetState() == State::CarDriveState::State::Braking)
                 {
-                    wheel->ApplyBrakeForce(BRAKE_FORCE / static_cast<float>(m_wheels.size()), dt, bodyAngularVelocity);
+                    wheel->ApplyBrakeForce(brakeForce, deltaTime, bodyAngularVelocity);
                 }
                 else
                 {
-                    wheel->ApplyDriveForce(m_appliedDriveForce / static_cast<float>(m_wheels.size()), MAX_SPEED);
+                    wheel->ApplyDriveForce(driveForce, MAX_SPEED);
                 }
             }
+        }
 
-            // ---------------------------------------------------------
-            // 車の横滑りを抑える
-            // ---------------------------------------------------------
+        /// <summary>
+        /// 車体の横滑りを力で抑える。
+        /// </summary>
+        void Car::ApplyLateralGrip()
+        {
             DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
             DSMath::Vector3 right    = m_pTransform->GetRight();
 
@@ -390,10 +413,6 @@ namespace Game
 
             DSMath::Vector3 frictionForce = -right * driftSpeed * GRIP_FACTOR;
             m_pRigidbody->AddForce(frictionForce);
-
-            m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
-
-            GameObject::FixedUpdate();
         }
 
         /// <summary>
@@ -437,8 +456,9 @@ namespace Game
         /// <summary>
         /// 左右の旋回入力に合わせて前輪のステアリング角を更新する　内部関数
         /// </summary>
+        /// <param name="steeringInput">左=-1、中央=0、右=1の操舵入力</param>
         /// <param name="deltaTime">固定更新間隔</param>
-        void Car::UpdateWheelSteering(float deltaTime)
+        void Car::UpdateWheelSteering(float steeringInput, float deltaTime)
         {
             if (!m_pTransform || !m_pRigidbody || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
@@ -458,18 +478,7 @@ namespace Game
                            1.0f);
             const float maxAngle = DirectX::XMConvertToRadians(
                 LOW_SPEED_STEERING_DEGREES + (HIGH_SPEED_STEERING_DEGREES - LOW_SPEED_STEERING_DEGREES) * speedRatio);
-            const bool inputBlocked = API::Input().IsGameplayInputBlocked();
-
-            float targetAngle = 0.0f;
-
-            if (!inputBlocked && m_turnState == LeftRightState::LEFT)
-            {
-                targetAngle = -maxAngle;
-            }
-            else if (!inputBlocked && m_turnState == LeftRightState::RIGHT)
-            {
-                targetAngle = maxAngle;
-            }
+            const float targetAngle = steeringInput * maxAngle;
 
             const float steeringSpeed =
                 DirectX::XMConvertToRadians(targetAngle == 0.0f ? STEERING_RETURN_DEGREES : STEERING_SPEED_DEGREES);
