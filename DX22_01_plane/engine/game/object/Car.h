@@ -96,6 +96,7 @@ namespace Game
             void UpdateDriveForce(float deltaTime);
             void ApplyWheelForces(float deltaTime);
             void ApplyLaunchAssist(float deltaTime);
+            void ApplyTurnAssist(float deltaTime);
             void ApplyLateralGrip();
 
             void OnEnable() override;

@@ -50,12 +50,6 @@ namespace Game
             constexpr float FRONT_AXLE_Z = 1.7f;
             constexpr float REAR_AXLE_Z  = -1.4f;
 
-            // 発進補助は徐々に立ち上げ、速度の上昇に合わせて弱める。
-            constexpr float LAUNCH_START_SPEED = 10.0f;    // 補助を開始できる速度
-            constexpr float LAUNCH_END_SPEED   = 20.0f;    // 補助が終了する速度
-            constexpr float LAUNCH_FORCE       = 2400.0f;  // 車体へ加える最大の力
-            constexpr float LAUNCH_RAMP_TIME   = 2.8f;     // 補助の立ち上がり時間 (秒)
-
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
             constexpr float LOW_SPEED_STEERING_DEGREES  = 45.0f;
             constexpr float HIGH_SPEED_STEERING_DEGREES = 35.0f;
@@ -63,6 +57,20 @@ namespace Game
             constexpr float STEERING_FADE_END_SPEED     = 30.0f;
             constexpr float STEERING_SPEED_DEGREES      = 240.0f;
             constexpr float STEERING_RETURN_DEGREES     = 300.0f;
+
+            // 発進補助。徐々に立ち上げ、速度の上昇に合わせて弱める。
+            constexpr float LAUNCH_START_SPEED  = 10.0f;    // 補助を開始できる速度 (m/s)
+            constexpr float LAUNCH_END_SPEED    = 20.0f;    // 補助が終了する速度 (m/s)
+            constexpr float LAUNCH_ACCELERATION = 2400.0f;  // 車体へ加える最大の加速度 (m/s^2)
+            constexpr float LAUNCH_RAMP_TIME    = 2.8f;     // 補助の立ち上がり時間 (秒)
+
+            // 旋回補助。上下軸まわりの角加速度で、目標の旋回速度へ近づける。
+            constexpr float TURN_ASSIST_START_SPEED         = 0.5f;    // 補助を開始する前後速度 (m/s)
+            constexpr float TURN_ASSIST_FULL_SPEED          = 3.0f;    // 補助が十分に効く前後速度 (m/s)
+            constexpr float TURN_ASSIST_LOW_SPEED_YAW_RATE  = 100.0f;  // 低速時の目標旋回速度の上限 (度/秒)
+            constexpr float TURN_ASSIST_HIGH_SPEED_YAW_RATE = 45.0f;   // 高速時の目標旋回速度の上限 (度/秒)
+            constexpr float TURN_ASSIST_RESPONSE            = 6.0f;    // 目標旋回速度への追従の強さ (1/秒)
+            constexpr float TURN_ASSIST_MAX_ACCELERATION    = 360.0f;  // 補助の角加速度の上限 (度/秒^2)
 
             /// <summary>
             /// ホイール設定を作成する
@@ -346,6 +354,7 @@ namespace Game
             UpdateWheelSteering(input.steering, dt);
             ApplyWheelForces(dt);
             ApplyLaunchAssist(dt);
+            ApplyTurnAssist(dt);
             ApplyLateralGrip();
             m_pSuspension->SetSteeringAngle(m_wheelSteeringAngle);
 
@@ -377,8 +386,9 @@ namespace Game
             const float rampScale  = ramp * ramp * (3.0f - 2.0f * ramp);
             const float speedScale = 1.0f - speedRatio * speedRatio * (3.0f - 2.0f * speedRatio);
             const float direction  = m_driveState.GetState() == State::CarDriveState::State::Forward ? 1.0f : -1.0f;
-            m_pRigidbody->AddForce(m_pTransform->GetForward() * (direction * LAUNCH_FORCE * rampScale * speedScale),
-                                   Component::ForceMode::ACCELERATION);
+            m_pRigidbody->AddForce(
+                m_pTransform->GetForward() * (direction * LAUNCH_ACCELERATION * rampScale * speedScale),
+                Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>
@@ -445,6 +455,72 @@ namespace Game
         }
 
         /// <summary>
+        /// 接地中、ステアリング角に応じた旋回速度へ車体の回転を補助する。
+        /// </summary>
+        void Car::ApplyTurnAssist(float deltaTime)
+        {
+            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f || m_pRigidbody->IsKinematic())
+            {
+                return;
+            }
+
+            const auto up                  = m_pTransform->GetUp();
+            std::size_t groundedWheelCount = 0;
+            for (const auto& wheel : m_wheels)
+            {
+                // Suspensionの固定更新より前なので、最新の接触情報を直接参照する。
+                if (wheel && wheel->IsActive() && wheel->GetCollider()
+                    && wheel->GetCollider()->FindSupportContact(up, 0.5f))
+                {
+                    ++groundedWheelCount;
+                }
+            }
+            if (groundedWheelCount == 0)
+            {
+                return;
+            }
+
+            const auto velocity      = m_pRigidbody->GetVelocity();
+            const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
+            const float planarSpeed  = (velocity - up * velocity.Dot(up)).Length();
+            const float yawRate      = m_pRigidbody->GetAngularVelocity().Dot(up);
+            if (!std::isfinite(forwardSpeed) || !std::isfinite(planarSpeed) || !std::isfinite(yawRate)
+                || !std::isfinite(m_wheelSteeringAngle))
+            {
+                return;
+            }
+
+            // 停止付近では目標速度と補助量の両方を弱め、その場旋回や前後切り替えの急変を防ぐ。
+            const float lowSpeedRatio = std::clamp(
+                (std::abs(forwardSpeed) - TURN_ASSIST_START_SPEED) / (TURN_ASSIST_FULL_SPEED - TURN_ASSIST_START_SPEED),
+                0.0f,
+                1.0f);
+            const float lowSpeedScale = lowSpeedRatio * lowSpeedRatio * (3.0f - 2.0f * lowSpeedRatio);
+            if (lowSpeedScale == 0.0f)
+            {
+                return;
+            }
+            const float highSpeedRatio = std::clamp(
+                (planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED),
+                0.0f,
+                1.0f);
+            const float maxYawRate = DirectX::XMConvertToRadians(
+                TURN_ASSIST_LOW_SPEED_YAW_RATE
+                + (TURN_ASSIST_HIGH_SPEED_YAW_RATE - TURN_ASSIST_LOW_SPEED_YAW_RATE) * highSpeedRatio);
+            const float steeringRatio =
+                std::clamp(m_wheelSteeringAngle / DirectX::XMConvertToRadians(LOW_SPEED_STEERING_DEGREES), -1.0f, 1.0f);
+            // 駆動入力ではなく実際の移動方向で反転するため、惰性走行・制動中も方向が一致する。
+            const float targetYawRate = steeringRatio * maxYawRate * lowSpeedScale * std::copysign(1.0f, forwardSpeed);
+            const float response      = (std::min)(TURN_ASSIST_RESPONSE, 1.0f / deltaTime);
+            const float maxAcceleration = DirectX::XMConvertToRadians(TURN_ASSIST_MAX_ACCELERATION);
+            const float acceleration =
+                std::clamp((targetYawRate - yawRate) * response, -maxAcceleration, maxAcceleration);
+            const float groundScale = static_cast<float>(groundedWheelCount) / static_cast<float>(m_wheels.size());
+            m_pRigidbody->AddTorque(up * (acceleration * lowSpeedScale * groundScale),
+                                    Component::ForceMode::ACCELERATION);
+        }
+
+        /// <summary>
         /// 車体の横滑りを力で抑える。
         /// </summary>
         void Car::ApplyLateralGrip()
@@ -502,7 +578,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 左右の旋回入力に合わせて前輪のステアリング角を更新する　内部関数
+        /// 左右の旋回入力に合わせて前輪のステアリング角を更新する内部関数
         /// </summary>
         /// <param name="steeringInput">左=-1、中央=0、右=1の操舵入力</param>
         /// <param name="deltaTime">固定更新間隔</param>
