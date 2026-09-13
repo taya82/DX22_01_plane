@@ -980,6 +980,9 @@
     <ClInclude Include="Engine\Game\Component\WheelVisual.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
+    <ClInclude Include="PxUniquePtr.h">
+      <Filter>ヘッダー ファイル\03_System\Physics</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\common.hlsl">

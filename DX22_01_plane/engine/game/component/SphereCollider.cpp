@@ -1,6 +1,8 @@
 ﻿//インクルード=================================================
 #include "SphereCollider.h"
 
+#include <PxPhysicsAPI.h>
+
 #include "Rigidbody.h"
 
 // API
@@ -27,16 +29,16 @@ namespace Game
         {
             Collider::Initialize();
 
-            if (!m_pRigidbody || !m_pxMaterial)
+            if (!m_pRigidbody || !m_pMaterial)
             {
                 return;
             }
 
             // PhysXのSphereGeometry作成（マテリアルはCollider::Initialize()で生成済み）
             physx::PxSphereGeometry geometry(m_radius);
-            m_pxShape = API::Physics().CreateShape(geometry, *m_pxMaterial, true);
+            m_pShape.reset(API::Physics().CreateShape(geometry, *m_pMaterial, true));
 
-            if (!m_pxShape)
+            if (!m_pShape)
             {
                 return;
             }
@@ -47,8 +49,7 @@ namespace Game
             // アクターへのアタッチと、それに伴う質量・慣性の再計算
             if (!AttachShape())
             {
-                m_pxShape->release();
-                m_pxShape = nullptr;
+                m_pShape.reset();
             }
         }
 
@@ -57,10 +58,10 @@ namespace Game
         /// </summary>
         void SphereCollider::CalulateShapeGeometry()
         {
-            if (m_pxShape)
+            if (m_pShape)
             {
                 physx::PxSphereGeometry geometry(m_radius);
-                m_pxShape->setGeometry(geometry);
+                m_pShape->setGeometry(geometry);
 
                 // 形状(体積配分)が変わったため、質量を維持したまま慣性テンソルを再計算する
                 if (m_pRigidbody)

@@ -79,17 +79,6 @@ namespace System
         }  // namespace
 
         /// <summary>
-        /// メンバ変数の初期化
-        /// </summary>
-        PhysicsManager::PhysicsManager() :
-            m_pFoundation(nullptr),
-            m_pPhysics(nullptr),
-            m_pDispatcher(nullptr),
-            m_pScene(nullptr),
-            m_pCudaContextManager(nullptr)
-        {}
-
-        /// <summary>
         /// PhysXの初期化処理
         /// </summary>
         void PhysicsManager::OnAwake(bool useGPU)
@@ -99,14 +88,14 @@ namespace System
                 return;
             }
             // --- PhysXの初期化 ---
-            m_pFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_allocator, m_errorCallback);
+            m_pFoundation.reset(PxCreateFoundation(PX_PHYSICS_VERSION, m_allocator, m_errorCallback));
             if (!m_pFoundation)
             {
                 return;
             }
 
             // PVD(Visual Debugger)は一旦なしでPhysicsを構築
-            m_pPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, physx::PxTolerancesScale(), true);
+            m_pPhysics.reset(PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, physx::PxTolerancesScale(), true));
             if (!m_pPhysics)
             {
                 OnDispose();
@@ -117,33 +106,32 @@ namespace System
             if (useGPU)
             {
                 const physx::PxCudaContextManagerDesc cudaDesc;
-                m_pCudaContextManager = PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback());
+                m_pCudaContextManager.reset(PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
                 if (m_pCudaContextManager && !m_pCudaContextManager->contextIsValid())
                 {
-                    m_pCudaContextManager->release();
-                    m_pCudaContextManager = nullptr;
+                    m_pCudaContextManager.reset();
                 }
             }
 
             // シーン（物理空間）の設定
             physx::PxSceneDesc sceneDesc(m_pPhysics->getTolerancesScale());
             sceneDesc.gravity                 = physx::PxVec3(0.0f, -9.81f, 0.0f);       // 重力
-            m_pDispatcher                     = physx::PxDefaultCpuDispatcherCreate(1);  // 1スレッド
-            sceneDesc.cpuDispatcher           = m_pDispatcher;
+            m_pDispatcher.reset(physx::PxDefaultCpuDispatcherCreate(1));  // 1スレッド
+            sceneDesc.cpuDispatcher           = m_pDispatcher.get();
             sceneDesc.filterShader            = CollisionFilterShader;
             sceneDesc.simulationEventCallback = &m_eventCallback;
 
             // GPUを利用する場合はGPUシミュレーションを有効化する
             if (m_pCudaContextManager)
             {
-                sceneDesc.cudaContextManager = m_pCudaContextManager;
+                sceneDesc.cudaContextManager = m_pCudaContextManager.get();
                 sceneDesc.flags |= physx::PxSceneFlag::eENABLE_GPU_DYNAMICS | physx::PxSceneFlag::eENABLE_PCM;
                 sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eGPU;
                 sceneDesc.solverType     = physx::PxSolverType::eTGS;
             }
 
             // シーン作成
-            m_pScene = m_pPhysics->createScene(sceneDesc);
+            m_pScene.reset(m_pPhysics->createScene(sceneDesc));
             if (!m_pScene && m_pCudaContextManager)
             {
                 // GPUシーンを作れない環境でも従来の剛体シミュレーションは利用できる。
@@ -151,9 +139,8 @@ namespace System
                 sceneDesc.flags.clear(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
                 sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eABP;
                 sceneDesc.solverType     = physx::PxSolverType::ePGS;
-                m_pCudaContextManager->release();
-                m_pCudaContextManager = nullptr;
-                m_pScene              = m_pPhysics->createScene(sceneDesc);
+                m_pCudaContextManager.reset();
+                m_pScene.reset(m_pPhysics->createScene(sceneDesc));
             }
         }
 
@@ -165,31 +152,11 @@ namespace System
             m_resultReceivers.clear();
 
             // --- PhysXの解放（作成と逆順） ---
-            if (m_pScene)
-            {
-                m_pScene->release();
-                m_pScene = nullptr;
-            }
-            if (m_pDispatcher)
-            {
-                m_pDispatcher->release();
-                m_pDispatcher = nullptr;
-            }
-            if (m_pPhysics)
-            {
-                m_pPhysics->release();
-                m_pPhysics = nullptr;
-            }
-            if (m_pFoundation)
-            {
-                if (m_pCudaContextManager)
-                {
-                    m_pCudaContextManager->release();
-                    m_pCudaContextManager = nullptr;
-                }
-                m_pFoundation->release();
-                m_pFoundation = nullptr;
-            }
+            m_pScene.reset();
+            m_pDispatcher.reset();
+            m_pPhysics.reset();
+            m_pCudaContextManager.reset();
+            m_pFoundation.reset();
         }
 
         /// <summary>
@@ -337,7 +304,7 @@ namespace System
                 return false;
             }
 
-            if (actor.getScene() == m_pScene)
+            if (actor.getScene() == m_pScene.get())
             {
                 return true;
             }
@@ -349,7 +316,7 @@ namespace System
             }
 
             m_pScene->addActor(actor);
-            return actor.getScene() == m_pScene;
+            return actor.getScene() == m_pScene.get();
         }
 
         /// <summary>
@@ -361,7 +328,7 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            if (!m_pScene || actor.getScene() != m_pScene)
+            if (!m_pScene || actor.getScene() != m_pScene.get())
             {
                 return false;
             }

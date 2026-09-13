@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "Suspension.h"
 
+#include <PxPhysicsAPI.h>
 #include <cmath>
 
 #include "Rigidbody.h"
@@ -9,6 +10,7 @@
 #include "engine/api/PhysicsManagerAPI.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/game/object/Wheel.h"
+#include "engine/system/physics/PhysXMathConversion.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>

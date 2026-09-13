@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "WheelCollider.h"
 
+#include <PxPhysicsAPI.h>
 #include <extensions/PxCustomGeometryExt.h>
 #include <geometry/PxCustomGeometry.h>
 
@@ -39,7 +40,7 @@ namespace Game
         WheelCollider::~WheelCollider()
         {
             // 通常はFinalize済み。未解放の場合もコールバックより先にシェイプを片付ける。
-            if (m_pxShape || m_pxMaterial)
+            if (m_pShape || m_pMaterial)
             {
                 Collider::Finalize();
             }
@@ -50,26 +51,26 @@ namespace Game
         /// </summary>
         void WheelCollider::Initialize()
         {
-            if (m_pxShape)
+            if (m_pShape)
             {
                 return;
             }
 
             Collider::Initialize();
 
-            if (!m_pRigidbody || !m_pxMaterial)
+            if (!m_pRigidbody || !m_pMaterial)
             {
                 return;
             }
 
-            m_pxMaterial->setRestitutionCombineMode(physx::PxCombineMode::eMIN);
+            m_pMaterial->setRestitutionCombineMode(physx::PxCombineMode::eMIN);
 
             // 円柱用の接触計算を利用する。
             m_cylinderData = std::make_unique<CylinderData>(m_width, m_radius);
             const physx::PxCustomGeometry geometry(m_cylinderData->callbacks);
-            m_pxShape = API::Physics().CreateShape(geometry, *m_pxMaterial, true);
+            m_pShape.reset(API::Physics().CreateShape(geometry, *m_pMaterial, true));
 
-            if (!m_pxShape)
+            if (!m_pShape)
             {
                 m_cylinderData.reset();
                 return;
@@ -81,9 +82,8 @@ namespace Game
             // タイヤ自身の剛体へアタッチし、通常接触と質量・慣性の計算に使う。
             if (!AttachShape())
             {
-                m_pxShape->userData = nullptr;
-                m_pxShape->release();
-                m_pxShape = nullptr;
+                m_pShape->userData = nullptr;
+                m_pShape.reset();
                 m_cylinderData.reset();
             }
         }
@@ -102,7 +102,7 @@ namespace Game
         /// </summary>
         void WheelCollider::CalulateShapeGeometry()
         {
-            if (!m_pxShape || !m_cylinderData)
+            if (!m_pShape || !m_cylinderData)
             {
                 return;
             }
@@ -112,7 +112,7 @@ namespace Game
 
             // コールバックの値を変えるだけでなく、シェイプへ再設定して境界の更新を通知する。
             const physx::PxCustomGeometry geometry(m_cylinderData->callbacks);
-            m_pxShape->setGeometry(geometry);
+            m_pShape->setGeometry(geometry);
             if (m_pRigidbody)
             {
                 m_pRigidbody->RefreshMassAndInertia();

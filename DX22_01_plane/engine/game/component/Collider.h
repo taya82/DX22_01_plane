@@ -1,8 +1,6 @@
 ﻿#pragma once
 
-#include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
-#include <algorithm>
 #include <functional>
 #include <my/observer_ptr.h>
 #include <optional>
@@ -12,6 +10,13 @@
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/system/physics/IPhysicsEventReceiver.h"
+#include "engine/system/physics/PxUniquePtr.h"
+
+namespace physx
+{
+    class PxShape;
+    class PxMaterial;
+}  // namespace physx
 
 namespace Game
 {
@@ -22,7 +27,6 @@ namespace Game
 
         /// <summary>
         /// 当たり判定を表現する基底クラス
-        /// 摩擦・反発係数(PxMaterial)は接触面の性質であるため、Rigidbodyではなくここで生成・保持する
         /// </summary>
         class Collider : public Component, public System::Physics::IPhysicsEventReceiver
         {
@@ -72,89 +76,27 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetType() const -> Type
-            {
-                return m_type;
-            }
+            [[nodiscard]] auto GetType() const -> Type;
 
-            [[nodiscard]] auto GetStaticfriction() const -> float
-            {
-                return m_pxMaterial ? m_pxMaterial->getStaticFriction() : 0.0f;
-            }
+            [[nodiscard]] auto GetStaticfriction() const -> float;
 
-            [[nodiscard]] auto GetDynamicfriction() const -> float
-            {
-                return m_pxMaterial ? m_pxMaterial->getDynamicFriction() : 0.0f;
-            }
+            [[nodiscard]] auto GetDynamicfriction() const -> float;
 
-            [[nodiscard]] auto GetRestitution() const -> float
-            {
-                return m_pxMaterial ? m_pxMaterial->getRestitution() : 0.0f;
-            }
+            [[nodiscard]] auto GetRestitution() const -> float;
 
-            [[nodiscard]] auto GetCenterOffset() const -> DirectX::SimpleMath::Vector3
-            {
-                const auto position = m_pxShape ? m_pxShape->getLocalPose().p : physx::PxVec3(0.0f);
-                return {position.x, position.y, position.z};
-            }
+            [[nodiscard]] auto GetCenterOffset() const -> DirectX::SimpleMath::Vector3;
 
             // --- セッター ---
 
-            void SetTrigger(bool isTrigger)
-            {
-                if (m_isTrigger != isTrigger)
-                {
-                    ClearContacts();
-                }
-                m_isTrigger = isTrigger;
+            void SetStaticFriction(float friction);
 
-                if (m_pxShape)
-                {
-                    // 先に現在の種類を解除し、TriggerとSimulationが同時に有効になるのを防ぐ。
-                    m_pxShape->setFlag(
-                        isTrigger ? physx::PxShapeFlag::eSIMULATION_SHAPE : physx::PxShapeFlag::eTRIGGER_SHAPE,
-                        false);
-                    m_pxShape->setFlag(
-                        isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
-                        true);
-                }
-            }
+            void SetDynamicFriction(float friction);
 
-            void SetCenterOffset(const DirectX::SimpleMath::Vector3& offset)
-            {
-                if (m_pxShape)
-                {
-                    auto localPose = m_pxShape->getLocalPose();
-                    localPose.p    = physx::PxVec3(offset.x, offset.y, offset.z);
-                    m_pxShape->setLocalPose(localPose);
-                }
-            }
+            void SetRestitution(float restitution);
 
-            void SetStaticFriction(float friction)
-            {
-                if (m_pxMaterial)
-                {
-                    float f = std::clamp(friction, 0.0f, 1.0f);
-                    m_pxMaterial->setStaticFriction(f);
-                }
-            }
+            void SetTrigger(bool isTrigger);
 
-            void SetDynamicFriction(float friction)
-            {
-                if (m_pxMaterial)
-                {
-                    float f = std::clamp(friction, 0.0f, 1.0f);
-                    m_pxMaterial->setDynamicFriction(f);
-                }
-            }
-
-            void SetRestitution(float restitution)
-            {
-                if (m_pxMaterial)
-                {
-                    m_pxMaterial->setRestitution(std::max(restitution, 0.0f));
-                }
-            }
+            void SetCenterOffset(const DirectX::SimpleMath::Vector3& offset);
 
         protected:
             Type m_type;
@@ -162,8 +104,9 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
             my::observer_ptr<Rigidbody> m_pRigidbody;
 
-            physx::PxShape* m_pxShape       = nullptr;
-            physx::PxMaterial* m_pxMaterial = nullptr;
+            System::Physics::PxUniquePtr<physx::PxShape> m_pShape;
+            System::Physics::PxUniquePtr<physx::PxMaterial> m_pMaterial;
+
             bool m_isTrigger;
 
             // 接触情報
@@ -177,12 +120,12 @@ namespace Game
                                                          const DirectX::SimpleMath::Vector3& value);
 
         private:
+            void OnEnable() override;
+            void OnDisable() override;
+
             void OnContactUpdate(std::uintptr_t contactId,
                                  std::span<const System::Physics::ContactPoint> contacts) override;
             void OnContactLost(std::uintptr_t contactId) override;
-
-            void OnEnable() override;
-            void OnDisable() override;
 
             // 物理側から通知を受け取る
             void OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other) override;

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Component.h"
+#include "engine/system/physics/PxUniquePtr.h"
 
 namespace physx
 {
@@ -52,12 +53,16 @@ namespace Game
             void Initialize() override;
             void Finalize() override;
 
-            [[nodiscard]] bool IsReady() const
-            {
-                return m_pActor != nullptr;
-            }
+            [[nodiscard]] bool IsReady() const;
 
             [[nodiscard]] bool IsSimulating() const;
+
+            // 物理更新の完了後に呼ぶ。必要なときだけGPUから衝突メッシュの頂点を取得する。
+            // 頂点数・順序は入力メッシュと同一とは限らない。
+            [[nodiscard]] bool ReadWorldVertices(std::vector<DirectX::SimpleMath::Vector3>& vertices) const;
+
+        public:
+            // --- ゲッター ---
 
             [[nodiscard]] const std::string& GetLastError() const
             {
@@ -68,16 +73,10 @@ namespace Game
                 return m_settings;
             }
 
+            // --- セッター ---
+
             // 材質のみを変更する。密度とメッシュ分割数は生成時に指定する。
             [[nodiscard]] bool SetMaterial(float youngsModulus, float poissonsRatio, float dynamicFriction);
-
-            // 物理更新の完了後に呼ぶ。必要なときだけGPUから衝突メッシュの頂点を取得する。
-            // 頂点数・順序は入力メッシュと同一とは限らない。
-            [[nodiscard]] bool ReadWorldVertices(std::vector<DirectX::SimpleMath::Vector3>& vertices) const;
-
-        protected:
-            void OnEnable() override;
-            void OnDisable() override;
 
         private:
             std::vector<DirectX::SimpleMath::Vector3> m_vertices;
@@ -86,12 +85,15 @@ namespace Game
             SoftbodySettings m_settings;
             std::string m_lastError;
 
-            physx::PxDeformableVolume* m_pActor;
-            physx::PxDeformableVolumeMesh* m_pMesh;
-            physx::PxDeformableVolumeMaterial* m_pMaterial;
-            physx::PxShape* m_pShape;
+            System::Physics::PxUniquePtr<physx::PxDeformableVolume> m_pActor;
+            System::Physics::PxUniquePtr<physx::PxDeformableVolumeMesh> m_pMesh;
+            System::Physics::PxUniquePtr<physx::PxDeformableVolumeMaterial> m_pMaterial;
+            System::Physics::PxUniquePtr<physx::PxShape> m_pShape;
 
         private:
+            void OnEnable() override;
+            void OnDisable() override;
+
             [[nodiscard]] bool ValidateInput();
             [[nodiscard]] bool TryGetInitialTransform(physx::PxTransform& pose, DirectX::SimpleMath::Vector3& scale);
             [[nodiscard]] bool CreateMesh(const DirectX::SimpleMath::Vector3& scale);

@@ -1,6 +1,8 @@
 ﻿//インクルード=================================================
 #include "Collider.h"
 
+#include <PxPhysicsAPI.h>
+#include <algorithm>
 #include <cmath>
 #include <extensions/PxCustomGeometryExt.h>
 #include <external/ImGui/imgui.h>
@@ -62,7 +64,7 @@ namespace Game
             }
 
             // マテリアルの作成
-            m_pxMaterial = API::Physics().CreateMaterial(0.5f, 0.5f, 0.5f);
+            m_pMaterial.reset(API::Physics().CreateMaterial(0.5f, 0.5f, 0.5f));
 
 #ifdef _DEBUG
             RegisterDebugDraw();
@@ -80,24 +82,19 @@ namespace Game
 #endif
 
             // アクター（剛体）からShapeを取り外す
-            if (m_pxShape)
+            if (m_pShape)
             {
-                m_pxShape->userData = nullptr;
+                m_pShape->userData = nullptr;
 
-                if (physx::PxRigidActor* actor = m_pxShape->getActor())
+                if (physx::PxRigidActor* actor = m_pShape->getActor())
                 {
-                    actor->detachShape(*m_pxShape);
+                    actor->detachShape(*m_pShape);
                 }
 
-                m_pxShape->release();
-                m_pxShape = nullptr;
+               m_pShape.reset();
             }
 
-            if (m_pxMaterial)
-            {
-                m_pxMaterial->release();
-                m_pxMaterial = nullptr;
-            }
+            m_pMaterial.reset();
         }
 
         /// <summary>
@@ -105,10 +102,10 @@ namespace Game
         /// </summary>
         void Collider::OnEnable()
         {
-            if (m_pxShape)
+            if (m_pShape)
             {
                 SetTrigger(m_isTrigger);
-                m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true);
+                m_pShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true);
             }
         }
 
@@ -118,13 +115,13 @@ namespace Game
         void Collider::OnDisable()
         {
             ClearContacts();
-            if (m_pxShape)
+            if (m_pShape)
             {
                 // 物理演算（衝突判定）から除外
-                m_pxShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
-                m_pxShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
+                m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
+                m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
                 // レイキャスト（Raycast）などのシーンクエリから除外
-                m_pxShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
+                m_pShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
             }
         }
 
@@ -160,6 +157,128 @@ namespace Game
         }
 
         /// <summary>
+        /// コライダーの種類を取得する
+        /// </summary>
+        /// <returns>コライダーの種類</returns>
+        Collider::Type Collider::GetType() const
+        {
+            return m_type;
+        }
+
+        /// <summary>
+        /// 静止摩擦係数を取得する
+        /// </summary>
+        /// <returns>静止摩擦係数</returns>
+        float Collider::GetStaticfriction() const
+        {
+            return m_pMaterial ? m_pMaterial->getStaticFriction() : 0.0f;
+        }
+
+        /// <summary>
+        /// 動摩擦係数を取得する
+        /// </summary>
+        /// <returns>動摩擦係数</returns>
+        float Collider::GetDynamicfriction() const
+        {
+            return m_pMaterial ? m_pMaterial->getDynamicFriction() : 0.0f;
+        }
+
+        /// <summary>
+        /// 反発係数を取得する
+        /// </summary>
+        /// <returns>反発係数</returns>
+        float Collider::GetRestitution() const
+        {
+            return m_pMaterial ? m_pMaterial->getRestitution() : 0.0f;
+        }
+
+        /// <summary>
+        /// コライダーの中心オフセットを取得する
+        /// </summary>
+        /// <returns>コライダーの中心オフセット</returns>
+        DirectX::SimpleMath::Vector3 Collider::GetCenterOffset() const
+        {
+            const auto position = m_pShape ? m_pShape->getLocalPose().p : physx::PxVec3(0.0f);
+            return {position.x, position.y, position.z};
+        }
+
+        /// <summary>
+        /// 静止摩擦係数を設定する
+        /// </summary>
+        /// <param name="friction">静止摩擦係数</param>
+        void Collider::SetStaticFriction(float friction)
+        {
+            if (m_pMaterial)
+            {
+                float f = std::clamp(friction, 0.0f, 1.0f);
+                m_pMaterial->setStaticFriction(f);
+            }
+        }
+
+        /// <summary>
+        /// 動摩擦係数を設定する
+        /// </summary>
+        /// <param name="friction">動摩擦係数</param>
+        void Collider::SetDynamicFriction(float friction)
+        {
+            if (m_pMaterial)
+            {
+                float f = std::clamp(friction, 0.0f, 1.0f);
+                m_pMaterial->setDynamicFriction(f);
+            }
+        }
+
+        /// <summary>
+        /// 反発係数を設定する
+        /// </summary>
+        /// <param name="restitution">反発係数</param>
+        void Collider::SetRestitution(float restitution)
+        {
+            if (m_pMaterial)
+            {
+                m_pMaterial->setRestitution(std::max(restitution, 0.0f));
+            }
+        }
+
+        /// <summary>
+        /// トリガーモードを設定する
+        /// </summary>
+        /// <param name="isTrigger">トリガーモードにするかどうか</param>
+        void Collider::SetTrigger(bool isTrigger)
+        {
+            if (m_isTrigger != isTrigger)
+            {
+                ClearContacts();
+            }
+            m_isTrigger = isTrigger;
+
+            if (m_pShape)
+            {
+                // 先に現在の種類を解除し、TriggerとSimulationが同時に有効になるのを防ぐ。
+                m_pShape->setFlag(
+                    isTrigger ? physx::PxShapeFlag::eSIMULATION_SHAPE : physx::PxShapeFlag::eTRIGGER_SHAPE,
+                    false);
+                m_pShape->setFlag(
+                    isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
+                    true);
+            }
+        }
+
+        /// <summary>
+        /// コライダーの中心オフセットを設定する
+        /// </summary>
+        /// <param name="offset">コライダーの中心オフセット</param>
+        void Collider::SetCenterOffset(const DirectX::SimpleMath::Vector3& offset)
+        {
+            if (m_pShape)
+            {
+                auto localPose = m_pShape->getLocalPose();
+                localPose.p    = physx::PxVec3(offset.x, offset.y, offset.z);
+                m_pShape->setLocalPose(localPose);
+            }
+        }
+
+        /// <summary>
         /// 衝突開始の通知を受け取り、登録された衝突コールバックを呼び出す内部関数
         /// </summary>
         /// <param name="other">衝突した相手の通知受信先（Colliderまたはその派生クラス）</param>
@@ -184,21 +303,21 @@ namespace Game
         }
 
         /// <summary>
-        /// 生成済みの m_pxShape を Rigidbody のアクターにアタッチし、
+        /// 生成済みの m_pShape を Rigidbody のアクターにアタッチし、
         /// 形状が増えたことに伴う質量・慣性の再計算をRigidbodyに依頼する内部関数
         /// </summary>
         /// <returns>アタッチに成功したかどうか</returns>
         bool Collider::AttachShape()
         {
-            if (!m_pRigidbody || !m_pxShape)
+            if (!m_pRigidbody || !m_pShape)
             {
                 return false;
             }
 
             // 接触イベントの通知先を登録
-            m_pxShape->userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
+            m_pShape->userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
 
-            if (!m_pRigidbody->AttachShape(*m_pxShape))
+            if (!m_pRigidbody->AttachShape(*m_pShape))
             {
                 return false;
             }
@@ -357,21 +476,21 @@ namespace Game
         /// </summary>
         void Collider::DebugDraw() const
         {
-            if (!m_pxShape)
+            if (!m_pShape)
             {
                 return;
             }
 
-            const physx::PxRigidActor* actor = m_pxShape->getActor();
+            const physx::PxRigidActor* actor = m_pShape->getActor();
             if (!actor)
             {
                 return;
             }
 
-            const physx::PxTransform pxPose = actor->getGlobalPose() * m_pxShape->getLocalPose();
+            const physx::PxTransform pxPose = actor->getGlobalPose() * m_pShape->getLocalPose();
             const DSMath::Vector3 position(pxPose.p.x, pxPose.p.y, pxPose.p.z);
             const DSMath::Quaternion rotation(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w);
-            const physx::PxGeometryHolder geometry = m_pxShape->getGeometry();
+            const physx::PxGeometryHolder geometry = m_pShape->getGeometry();
 
             DSMath::Vector3 scale;
             // 描画する種類は自前のTypeで選ぶ。

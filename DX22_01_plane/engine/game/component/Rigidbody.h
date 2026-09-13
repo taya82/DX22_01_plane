@@ -1,16 +1,20 @@
 ﻿#pragma once
 
-#include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
-#include <algorithm>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
 #include "RigidbodyConstraints.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/system/physics/IPhysicsResultReceiver.h"
-#include "engine/system/physics/PhysXMathConversion.h"
 #include "engine/system/physics/PhysicsActorHandle.h"
+#include "engine/system/physics/PxUniquePtr.h"
+
+namespace physx
+{
+    class PxRigidDynamic;
+    class PxShape;
+}  // namespace physx
 
 namespace Game
 {
@@ -61,174 +65,61 @@ namespace Game
             // 指定したShapeをRigidbodyにアタッチする
             [[nodiscard]] bool AttachShape(physx::PxShape& shape);
 
-            /// <summary>
-            /// キネマティックかどうかを判定する
-            /// </summary>
-            /// <returns>キネマティックかどうか</returns>
-            [[nodiscard]] bool IsKinematic() const
-            {
-                return m_pxRigidDynamic ? static_cast<bool>(m_pxRigidDynamic->getRigidBodyFlags()
-                                                            & physx::PxRigidBodyFlag::eKINEMATIC)
-                                        : false;
-            }
+            [[nodiscard]] bool IsKinematic() const;
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3
-            {
-                return m_pxRigidDynamic ? System::Physics::ToVector3(m_pxRigidDynamic->getLinearVelocity())
-                                        : DirectX::SimpleMath::Vector3::Zero;
-            }
+            [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3;
 
-            [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3
-            {
-                return m_pxRigidDynamic ? System::Physics::ToVector3(m_pxRigidDynamic->getAngularVelocity())
-                                        : DirectX::SimpleMath::Vector3::Zero;
-            }
+            [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3;
 
-            [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3
-            {
-                DirectX::SimpleMath::Vector3 v = GetVelocity();
-                return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
-            }
+            [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3;
 
             [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
-                -> DirectX::SimpleMath::Vector3
-            {
-                return m_pxRigidDynamic ? System::Physics::ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(
-                                              *m_pxRigidDynamic,
-                                              System::Physics::ToPxVec3(worldPosition)))
-                                        : DirectX::SimpleMath::Vector3::Zero;
-            }
+                -> DirectX::SimpleMath::Vector3;
 
-            [[nodiscard]] auto GetMass() const -> float
-            {
-                return m_pxRigidDynamic ? m_pxRigidDynamic->getMass() : 0.0f;
-            }
+            [[nodiscard]] auto GetMass() const -> float;
 
-            [[nodiscard]] auto GetDrag() const -> float
-            {
-                return m_pxRigidDynamic ? m_pxRigidDynamic->getLinearDamping() : 0.0f;
-            }
+            [[nodiscard]] auto GetDrag() const -> float;
 
-            [[nodiscard]] auto GetActorHandle() const -> System::Physics::PhysicsActorHandle
-            {
-                return System::Physics::PhysicsActorHandle(m_pxRigidDynamic);
-            }
+            [[nodiscard]] auto GetActorHandle() const -> System::Physics::PhysicsActorHandle;
 
-            [[nodiscard]] RigidbodyConstraints GetConstraints() const
-            {
-                return m_constraints;
-            }
+            [[nodiscard]] RigidbodyConstraints GetConstraints() const;
 
             // --- セッター ---
 
-            void SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation)
-            {
-                ApplyPose(position, rotation);
-            }
+            void SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation);
 
-            void SetVelocity(const DirectX::SimpleMath::Vector3& velocity)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setLinearVelocity(System::Physics::ToPxVec3(velocity));
-                }
-            }
+            void SetVelocity(const DirectX::SimpleMath::Vector3& velocity);
 
-            void SetAngularVelocity(const DirectX::SimpleMath::Vector3& angularVelocity)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setAngularVelocity(System::Physics::ToPxVec3(angularVelocity));
-                }
-            }
+            void SetAngularVelocity(const DirectX::SimpleMath::Vector3& angularVelocity);
 
-            void SetUseGravity(bool use)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, !use);
-                }
-            }
+            void SetMaxAngularVelocity(float speed);
 
-            void SetMass(float mass)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    // 質量を設定すると同時に、現在アタッチされている形状から慣性テンソルを再計算する
-                    physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pxRigidDynamic, std::max(mass, 0.0001f));
-                }
-            }
+            void SetUseGravity(bool use);
 
-            void SetDrag(float drag)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setLinearDamping(std::max(drag, 0.0f));
-                }
-            }
+            void SetMass(float mass);
 
-            void SetKinematic(bool isKinematic)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, isKinematic);
-                    if (!isKinematic)
-                    {
-                        m_hasKinematicTarget = false;
-                    }
-                }
-            }
+            void SetDrag(float drag);
 
-            void SetConstraints(RigidbodyConstraints constraints)
-            {
-                if (m_constraints != constraints)
-                {
-                    m_constraints = constraints;
-                    ApplyConstraints();
-                }
-            }
+            void SetAngularDrag(float drag);
 
-            void SetAngularDrag(float drag)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setAngularDamping((std::max)(drag, 0.0f));
-                }
-            }
+            void SetSolverIterations(unsigned int position, unsigned int velocity);
 
-            void SetMaxAngularVelocity(float speed)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setMaxAngularVelocity((std::max)(speed, 0.0f));
-                }
-            }
+            void SetUseSpeculativeCCD(bool enabled);
 
-            void SetSolverIterations(unsigned int position, unsigned int velocity)
-            {
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setSolverIterationCounts(std::clamp(position, 1u, 255u),
-                                                               std::clamp(velocity, 1u, 255u));
-                }
-            }
+            void SetKinematic(bool isKinematic);
 
-            void SetUseSpeculativeCCD(bool enabled)
-            {
-                // 予測接触をジョイントと同じソルバーで解き、接続された軽い剛体の高速落下を扱う。
-                if (m_pxRigidDynamic)
-                {
-                    m_pxRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eENABLE_SPECULATIVE_CCD, enabled);
-                }
-            }
+            void SetConstraints(RigidbodyConstraints constraints);
 
         private:
-            physx::PxRigidDynamic* m_pxRigidDynamic;
-            physx::PxTransform m_kinematicTarget;
+            System::Physics::PxUniquePtr<physx::PxRigidDynamic> m_pRigidDynamic;
+
+            DirectX::SimpleMath::Vector3 m_kinematicTargetPosition;
+            DirectX::SimpleMath::Quaternion m_kinematicTargetRotation;
             bool m_hasKinematicTarget;
+
             RigidbodyConstraints m_constraints;
 
             // トランスフォーム

@@ -393,6 +393,7 @@
     <ClInclude Include="engine\utility\RandomGenerator.h" />
     <ClInclude Include="engine\utility\Timer.h" />
     <ClInclude Include="engine\VertexShader.h" />
+    <ClInclude Include="PxUniquePtr.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\common.hlsl">

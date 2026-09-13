@@ -1,8 +1,12 @@
 ﻿//インクルード=================================================
 #include "Rigidbody.h"
 
+#include <PxPhysicsAPI.h>
+#include <algorithm>
+
 #include "Transform.h"
 #include "engine/game/object/GameObject.h"
+#include "engine/system/physics/PhysXMathConversion.h"
 
 //API
 #include "engine/api/PhysicsManagerAPI.h"
@@ -80,7 +84,6 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         Rigidbody::Rigidbody() :
-            m_pxRigidDynamic(nullptr),
             m_hasKinematicTarget(false),
             m_constraints(RigidbodyConstraints::None)
         {}
@@ -102,8 +105,9 @@ namespace Game
             physx::PxTransform pxPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
-            m_pxRigidDynamic  = API::Physics().CreateRigidDynamic(pxPose);
-            m_kinematicTarget = pxPose;
+            m_pRigidDynamic.reset(API::Physics().CreateRigidDynamic(pxPose));
+            m_kinematicTargetPosition = pos;
+            m_kinematicTargetRotation = rot;
         }
 
         /// <summary>
@@ -113,14 +117,7 @@ namespace Game
         {
             API::Physics().UnregisterResultReceiver(this);
 
-            if (!m_pxRigidDynamic)
-            {
-                return;
-            }
-
-            // メモリの解放（PhysXオブジェクトの完全破棄）
-            m_pxRigidDynamic->release();
-            m_pxRigidDynamic = nullptr;
+            m_pRigidDynamic.reset();
         }
 
         /// <summary>
@@ -128,7 +125,7 @@ namespace Game
         /// </summary>
         void Rigidbody::OnEnable()
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
@@ -138,12 +135,13 @@ namespace Game
             DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
             physx::PxTransform currentPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
-            m_pxRigidDynamic->setGlobalPose(currentPose);
-            m_kinematicTarget    = currentPose;
-            m_hasKinematicTarget = false;
+            m_pRigidDynamic->setGlobalPose(currentPose);
+            m_kinematicTargetPosition = pos;
+            m_kinematicTargetRotation = rot;
+            m_hasKinematicTarget      = false;
 
             // 物理シーンにアクターを追加してシミュレーションを開始
-            if (!API::Physics().AddActor(*m_pxRigidDynamic))
+            if (!API::Physics().AddActor(*m_pRigidDynamic))
             {
                 return;
             }
@@ -158,9 +156,9 @@ namespace Game
         {
             API::Physics().UnregisterResultReceiver(this);
 
-            if (m_pxRigidDynamic)
+            if (m_pRigidDynamic)
             {
-                (void)API::Physics().RemoveActor(*m_pxRigidDynamic);
+                (void)API::Physics().RemoveActor(*m_pRigidDynamic);
             }
         }
 
@@ -171,12 +169,12 @@ namespace Game
         /// <param name="mode">力の与え方の種類</param>
         void Rigidbody::AddForce(const DSMath::Vector3& force, ForceMode mode)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            m_pxRigidDynamic->addForce(System::Physics::ToPxVec3(force), ToPxForceMode(mode));
+            m_pRigidDynamic->addForce(System::Physics::ToPxVec3(force), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -186,12 +184,12 @@ namespace Game
         /// <param name="mode">力の与え方の種類</param>
         void Rigidbody::AddTorque(const DSMath::Vector3& torque, ForceMode mode)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            m_pxRigidDynamic->addTorque(System::Physics::ToPxVec3(torque), ToPxForceMode(mode));
+            m_pRigidDynamic->addTorque(System::Physics::ToPxVec3(torque), ToPxForceMode(mode));
         }
 
         /// <summary>
@@ -203,12 +201,12 @@ namespace Game
                                                 const DSMath::Vector3& localPosition,
                                                 ForceMode mode)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            physx::PxRigidBodyExt::addForceAtLocalPos(*m_pxRigidDynamic,
+            physx::PxRigidBodyExt::addForceAtLocalPos(*m_pRigidDynamic,
                                                       System::Physics::ToPxVec3(force),
                                                       System::Physics::ToPxVec3(localPosition),
                                                       ToPxForceMode(mode));
@@ -245,9 +243,9 @@ namespace Game
         /// </summary>
         void Rigidbody::RefreshMassAndInertia()
         {
-            if (m_pxRigidDynamic)
+            if (m_pRigidDynamic)
             {
-                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pxRigidDynamic, m_pxRigidDynamic->getMass());
+                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, m_pRigidDynamic->getMass());
             }
         }
 
@@ -257,19 +255,22 @@ namespace Game
         /// <param name="position">移動先の位置</param>
         void Rigidbody::MovePosition(const DSMath::Vector3& position)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
+            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition,
+                                                                                            m_kinematicTargetRotation)
+                                                           : m_pRigidDynamic->getGlobalPose();
             pose.p                  = System::Physics::ToPxVec3(position);
 
-            if (IsKinematic() && m_pxRigidDynamic->getScene())
+            if (IsKinematic() && m_pRigidDynamic->getScene())
             {
-                m_pxRigidDynamic->setKinematicTarget(pose);
-                m_kinematicTarget    = pose;
-                m_hasKinematicTarget = true;
+                m_pRigidDynamic->setKinematicTarget(pose);
+                m_kinematicTargetPosition = System::Physics::ToVector3(pose.p);
+                m_kinematicTargetRotation = System::Physics::ToQuaternion(pose.q);
+                m_hasKinematicTarget      = true;
                 return;
             }
 
@@ -282,7 +283,7 @@ namespace Game
         /// <param name="rotation">移動先の回転</param>
         void Rigidbody::MoveRotation(const DSMath::Quaternion& rotation)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
@@ -290,14 +291,17 @@ namespace Game
             DSMath::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
-            physx::PxTransform pose = m_hasKinematicTarget ? m_kinematicTarget : m_pxRigidDynamic->getGlobalPose();
+            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition,
+                                                                                            m_kinematicTargetRotation)
+                                                           : m_pRigidDynamic->getGlobalPose();
             pose.q                  = System::Physics::ToPxQuat(normalizedRotation);
 
-            if (IsKinematic() && m_pxRigidDynamic->getScene())
+            if (IsKinematic() && m_pRigidDynamic->getScene())
             {
-                m_pxRigidDynamic->setKinematicTarget(pose);
-                m_kinematicTarget    = pose;
-                m_hasKinematicTarget = true;
+                m_pRigidDynamic->setKinematicTarget(pose);
+                m_kinematicTargetPosition = System::Physics::ToVector3(pose.p);
+                m_kinematicTargetRotation = System::Physics::ToQuaternion(pose.q);
+                m_hasKinematicTarget      = true;
                 return;
             }
 
@@ -311,15 +315,258 @@ namespace Game
         /// <returns>アタッチに成功したかどうか</returns>
         bool Rigidbody::AttachShape(physx::PxShape& shape)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return false;
             }
 
-            m_pxRigidDynamic->attachShape(shape);
+            m_pRigidDynamic->attachShape(shape);
             RefreshMassAndInertia();
 
             return true;
+        }
+
+        /// <summary>
+        /// キネマティックかどうかを判定する
+        /// </summary>
+        /// <returns>キネマティックかどうか</returns>
+        bool Rigidbody::IsKinematic() const
+        {
+            return m_pRigidDynamic
+                       ? static_cast<bool>(m_pRigidDynamic->getRigidBodyFlags() & physx::PxRigidBodyFlag::eKINEMATIC)
+                       : false;
+        }
+
+        /// <summary>
+        /// 現在の速度を取得する
+        /// </summary>
+        /// <returns>現在の速度</returns>
+        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocity() const
+        {
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getLinearVelocity())
+                                    : DirectX::SimpleMath::Vector3::Zero;
+        }
+
+        /// <summary>
+        /// 現在の角速度を取得する
+        /// </summary>
+        /// <returns>現在の角速度</returns>
+        DirectX::SimpleMath::Vector3 Rigidbody::GetAngularVelocity() const
+        {
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getAngularVelocity())
+                                    : DirectX::SimpleMath::Vector3::Zero;
+        }
+
+        /// <summary>
+        /// 水平方向の速度を取得する
+        /// </summary>
+        /// <returns>水平方向の速度</returns>
+        DirectX::SimpleMath::Vector3 Rigidbody::GetHorizontalVelocity() const
+        {
+            DirectX::SimpleMath::Vector3 v = GetVelocity();
+            return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
+        }
+
+        /// <summary>
+        /// 指定した位置での速度を取得する
+        /// </summary>
+        /// <param name="worldPosition">ワールド座標系での位置</param>
+        /// <returns>指定した位置での速度</returns>
+        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocityAtPosition(
+            const DirectX::SimpleMath::Vector3& worldPosition) const
+        {
+            return m_pRigidDynamic ? System::Physics::ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(
+                                          *m_pRigidDynamic,
+                                          System::Physics::ToPxVec3(worldPosition)))
+                                    : DirectX::SimpleMath::Vector3::Zero;
+        }
+
+        /// <summary>
+        /// 現在の質量を取得する
+        /// </summary>
+        /// <returns>現在の質量</returns>
+        float Rigidbody::GetMass() const
+        {
+            return m_pRigidDynamic ? m_pRigidDynamic->getMass() : 0.0f;
+        }
+
+        /// <summary>
+        /// 現在のドラッグ（空気抵抗）を取得する
+        /// </summary>
+        /// <returns>現在のドラッグ</returns>
+        float Rigidbody::GetDrag() const
+        {
+            return m_pRigidDynamic ? m_pRigidDynamic->getLinearDamping() : 0.0f;
+        }
+
+        /// <summary>
+        /// 現在のPhysicsActorHandleを取得する
+        /// </summary>
+        /// <returns>現在のPhysicsActorHandle</returns>
+        System::Physics::PhysicsActorHandle Rigidbody::GetActorHandle() const
+        {
+            return System::Physics::PhysicsActorHandle(m_pRigidDynamic.get());
+        }
+
+        /// <summary>
+        /// 現在のRigidbodyの制約を取得する
+        /// </summary>
+        /// <returns>現在のRigidbodyの制約</returns>
+        RigidbodyConstraints Rigidbody::GetConstraints() const
+        {
+            return m_constraints;
+        }
+
+        /// <summary>
+        /// Rigidbodyの位置と回転を設定する
+        /// </summary>
+        /// <param name="position">設定する位置</param>
+        /// <param name="rotation">設定する回転</param>
+        void Rigidbody::SetPose(const DirectX::SimpleMath::Vector3& position,
+                                const DirectX::SimpleMath::Quaternion& rotation)
+        {
+            ApplyPose(position, rotation);
+        }
+
+        /// <summary>
+        /// Rigidbodyの速度を設定する
+        /// </summary>
+        /// <param name="velocity">設定する速度</param>
+        void Rigidbody::SetVelocity(const DirectX::SimpleMath::Vector3& velocity)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setLinearVelocity(System::Physics::ToPxVec3(velocity));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの角速度を設定する
+        /// </summary>
+        /// <param name="angularVelocity">設定する角速度</param>
+        void Rigidbody::SetAngularVelocity(const DirectX::SimpleMath::Vector3& angularVelocity)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setAngularVelocity(System::Physics::ToPxVec3(angularVelocity));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの最大角速度を設定する
+        /// </summary>
+        /// <param name="speed">設定する最大角速度</param>
+        void Rigidbody::SetMaxAngularVelocity(float speed)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setMaxAngularVelocity((std::max)(speed, 0.0f));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの重力の使用を設定する
+        /// </summary>
+        /// <param name="use">重力を使用するかどうか</param>
+        void Rigidbody::SetUseGravity(bool use)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, !use);
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの質量を設定する
+        /// </summary>
+        /// <param name="mass">設定する質量</param>
+        void Rigidbody::SetMass(float mass)
+        {
+            if (m_pRigidDynamic)
+            {
+                // 質量を設定すると同時に、現在アタッチされている形状から慣性テンソルを再計算する
+                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, std::max(mass, 0.0001f));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの線形ドラッグを設定する
+        /// </summary>
+        /// <param name="drag">設定する線形ドラッグ</param>
+        void Rigidbody::SetDrag(float drag)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setLinearDamping(std::max(drag, 0.0f));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの角速度ドラッグを設定する
+        /// </summary>
+        /// <param name="drag">設定する角速度ドラッグ</param>
+        void Rigidbody::SetAngularDrag(float drag)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setAngularDamping((std::max)(drag, 0.0f));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyのソルバー反復回数を設定する
+        /// </summary>
+        /// <param name="position">位置の反復回数</param>
+        /// <param name="velocity">速度の反復回数</param>
+        void Rigidbody::SetSolverIterations(unsigned int position, unsigned int velocity)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setSolverIterationCounts(std::clamp(position, 1u, 255u),
+                                                           std::clamp(velocity, 1u, 255u));
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの予測接触を使用するかどうかを設定する
+        /// </summary>
+        /// <param name="enabled">予測接触を使用するかどうか</param>
+        void Rigidbody::SetUseSpeculativeCCD(bool enabled)
+        {
+            // 予測接触をジョイントと同じソルバーで解き、接続された軽い剛体の高速落下を扱う。
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eENABLE_SPECULATIVE_CCD, enabled);
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyをキネマティックに設定するかどうかを設定する
+        /// </summary>
+        /// <param name="isKinematic">キネマティックにするかどうか</param>
+        void Rigidbody::SetKinematic(bool isKinematic)
+        {
+            if (m_pRigidDynamic)
+            {
+                m_pRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, isKinematic);
+                if (!isKinematic)
+                {
+                    m_hasKinematicTarget = false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Rigidbodyの制約を設定する
+        /// </summary>
+        /// <param name="constraints">設定する制約</param>
+        void Rigidbody::SetConstraints(RigidbodyConstraints constraints)
+        {
+            if (m_constraints != constraints)
+            {
+                m_constraints = constraints;
+                ApplyConstraints();
+            }
         }
 
         /// <summary>
@@ -330,7 +577,7 @@ namespace Game
         /// <returns>変更に成功したかどうか</returns>
         void Rigidbody::ApplyPose(const DSMath::Vector3& position, const DSMath::Quaternion& rotation)
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
@@ -341,10 +588,11 @@ namespace Game
             const physx::PxTransform pose(System::Physics::ToPxVec3(position),
                                           System::Physics::ToPxQuat(normalizedRotation));
 
-            m_pxRigidDynamic->setGlobalPose(pose);
+            m_pRigidDynamic->setGlobalPose(pose);
 
-            m_kinematicTarget    = pose;
-            m_hasKinematicTarget = false;
+            m_kinematicTargetPosition = System::Physics::ToVector3(pose.p);
+            m_kinematicTargetRotation = System::Physics::ToQuaternion(pose.q);
+            m_hasKinematicTarget      = false;
 
             // トランスフォームも同期させる
             if (m_pTransform)
@@ -359,12 +607,12 @@ namespace Game
         /// </summary>
         void Rigidbody::ApplyConstraints()
         {
-            if (!m_pxRigidDynamic)
+            if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            m_pxRigidDynamic->setRigidDynamicLockFlags(ToPxLockFlags(m_constraints));
+            m_pRigidDynamic->setRigidDynamicLockFlags(ToPxLockFlags(m_constraints));
         }
 
         /// <summary>
@@ -376,9 +624,9 @@ namespace Game
             // 毎フレームの物理計算（重力、衝突解決、速度減衰）はすべてPhysXが行うため、
             // ここでは「計算結果を Transform に書き戻す（同期する）」だけを行います。
 
-            if (m_pxRigidDynamic && m_pTransform)
+            if (m_pRigidDynamic && m_pTransform)
             {
-                physx::PxTransform pxPose = m_pxRigidDynamic->getGlobalPose();
+                physx::PxTransform pxPose = m_pRigidDynamic->getGlobalPose();
 
                 // 位置の同期
                 m_pTransform->SetPosition(System::Physics::ToVector3(pxPose.p));

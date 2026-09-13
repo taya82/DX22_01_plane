@@ -47,11 +47,7 @@ namespace Game
                            const SoftbodySettings& settings) :
             m_vertices(std::move(vertices)),
             m_indices(std::move(indices)),
-            m_settings(settings),
-            m_pActor(nullptr),
-            m_pMesh(nullptr),
-            m_pMaterial(nullptr),
-            m_pShape(nullptr)
+            m_settings(settings)
         {}
 
         /// <summary>
@@ -149,6 +145,15 @@ namespace Game
             {
                 (void)API::Physics().RemoveActor(*m_pActor);
             }
+        }
+
+        /// <summary>
+        /// 変形物体が初期化されているかを返す
+        /// </summary>
+        /// <returns>初期化されている場合はtrue、それ以外はfalse</returns>
+        bool Softbody::IsReady() const
+        {
+            return m_pActor != nullptr;
         }
 
         /// <summary>
@@ -255,9 +260,9 @@ namespace Game
             const auto transform = m_owner->GetTransform();
             const auto position  = transform->GetPosition();
             const auto rotation  = transform->GetRotationQuaternion();
-            scale = transform->GetScale();
-            pose  = physx::PxTransform(physx::PxVec3(position.x, position.y, position.z),
-                                       physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w));
+            scale                = transform->GetScale();
+            pose                 = physx::PxTransform(physx::PxVec3(position.x, position.y, position.z),
+                                      physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w));
             if (!pose.isValid() || !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z)
                 || scale.x <= 0.0f || scale.y <= 0.0f || scale.z <= 0.0f)
             {
@@ -329,7 +334,7 @@ namespace Game
             surface.triangles.stride = 3 * sizeof(std::uint32_t);
             surface.triangles.data   = triangles.begin();
 
-            m_pMesh = API::Physics().CreateSoftbodyMesh(surface, m_settings.meshResolution);
+            m_pMesh.reset(API::Physics().CreateSoftbodyMesh(surface, m_settings.meshResolution));
             if (!m_pMesh)
             {
                 m_lastError = "Failed to create Softbody mesh, material, or actor.";
@@ -345,10 +350,10 @@ namespace Game
         {
             auto& physics = API::Physics();
 
-            m_pMaterial = physics.CreateSoftbodyMaterial(m_settings.youngsModulus,
-                                                         m_settings.poissonsRatio,
-                                                         m_settings.dynamicFriction);
-            m_pActor    = physics.CreateSoftbodyActor();
+            m_pMaterial.reset(physics.CreateSoftbodyMaterial(m_settings.youngsModulus,
+                                                             m_settings.poissonsRatio,
+                                                             m_settings.dynamicFriction));
+            m_pActor.reset(physics.CreateSoftbodyActor());
             if (!m_pMaterial || !m_pActor)
             {
                 m_lastError = "Failed to create Softbody mesh, material, or actor.";
@@ -357,15 +362,18 @@ namespace Game
 
             // 衝突形状と変形計算用メッシュを、同じSoftbodyアクターへ接続する。
             const physx::PxTetrahedronMeshGeometry geometry(m_pMesh->getCollisionMesh());
-            m_pShape = PxGetPhysics().createShape(
+
+            physx::PxDeformableVolumeMaterial* material = m_pMaterial.get();
+            m_pShape.reset(PxGetPhysics().createShape(
                 geometry,
-                &m_pMaterial,
+                &material,
                 1,
                 true,
-                physx::PxShapeFlag::eSIMULATION_SHAPE | physx::PxShapeFlag::eSCENE_QUERY_SHAPE);
+                physx::PxShapeFlag::eSIMULATION_SHAPE | physx::PxShapeFlag::eSCENE_QUERY_SHAPE));
+
             if (!m_pShape || !m_pActor->attachShape(*m_pShape)
                 || !m_pActor->attachSimulationMesh(*m_pMesh->getSimulationMesh(),
-                                                  *m_pMesh->getDeformableVolumeAuxData()))
+                                                   *m_pMesh->getDeformableVolumeAuxData()))
             {
                 m_lastError = "Failed to attach Softbody geometry.";
                 return false;
@@ -380,7 +388,7 @@ namespace Game
         bool Softbody::InitializeGpuData(const physx::PxTransform& pose)
         {
             // GPU転送用のページ固定メモリをCPU側に確保する。PxVec4のwには逆質量が入る。
-            auto* cuda = m_pActor->getCudaContextManager();
+            auto* cuda                   = m_pActor->getCudaContextManager();
             physx::PxVec4* simPositions  = nullptr;
             physx::PxVec4* simVelocities = nullptr;
             physx::PxVec4* collPositions = nullptr;

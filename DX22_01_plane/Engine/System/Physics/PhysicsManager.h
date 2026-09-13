@@ -9,6 +9,7 @@
 #include "IPhysicsResultReceiver.h"
 #include "PhysicsActorHandle.h"
 #include "PhysicsEventCallback.h"
+#include "PxUniquePtr.h"
 #include "engine/common/Singleton.h"
 
 namespace System
@@ -82,18 +83,18 @@ namespace System
         private:
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
-            physx::PxFoundation* m_pFoundation;
-            physx::PxPhysics* m_pPhysics;
-            physx::PxDefaultCpuDispatcher* m_pDispatcher;
-            physx::PxScene* m_pScene;
-            physx::PxCudaContextManager* m_pCudaContextManager;
+            PxUniquePtr<physx::PxFoundation> m_pFoundation;
+            PxUniquePtr<physx::PxPhysics> m_pPhysics;
+            PxUniquePtr<physx::PxDefaultCpuDispatcher> m_pDispatcher;
+            PxUniquePtr<physx::PxScene> m_pScene;
+            PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
             std::unordered_set<IPhysicsResultReceiver*> m_resultReceivers;
 
             mutable std::recursive_mutex m_mtx;
 
         private:
-            PhysicsManager();
+            PhysicsManager()  = default;
             ~PhysicsManager() = default;
         };
     }  // namespace Physics

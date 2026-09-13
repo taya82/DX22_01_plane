@@ -46,5 +46,17 @@ namespace System
         {
             return physx::PxQuat(value.x, value.y, value.z, value.w);
         }
+
+        /// <summary>
+        /// DirectX::SimpleMath::Vector3 と DirectX::SimpleMath::Quaternion を PhysX の PxTransform に変換する
+        /// </summary>
+        /// <param name="position">変換する位置ベクトル</param>
+        /// <param name="rotation">変換する回転クォータニオン</param>
+        /// <returns>変換後の PxTransform</returns>
+        [[nodiscard]] inline physx::PxTransform ToPxTransform(const DirectX::SimpleMath::Vector3& position,
+                                                              const DirectX::SimpleMath::Quaternion& rotation)
+        {
+            return physx::PxTransform(ToPxVec3(position), ToPxQuat(rotation));
+        }
     }  // namespace Physics
 }  // namespace System
