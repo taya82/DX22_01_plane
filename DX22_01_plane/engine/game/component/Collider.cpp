@@ -64,7 +64,8 @@ namespace Game
             }
 
             // マテリアルの作成
-            m_pMaterial.reset(API::Physics().CreateMaterial(0.5f, 0.5f, 0.5f));
+            auto physics = API::Physics().GetPhysics();
+            m_pMaterial.reset(physics ? physics->createMaterial(0.5f, 0.5f, 0.5f) : nullptr);
 
 #ifdef _DEBUG
             RegisterDebugDraw();

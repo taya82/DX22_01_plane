@@ -105,7 +105,8 @@ namespace Game
             physx::PxTransform pxPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
-            m_pRigidDynamic.reset(API::Physics().CreateRigidDynamic(pxPose));
+            auto physics = API::Physics().GetPhysics();
+            m_pRigidDynamic.reset(physics ? physics->createRigidDynamic(pxPose) : nullptr);
             m_kinematicTargetPosition = pos;
             m_kinematicTargetRotation = rot;
         }

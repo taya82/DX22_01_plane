@@ -20,7 +20,7 @@ namespace System
             {
             public:
                 explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor) :
-                    m_pIgnoredActor(actor.get())
+                    m_pIgnoredActor(actor)
                 {}
 
                 physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
@@ -43,7 +43,7 @@ namespace System
                 }
 
             private:
-                const physx::PxRigidActor* m_pIgnoredActor;
+                const my::observer_ptr<const physx::PxRigidActor> m_pIgnoredActor;
             };
 
             /// <summary>
@@ -224,70 +224,6 @@ namespace System
         physx::PxDeformableVolume* PhysicsManager::CreateSoftbodyActor()
         {
             return IsSoftbodySupported() ? m_pPhysics->createDeformableVolume(*m_pCudaContextManager) : nullptr;
-        }
-
-        /// <summary>
-        /// 指定した姿勢で動的剛体を生成する
-        /// </summary>
-        physx::PxRigidDynamic* PhysicsManager::CreateRigidDynamic(const physx::PxTransform& pose)
-        {
-            return m_pPhysics ? m_pPhysics->createRigidDynamic(pose) : nullptr;
-        }
-
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="actor0"></param>
-        /// <param name="localPose0"></param>
-        /// <param name="actor1"></param>
-        /// <param name="localPose1"></param>
-        /// <returns></returns>
-        physx::PxD6Joint* PhysicsManager::CreateD6Joint(PhysicsActorHandle actor0,
-                                                        const physx::PxTransform& localPose0,
-                                                        PhysicsActorHandle actor1,
-                                                        const physx::PxTransform& localPose1)
-        {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-            if (!m_pPhysics || !actor0.IsValid() || !actor1.IsValid() || actor0.m_pActor == actor1.m_pActor
-                || !localPose0.isValid() || !localPose1.isValid())
-            {
-                return nullptr;
-            }
-            return physx::PxD6JointCreate(*m_pPhysics,
-                                          actor0.m_pActor.get(),
-                                          localPose0,
-                                          actor1.m_pActor.get(),
-                                          localPose1);
-        }
-
-        /// <summary>
-        /// 指定した物理特性を持つマテリアルを生成する
-        /// </summary>
-        /// <param name="staticFriction">静止摩擦係数</param>
-        /// <param name="dynamicFriction">動摩擦係数</param>
-        /// <param name="restitution">反発係数</param>
-        /// <returns>生成したマテリアル。生成できなかった場合はnullptr</returns>
-        physx::PxMaterial* PhysicsManager::CreateMaterial(float staticFriction,
-                                                          float dynamicFriction,
-                                                          float restitution)
-        {
-            return m_pPhysics ? m_pPhysics->createMaterial(staticFriction, dynamicFriction, restitution) : nullptr;
-        }
-
-        /// <summary>
-        /// 指定したジオメトリとマテリアルからShapeを生成する
-        /// </summary>
-        /// <param name="geometry">Shapeの形状を表すジオメトリ</param>
-        /// <param name="material">Shapeに適用するマテリアル</param>
-        /// <param name="isExclusive">
-        /// 1つのアクターだけが所有できる排他的なShapeとして生成するかどうか
-        /// </param>
-        /// <returns>生成したShape。生成できなかった場合はnullptr</returns>
-        physx::PxShape* PhysicsManager::CreateShape(const physx::PxGeometry& geometry,
-                                                    physx::PxMaterial& material,
-                                                    bool isExclusive)
-        {
-            return m_pPhysics ? m_pPhysics->createShape(geometry, material, isExclusive) : nullptr;
         }
 
         /// <summary>

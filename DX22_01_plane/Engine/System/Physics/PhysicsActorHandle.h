@@ -36,6 +36,14 @@ namespace System
                 return m_pActor != nullptr;
             }
 
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] my::observer_ptr<physx::PxRigidActor> GetActor() const
+            {
+                return m_pActor;
+            }
+
         private:
             my::observer_ptr<physx::PxRigidActor> m_pActor = nullptr;
         };

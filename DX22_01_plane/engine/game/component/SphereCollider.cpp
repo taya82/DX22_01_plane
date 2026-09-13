@@ -36,7 +36,8 @@ namespace Game
 
             // PhysXのSphereGeometry作成（マテリアルはCollider::Initialize()で生成済み）
             physx::PxSphereGeometry geometry(m_radius);
-            m_pShape.reset(API::Physics().CreateShape(geometry, *m_pMaterial, true));
+            auto physics = API::Physics().GetPhysics();
+            m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);
 
             if (!m_pShape)
             {

@@ -37,7 +37,8 @@ namespace Game
 
             // PhysXのBoxGeometry作成（マテリアルはCollider::Initialize()で生成済み）
             physx::PxBoxGeometry geometry(m_size.x * 0.5f, m_size.y * 0.5f, m_size.z * 0.5f);
-            m_pShape.reset(API::Physics().CreateShape(geometry, *m_pMaterial, true));
+            auto physics = API::Physics().GetPhysics();
+            m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);
 
             if (!m_pShape)
             {

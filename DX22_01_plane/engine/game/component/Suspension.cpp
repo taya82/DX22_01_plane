@@ -361,10 +361,19 @@ namespace Game
                 auto*& joint = m_joints[i];
                 if (!joint)
                 {
-                    joint = API::Physics().CreateD6Joint(m_pRigidbody->GetActorHandle(),
-                                                         frame,
-                                                         wheel->GetRigidbody()->GetActorHandle(),
-                                                         physx::PxTransform(physx::PxIdentity));
+                    auto physics    = API::Physics().GetPhysics();
+                    auto bodyActor  = m_pRigidbody->GetActorHandle().GetActor();
+                    auto wheelActor = wheel->GetRigidbody()->GetActorHandle().GetActor();
+                    if (!physics || !bodyActor || !wheelActor || bodyActor == wheelActor || !frame.isValid())
+                    {
+                        continue;
+                    }
+                    // メインスレッドでStepの実行外に生成する。FinalizeでActorより先に解放する。
+                    joint = physx::PxD6JointCreate(*physics,
+                                                   bodyActor.get(),
+                                                   frame,
+                                                   wheelActor.get(),
+                                                   physx::PxTransform(physx::PxIdentity));
                     if (!joint)
                     {
                         continue;

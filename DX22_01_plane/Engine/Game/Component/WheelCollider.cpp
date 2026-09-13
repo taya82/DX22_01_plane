@@ -68,7 +68,8 @@ namespace Game
             // 円柱用の接触計算を利用する。
             m_cylinderData = std::make_unique<CylinderData>(m_width, m_radius);
             const physx::PxCustomGeometry geometry(m_cylinderData->callbacks);
-            m_pShape.reset(API::Physics().CreateShape(geometry, *m_pMaterial, true));
+            auto physics = API::Physics().GetPhysics();
+            m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);
 
             if (!m_pShape)
             {

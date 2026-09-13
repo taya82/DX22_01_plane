@@ -3,6 +3,7 @@
 #include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
 #include <mutex>
+#include <my/observer_ptr.h>
 #include <optional>
 #include <unordered_set>
 
@@ -40,22 +41,6 @@ namespace System
 
             void Step();
 
-            [[nodiscard]] physx::PxRigidDynamic* CreateRigidDynamic(const physx::PxTransform& pose);
-
-            // 返されたジョイントは所有側がActorより先にreleaseする。
-            [[nodiscard]] physx::PxD6Joint* CreateD6Joint(PhysicsActorHandle actor0,
-                                                          const physx::PxTransform& localPose0,
-                                                          PhysicsActorHandle actor1,
-                                                          const physx::PxTransform& localPose1);
-
-            [[nodiscard]] physx::PxMaterial* CreateMaterial(float staticFriction,
-                                                            float dynamicFriction,
-                                                            float restitution);
-
-            [[nodiscard]] physx::PxShape* CreateShape(const physx::PxGeometry& geometry,
-                                                      physx::PxMaterial& material,
-                                                      bool isExclusive = true);
-
             // 呼び出し側がreleaseする。メッシュと材質はCPU環境でも事前生成できる。
             [[nodiscard]] physx::PxDeformableVolumeMesh* CreateSoftbodyMesh(const physx::PxSimpleTriangleMesh& surface,
                                                                             physx::PxU32 resolution);
@@ -80,6 +65,14 @@ namespace System
                                                             float maxDistance,
                                                             PhysicsActorHandle ignoredActor = {}) const;
 
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] my::observer_ptr<physx::PxPhysics> GetPhysics() const
+            {
+                return m_pPhysics.get();
+            }
+
         private:
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
@@ -89,7 +82,7 @@ namespace System
             PxUniquePtr<physx::PxScene> m_pScene;
             PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
-            std::unordered_set<IPhysicsResultReceiver*> m_resultReceivers;
+            std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
 
             mutable std::recursive_mutex m_mtx;
 
