@@ -35,22 +35,11 @@ namespace System
             friend class Common::Singleton<PhysicsManager>;
 
         public:
-            // Softbodyを使う場合はシーン生成時にtrueを指定する。利用不可ならCPUシーンを維持する。
+            // GPUを使用するかを指定する。利用できない場合はCPUシーンへ切り替える。
             void OnAwake(bool useGPU = true);
             void OnDispose();
 
             void Step();
-
-            // 呼び出し側がreleaseする。メッシュと材質はCPU環境でも事前生成できる。
-            [[nodiscard]] physx::PxDeformableVolumeMesh* CreateSoftbodyMesh(const physx::PxSimpleTriangleMesh& surface,
-                                                                            physx::PxU32 resolution);
-
-            [[nodiscard]] physx::PxDeformableVolumeMaterial* CreateSoftbodyMaterial(float youngsModulus,
-                                                                                    float poissonsRatio,
-                                                                                    float dynamicFriction);
-            [[nodiscard]] physx::PxDeformableVolume* CreateSoftbodyActor();
-
-            [[nodiscard]] bool IsSoftbodySupported() const;
 
             // アクターの追加と削除
             [[nodiscard]] bool AddActor(physx::PxActor& actor);

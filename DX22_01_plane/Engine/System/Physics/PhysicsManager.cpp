@@ -3,8 +3,9 @@
 
 #include <PxPhysicsAPI.h>
 #include <cmath>
-#include <extensions/PxDeformableVolumeExt.h>
 #include <vector>
+
+#include "PhysXMathConversion.h"
 
 // API
 #include "engine/api/TimerAPI.h"
@@ -106,7 +107,8 @@ namespace System
             if (useGPU)
             {
                 const physx::PxCudaContextManagerDesc cudaDesc;
-                m_pCudaContextManager.reset(PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
+                m_pCudaContextManager.reset(
+                    PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
                 if (m_pCudaContextManager && !m_pCudaContextManager->contextIsValid())
                 {
                     m_pCudaContextManager.reset();
@@ -115,7 +117,7 @@ namespace System
 
             // シーン（物理空間）の設定
             physx::PxSceneDesc sceneDesc(m_pPhysics->getTolerancesScale());
-            sceneDesc.gravity                 = physx::PxVec3(0.0f, -9.81f, 0.0f);       // 重力
+            sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);        // 重力
             m_pDispatcher.reset(physx::PxDefaultCpuDispatcherCreate(1));  // 1スレッド
             sceneDesc.cpuDispatcher           = m_pDispatcher.get();
             sceneDesc.filterShader            = CollisionFilterShader;
@@ -184,46 +186,6 @@ namespace System
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// 現在のシーンでSoftbodyを利用できるかを返す
-        /// </summary>
-        bool PhysicsManager::IsSoftbodySupported() const
-        {
-            return m_pScene && m_pCudaContextManager
-                   && (m_pScene->getFlags() & physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
-        }
-
-        physx::PxDeformableVolumeMesh* PhysicsManager::CreateSoftbodyMesh(const physx::PxSimpleTriangleMesh& surface,
-                                                                          physx::PxU32 resolution)
-        {
-            if (!m_pPhysics || !surface.isValid() || resolution == 0 || resolution > 128)
-            {
-                return nullptr;
-            }
-            physx::PxCookingParams params(m_pPhysics->getTolerancesScale());
-            params.buildGPUData = true;
-            return physx::PxDeformableVolumeExt::createDeformableVolumeMesh(params,
-                                                                            surface,
-                                                                            resolution,
-                                                                            m_pPhysics->getPhysicsInsertionCallback());
-        }
-
-        physx::PxDeformableVolumeMaterial* PhysicsManager::CreateSoftbodyMaterial(float youngsModulus,
-                                                                                  float poissonsRatio,
-                                                                                  float dynamicFriction)
-        {
-            return m_pPhysics && std::isfinite(youngsModulus) && youngsModulus > 0.0f && std::isfinite(poissonsRatio)
-                           && poissonsRatio >= 0.0f && poissonsRatio < 0.5f && std::isfinite(dynamicFriction)
-                           && dynamicFriction >= 0.0f
-                       ? m_pPhysics->createDeformableVolumeMaterial(youngsModulus, poissonsRatio, dynamicFriction)
-                       : nullptr;
-        }
-
-        physx::PxDeformableVolume* PhysicsManager::CreateSoftbodyActor()
-        {
-            return IsSoftbodySupported() ? m_pPhysics->createDeformableVolume(*m_pCudaContextManager) : nullptr;
         }
 
         /// <summary>
@@ -307,52 +269,56 @@ namespace System
         /// シーン内へレイを飛ばし、最も近い接触結果を取得する
         /// </summary>
         /// <param name="origin">レイの開始位置</param>
-        /// <param name="direction">レイの方向（正規化されている必要があります）</param>
-        /// <param name="maxDistance">レイの最大距離</param>
-        /// <param name="ignoredActor">無視するアクター</param>
-        /// <returns>最も近い接触結果、接触がなければstd::nullopt</returns>
+        /// <param name="direction">レイの方向（関数内で正規化する）</param>
+        /// <param name="maxDistance">レイの最大距離（有限の正の値）</param>
+        /// <param name="ignoredActor">検索から除外するアクター。トリガーは常に除外する</param>
+        /// <returns>最も近い接触結果。検索できない場合や接触がない場合はstd::nullopt</returns>
         std::optional<RaycastHit> PhysicsManager::Raycast(const DirectX::SimpleMath::Vector3& origin,
                                                           const DirectX::SimpleMath::Vector3& direction,
                                                           float maxDistance,
                                                           PhysicsActorHandle ignoredActor) const
         {
+            // Stepやアクターの追加・削除と、シーンの検索が同時に実行されるのを防ぐ。
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            my::observer_ptr<const physx::PxRigidActor> ignoredPxActor = ignoredActor.m_pActor;
-
+            // シーンがない場合や、検索距離が無効な場合はレイを飛ばさない。
             if (!m_pScene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
             {
                 return std::nullopt;
             }
 
-            physx::PxVec3 unitDirection(direction.x, direction.y, direction.z);
-            if (unitDirection.magnitudeSquared() <= 0.000001f)
+            // PhysXには単位ベクトルを渡す。長さがほぼ0の方向は正規化せず除外する。
+            constexpr float MIN_DIRECTION_LENGTH_SQUARED = 0.000001f;
+            physx::PxVec3 unitDirection                  = ToPxVec3(direction);
+            if (unitDirection.magnitudeSquared() <= MIN_DIRECTION_LENGTH_SQUARED)
             {
                 return std::nullopt;
             }
             unitDirection.normalize();
 
-            const physx::PxVec3 rayOrigin(origin.x, origin.y, origin.z);
-            physx::PxRaycastBuffer hitBuffer;
-            SceneQueryFilter queryFilter(ignoredPxActor);
+            // 詳細な交差判定の前に、指定アクターとトリガーをフィルターで除外する。
+            SceneQueryFilter queryFilter(ignoredActor.GetActor());
             physx::PxQueryFilterData filterData;
             filterData.flags |= physx::PxQueryFlag::ePREFILTER;
 
+            // 接触位置と法線を要求し、最も近いブロッキングヒットを取得する。
             const physx::PxHitFlags hitFlags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL;
-
-            if (!m_pScene->raycast(rayOrigin, unitDirection, maxDistance, hitBuffer, hitFlags, filterData, &queryFilter)
-                || !hitBuffer.hasBlock)
+            physx::PxRaycastBuffer hitBuffer;
+            const bool hasHit = m_pScene->raycast(ToPxVec3(origin),
+                                                  unitDirection,
+                                                  maxDistance,
+                                                  hitBuffer,
+                                                  hitFlags,
+                                                  filterData,
+                                                  &queryFilter);
+            if (!hasHit || !hitBuffer.hasBlock)
             {
                 return std::nullopt;
             }
 
+            // PhysXの結果をエンジン側の型へ変換する。位置と法線はワールド空間の値。
             const physx::PxRaycastHit& hit = hitBuffer.block;
-
-            RaycastHit result;
-            result.position = DirectX::SimpleMath::Vector3(hit.position.x, hit.position.y, hit.position.z);
-            result.normal   = DirectX::SimpleMath::Vector3(hit.normal.x, hit.normal.y, hit.normal.z);
-            result.distance = hit.distance;
-            return result;
+            return RaycastHit {ToVector3(hit.position), ToVector3(hit.normal), hit.distance};
         }
 
     }  // namespace Physics

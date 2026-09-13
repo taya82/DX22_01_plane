@@ -181,7 +181,10 @@
     <ClCompile Include="engine\game\component\PointLight.cpp" />
     <ClCompile Include="engine\game\component\Renderer.cpp" />
     <ClCompile Include="engine\game\component\Rigidbody.cpp" />
-    <ClCompile Include="engine\game\component\Softbody.cpp" />
+    <ClCompile Include="engine\game\component\Softbody.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="engine\game\component\SphereCollider.cpp" />
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp" />
     <ClCompile Include="engine\game\component\Suspension.cpp" />
@@ -292,7 +295,10 @@
     <ClInclude Include="engine\game\component\PointLight.h" />
     <ClInclude Include="engine\game\component\Renderer.h" />
     <ClInclude Include="engine\game\component\Rigidbody.h" />
-    <ClInclude Include="engine\game\component\Softbody.h" />
+    <ClInclude Include="engine\game\component\Softbody.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="engine\game\component\RigidbodyConstraints.h" />
     <ClInclude Include="engine\game\component\SphereCollider.h" />
     <ClInclude Include="engine\game\component\SpriteRenderer.h" />
