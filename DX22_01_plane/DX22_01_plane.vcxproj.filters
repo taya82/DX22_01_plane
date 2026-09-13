@@ -411,6 +411,9 @@
     <ClCompile Include="engine\game\component\Rigidbody.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Rigidbody</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\component\Softbody.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\component\Transform.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
@@ -582,11 +585,11 @@
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
-    <ClCompile Include="CarDriveState.cpp">
-      <Filter>ソース ファイル\04_Game\State</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\State\CarDriveState.cpp">
+      <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -715,6 +718,9 @@
     </ClInclude>
     <ClInclude Include="engine\game\component\Rigidbody.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Rigidbody</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Softbody.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\RigidbodyConstraints.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Rigidbody</Filter>

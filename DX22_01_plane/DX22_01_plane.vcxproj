@@ -126,7 +126,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>PhysX_64.lib;PhysXGpu_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;PhysXTask_static_64.lib;SceneQuery_static_64.lib;SimulationController_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -148,12 +148,11 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>PhysX_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>PhysX_64.lib;PhysXGpu_64.lib;PhysXCommon_64.lib;PhysXCooking_64.lib;PhysXExtensions_static_64.lib;PhysXFoundation_64.lib;PhysXPvdSDK_static_64.lib;PhysXTask_static_64.lib;SceneQuery_static_64.lib;SimulationController_static_64.lib;MyLibrary.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>C:\MyLibrary\lib\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CarDriveState.cpp" />
     <ClCompile Include="engine\api\AudioManagerAPI.cpp" />
     <ClCompile Include="engine\api\InputManagerAPI.cpp" />
     <ClCompile Include="engine\api\MeshManagerAPI.cpp" />
@@ -182,6 +181,7 @@
     <ClCompile Include="engine\game\component\PointLight.cpp" />
     <ClCompile Include="engine\game\component\Renderer.cpp" />
     <ClCompile Include="engine\game\component\Rigidbody.cpp" />
+    <ClCompile Include="engine\game\component\Softbody.cpp" />
     <ClCompile Include="engine\game\component\SphereCollider.cpp" />
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp" />
     <ClCompile Include="engine\game\component\Suspension.cpp" />
@@ -220,6 +220,7 @@
     <ClCompile Include="engine\game\scene\LoadScene.cpp" />
     <ClCompile Include="engine\game\scene\ResultScene.cpp" />
     <ClCompile Include="engine\game\scene\TitleScene.cpp" />
+    <ClCompile Include="Engine\Game\State\CarDriveState.cpp" />
     <ClCompile Include="engine\main.cpp" />
     <ClCompile Include="engine\Material.cpp" />
     <ClCompile Include="engine\MeshAsset.cpp" />
@@ -291,6 +292,7 @@
     <ClInclude Include="engine\game\component\PointLight.h" />
     <ClInclude Include="engine\game\component\Renderer.h" />
     <ClInclude Include="engine\game\component\Rigidbody.h" />
+    <ClInclude Include="engine\game\component\Softbody.h" />
     <ClInclude Include="engine\game\component\RigidbodyConstraints.h" />
     <ClInclude Include="engine\game\component\SphereCollider.h" />
     <ClInclude Include="engine\game\component\SpriteRenderer.h" />

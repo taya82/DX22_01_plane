@@ -33,7 +33,8 @@ namespace System
             friend class Common::Singleton<PhysicsManager>;
 
         public:
-            void OnAwake();
+            // Softbodyを使う場合はシーン生成時にtrueを指定する。利用不可ならCPUシーンを維持する。
+            void OnAwake(bool useGPU = true);
             void OnDispose();
 
             void Step();
@@ -42,9 +43,9 @@ namespace System
 
             // 返されたジョイントは所有側がActorより先にreleaseする。
             [[nodiscard]] physx::PxD6Joint* CreateD6Joint(PhysicsActorHandle actor0,
-                                                         const physx::PxTransform& localPose0,
-                                                         PhysicsActorHandle actor1,
-                                                         const physx::PxTransform& localPose1);
+                                                          const physx::PxTransform& localPose0,
+                                                          PhysicsActorHandle actor1,
+                                                          const physx::PxTransform& localPose1);
 
             [[nodiscard]] physx::PxMaterial* CreateMaterial(float staticFriction,
                                                             float dynamicFriction,
@@ -53,6 +54,17 @@ namespace System
             [[nodiscard]] physx::PxShape* CreateShape(const physx::PxGeometry& geometry,
                                                       physx::PxMaterial& material,
                                                       bool isExclusive = true);
+
+            // 呼び出し側がreleaseする。メッシュと材質はCPU環境でも事前生成できる。
+            [[nodiscard]] physx::PxDeformableVolumeMesh* CreateSoftbodyMesh(const physx::PxSimpleTriangleMesh& surface,
+                                                                            physx::PxU32 resolution);
+
+            [[nodiscard]] physx::PxDeformableVolumeMaterial* CreateSoftbodyMaterial(float youngsModulus,
+                                                                                    float poissonsRatio,
+                                                                                    float dynamicFriction);
+            [[nodiscard]] physx::PxDeformableVolume* CreateSoftbodyActor();
+
+            [[nodiscard]] bool IsSoftbodySupported() const;
 
             // アクターの追加と削除
             [[nodiscard]] bool AddActor(physx::PxActor& actor);
@@ -70,10 +82,11 @@ namespace System
         private:
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
-            physx::PxFoundation* m_foundation;
-            physx::PxPhysics* m_physics;
-            physx::PxDefaultCpuDispatcher* m_dispatcher;
-            physx::PxScene* m_scene;
+            physx::PxFoundation* m_pFoundation;
+            physx::PxPhysics* m_pPhysics;
+            physx::PxDefaultCpuDispatcher* m_pDispatcher;
+            physx::PxScene* m_pScene;
+            physx::PxCudaContextManager* m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
             std::unordered_set<IPhysicsResultReceiver*> m_resultReceivers;
 

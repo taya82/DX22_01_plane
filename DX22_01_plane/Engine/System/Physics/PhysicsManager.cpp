@@ -1,7 +1,9 @@
 ﻿//インクルード=================================================
 #include "PhysicsManager.h"
 
+#include <PxPhysicsAPI.h>
 #include <cmath>
+#include <extensions/PxDeformableVolumeExt.h>
 #include <vector>
 
 // API
@@ -16,21 +18,34 @@ namespace System
             // レイキャストでは自分自身とトリガーを除外する。
             class SceneQueryFilter : public physx::PxQueryFilterCallback
             {
-                const physx::PxRigidActor* m_ignoredActor;
             public:
-                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor) : m_ignoredActor(actor.get()) {}
-                physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&, const physx::PxShape* shape,
-                    const physx::PxRigidActor* actor, physx::PxHitFlags&) override
+                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor) :
+                    m_pIgnoredActor(actor.get())
+                {}
+
+                physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
+                                                      const physx::PxShape* shape,
+                                                      const physx::PxRigidActor* actor,
+                                                      physx::PxHitFlags&) override
                 {
-                    return actor == m_ignoredActor || (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
-                        ? physx::PxQueryHitType::eNONE : physx::PxQueryHitType::eBLOCK;
+                    return actor == m_pIgnoredActor
+                                   || (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
+                               ? physx::PxQueryHitType::eNONE
+                               : physx::PxQueryHitType::eBLOCK;
                 }
-                physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&, const physx::PxQueryHit&,
-                    const physx::PxShape*, const physx::PxRigidActor*) override
+
+                physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&,
+                                                       const physx::PxQueryHit&,
+                                                       const physx::PxShape*,
+                                                       const physx::PxRigidActor*) override
                 {
                     return physx::PxQueryHitType::eBLOCK;
                 }
+
+            private:
+                const physx::PxRigidActor* m_pIgnoredActor;
             };
+
             /// <summary>
             /// 衝突フィルターシェーダー
             /// </summary>
@@ -67,33 +82,79 @@ namespace System
         /// メンバ変数の初期化
         /// </summary>
         PhysicsManager::PhysicsManager() :
-            m_foundation(nullptr),
-            m_physics(nullptr),
-            m_dispatcher(nullptr),
-            m_scene(nullptr)
+            m_pFoundation(nullptr),
+            m_pPhysics(nullptr),
+            m_pDispatcher(nullptr),
+            m_pScene(nullptr),
+            m_pCudaContextManager(nullptr)
         {}
 
         /// <summary>
         /// PhysXの初期化処理
         /// </summary>
-        void PhysicsManager::OnAwake()
+        void PhysicsManager::OnAwake(bool useGPU)
         {
+            if (m_pFoundation)
+            {
+                return;
+            }
             // --- PhysXの初期化 ---
-            m_foundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_allocator, m_errorCallback);
+            m_pFoundation = PxCreateFoundation(PX_PHYSICS_VERSION, m_allocator, m_errorCallback);
+            if (!m_pFoundation)
+            {
+                return;
+            }
 
             // PVD(Visual Debugger)は一旦なしでPhysicsを構築
-            m_physics = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, physx::PxTolerancesScale(), true);
+            m_pPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, physx::PxTolerancesScale(), true);
+            if (!m_pPhysics)
+            {
+                OnDispose();
+                return;
+            }
+
+            // GPUを利用する場合はCUDAコンテキストマネージャを作成する
+            if (useGPU)
+            {
+                const physx::PxCudaContextManagerDesc cudaDesc;
+                m_pCudaContextManager = PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback());
+                if (m_pCudaContextManager && !m_pCudaContextManager->contextIsValid())
+                {
+                    m_pCudaContextManager->release();
+                    m_pCudaContextManager = nullptr;
+                }
+            }
 
             // シーン（物理空間）の設定
-            physx::PxSceneDesc sceneDesc(m_physics->getTolerancesScale());
+            physx::PxSceneDesc sceneDesc(m_pPhysics->getTolerancesScale());
             sceneDesc.gravity                 = physx::PxVec3(0.0f, -9.81f, 0.0f);       // 重力
-            m_dispatcher                      = physx::PxDefaultCpuDispatcherCreate(1);  // 1スレッド
-            sceneDesc.cpuDispatcher           = m_dispatcher;
+            m_pDispatcher                     = physx::PxDefaultCpuDispatcherCreate(1);  // 1スレッド
+            sceneDesc.cpuDispatcher           = m_pDispatcher;
             sceneDesc.filterShader            = CollisionFilterShader;
             sceneDesc.simulationEventCallback = &m_eventCallback;
 
+            // GPUを利用する場合はGPUシミュレーションを有効化する
+            if (m_pCudaContextManager)
+            {
+                sceneDesc.cudaContextManager = m_pCudaContextManager;
+                sceneDesc.flags |= physx::PxSceneFlag::eENABLE_GPU_DYNAMICS | physx::PxSceneFlag::eENABLE_PCM;
+                sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eGPU;
+                sceneDesc.solverType     = physx::PxSolverType::eTGS;
+            }
+
             // シーン作成
-            m_scene = m_physics->createScene(sceneDesc);
+            m_pScene = m_pPhysics->createScene(sceneDesc);
+            if (!m_pScene && m_pCudaContextManager)
+            {
+                // GPUシーンを作れない環境でも従来の剛体シミュレーションは利用できる。
+                sceneDesc.cudaContextManager = nullptr;
+                sceneDesc.flags.clear(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
+                sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eABP;
+                sceneDesc.solverType     = physx::PxSolverType::ePGS;
+                m_pCudaContextManager->release();
+                m_pCudaContextManager = nullptr;
+                m_pScene              = m_pPhysics->createScene(sceneDesc);
+            }
         }
 
         /// <summary>
@@ -104,25 +165,30 @@ namespace System
             m_resultReceivers.clear();
 
             // --- PhysXの解放（作成と逆順） ---
-            if (m_scene)
+            if (m_pScene)
             {
-                m_scene->release();
-                m_scene = nullptr;
+                m_pScene->release();
+                m_pScene = nullptr;
             }
-            if (m_dispatcher)
+            if (m_pDispatcher)
             {
-                m_dispatcher->release();
-                m_dispatcher = nullptr;
+                m_pDispatcher->release();
+                m_pDispatcher = nullptr;
             }
-            if (m_physics)
+            if (m_pPhysics)
             {
-                m_physics->release();
-                m_physics = nullptr;
+                m_pPhysics->release();
+                m_pPhysics = nullptr;
             }
-            if (m_foundation)
+            if (m_pFoundation)
             {
-                m_foundation->release();
-                m_foundation = nullptr;
+                if (m_pCudaContextManager)
+                {
+                    m_pCudaContextManager->release();
+                    m_pCudaContextManager = nullptr;
+                }
+                m_pFoundation->release();
+                m_pFoundation = nullptr;
             }
         }
 
@@ -133,13 +199,13 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            if (m_scene)
+            if (m_pScene)
             {
                 // シミュレーションを進める
-                m_scene->simulate(Utility::Timer::FIXED_DELTA_TIME);
+                m_pScene->simulate(Utility::Timer::FIXED_DELTA_TIME);
 
                 // 計算が完了するのを待つ
-                m_scene->fetchResults(true);
+                m_pScene->fetchResults(true);
 
                 const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(),
                                                                      m_resultReceivers.end());
@@ -154,28 +220,77 @@ namespace System
         }
 
         /// <summary>
-        /// 指定した姿勢で動的剛体を生成する
+        /// 現在のシーンでSoftbodyを利用できるかを返す
         /// </summary>
-        /// <param name="pose">生成時のワールド姿勢</param>
-        /// <returns>生成した動的剛体。生成できなかった場合はnullptr</returns>
-        physx::PxRigidDynamic* PhysicsManager::CreateRigidDynamic(const physx::PxTransform& pose)
+        bool PhysicsManager::IsSoftbodySupported() const
         {
-            return m_physics ? m_physics->createRigidDynamic(pose) : nullptr;
+            return m_pScene && m_pCudaContextManager
+                   && (m_pScene->getFlags() & physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
         }
 
+        physx::PxDeformableVolumeMesh* PhysicsManager::CreateSoftbodyMesh(const physx::PxSimpleTriangleMesh& surface,
+                                                                          physx::PxU32 resolution)
+        {
+            if (!m_pPhysics || !surface.isValid() || resolution == 0 || resolution > 128)
+            {
+                return nullptr;
+            }
+            physx::PxCookingParams params(m_pPhysics->getTolerancesScale());
+            params.buildGPUData = true;
+            return physx::PxDeformableVolumeExt::createDeformableVolumeMesh(params,
+                                                                            surface,
+                                                                            resolution,
+                                                                            m_pPhysics->getPhysicsInsertionCallback());
+        }
+
+        physx::PxDeformableVolumeMaterial* PhysicsManager::CreateSoftbodyMaterial(float youngsModulus,
+                                                                                  float poissonsRatio,
+                                                                                  float dynamicFriction)
+        {
+            return m_pPhysics && std::isfinite(youngsModulus) && youngsModulus > 0.0f && std::isfinite(poissonsRatio)
+                           && poissonsRatio >= 0.0f && poissonsRatio < 0.5f && std::isfinite(dynamicFriction)
+                           && dynamicFriction >= 0.0f
+                       ? m_pPhysics->createDeformableVolumeMaterial(youngsModulus, poissonsRatio, dynamicFriction)
+                       : nullptr;
+        }
+
+        physx::PxDeformableVolume* PhysicsManager::CreateSoftbodyActor()
+        {
+            return IsSoftbodySupported() ? m_pPhysics->createDeformableVolume(*m_pCudaContextManager) : nullptr;
+        }
+
+        /// <summary>
+        /// 指定した姿勢で動的剛体を生成する
+        /// </summary>
+        physx::PxRigidDynamic* PhysicsManager::CreateRigidDynamic(const physx::PxTransform& pose)
+        {
+            return m_pPhysics ? m_pPhysics->createRigidDynamic(pose) : nullptr;
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="actor0"></param>
+        /// <param name="localPose0"></param>
+        /// <param name="actor1"></param>
+        /// <param name="localPose1"></param>
+        /// <returns></returns>
         physx::PxD6Joint* PhysicsManager::CreateD6Joint(PhysicsActorHandle actor0,
-                                                      const physx::PxTransform& localPose0,
-                                                      PhysicsActorHandle actor1,
-                                                      const physx::PxTransform& localPose1)
+                                                        const physx::PxTransform& localPose0,
+                                                        PhysicsActorHandle actor1,
+                                                        const physx::PxTransform& localPose1)
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
-            if (!m_physics || !actor0.IsValid() || !actor1.IsValid() || actor0.m_pActor == actor1.m_pActor
+            if (!m_pPhysics || !actor0.IsValid() || !actor1.IsValid() || actor0.m_pActor == actor1.m_pActor
                 || !localPose0.isValid() || !localPose1.isValid())
             {
                 return nullptr;
             }
-            return physx::PxD6JointCreate(*m_physics, actor0.m_pActor.get(), localPose0,
-                                          actor1.m_pActor.get(), localPose1);
+            return physx::PxD6JointCreate(*m_pPhysics,
+                                          actor0.m_pActor.get(),
+                                          localPose0,
+                                          actor1.m_pActor.get(),
+                                          localPose1);
         }
 
         /// <summary>
@@ -189,7 +304,7 @@ namespace System
                                                           float dynamicFriction,
                                                           float restitution)
         {
-            return m_physics ? m_physics->createMaterial(staticFriction, dynamicFriction, restitution) : nullptr;
+            return m_pPhysics ? m_pPhysics->createMaterial(staticFriction, dynamicFriction, restitution) : nullptr;
         }
 
         /// <summary>
@@ -205,7 +320,7 @@ namespace System
                                                     physx::PxMaterial& material,
                                                     bool isExclusive)
         {
-            return m_physics ? m_physics->createShape(geometry, material, isExclusive) : nullptr;
+            return m_pPhysics ? m_pPhysics->createShape(geometry, material, isExclusive) : nullptr;
         }
 
         /// <summary>
@@ -217,12 +332,12 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            if (!m_scene)
+            if (!m_pScene)
             {
                 return false;
             }
 
-            if (actor.getScene() == m_scene)
+            if (actor.getScene() == m_pScene)
             {
                 return true;
             }
@@ -233,8 +348,8 @@ namespace System
                 return false;
             }
 
-            m_scene->addActor(actor);
-            return true;
+            m_pScene->addActor(actor);
+            return actor.getScene() == m_pScene;
         }
 
         /// <summary>
@@ -246,12 +361,12 @@ namespace System
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            if (!m_scene || actor.getScene() != m_scene)
+            if (!m_pScene || actor.getScene() != m_pScene)
             {
                 return false;
             }
 
-            m_scene->removeActor(actor);
+            m_pScene->removeActor(actor);
             return true;
         }
 
@@ -302,7 +417,7 @@ namespace System
 
             my::observer_ptr<const physx::PxRigidActor> ignoredPxActor = ignoredActor.m_pActor;
 
-            if (!m_scene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
+            if (!m_pScene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
             {
                 return std::nullopt;
             }
@@ -322,7 +437,7 @@ namespace System
 
             const physx::PxHitFlags hitFlags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL;
 
-            if (!m_scene->raycast(rayOrigin, unitDirection, maxDistance, hitBuffer, hitFlags, filterData, &queryFilter)
+            if (!m_pScene->raycast(rayOrigin, unitDirection, maxDistance, hitBuffer, hitFlags, filterData, &queryFilter)
                 || !hitBuffer.hasBlock)
             {
                 return std::nullopt;
