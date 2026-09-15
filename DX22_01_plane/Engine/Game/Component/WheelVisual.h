@@ -11,17 +11,13 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Wheel;
-    }
-
     namespace Component
     {
         class MeshRenderer;
+        class Wheel;
 
         /// <summary>
-        /// 車輪の見た目を物理状態に合わせる
+        /// 車輪の見た目を物理状態に合わせるコンポーネント
         /// </summary>
         class WheelVisual : public Component
         {
@@ -29,7 +25,7 @@ namespace Game
 
         public:
             static constexpr std::size_t WHEEL_COUNT = 4;
-            using WheelArray                         = std::array<my::observer_ptr<Object::Wheel>, WHEEL_COUNT>;
+            using WheelArray                         = std::array<my::observer_ptr<Wheel>, WHEEL_COUNT>;
             using NodeNames                          = std::array<std::string, WHEEL_COUNT>;
 
         public:

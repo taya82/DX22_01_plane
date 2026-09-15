@@ -1,17 +1,17 @@
 ﻿#pragma once
 
 #include <cmath>
-#include <memory>
 
 #include "Collider.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/physics/PhysicsManager.h"
 
 namespace Game
 {
     namespace Component
     {
         /// <summary>
-        /// 車輪のRigidbodyに付ける、半径と幅を持つ円柱形状のコライダー。
+        /// 車体に付ける接地検索専用の円柱コライダー。通常の衝突反応は行わない。
         /// </summary>
         class WheelCollider : public Collider
         {
@@ -19,10 +19,15 @@ namespace Game
 
         public:
             WheelCollider();
-            ~WheelCollider() override;
 
             void Initialize() override;
-            void Finalize() override;
+
+            void ApplySteeringAngle(float radians);
+
+            // 取付位置から車体の下方向へ円柱を移動し、路面を探す。
+            [[nodiscard]] std::optional<System::Physics::SweepHit> SweepGround(
+                const DirectX::SimpleMath::Vector3& localAnchor,
+                float restLength) const;
 
         public:
             // --- ゲッター ---
@@ -35,6 +40,11 @@ namespace Game
             [[nodiscard]] auto GetWidth() const -> float
             {
                 return m_width;
+            }
+
+            [[nodiscard]] auto GetLocalMatrix() const -> DirectX::SimpleMath::Matrix
+            {
+                return CalculateLocalMatrix();
             }
 
             // --- セッター ---
@@ -56,15 +66,12 @@ namespace Game
             }
 
         private:
-            // PhysXの円柱コールバックはcppへ隠し、シェイプが参照する間は保持する。
-            struct CylinderData;
-            std::unique_ptr<CylinderData> m_cylinderData;
-
             float m_radius;  // 車輪の半径（ローカルYZ平面）
             float m_width;   // 車輪の全幅（ローカルX軸方向）
 
         private:
             void CalulateShapeGeometry() override;
+            [[nodiscard]] DirectX::SimpleMath::Matrix CalculateLocalMatrix() const;
         };
     }  // namespace Component
 }  // namespace Game

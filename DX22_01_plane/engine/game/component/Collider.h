@@ -3,9 +3,6 @@
 #include <SimpleMath.h>
 #include <functional>
 #include <my/observer_ptr.h>
-#include <optional>
-#include <unordered_map>
-#include <vector>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -42,7 +39,7 @@ namespace Game
             };
 
         public:
-            explicit Collider(Type type);
+            explicit Collider(Type type, bool queryOnly = false);
 
             // 衝突・トリガー時のコールバック
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
@@ -50,19 +47,6 @@ namespace Game
 
             void Initialize() override;
             void Finalize() override;
-
-            // 条件を満たす接触点の中から、法線が指定した上方向に最も向いているものを探す
-            [[nodiscard]] std::optional<System::Physics::ContactPoint> FindSupportContact(
-                const DirectX::SimpleMath::Vector3& up,
-                float minNormalDot = 0.1f) const;
-
-            /// <summary>
-            /// 接触情報をクリアする
-            /// </summary>
-            void ClearContacts()
-            {
-                m_contacts.clear();
-            }
 
             /// <summary>
             /// トリガーモードかどうかを返す
@@ -100,6 +84,7 @@ namespace Game
 
         protected:
             Type m_type;
+            const bool m_queryOnly;  // 通常接触・トリガーを使わず、シーンクエリだけに参加する
 
             my::observer_ptr<Transform> m_pTransform;
             my::observer_ptr<Rigidbody> m_pRigidbody;
@@ -108,9 +93,6 @@ namespace Game
             System::Physics::PxUniquePtr<physx::PxMaterial> m_pMaterial;
 
             bool m_isTrigger;
-
-            // 接触情報
-            std::unordered_map<std::uintptr_t, std::vector<System::Physics::ContactPoint>> m_contacts;
 
         protected:
             [[nodiscard]] bool AttachShape();
@@ -122,10 +104,6 @@ namespace Game
         private:
             void OnEnable() override;
             void OnDisable() override;
-
-            void OnContactUpdate(std::uintptr_t contactId,
-                                 std::span<const System::Physics::ContactPoint> contacts) override;
-            void OnContactLost(std::uintptr_t contactId) override;
 
             // 物理側から通知を受け取る
             void OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other) override;

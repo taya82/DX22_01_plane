@@ -20,8 +20,10 @@ namespace System
             class SceneQueryFilter : public physx::PxQueryFilterCallback
             {
             public:
-                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor) :
-                    m_pIgnoredActor(actor)
+                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor,
+                                          physx::PxVec3 supportUp = physx::PxVec3(0)) :
+                    m_pIgnoredActor(actor),
+                    m_supportUp(supportUp)
                 {}
 
                 physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
@@ -31,20 +33,31 @@ namespace System
                 {
                     return actor == m_pIgnoredActor
                                    || (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
+                                   || (m_supportUp.magnitudeSquared() > 0.0f && shape
+                                       && !(shape->getFlags() & physx::PxShapeFlag::eSIMULATION_SHAPE))
                                ? physx::PxQueryHitType::eNONE
                                : physx::PxQueryHitType::eBLOCK;
                 }
 
                 physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&,
-                                                       const physx::PxQueryHit&,
+                                                       const physx::PxQueryHit& hit,
                                                        const physx::PxShape*,
                                                        const physx::PxRigidActor*) override
                 {
+                    if (m_supportUp.magnitudeSquared() > 0.0f)
+                    {
+                        const auto& sweepHit = static_cast<const physx::PxSweepHit&>(hit);
+                        if (sweepHit.normal.dot(m_supportUp) <= 0.1f)
+                        {
+                            return physx::PxQueryHitType::eNONE;
+                        }
+                    }
                     return physx::PxQueryHitType::eBLOCK;
                 }
 
             private:
                 const my::observer_ptr<const physx::PxRigidActor> m_pIgnoredActor;
+                const physx::PxVec3 m_supportUp;
             };
 
             /// <summary>
@@ -73,8 +86,7 @@ namespace System
                 }
 
                 pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT;
-                pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND | physx::PxPairFlag::eNOTIFY_TOUCH_PERSISTS
-                             | physx::PxPairFlag::eNOTIFY_TOUCH_LOST | physx::PxPairFlag::eNOTIFY_CONTACT_POINTS;
+                pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND;
                 return physx::PxFilterFlag::eDEFAULT;
             }
         }  // namespace
@@ -239,7 +251,7 @@ namespace System
         /// 物理シミュレーション結果の受信対象を登録する
         /// </summary>
         /// <param name="receiver">登録する受信対象</param>
-        void PhysicsManager::RegisterResultReceiver(IPhysicsResultReceiver* receiver)
+        void PhysicsManager::RegisterResultReceiver(my::observer_ptr<IPhysicsResultReceiver> receiver)
         {
             if (!receiver)
             {
@@ -254,7 +266,7 @@ namespace System
         /// 物理シミュレーション結果の受信対象を解除する
         /// </summary>
         /// <param name="receiver">解除する受信対象</param>
-        void PhysicsManager::UnregisterResultReceiver(IPhysicsResultReceiver* receiver)
+        void PhysicsManager::UnregisterResultReceiver(my::observer_ptr<IPhysicsResultReceiver> receiver)
         {
             if (!receiver)
             {
@@ -266,59 +278,55 @@ namespace System
         }
 
         /// <summary>
-        /// シーン内へレイを飛ばし、最も近い接触結果を取得する
+        /// 支持面の位置・法線・移動速度を取得する。初期重なりにはMTDの接触情報を使う。
         /// </summary>
-        /// <param name="origin">レイの開始位置</param>
-        /// <param name="direction">レイの方向（関数内で正規化する）</param>
-        /// <param name="maxDistance">レイの最大距離（有限の正の値）</param>
-        /// <param name="ignoredActor">検索から除外するアクター。トリガーは常に除外する</param>
-        /// <returns>最も近い接触結果。検索できない場合や接触がない場合はstd::nullopt</returns>
-        std::optional<RaycastHit> PhysicsManager::Raycast(const DirectX::SimpleMath::Vector3& origin,
-                                                          const DirectX::SimpleMath::Vector3& direction,
-                                                          float maxDistance,
-                                                          PhysicsActorHandle ignoredActor) const
+        /// <param name="geometry">スイープする形状</param>
+        /// <param name="pose">形状の初期位置と回転</param>
+        /// <param name="direction">スイープの方向</param>
+        /// <param name="maxDistance">スイープの最大距離</param>
+        /// <param name="ignoredActor">無視するアクター</param>
+        /// <returns>スイープのヒット情報</returns>
+        std::optional<SweepHit> PhysicsManager::Sweep(const physx::PxGeometry& geometry,
+                                                      const physx::PxTransform& pose,
+                                                      const DirectX::SimpleMath::Vector3& direction,
+                                                      float maxDistance,
+                                                      PhysicsActorHandle ignoredActor) const
         {
-            // Stepやアクターの追加・削除と、シーンの検索が同時に実行されるのを防ぐ。
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
-            // シーンがない場合や、検索距離が無効な場合はレイを飛ばさない。
-            if (!m_pScene || !std::isfinite(maxDistance) || maxDistance <= 0.0f)
-            {
-                return std::nullopt;
-            }
-
-            // PhysXには単位ベクトルを渡す。長さがほぼ0の方向は正規化せず除外する。
-            constexpr float MIN_DIRECTION_LENGTH_SQUARED = 0.000001f;
-            physx::PxVec3 unitDirection                  = ToPxVec3(direction);
-            if (unitDirection.magnitudeSquared() <= MIN_DIRECTION_LENGTH_SQUARED)
+            auto unitDirection = ToPxVec3(direction);
+            if (!m_pScene || !pose.isValid() || !unitDirection.isFinite()
+                || unitDirection.magnitudeSquared() < 0.000001f || !std::isfinite(maxDistance) || maxDistance < 0.0f)
             {
                 return std::nullopt;
             }
             unitDirection.normalize();
 
-            // 詳細な交差判定の前に、指定アクターとトリガーをフィルターで除外する。
-            SceneQueryFilter queryFilter(ignoredActor.GetActor());
-            physx::PxQueryFilterData filterData;
-            filterData.flags |= physx::PxQueryFlag::ePREFILTER;
-
-            // 接触位置と法線を要求し、最も近いブロッキングヒットを取得する。
-            const physx::PxHitFlags hitFlags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL;
-            physx::PxRaycastBuffer hitBuffer;
-            const bool hasHit = m_pScene->raycast(ToPxVec3(origin),
-                                                  unitDirection,
-                                                  maxDistance,
-                                                  hitBuffer,
-                                                  hitFlags,
-                                                  filterData,
-                                                  &queryFilter);
-            if (!hasHit || !hitBuffer.hasBlock)
+            SceneQueryFilter filter(ignoredActor.GetActor(), -unitDirection);
+            physx::PxQueryFilterData data;
+            data.flags |= physx::PxQueryFlag::ePREFILTER | physx::PxQueryFlag::ePOSTFILTER;
+            physx::PxSweepBuffer buffer;
+            const auto flags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL | physx::PxHitFlag::eMTD;
+            if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, flags, data, &filter)
+                || !buffer.hasBlock)
             {
                 return std::nullopt;
             }
 
-            // PhysXの結果をエンジン側の型へ変換する。位置と法線はワールド空間の値。
-            const physx::PxRaycastHit& hit = hitBuffer.block;
-            return RaycastHit {ToVector3(hit.position), ToVector3(hit.normal), hit.distance};
+            const auto& hit = buffer.block;
+            if (!hit.position.isFinite() || !hit.normal.isFinite())
+            {
+                return std::nullopt;
+            }
+            SweepHit result;
+            result.position = ToVector3(hit.position);
+            result.normal   = ToVector3(hit.normal);
+            result.distance = hit.distance;
+            result.actor    = PhysicsActorHandle(hit.actor);
+            if (const auto body = hit.actor->is<physx::PxRigidBody>())
+            {
+                result.velocity = ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(*body, hit.position));
+            }
+            return result;
         }
 
     }  // namespace Physics

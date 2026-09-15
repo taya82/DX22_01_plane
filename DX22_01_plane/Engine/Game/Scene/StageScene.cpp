@@ -121,11 +121,10 @@ namespace Game
 
             auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
             ball->Initialize();
-            if (const auto suspension = ball->FindComponent<Component::Suspension>())
             {
                 const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
                 const Data::SuspensionPresetCollection& presets = result.collection;
-                suspension->ApplyTuningProfile(presets.presets[presets.activePresetIndex].profile);
+                ball->ApplyTuningProfile(presets.presets[presets.activePresetIndex].profile);
             }
             ball->Activation();
             ball->SetCollectedPoleCount(0);

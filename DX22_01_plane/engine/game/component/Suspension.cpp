@@ -1,16 +1,12 @@
 ﻿//インクルード=================================================
 #include "Suspension.h"
 
-#include <PxPhysicsAPI.h>
-#include <cmath>
+#include <algorithm>
 
 #include "Rigidbody.h"
 #include "Transform.h"
 #include "WheelCollider.h"
-#include "engine/api/PhysicsManagerAPI.h"
 #include "engine/game/object/GameObject.h"
-#include "engine/game/object/Wheel.h"
-#include "engine/system/physics/PhysXMathConversion.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
@@ -24,77 +20,18 @@ namespace Game
 {
     namespace Component
     {
-        namespace
-        {
-            /// <summary>
-            /// ホイール設定から車軸のチューニング設定を生成する内部関数
-            /// </summary>
-            /// <param name="wheel">ホイール設定</param>
-            /// <returns>車軸のチューニング設定</returns>
-            Data::SuspensionAxleTuning MakeAxleTuning(const SuspensionWheelSettings& wheel)
-            {
-                Data::SuspensionAxleTuning tuning;
-
-                tuning.springStiffness    = wheel.springStiffness;
-                tuning.strokeLength       = wheel.strokeLength;
-                tuning.compressionDamping = wheel.compressionDamperCoefficient;
-                tuning.reboundDamping     = wheel.reboundDamperCoefficient;
-                tuning.bumpStopStartRatio = wheel.bumpStopStartRatio;
-                tuning.bumpStopMaxForce   = wheel.bumpStopMaxForce;
-                tuning.maxForce           = wheel.maxForce;
-
-                return tuning;
-            }
-
-            /// <summary>
-            /// アンチロール設定からアンチロールのチューニング設定を生成する内部関数
-            /// </summary>
-            /// <param name="antiRoll">アンチロール設定</param>
-            /// <returns>アンチロールのチューニング設定</returns>
-            Data::SuspensionAntiRollTuning MakeAntiRollTuning(const AntiRollSettings& antiRoll)
-            {
-                Data::SuspensionAntiRollTuning tuning;
-
-                tuning.frontStiffness = antiRoll.frontStiffness;
-                tuning.rearStiffness  = antiRoll.rearStiffness;
-                tuning.maxForce       = antiRoll.maxForce;
-
-                return tuning;
-            }
-        }  // namespace
-
         /// <summary>
-        /// サスペンションの設定値を受け取り、コンポーネントを初期化する
+        /// セッティングを適用するコンストラクタ
         /// </summary>
-        /// <param name="wheels">サスペンションホイールのオブジェクト配列</param>
-        /// <param name="settings">サスペンションホイールの設定配列</param>
-        /// <param name="antiRollSettings">アンチロールの設定値</param>
-        Suspension::Suspension(const WheelArray& wheels,
-                               const SettingsArray& settings,
-                               const AntiRollSettings& antiRollSettings) :
-            m_wheels(wheels),
-            m_settings(settings),
-            m_antiRollSettings(antiRollSettings)
+        /// <param name="collider">ホイールコライダーへの参照</param>
+        /// <param name="settings">サスペンションの設定</param>
+        /// <param name="antiRoll">アンチロールバーの設定</param>
+        Suspension::Suspension(my::observer_ptr<WheelCollider> collider,
+                               const SuspensionWheelSettings& settings,
+                               const AntiRollSettings& antiRoll) :
+            m_collider(collider)
         {
-            // 設定値の妥当性をチェックし、必要に応じて補正する
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                auto& wheel                        = m_settings[i];
-                wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
-                wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
-                wheel.strokeLength                 = std::clamp(wheel.strokeLength, 0.0f, wheel.restLength);
-                wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
-                wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
-                // 1.0ではバンプストップ区間の幅が0になるため、1.0未満に制限する
-                wheel.bumpStopStartRatio  = std::clamp(wheel.bumpStopStartRatio, 0.0f, 0.999f);
-                wheel.bumpStopMaxForce    = (std::max)(wheel.bumpStopMaxForce, 0.0f);
-                wheel.maxForce            = (std::max)(wheel.maxForce, 0.0f);
-                m_states[i].currentLength = wheel.restLength;
-            }
-
-            m_antiRollSettings.frontStiffness = (std::max)(m_antiRollSettings.frontStiffness, 0.0f);
-            m_antiRollSettings.rearStiffness  = (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
-            m_antiRollSettings.maxForce       = (std::max)(m_antiRollSettings.maxForce, 0.0f);
+            ApplySettings(settings, antiRoll);
         }
 
         /// <summary>
@@ -107,13 +44,17 @@ namespace Game
                 return;
             }
 
-            m_pTransform = m_owner->GetTransform();
-            m_pRigidbody = m_owner->FindComponent<Rigidbody>();
-            ConfigureJoints();
-            ResetWheelPoses();
+            m_transform = m_owner->GetTransform();
+            m_rigidbody = m_owner->FindComponent<Rigidbody>();
+
+            // 初期化時に状態をリセットする
+            ResetState();
 
 #ifdef _DEBUG
-            // 複数の車が存在しても登録名が衝突しないよう、BehaviourのIDを使用する。
+            m_compressionHistory.fill(m_state.compressionRatio);
+            m_forceHistory.fill(m_state.normalLoad);
+            m_writeIndex = 0;
+
             m_debugFunctionName = "Suspension Debug##" + std::to_string(GetId());
             System::Debug::DebugUI::RegisterDebugFunction(m_debugFunctionName,
                                                           [this]()
@@ -124,535 +65,313 @@ namespace Game
         }
 
         /// <summary>
-        /// ジョイントを解放し、デバッグUIの登録を解除する
+        /// コンポーネントの終了処理
         /// </summary>
         void Suspension::Finalize()
         {
-            for (auto*& joint : m_joints)
-            {
-                if (joint)
-                {
-                    joint->release();
-                }
-                joint = nullptr;
-            }
-            m_wheels.fill(nullptr);
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
             {
                 System::Debug::DebugUI::UnregisterDebugFunction(m_debugFunctionName);
-                m_debugFunctionName.clear();
             }
+            m_debugFunctionName.clear();
 #endif
+            m_collider.reset();
+            m_rigidbody.reset();
+            m_transform.reset();
+            m_state = {};
         }
 
         /// <summary>
-        /// ジョイントを有効化する
+        /// コンポーネントが有効になったときに状態をリセットする
         /// </summary>
         void Suspension::OnEnable()
         {
-            for (auto* joint : m_joints)
-            {
-                if (joint)
-                {
-                    joint->setConstraintFlag(physx::PxConstraintFlag::eDISABLE_CONSTRAINT, false);
-                }
-            }
+            ResetState();
         }
 
         /// <summary>
-        /// ジョイントを無効化する
+        /// コンポーネントが無効になったときに状態をリセットする
         /// </summary>
         void Suspension::OnDisable()
         {
-            for (auto* joint : m_joints)
-            {
-                if (joint)
-                {
-                    joint->setConstraintFlag(physx::PxConstraintFlag::eDISABLE_CONSTRAINT, true);
-                }
-            }
-            for (auto& state : m_states)
-            {
-                state.grounded = false;
-            }
+            ResetState();
         }
 
         /// <summary>
-        /// 圧縮状態に応じてジョイントのばね・ダンパーを設定する
+        /// 円柱の接地距離と路面に対する速度から、1輪の支持力を求める
         /// </summary>
         void Suspension::FixedUpdate()
         {
-            if (!IsReady() || !m_pRigidbody->IsActiveInHierarchy() || m_pRigidbody->IsKinematic())
+            m_state               = {};
+            m_state.currentLength = m_settings.restLength;
+
+            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy()
+                || m_rigidbody->IsKinematic())
             {
+                UpdateOffset();
                 return;
             }
-            UpdateStates();
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+
+            const auto hit = m_collider->SweepGround(m_settings.localAnchor, m_settings.restLength);
+            if (hit)
             {
-                const auto& settings = m_settings[i];
-                auto& state          = m_states[i];
-                const float speed    = m_joints[i]->getRelativeLinearVelocity().y;
-                const float damping =
-                    speed >= 0.0f ? settings.compressionDamperCoefficient : settings.reboundDamperCoefficient;
-                const float progress = std::clamp(
-                    (state.compressionRatio - settings.bumpStopStartRatio) / (1.0f - settings.bumpStopStartRatio),
+                // --- 接地情報の記録 ---
+                m_state.grounded       = true;
+                m_state.hitPosition    = hit->position;
+                m_state.hitNormal      = hit->normal;
+                m_state.groundActor    = hit->actor;
+                m_state.groundVelocity = hit->velocity;
+
+                // --- ストローク量の計算 ---
+                // 自然長からヒット距離を引いた分だけ縮んでいるとみなし、ストローク範囲内にクランプ
+                m_state.compression = std::clamp(m_settings.restLength - hit->distance, 0.0f, m_settings.strokeLength);
+                m_state.compressionRatio =
+                    m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+
+                // --- 圧縮速度の計算 ---
+                // 距離の飛びを微分せず、接地点における相対速度を法線方向へ投影して求める。
+                // サスペンションの傾き(m_transform->GetUp()と法線のなす角)分の補正として、
+                // その内積(0.1fで下限クランプ)で割ることで、浅い角度でも発散しないようにしている。
+                const auto relativeVelocity = m_rigidbody->GetVelocityAtPosition(hit->position) - hit->velocity;
+                const float compressionSpeed =
+                    -relativeVelocity.Dot(hit->normal) / (std::max)(m_transform->GetUp().Dot(hit->normal), 0.1f);
+
+                // --- 減衰係数の選択 ---
+                // 圧縮中(compressionSpeed >= 0)は圧側、伸長中は伸側の減衰係数を使う
+                const float damping = compressionSpeed >= 0.0f ? m_settings.compressionDamperCoefficient
+                                                               : m_settings.reboundDamperCoefficient;
+
+                // --- バンプストップ係数 ---
+                // bumpStopStartRatioを超えた分だけ0→1へ立ち上がる、ストローク終端の急激な反力増加用の比率
+                const float bump = std::clamp(
+                    (m_state.compressionRatio - m_settings.bumpStopStartRatio) / (1.0f - m_settings.bumpStopStartRatio),
                     0.0f,
                     1.0f);
-                const float bumpForce = settings.bumpStopMaxForce * progress * progress;
-                // driveの目標は自然長。現在の圧縮量で従来の非線形バンプ力になる剛性へ変換する。
-                const float stiffness =
-                    settings.springStiffness + (state.compression > 0.0001f ? bumpForce / state.compression : 0.0f);
-                m_joints[i]->setDrive(physx::PxD6Drive::eY,
-                                      physx::PxD6JointDrive(stiffness, damping, settings.maxForce, false));
-                state.springForce = settings.springStiffness * state.compression + bumpForce;
-                state.damperForce = damping * speed;
-                state.suspensionForce =
-                    std::clamp(state.springForce + state.damperForce, -settings.maxForce, settings.maxForce);
-                state.antiRollForce = 0.0f;
-                state.totalForce    = state.suspensionForce;
+
+                // --- 力の合成 ---
+                // ばね反力 + バンプストップ反力(2乗で終端に近づくほど急激に立ち上がる)
+                m_state.springForce =
+                    m_settings.springStiffness * m_state.compression + m_settings.bumpStopMaxForce * bump * bump;
+                m_state.damperForce = damping * compressionSpeed;
+
+                // 地面を引っ張らない(0未満不可)。ストローク端の強制的なめり込み補正は行わず、maxForceのみで上限クランプ。
+                m_state.suspensionForce =
+                    std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
+                m_state.totalForce = m_state.suspensionForce;
+
+                UpdateNormalLoad();
             }
-            const auto up = m_pTransform->GetUp();
-            ApplyAntiRollForce(2, 0, m_antiRollSettings.frontStiffness, up);
-            ApplyAntiRollForce(3, 1, m_antiRollSettings.rearStiffness, up);
+
+            UpdateOffset();
+        }
+
+        /// <summary>
+        /// 状態リセットして、サスペンションの長さを自然長に戻す
+        /// </summary>
+        void Suspension::ResetState()
+        {
+            m_state               = {};
+            m_state.currentLength = m_settings.restLength;
+            UpdateOffset();
+
 #ifdef _DEBUG
-            RecordTelemetry();
+            m_writeIndex = m_sampleCount = 0;
 #endif
         }
 
         /// <summary>
-        /// 後処理を行う
+        /// 保存データの1アクスル分の調整値を、この1輪へ反映する。
         /// </summary>
-        void Suspension::LateUpdate()
+        /// <param name="tuning">サスペンションの調整値</param>
+        /// <param name="antiRoll">アンチロールバーの設定</param>
+        void Suspension::ApplyTuning(const Data::SuspensionAxleTuning& tuning, const AntiRollSettings& antiRoll)
         {
-            UpdateStates();
+            auto settings                         = m_settings;
+            settings.springStiffness              = tuning.springStiffness;
+            settings.strokeLength                 = tuning.strokeLength;
+            settings.compressionDamperCoefficient = tuning.compressionDamping;
+            settings.reboundDamperCoefficient     = tuning.reboundDamping;
+            settings.bumpStopStartRatio           = tuning.bumpStopStartRatio;
+            settings.bumpStopMaxForce             = tuning.bumpStopMaxForce;
+            settings.maxForce                     = tuning.maxForce;
+
+            ApplySettings(settings, antiRoll);
         }
 
         /// <summary>
-        /// サスペンション設定一式を検証して反映する
+        /// サスペンションの設定を適用する。
         /// </summary>
-        /// <param name="settings">反映するサスペンションホイールの設定配列</param>
-        /// <param name="antiRollSettings">反映するアンチロールの設定値</param>
-        void Suspension::ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings)
+        /// <param name="settings">サスペンションの設定</param>
+        /// <param name="antiRoll">アンチロールバーの設定</param>
+        void Suspension::ApplySettings(const SuspensionWheelSettings& settings, const AntiRollSettings& antiRoll)
         {
-            m_settings         = settings;
-            m_antiRollSettings = antiRollSettings;
+            m_settings                              = settings;
+            m_settings.restLength                   = (std::max)(m_settings.restLength, 0.0f);
+            m_settings.strokeLength                 = std::clamp(m_settings.strokeLength, 0.0f, m_settings.restLength);
+            m_settings.springStiffness              = (std::max)(m_settings.springStiffness, 0.0f);
+            m_settings.compressionDamperCoefficient = (std::max)(m_settings.compressionDamperCoefficient, 0.0f);
+            m_settings.reboundDamperCoefficient     = (std::max)(m_settings.reboundDamperCoefficient, 0.0f);
+            m_settings.bumpStopStartRatio           = std::clamp(m_settings.bumpStopStartRatio, 0.0f, 0.999f);
+            m_settings.bumpStopMaxForce             = (std::max)(m_settings.bumpStopMaxForce, 0.0f);
+            m_settings.maxForce                     = (std::max)(m_settings.maxForce, 0.0f);
+            m_antiRoll.stiffness                    = (std::max)(antiRoll.stiffness, 0.0f);
+            m_antiRoll.maxForce                     = (std::max)(antiRoll.maxForce, 0.0f);
 
-            for (auto& wheel : m_settings)
-            {
-                wheel.restLength                   = (std::max)(wheel.restLength, 0.0f);
-                wheel.springStiffness              = (std::max)(wheel.springStiffness, 0.0f);
-                wheel.strokeLength                 = std::clamp(wheel.strokeLength, 0.0f, wheel.restLength);
-                wheel.compressionDamperCoefficient = (std::max)(wheel.compressionDamperCoefficient, 0.0f);
-                wheel.reboundDamperCoefficient     = (std::max)(wheel.reboundDamperCoefficient, 0.0f);
-                wheel.bumpStopStartRatio           = std::clamp(wheel.bumpStopStartRatio, 0.0f, 0.999f);
-                wheel.bumpStopMaxForce             = (std::max)(wheel.bumpStopMaxForce, 0.0f);
-                wheel.maxForce                     = (std::max)(wheel.maxForce, 0.0f);
-            }
-
-            m_antiRollSettings.frontStiffness = (std::max)(m_antiRollSettings.frontStiffness, 0.0f);
-            m_antiRollSettings.rearStiffness  = (std::max)(m_antiRollSettings.rearStiffness, 0.0f);
-            m_antiRollSettings.maxForce       = (std::max)(m_antiRollSettings.maxForce, 0.0f);
-            ConfigureJoints();
-            UpdateStates();
+            UpdateOffset();
         }
 
         /// <summary>
-        /// プレイヤー調整項目を前後の各車輪へ反映する
+        /// 左右の縮み差に応じて支持力を移す。両輪の最新の接地計算後に呼ぶ。
         /// </summary>
-        /// <param name="profile">反映するサスペンションチューニングプロファイル</param>
-        void Suspension::ApplyTuningProfile(const Data::SuspensionTuningProfile& profile)
+        /// <param name="other">反対のサスペンション</param>
+        void Suspension::ApplyAntiRoll(Suspension& other)
         {
-            SettingsArray updatedSettings = m_settings;
-
-            const auto applyAxle = [](SuspensionWheelSettings& wheel, const Data::SuspensionAxleTuning& tuning)
-            {
-                wheel.springStiffness              = tuning.springStiffness;
-                wheel.strokeLength                 = tuning.strokeLength;
-                wheel.compressionDamperCoefficient = tuning.compressionDamping;
-                wheel.reboundDamperCoefficient     = tuning.reboundDamping;
-                wheel.bumpStopStartRatio           = tuning.bumpStopStartRatio;
-                wheel.bumpStopMaxForce             = tuning.bumpStopMaxForce;
-                wheel.maxForce                     = tuning.maxForce;
-            };
-
-            // 車輪順は「前右、後右、前左、後左」。
-            applyAxle(updatedSettings[0], profile.front);
-            applyAxle(updatedSettings[2], profile.front);
-            applyAxle(updatedSettings[1], profile.rear);
-            applyAxle(updatedSettings[3], profile.rear);
-
-            const AntiRollSettings antiRoll {
-                profile.antiRoll.frontStiffness,
-                profile.antiRoll.rearStiffness,
-                profile.antiRoll.maxForce,
-            };
-            ApplySettings(updatedSettings, antiRoll);
-        }
-
-        /// <summary>
-        /// ホイールのポーズをリセットする
-        /// </summary>
-        void Suspension::ResetWheelPoses()
-        {
-            if (!m_pTransform || !m_pRigidbody)
+            // 自分自身との比較、または所有者が異なるペアは対象外
+            if (&other == this || m_owner != other.m_owner)
             {
                 return;
             }
-            const auto bodyRotation = System::Physics::ToPxQuat(m_pTransform->GetRotationQuaternion());
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+
+            const bool bothReady             = IsReady() && other.IsReady();
+            const bool bothActiveInHierarchy = IsActiveInHierarchy() && other.IsActiveInHierarchy();
+            const bool bothGrounded          = m_state.grounded && other.m_state.grounded;
+
+            // 両輪が準備完了、両輪とも有効、両輪とも接地していなければアンチロール計算を行わない
+            if (!bothReady || !bothActiveInHierarchy || !bothGrounded)
             {
-                const auto wheel = m_wheels[i];
-                if (!wheel || !wheel->GetRigidbody() || !wheel->GetCollider())
-                {
-                    continue;
-                }
-                const auto offset   = m_settings[i].localAnchor - DSMath::Vector3::UnitY * m_settings[i].restLength;
-                const auto position = m_pTransform->GetPosition()
-                                      + DSMath::Vector3::Transform(offset, m_pTransform->GetRotationQuaternion());
-                const auto rotation =
-                    bodyRotation * physx::PxQuat((i == 0 || i == 2) ? m_steeringAngle : 0.0f, physx::PxVec3(0, 1, 0));
-                wheel->GetRigidbody()->SetPose(position, System::Physics::ToQuaternion(rotation));
-                wheel->GetRigidbody()->SetVelocity(m_pRigidbody->GetVelocityAtPosition(position));
-                wheel->GetRigidbody()->SetAngularVelocity(m_pRigidbody->GetAngularVelocity());
-                wheel->GetCollider()->ClearContacts();
-                m_states[i]               = {};
-                m_states[i].currentLength = m_settings[i].restLength;
+                return;
             }
+
+            const float force = std::clamp(m_antiRoll.stiffness * (m_state.compression - other.m_state.compression),
+                                           -(std::min)(m_antiRoll.maxForce, m_state.suspensionForce),
+                                           (std::min)(m_antiRoll.maxForce, other.m_state.suspensionForce));
+
+            // 左右の支持力を移す
+            m_state.antiRollForce       = force;
+            other.m_state.antiRollForce = -force;
+
+            // アンチロール後の支持力を更新する
+            m_state.totalForce       = m_state.suspensionForce + force;
+            other.m_state.totalForce = other.m_state.suspensionForce - force;
+
+            // 路面法線方向の荷重を更新する
+            UpdateNormalLoad();
+            other.UpdateNormalLoad();
         }
 
         /// <summary>
-        /// サスペンションが準備完了かどうかを返す
+        /// サスペンションが準備完了かどうかを判定する。
         /// </summary>
-        /// <returns>準備完了かどうか</returns>
+        /// <returns>準備完了であればtrue、それ以外はfalse</returns>
         bool Suspension::IsReady() const
         {
-            return m_pRigidbody
-                   && std::all_of(m_joints.begin(),
-                                  m_joints.end(),
-                                  [](const auto* joint)
-                                  {
-                                      return joint != nullptr;
-                                  });
+            return m_transform && m_rigidbody && m_rigidbody->GetActorHandle().IsValid() && m_collider
+                   && m_collider->GetOwner() == m_owner;
         }
 
         /// <summary>
-        /// ジョイントを構成する内部関数
+        /// ストロークに合わせて、参照する1つのコライダーのオフセットを動かす内部関数
         /// </summary>
-        void Suspension::ConfigureJoints()
+        void Suspension::UpdateOffset()
         {
-            if (!m_pRigidbody)
+            m_state.compression   = std::clamp(m_state.compression, 0.0f, m_settings.strokeLength);
+            m_state.currentLength = m_settings.restLength - m_state.compression;
+            m_state.compressionRatio =
+                m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+
+            if (m_collider)
             {
-                return;
-            }
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                const auto wheel = m_wheels[i];
-                if (!wheel || !wheel->GetRigidbody() || !wheel->GetCollider() || wheel->GetRigidbody() == m_pRigidbody
-                    || std::find(m_wheels.begin(), m_wheels.begin() + i, wheel) != m_wheels.begin() + i)
-                {
-                    continue;
-                }
-                const auto& settings = m_settings[i];
-                const auto origin    = settings.localAnchor - DSMath::Vector3::UnitY * settings.restLength;
-                const float yaw      = (i == 0 || i == 2) ? m_steeringAngle : 0.0f;
-                const physx::PxTransform frame(System::Physics::ToPxVec3(origin),
-                                               physx::PxQuat(yaw, physx::PxVec3(0, 1, 0)));
-                auto*& joint = m_joints[i];
-                if (!joint)
-                {
-                    auto physics    = API::Physics().GetPhysics();
-                    auto bodyActor  = m_pRigidbody->GetActorHandle().GetActor();
-                    auto wheelActor = wheel->GetRigidbody()->GetActorHandle().GetActor();
-                    if (!physics || !bodyActor || !wheelActor || bodyActor == wheelActor || !frame.isValid())
-                    {
-                        continue;
-                    }
-                    // メインスレッドでStepの実行外に生成する。FinalizeでActorより先に解放する。
-                    joint = physx::PxD6JointCreate(*physics,
-                                                   bodyActor.get(),
-                                                   frame,
-                                                   wheelActor.get(),
-                                                   physx::PxTransform(physx::PxIdentity));
-                    if (!joint)
-                    {
-                        continue;
-                    }
-                    // 車軸Xの回転だけを自由にし、操舵方向と上下以外の移動は接続で保持する。
-                    joint->setMotion(physx::PxD6Axis::eTWIST, physx::PxD6Motion::eFREE);
-                    joint->setConstraintFlag(physx::PxConstraintFlag::eCOLLISION_ENABLED, false);
-                    joint->setDrivePosition(physx::PxTransform(physx::PxIdentity), false);
-                }
-                joint->setLocalPose(physx::PxJointActorIndex::eACTOR0, frame);
-                joint->setMotion(
-                    physx::PxD6Axis::eY,
-                    settings.strokeLength > 0.0f ? physx::PxD6Motion::eLIMITED : physx::PxD6Motion::eLOCKED);
-                if (settings.strokeLength > 0.0f)
-                {
-                    physx::PxJointLinearLimitPair limit(physx::PxTolerancesScale(), 0.0f, settings.strokeLength);
-                    limit.restitution = 0.0f;
-                    joint->setLinearLimit(physx::PxD6Axis::eY, limit);
-                }
-                joint->setDrive(physx::PxD6Drive::eY,
-                                physx::PxD6JointDrive(settings.springStiffness,
-                                                      settings.compressionDamperCoefficient,
-                                                      settings.maxForce,
-                                                      false));
-                joint->setConstraintFlag(physx::PxConstraintFlag::eDISABLE_CONSTRAINT, !IsActiveInHierarchy());
+                m_collider->SetCenterOffset(m_settings.localAnchor - DSMath::Vector3::UnitY * m_state.currentLength);
             }
         }
 
         /// <summary>
-        /// サスペンションの状態を更新する内部関数
+        /// 支持軸の力を路面法線方向の荷重へ変換する内部関数
         /// </summary>
-        void Suspension::UpdateStates()
+        void Suspension::UpdateNormalLoad()
         {
-            if (!m_pTransform)
-            {
-                return;
-            }
-            const auto up = m_pTransform->GetUp();
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                auto& state          = m_states[i];
-                const auto& settings = m_settings[i];
-                state.grounded       = false;
-                if (!m_joints[i] || !m_wheels[i] || !m_wheels[i]->IsActive())
-                {
-                    continue;
-                }
-                state.compression   = std::clamp(m_joints[i]->getRelativeTransform().p.y, 0.0f, settings.strokeLength);
-                state.currentLength = settings.restLength - state.compression;
-                state.compressionRatio =
-                    settings.strokeLength > 0.0f ? state.compression / settings.strokeLength : 0.0f;
-                if (const auto hit = m_wheels[i]->GetCollider()->FindSupportContact(up))
-                {
-                    state.grounded    = true;
-                    state.hitPosition = hit->position;
-                    state.hitNormal   = hit->normal;
-                }
-            }
+            m_state.normalLoad =
+                m_state.grounded ? m_state.totalForce / (std::max)(m_transform->GetUp().Dot(m_state.hitNormal), 0.1f)
+                                 : 0.0f;
         }
 
         /// <summary>
-        /// 左右のサスペンション圧縮量の差から、車体の傾きを戻す力を加える内部関数
+        /// 現在のサスペンション設定から調整値を構築する内部関数
         /// </summary>
-        /// <param name="leftWheelIndex">左車輪のインデックス</param>
-        /// <param name="rightWheelIndex">右車輪のインデックス</param>
-        /// <param name="stiffness">アンチロール剛性</param>
-        /// <param name="up">車体の上方向ベクトル</param>
-        void Suspension::ApplyAntiRollForce(std::size_t leftWheelIndex,
-                                            std::size_t rightWheelIndex,
-                                            float stiffness,
-                                            const DSMath::Vector3& up)
+        /// <returns>サスペンションの調整値</returns>
+        Data::SuspensionAxleTuning Suspension::BuildTuning() const
         {
-            if (!m_pRigidbody || leftWheelIndex >= WHEEL_COUNT || rightWheelIndex >= WHEEL_COUNT || stiffness <= 0.0f)
-            {
-                return;
-            }
-
-            SuspensionWheelState& leftState  = m_states[leftWheelIndex];
-            SuspensionWheelState& rightState = m_states[rightWheelIndex];
-
-            // 左右とも接地しているアクスルへアンチロールを適用する。
-            if (!leftState.grounded || !rightState.grounded)
-            {
-                return;
-            }
-
-            // 左が多く縮んでいれば正、右が多く縮んでいれば負になる。
-            const float strokeDifference = leftState.compression - rightState.compression;
-            const float antiRollForce =
-                std::clamp(stiffness * strokeDifference, -m_antiRollSettings.maxForce, m_antiRollSettings.maxForce);
-
-            leftState.antiRollForce += antiRollForce;
-            rightState.antiRollForce -= antiRollForce;
-            leftState.totalForce  = leftState.suspensionForce + leftState.antiRollForce;
-            rightState.totalForce = rightState.suspensionForce + rightState.antiRollForce;
-
-            if (antiRollForce == 0.0f)
-            {
-                return;
-            }
-
-            // 左右へ等しい反対向きの力を加えることで、合計の上下力を増やさず、
-            // 車体を水平へ戻すロール方向のトルクだけを発生させる。
-            m_pRigidbody->AddForceAtLocalPosition(up * antiRollForce, m_settings[leftWheelIndex].localAnchor);
-            m_pRigidbody->AddForceAtLocalPosition(-up * antiRollForce, m_settings[rightWheelIndex].localAnchor);
-            m_wheels[leftWheelIndex]->GetRigidbody()->AddForce(-up * antiRollForce);
-            m_wheels[rightWheelIndex]->GetRigidbody()->AddForce(up * antiRollForce);
-        }
-
-        /// <summary>
-        /// 現在の操舵角を操舵対象のジョイントに反映する
-        /// </summary>
-        void Suspension::ApplySteeringAngle()
-        {
-            for (std::size_t i : {std::size_t(0), std::size_t(2)})
-            {
-                if (auto* joint = m_joints[i])
-                {
-                    auto frame = joint->getLocalPose(physx::PxJointActorIndex::eACTOR0);
-
-                    frame.q = physx::PxQuat(m_steeringAngle, physx::PxVec3(0, 1, 0));
-
-                    joint->setLocalPose(physx::PxJointActorIndex::eACTOR0, frame);
-                }
-            }
-        }
-
-        /// <summary>
-        /// サスペンションのチューニング設定を生成する内部関数
-        /// </summary>
-        /// <returns>サスペンションのチューニング設定</returns>
-        Data::SuspensionTuningProfile Suspension::BuildTuningProfile() const
-        {
-            Data::SuspensionTuningProfile profile;
-
-            profile.front    = MakeAxleTuning(m_settings[0]);
-            profile.rear     = MakeAxleTuning(m_settings[1]);
-            profile.antiRoll = MakeAntiRollTuning(m_antiRollSettings);
-
-            return profile;
+            Data::SuspensionAxleTuning tuning;
+            tuning.springStiffness    = m_settings.springStiffness;
+            tuning.strokeLength       = m_settings.strokeLength;
+            tuning.compressionDamping = m_settings.compressionDamperCoefficient;
+            tuning.reboundDamping     = m_settings.reboundDamperCoefficient;
+            tuning.bumpStopStartRatio = m_settings.bumpStopStartRatio;
+            tuning.bumpStopMaxForce   = m_settings.bumpStopMaxForce;
+            tuning.maxForce           = m_settings.maxForce;
+            return tuning;
         }
 
 #ifdef _DEBUG
         /// <summary>
-        /// 4輪の圧縮率と推定荷重をリングバッファへ記録する
+        /// テレメトリデータを記録する。
         /// </summary>
         void Suspension::RecordTelemetry()
         {
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                m_compressionHistory[i][m_telemetryWriteIndex] = m_states[i].compressionRatio;
-                m_forceHistory[i][m_telemetryWriteIndex]       = m_states[i].totalForce;
-            }
-
-            m_telemetryWriteIndex  = (m_telemetryWriteIndex + 1) % TELEMETRY_HISTORY_SIZE;
-            m_telemetrySampleCount = (std::min)(m_telemetrySampleCount + 1, TELEMETRY_HISTORY_SIZE);
+            m_compressionHistory[m_writeIndex] = m_state.compressionRatio;
+            m_forceHistory[m_writeIndex]       = m_state.normalLoad;
+            m_writeIndex                       = (m_writeIndex + 1) % HISTORY_SIZE;
+            m_sampleCount                      = (std::min)(m_sampleCount + 1, HISTORY_SIZE);
         }
 
         /// <summary>
-        /// テレメトリ履歴を消去する
-        /// </summary>
-        void Suspension::ClearTelemetry()
-        {
-            for (auto& history : m_compressionHistory)
-            {
-                history.fill(0.0f);
-            }
-            for (auto& history : m_forceHistory)
-            {
-                history.fill(0.0f);
-            }
-
-            m_telemetryWriteIndex  = 0;
-            m_telemetrySampleCount = 0;
-        }
-
-        /// <summary>
-        /// 4輪テレメトリとリアルタイム調整用のImGuiウィンドウを描画する
+        /// デバッグ用のUIを描画する。
         /// </summary>
         void Suspension::DrawDebugUI()
         {
-            static constexpr std::array<const char*, WHEEL_COUNT> WHEEL_NAMES = {
-                "Front Right",
-                "Rear Right",
-                "Front Left",
-                "Rear Left",
-            };
-
-            ImGui::SetNextWindowSize(ImVec2(520.0f, 720.0f), ImGuiCond_FirstUseEver);
-            if (!ImGui::Begin(m_debugFunctionName.c_str()))
+            if (ImGui::Begin("Suspension Debug"))
             {
-                ImGui::End();
-                return;
-            }
+                const auto label = GetName() + "##" + std::to_string(GetId());
 
-            ImGui::Text("Samples: %zu / %zu (60 Hz, %.1f sec)",
-                        m_telemetrySampleCount,
-                        TELEMETRY_HISTORY_SIZE,
-                        static_cast<float>(m_telemetrySampleCount) / 60.0f);
-            ImGui::Text("Grounded Wheels: %zu / %zu", GetGroundedWheelCount(), WHEEL_COUNT);
-            ImGui::TextDisabled("Runtime values only. Reset restores startup settings.");
-            ImGui::TextDisabled("Load estimates exclude stroke limit forces.");
-
-            if (ImGui::CollapsingHeader("Current State", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+                if (ImGui::CollapsingHeader(label.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
                 {
-                    const SuspensionWheelState& wheelState = m_states[i];
-                    ImGui::Text("%s: %s | Stroke %.1f%% | Load %.1f N",
-                                WHEEL_NAMES[i],
-                                wheelState.grounded ? "Grounded" : "Air",
-                                wheelState.compressionRatio * 100.0f,
-                                wheelState.totalForce);
-                }
-            }
+                    ImGui::PushID(static_cast<int>(GetId()));
 
-            const int plotValueCount = static_cast<int>(m_telemetrySampleCount);
-            const int plotOffset =
-                m_telemetrySampleCount == TELEMETRY_HISTORY_SIZE ? static_cast<int>(m_telemetryWriteIndex) : 0;
+                    ImGui::Text("%s | Stroke %.1f%% | Load %.1f N",
+                                m_state.grounded ? "Grounded" : "Air",
+                                m_state.compressionRatio * 100.0f,
+                                m_state.normalLoad);
 
-            if (ImGui::CollapsingHeader("Stroke History", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                if (plotValueCount == 0)
-                {
-                    ImGui::TextDisabled("Waiting for physics samples...");
-                }
-                else
-                {
-                    for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+                    constexpr int COUNT = HISTORY_SIZE;
+                    const int offset    = static_cast<int>(m_writeIndex);
+
+                    ImGui::PlotLines("Stroke",
+                                     m_compressionHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     0,
+                                     1,
+                                     ImVec2(0, 55));
+                    ImGui::PlotLines("Load",
+                                     m_forceHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     0,
+                                     m_settings.maxForce + m_antiRoll.maxForce,
+                                     ImVec2(0, 55));
+
+                    if (ImGui::Button("Clear Graphs"))
                     {
-                        ImGui::PushID(static_cast<int>(i));
-                        ImGui::Text("%s", WHEEL_NAMES[i]);
-                        ImGui::PlotLines("##Stroke",
-                                         m_compressionHistory[i].data(),
-                                         plotValueCount,
-                                         plotOffset,
-                                         nullptr,
-                                         0.0f,
-                                         1.0f,
-                                         ImVec2(0.0f, 60.0f));
-                        ImGui::PopID();
-                    }
-                }
-            }
-
-            if (ImGui::CollapsingHeader("Load History", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                if (plotValueCount == 0)
-                {
-                    ImGui::TextDisabled("Waiting for physics samples...");
-                }
-                else
-                {
-                    float forceScaleMax = 1.0f;
-                    for (const auto& wheelSettings : m_settings)
-                    {
-                        forceScaleMax = (std::max)(forceScaleMax, wheelSettings.maxForce + m_antiRollSettings.maxForce);
+                        m_compressionHistory.fill(m_state.compressionRatio);
+                        m_forceHistory.fill(m_state.normalLoad);
+                        m_writeIndex = 0;
                     }
 
-                    for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-                    {
-                        ImGui::PushID(static_cast<int>(i));
-                        ImGui::Text("%s", WHEEL_NAMES[i]);
-                        ImGui::PlotLines("##Load",
-                                         m_forceHistory[i].data(),
-                                         plotValueCount,
-                                         plotOffset,
-                                         nullptr,
-                                         -forceScaleMax,
-                                         forceScaleMax,
-                                         ImVec2(0.0f, 60.0f));
-                        ImGui::PopID();
-                    }
+                    ImGui::PopID();
                 }
-            }
-
-            if (ImGui::Button("Clear Graphs"))
-            {
-                ClearTelemetry();
             }
 
             ImGui::End();

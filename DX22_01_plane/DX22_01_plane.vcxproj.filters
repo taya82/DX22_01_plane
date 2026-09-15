@@ -441,9 +441,6 @@
     <ClCompile Include="engine\game\Loop.cpp">
       <Filter>ソース ファイル\04_Game</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Object\Wheel.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\object\Car.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
@@ -535,6 +532,9 @@
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\component\Suspension.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\Wheel.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
@@ -770,9 +770,6 @@
     <ClInclude Include="engine\game\object\GameObjectRegistry.h">
       <Filter>ヘッダー ファイル\04_Game\Object</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Object\Wheel.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\object\Car.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
@@ -894,6 +891,9 @@
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\Suspension.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\Wheel.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h">

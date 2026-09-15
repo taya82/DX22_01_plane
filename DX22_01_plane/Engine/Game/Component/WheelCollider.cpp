@@ -1,53 +1,26 @@
 ﻿//インクルード=================================================
 #include "WheelCollider.h"
 
-#include <PxPhysicsAPI.h>
-#include <extensions/PxCustomGeometryExt.h>
-#include <geometry/PxCustomGeometry.h>
+#include <geometry/PxConvexCoreGeometry.h>
 
 #include "Rigidbody.h"
-
-// API
 #include "engine/api/PhysicsManagerAPI.h"
+#include "engine/system/physics/PhysXMathConversion.h"
+
+namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
     namespace Component
     {
-        // PxCustomGeometryはコールバックを所有しないため、WheelCollider側で寿命を管理する。
-        struct WheelCollider::CylinderData
-        {
-            // heightは半幅ではなく全幅。axis=0で車軸をローカルXに合わせる。
-            CylinderData(float width, float radius) :
-                callbacks(width, radius, 0, 0.0f)
-            {}
-
-            physx::PxCustomGeometryExt::CylinderCallbacks callbacks;
-        };
-
-        /// <summary>
-        /// メンバ変数の初期化
-        /// </summary>
         WheelCollider::WheelCollider() :
-            Collider(Type::Wheel),
+            Collider(Type::Wheel, true),
             m_radius(0.5f),
             m_width(0.3f)
         {}
 
         /// <summary>
-        /// 円柱データが破棄される前に、残っているシェイプを解放する
-        /// </summary>
-        WheelCollider::~WheelCollider()
-        {
-            // 通常はFinalize済み。未解放の場合もコールバックより先にシェイプを片付ける。
-            if (m_pShape || m_pMaterial)
-            {
-                Collider::Finalize();
-            }
-        }
-
-        /// <summary>
-        /// 必要なコンポーネントの追加とジオメトリの生成
+        /// 車体の剛体に、質量・衝突反応を持たない検索専用の円柱を追加する。
         /// </summary>
         void WheelCollider::Initialize()
         {
@@ -58,66 +31,96 @@ namespace Game
 
             Collider::Initialize();
 
-            if (!m_pRigidbody || !m_pMaterial)
-            {
-                return;
-            }
-
-            m_pMaterial->setRestitutionCombineMode(physx::PxCombineMode::eMIN);
-
-            // 円柱用の接触計算を利用する。
-            m_cylinderData = std::make_unique<CylinderData>(m_width, m_radius);
-            const physx::PxCustomGeometry geometry(m_cylinderData->callbacks);
             auto physics = API::Physics().GetPhysics();
-            m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);
-
-            if (!m_pShape)
+            if (!physics || !m_pRigidbody || !m_pMaterial)
             {
-                m_cylinderData.reset();
                 return;
             }
 
-            SetTrigger(false);
-            SetCenterOffset({0.0f, 0.0f, 0.0f});
-
-            // タイヤ自身の剛体へアタッチし、通常接触と質量・慣性の計算に使う。
-            if (!AttachShape())
+            const physx::PxConvexCoreGeometry geometry(physx::PxConvexCore::Cylinder(m_width, m_radius));
+            m_pShape.reset(physics->createShape(geometry, *m_pMaterial, true, physx::PxShapeFlag::eSCENE_QUERY_SHAPE));
+            if (m_pShape && !AttachShape())
             {
-                m_pShape->userData = nullptr;
                 m_pShape.reset();
-                m_cylinderData.reset();
             }
         }
 
         /// <summary>
-        /// シェイプとマテリアルを解放してから、円柱データを破棄する
+        /// 操舵角をコライダーのローカル姿勢へ反映する。
         /// </summary>
-        void WheelCollider::Finalize()
+        void WheelCollider::ApplySteeringAngle(float radians)
         {
-            Collider::Finalize();
-            m_cylinderData.reset();
+            if (!m_pShape || !std::isfinite(radians))
+            {
+                return;
+            }
+            auto pose = m_pShape->getLocalPose();
+            pose.q    = physx::PxQuat(radians, physx::PxVec3(0, 1, 0));
+            m_pShape->setLocalPose(pose);
         }
 
         /// <summary>
-        /// 円柱の半径と全幅を更新し、質量・慣性を再計算する内部関数
+        /// 自車体を除外して円柱を下へSweepする。壁に近い法線は支持面として採用しない。
+        /// </summary>
+        /// <param name="localAnchor">サスペンションの取り付け位置（ローカル座標）</param>
+        /// <param name="restLength">サスペンションの自然長（最大ストロークを収容する）</param>
+        /// <returns>接地情報</returns>
+        std::optional<System::Physics::SweepHit> WheelCollider::SweepGround(const DSMath::Vector3& localAnchor,
+                                                                            float restLength) const
+        {
+            if (!IsActiveInHierarchy() || !m_pShape || !m_pRigidbody)
+            {
+                return std::nullopt;
+            }
+            const auto actor = m_pRigidbody->GetActorHandle().GetActor();
+            if (!actor)
+            {
+                return std::nullopt;
+            }
+            const auto bodyPose = actor->getGlobalPose();
+            auto localPose      = m_pShape->getLocalPose();
+            // 円柱が路面と重なった位置からのSweepは結果が得られない場合があるため、検索開始点だけを上げる。
+            // 取得距離からこの分を引き、実際のコライダー移動はサスペンションのストローク内に収める。
+            const float queryLift = m_radius + 0.01f;
+            localPose.p           = System::Physics::ToPxVec3(localAnchor + DSMath::Vector3::UnitY * queryLift);
+            auto hit              = API::Physics().Sweep(m_pShape->getGeometry(),
+                                            bodyPose * localPose,
+                                            System::Physics::ToVector3(bodyPose.q.rotate(physx::PxVec3(0, -1, 0))),
+                                            restLength + queryLift,
+                                            m_pRigidbody->GetActorHandle());
+            if (hit)
+            {
+                hit->distance -= queryLift;
+            }
+            return hit;
+        }
+
+        /// <summary>
+        /// 半径と幅を更新する内部関数
         /// </summary>
         void WheelCollider::CalulateShapeGeometry()
         {
-            if (!m_pShape || !m_cylinderData)
+            // 検索専用形状なので車体の慣性は変えない
+            if (m_pShape)
             {
-                return;
+                m_pShape->setGeometry(physx::PxConvexCoreGeometry(physx::PxConvexCore::Cylinder(m_width, m_radius)));
+            }
+        }
+
+        /// <summary>
+        /// コライダーのローカル行列を計算する内部関数
+        /// </summary>
+        /// <returns>ローカル行列</returns>
+        DSMath::Matrix WheelCollider::CalculateLocalMatrix() const
+        {
+            if (!m_pShape)
+            {
+                return DSMath::Matrix::Identity;
             }
 
-            m_cylinderData->callbacks.setHeight(m_width);
-            m_cylinderData->callbacks.setRadius(m_radius);
-
-            // コールバックの値を変えるだけでなく、シェイプへ再設定して境界の更新を通知する。
-            const physx::PxCustomGeometry geometry(m_cylinderData->callbacks);
-            m_pShape->setGeometry(geometry);
-            if (m_pRigidbody)
-            {
-                m_pRigidbody->RefreshMassAndInertia();
-            }
+            const auto pose = m_pShape->getLocalPose();
+            return DSMath::Matrix::CreateFromQuaternion(System::Physics::ToQuaternion(pose.q))
+                   * DSMath::Matrix::CreateTranslation(System::Physics::ToVector3(pose.p));
         }
     }  // namespace Component
 }  // namespace Game

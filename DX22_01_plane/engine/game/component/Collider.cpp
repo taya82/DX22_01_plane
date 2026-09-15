@@ -4,9 +4,8 @@
 #include <PxPhysicsAPI.h>
 #include <algorithm>
 #include <cmath>
-#include <extensions/PxCustomGeometryExt.h>
 #include <external/ImGui/imgui.h>
-#include <geometry/PxCustomGeometry.h>
+#include <geometry/PxConvexCoreGeometry.h>
 #include <mutex>
 #include <unordered_set>
 
@@ -40,8 +39,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Collider::Collider(Type type) :
+        Collider::Collider(Type type, bool queryOnly) :
             m_type(type),
+            m_queryOnly(queryOnly),
             m_isTrigger(false)
         {}
 
@@ -77,7 +77,6 @@ namespace Game
         /// </summary>
         void Collider::Finalize()
         {
-            ClearContacts();
 #ifdef _DEBUG
             UnregisterDebugDraw();
 #endif
@@ -92,7 +91,7 @@ namespace Game
                     actor->detachShape(*m_pShape);
                 }
 
-               m_pShape.reset();
+                m_pShape.reset();
             }
 
             m_pMaterial.reset();
@@ -115,7 +114,6 @@ namespace Game
         /// </summary>
         void Collider::OnDisable()
         {
-            ClearContacts();
             if (m_pShape)
             {
                 // 物理演算（衝突判定）から除外
@@ -124,37 +122,6 @@ namespace Game
                 // レイキャスト（Raycast）などのシーンクエリから除外
                 m_pShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
             }
-        }
-
-        /// <summary>
-        /// 条件を満たす接触点の中から、法線が指定した上方向に最も向いているものを探す
-        /// </summary>
-        /// <param name="up">上方向を表す単位ベクトル</param>
-        /// <param name="minNormalDot">接触法線と上方向の内積のしきい値。この値を超える接触点を候補とする</param>
-        /// <returns>選ばれた接触点。非アクティブ、トリガー、または候補がない場合は std::nullopt</returns>
-        std::optional<System::Physics::ContactPoint> Collider::FindSupportContact(
-            const DirectX::SimpleMath::Vector3& up,
-            float minNormalDot) const
-        {
-            std::optional<System::Physics::ContactPoint> result;
-            if (!IsActiveInHierarchy() || IsTrigger())
-            {
-                return result;
-            }
-            float bestDot = minNormalDot;
-            for (const auto& [id, contacts] : m_contacts)
-            {
-                for (const auto& contact : contacts)
-                {
-                    const float dot = contact.normal.Dot(up);
-                    if (dot > bestDot)
-                    {
-                        bestDot = dot;
-                        result  = contact;
-                    }
-                }
-            }
-            return result;
         }
 
         /// <summary>
@@ -242,26 +209,21 @@ namespace Game
         }
 
         /// <summary>
-        /// トリガーモードを設定する
+        /// トリガーモードを設定する。判定専用コライダーは常に通常接触・トリガーを無効にする。
         /// </summary>
-        /// <param name="isTrigger">トリガーモードにするかどうか</param>
         void Collider::SetTrigger(bool isTrigger)
         {
-            if (m_isTrigger != isTrigger)
-            {
-                ClearContacts();
-            }
-            m_isTrigger = isTrigger;
-
+            m_isTrigger = isTrigger && !m_queryOnly;
             if (m_pShape)
             {
-                // 先に現在の種類を解除し、TriggerとSimulationが同時に有効になるのを防ぐ。
-                m_pShape->setFlag(
-                    isTrigger ? physx::PxShapeFlag::eSIMULATION_SHAPE : physx::PxShapeFlag::eTRIGGER_SHAPE,
-                    false);
-                m_pShape->setFlag(
-                    isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
-                    true);
+                m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
+                m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
+                if (!m_queryOnly)
+                {
+                    m_pShape->setFlag(
+                        m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
+                        true);
+                }
             }
         }
 
@@ -380,26 +342,6 @@ namespace Game
 
             current = newValue;
             return true;
-        }
-
-        /// <summary>
-        /// 接触情報の更新を受け取る内部関数
-        /// </summary>
-        /// <param name="contactId">接触の識別子</param>
-        /// <param name="contacts">接触点の配列</param>
-        void Collider::OnContactUpdate(std::uintptr_t contactId,
-                                       std::span<const System::Physics::ContactPoint> contacts)
-        {
-            m_contacts[contactId].assign(contacts.begin(), contacts.end());
-        }
-
-        /// <summary>
-        /// 接触情報の喪失を受け取る内部関数
-        /// </summary>
-        /// <param name="contactId">接触の識別子</param>
-        void Collider::OnContactLost(std::uintptr_t contactId)
-        {
-            m_contacts.erase(contactId);
         }
 
 #ifdef _DEBUG
@@ -524,29 +466,17 @@ namespace Game
 
                 case Type::Wheel:
                 {
-                    if (geometry.getType() != physx::PxGeometryType::eCUSTOM)
+                    if (geometry.getType() != physx::PxGeometryType::eCONVEXCORE)
                     {
                         return;
                     }
-
-                    const auto& custom = static_cast<const physx::PxCustomGeometry&>(geometry.any());
-
-                    using Cylinder = physx::PxCustomGeometryExt::CylinderCallbacks;
-
-                    // カスタム形状の中でも、円柱のコールバックであることを確認する。
-                    if (!custom.callbacks || custom.getCustomType() != Cylinder::TYPE())
+                    const auto& core = static_cast<const physx::PxConvexCoreGeometry&>(geometry.any());
+                    if (core.getCoreType() != physx::PxConvexCore::eCYLINDER)
                     {
                         return;
                     }
-
-                    const auto* cylinder = static_cast<const Cylinder*>(custom.callbacks);
-
-                    // 今回のWheelColliderはX軸を車軸に使用する。
-                    // DrawWireWheelの全幅1・半径1に、設定済みの寸法を反映する。
-                    const float width  = cylinder->getHeight();
-                    const float radius = cylinder->getRadius();
-
-                    scale = DSMath::Vector3(width, radius, radius);
+                    const auto& cylinder = core.getCore<physx::PxConvexCore::Cylinder>();
+                    scale                = DSMath::Vector3(cylinder.height, cylinder.radius, cylinder.radius);
                     break;
                 }
 

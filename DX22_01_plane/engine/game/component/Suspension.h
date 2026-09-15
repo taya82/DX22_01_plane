@@ -1,24 +1,14 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-#include <algorithm>
 #include <array>
-#include <cstddef>
 #include <my/observer_ptr.h>
 #include <string>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/data/SuspensionTuningProfile.h"
-
-namespace physx
-{
-    class PxD6Joint;
-}
-namespace Game::Object
-{
-    class Wheel;
-}
+#include "engine/system/physics/PhysicsActorHandle.h"
 
 namespace Game
 {
@@ -26,9 +16,10 @@ namespace Game
     {
         class Rigidbody;
         class Transform;
+        class WheelCollider;
 
         /// <summary>
-        /// サスペンションホイールの設定
+        /// サスペンションの設定
         /// </summary>
         struct SuspensionWheelSettings
         {
@@ -41,166 +32,123 @@ namespace Game
             float reboundDamperCoefficient     = 220.0f;                                      // 伸び側のダンパー係数
             float bumpStopStartRatio           = 0.75f;    // バンプストップが効き始める圧縮率
             float bumpStopMaxForce             = 3000.0f;  // 完全圧縮時の追加支持力
-            float maxForce                     = 5000.0f;  // ばね・ダンパー力の上限（ストローク端の拘束力は別）
+            float maxForce                     = 5000.0f;  // ばね・ダンパー力の上限
         };
 
         /// <summary>
-        /// 前後アクスルのアンチロールバー設定
+        /// 同じ車軸の左右で共有するアンチロール設定
         /// </summary>
         struct AntiRollSettings
         {
-            float frontStiffness = 500.0f;   // 前輪側のアンチロール剛性
-            float rearStiffness  = 400.0f;   // 後輪側のアンチロール剛性
-            float maxForce       = 1000.0f;  // 左右それぞれへ加える力の上限
+            float stiffness = 500.0f;
+            float maxForce  = 1000.0f;
         };
 
         /// <summary>
-        /// サスペンションホイールの状態
+        /// サスペンションの状態
         /// </summary>
         struct SuspensionWheelState
         {
-            bool grounded          = false;  // 地面に接地しているかどうか
-            float currentLength    = 0.0f;   // 現在のサスペンションの長さ
-            float compression      = 0.0f;   // サスペンションの圧縮量
-            float compressionRatio = 0.0f;   // ストロークに対する圧縮率（0～1）
-            float springForce      = 0.0f;   // バンプストップを含むばね力
-            float damperForce      = 0.0f;   // 縮み・伸び方向を含むダンパー力
-            float suspensionForce  = 0.0f;   // ばね・ダンパー力の推定値（符号付き）
-            float antiRollForce    = 0.0f;   // アンチロールバーが加えた符号付きの力
-            float totalForce       = 0.0f;   // 推定支持力とアンチロール力の合計（ストローク端の拘束力は除く）
+            System::Physics::PhysicsActorHandle groundActor;  // 同じ物理ステップ内で力を返す路面
+            DirectX::SimpleMath::Vector3 groundVelocity = DirectX::SimpleMath::Vector3::Zero;
+            bool grounded                               = false;  // 地面に接地しているかどうか
+            float currentLength                         = 0.0f;   // 現在のサスペンションの長さ
+            float compression                           = 0.0f;   // サスペンションの圧縮量
+            float compressionRatio                      = 0.0f;   // ストロークに対する圧縮率（0～1）
+            float springForce                           = 0.0f;   // バンプストップを含むばね力
+            float damperForce                           = 0.0f;   // 縮み・伸び方向を含むダンパー力
+            float suspensionForce                       = 0.0f;   // 路面を押すばね・ダンパー力（0以上）
+            float antiRollForce                         = 0.0f;   // アンチロールバーが加えた符号付きの力
+            float normalLoad                            = 0.0f;   // 路面法線方向の支持荷重（摩擦力の上限に使う）
+            float totalForce                            = 0.0f;   // アンチロールを含む支持軸方向の力（0以上）
             DirectX::SimpleMath::Vector3 hitPosition =
                 DirectX::SimpleMath::Vector3::Zero;                                     // 接地している場合のヒット位置
             DirectX::SimpleMath::Vector3 hitNormal = DirectX::SimpleMath::Vector3::Up;  // 接地している場合のヒット法線
         };
 
         /// <summary>
-        /// 車体と車輪をジョイントで接続し、ばね・減衰・ストローク制限と
-        /// 操舵、アンチロールを制御するコンポーネント
+        /// 1輪の接地・ばね・減衰・アンチロールを計算するコンポーネント
         /// </summary>
         class Suspension : public Component
         {
             TYPE_INFO(Suspension, &Component::s_typeInfo);
 
         public:
-            static constexpr std::size_t WHEEL_COUNT = 4;
-            using SettingsArray                      = std::array<SuspensionWheelSettings, WHEEL_COUNT>;
-            using StateArray                         = std::array<SuspensionWheelState, WHEEL_COUNT>;
-            using WheelArray                         = std::array<my::observer_ptr<Object::Wheel>, WHEEL_COUNT>;
-
-        public:
-            // 各配列の順序は「前右、後右、前左、後左」。車輪は初期化済みで、Suspensionより後に破棄する。
-            Suspension(const WheelArray& wheels, const SettingsArray& settings, const AntiRollSettings& antiRollSettings = {});
+            Suspension(my::observer_ptr<WheelCollider> collider,
+                       const SuspensionWheelSettings& settings,
+                       const AntiRollSettings& antiRoll = {});
 
             void Initialize() override;
             void Finalize() override;
             void FixedUpdate() override;
-            void LateUpdate() override;
 
-            void ResetWheelPoses();
+            void ResetState();
+
+            void ApplyTuning(const Data::SuspensionAxleTuning& tuning, const AntiRollSettings& antiRoll);
+            void ApplySettings(const SuspensionWheelSettings& settings, const AntiRollSettings& antiRoll);
+            void ApplyAntiRoll(Suspension& other);
 
             [[nodiscard]] bool IsReady() const;
-
-            // 車輪の取付位置などを含む設定一式を反映する
-            void ApplySettings(const SettingsArray& settings, const AntiRollSettings& antiRollSettings);
-
-            // プレイヤーが調整可能な項目だけを前後輪へ反映する
-            void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] const SettingsArray& GetSettings() const
+            [[nodiscard]] Data::SuspensionAxleTuning GetTuning() const
+            {
+                return BuildTuning();
+            }
+
+            [[nodiscard]] const SuspensionWheelSettings& GetSettings() const
             {
                 return m_settings;
             }
 
             [[nodiscard]] const AntiRollSettings& GetAntiRollSettings() const
             {
-                return m_antiRollSettings;
+                return m_antiRoll;
             }
 
-            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const
+            [[nodiscard]] const SuspensionWheelState& GetState() const
             {
-                return BuildTuningProfile();
+                return m_state;
             }
 
-            [[nodiscard]] const SuspensionWheelState& GetState(std::size_t wheelIndex) const
+            [[nodiscard]] my::observer_ptr<WheelCollider> GetCollider() const
             {
-                return m_states.at(wheelIndex);
+                return m_collider;
             }
-
-            [[nodiscard]] const StateArray& GetStates() const
-            {
-                return m_states;
-            }
-
-            [[nodiscard]] std::size_t GetGroundedWheelCount() const
-            {
-                return static_cast<std::size_t>(std::count_if(m_states.begin(),
-                                                              m_states.end(),
-                                                              [](const SuspensionWheelState& state)
-                                                              {
-                                                                  return state.grounded;
-                                                              }));
-            }
-
-            // --- セッター ---
-
-            void SetSteeringAngle(float radians)
-            {
-                if (!std::isfinite(radians) || radians == m_steeringAngle)
-                {
-                    return;
-                }
-
-                m_steeringAngle = radians;
-                ApplySteeringAngle();
-            }
-
-        private:
-            SettingsArray m_settings;
-            StateArray m_states;
-            AntiRollSettings m_antiRollSettings;
-            WheelArray m_wheels;
-            std::array<physx::PxD6Joint*, WHEEL_COUNT> m_joints = {};
-            float m_steeringAngle                               = 0.0f;
-
-            my::observer_ptr<Transform> m_pTransform;
-            my::observer_ptr<Rigidbody> m_pRigidbody;
 
 #ifdef _DEBUG
-            static constexpr std::size_t TELEMETRY_HISTORY_SIZE = 300;
-            using TelemetryHistory                              = std::array<float, TELEMETRY_HISTORY_SIZE>;
-
-            std::array<TelemetryHistory, WHEEL_COUNT> m_compressionHistory = {};
-            std::array<TelemetryHistory, WHEEL_COUNT> m_forceHistory       = {};
-            std::size_t m_telemetryWriteIndex                              = 0;
-            std::size_t m_telemetrySampleCount                             = 0;
-            std::string m_debugFunctionName;
+            // アンチロール後、固定更新ごとにCarから呼ぶ。
+            void RecordTelemetry();
 #endif
+
+        private:
+            my::observer_ptr<WheelCollider> m_collider;
+            my::observer_ptr<Rigidbody> m_rigidbody;
+            my::observer_ptr<Transform> m_transform;
+
+            SuspensionWheelSettings m_settings;
+            AntiRollSettings m_antiRoll;
+            SuspensionWheelState m_state;
 
         private:
             void OnEnable() override;
             void OnDisable() override;
 
-            void ConfigureJoints();
-            void UpdateStates();
+            void UpdateOffset();
+            void UpdateNormalLoad();
 
-            // 同じアクスルの左右輪へ反対方向の力を加え、車体のロールを抑える
-            void ApplyAntiRollForce(std::size_t leftWheelIndex,
-                                    std::size_t rightWheelIndex,
-                                    float stiffness,
-                                    const DirectX::SimpleMath::Vector3& up);
-            // 現在の操舵角を操舵対象のジョイントに反映する
-            void ApplySteeringAngle();
-
-            // サスペンションのチューニング設定を生成する内部関数
-            [[nodiscard]] Data::SuspensionTuningProfile BuildTuningProfile() const;
+            [[nodiscard]] Data::SuspensionAxleTuning BuildTuning() const;
 
 #ifdef _DEBUG
-            void RecordTelemetry();
+            static constexpr std::size_t HISTORY_SIZE            = 300;
+            std::array<float, HISTORY_SIZE> m_compressionHistory = {};
+            std::array<float, HISTORY_SIZE> m_forceHistory       = {};
+            std::size_t m_writeIndex                             = 0;
+            std::size_t m_sampleCount                            = 0;
+            std::string m_debugFunctionName;
             void DrawDebugUI();
-            void ClearTelemetry();
 #endif
         };
     }  // namespace Component

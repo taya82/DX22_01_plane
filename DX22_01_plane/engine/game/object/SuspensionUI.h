@@ -10,13 +10,10 @@
 
 namespace Game
 {
-    namespace Component
-    {
-        class Suspension;
-    }
-
     namespace Object
     {
+        class Car;
+
         /// <summary>
         /// フリー走行でサスペンションを調整・保存するゲーム用UI
         /// </summary>
@@ -25,9 +22,7 @@ namespace Game
             TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
 
         public:
-            SuspensionUI(Core::Layer layer,
-                         my::observer_ptr<Scene::GameScene> scene,
-                         my::observer_ptr<Component::Suspension> suspension);
+            SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car);
             ~SuspensionUI() override;
 
             void Initialize() override;
@@ -39,6 +34,7 @@ namespace Game
             [[nodiscard]] bool ConsumeReturnToTitleRequest();
 
         private:
+            // --- UIの状態管理用列挙型 ---
             enum class TuningHelpItem
             {
                 NONE,
@@ -52,6 +48,7 @@ namespace Game
                 REAR_ANTI_ROLL_STIFFNESS,
             };
 
+            // --- UIの状態管理用列挙型 ---
             enum class TuningSection
             {
                 FRONT,
@@ -60,19 +57,21 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<Component::Suspension> m_pSuspension;
+            my::observer_ptr<Car> m_pCar;
             Data::SuspensionPresetCollection m_presets;
             Data::SuspensionTuningProfile m_tuningProfile;
-            std::size_t m_selectedPresetIndex = 0;
+            std::size_t m_selectedPresetIndex;
 
-            bool m_hasUnsavedChanges           = false;
-            bool m_returnToTitleRequest        = false;
-            bool m_returnToTitleAfterOverwrite = false;
-            bool m_isDrawerOpen                = false;
-            bool m_focusDrawerOnNextFrame      = false;
-            float m_drawerOpenAmount           = 0.0f;
-            TuningHelpItem m_selectedHelpItem  = TuningHelpItem::NONE;
-            TuningSection m_selectedSection    = TuningSection::FRONT;
+            bool m_hasUnsavedChanges;
+            bool m_returnToTitleRequest;
+            bool m_returnToTitleAfterOverwrite;
+            bool m_isDrawerOpen;
+            bool m_focusDrawerOnNextFrame;
+            float m_drawerOpenAmount;
+
+            TuningHelpItem m_selectedHelpItem;
+            TuningSection m_selectedSection;
+
             std::string m_statusMessage;
             std::string m_uiFunctionName;
             std::string m_drawerTabName;
@@ -80,9 +79,11 @@ namespace Game
         private:
             void DrawImGui();
             void DrawTuningHelpPopup(float uiScale);
+
             void ApplySettings();
             void LoadSettings();
             void SetDrawerOpen(bool open);
+
             [[nodiscard]] bool LoadSelectedPreset();
             [[nodiscard]] bool SaveSelectedPreset();
         };

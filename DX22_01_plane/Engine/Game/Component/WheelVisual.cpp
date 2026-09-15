@@ -5,7 +5,9 @@
 
 #include "MeshRenderer.h"
 #include "Transform.h"
-#include "engine/game/object/Wheel.h"
+#include "Wheel.h"
+#include "WheelCollider.h"
+#include "engine/game/object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -52,30 +54,32 @@ namespace Game
         }
 
         /// <summary>
-        /// 車輪ノードを独立した物理車輪の位置・回転へ同期する
+        /// コライダーの位置・操舵と、数値で管理するタイヤの回転をモデルへ反映する。
         /// </summary>
         void WheelVisual::LateUpdate()
         {
-            if (!m_pMeshRenderer)
+            if (!m_pMeshRenderer || !m_owner)
             {
                 return;
             }
-
+            const auto transform  = m_owner->GetTransform();
+            const auto bodyMatrix = DSMath::Matrix::CreateFromQuaternion(transform->GetRotationQuaternion())
+                                    * DSMath::Matrix::CreateTranslation(transform->GetPosition());
             for (std::size_t i = 0; i < m_wheels.size(); ++i)
             {
-                if (!m_wheels[i] || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
+                if (!m_wheels[i] || !m_wheels[i]->GetCollider() || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
                 {
                     continue;
                 }
-
+                const auto spin = DSMath::Matrix::CreateRotationX(m_wheels[i]->GetState().rotationAngle);
                 m_pMeshRenderer->SetNodeWorldMatrix(
                     m_wheelNodeIndices[i],
-                    m_wheelMeshToBody[i] * m_wheels[i]->GetTransform()->GetWorldMatrix(false));
+                    m_wheelMeshToBody[i] * spin * m_wheels[i]->GetCollider()->GetLocalMatrix() * bodyMatrix);
             }
         }
 
         /// <summary>
-        /// 車輪ノードのインデックスと、物理車輪への位置・サイズ補正を取得する内部関数
+        /// 車輪ノードのインデックスと、タイヤ中心への位置・サイズ補正を取得する内部関数
         /// </summary>
         void WheelVisual::InitializeWheelNodes()
         {
@@ -104,7 +108,7 @@ namespace Game
 
                 m_wheelNodeIndices[i] = *nodeIndex;
                 m_wheelMeshToBody[i]  = *initial * DSMath::Matrix::CreateScale(m_modelScale);
-                // モデルの原点ではなく、車輪形状の中心を物理車輪の中心に合わせる。
+                // モデルの原点ではなく、車輪形状の中心をコライダーの中心に合わせる。
                 m_wheelMeshToBody[i].Translation(
                     -DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
                 m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);

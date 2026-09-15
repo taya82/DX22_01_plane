@@ -67,20 +67,15 @@ namespace System
         {
             for (physx::PxU32 i = 0; i < nbPairs; ++i)
             {
-                const auto& pair = pairs[i];
+                const auto& pair    = pairs[i];
                 const bool removed0 = pair.flags.isSet(physx::PxContactPairFlag::eREMOVED_SHAPE_0)
-                    || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_0);
+                                      || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_0);
                 const bool removed1 = pair.flags.isSet(physx::PxContactPairFlag::eREMOVED_SHAPE_1)
-                    || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_1);
+                                      || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_1);
                 auto* receiver0 = removed0 ? nullptr : ToReceiver(pair.shapes[0]);
                 auto* receiver1 = removed1 ? nullptr : ToReceiver(pair.shapes[1]);
-                const auto id0 = reinterpret_cast<std::uintptr_t>(pair.shapes[0]);
-                const auto id1 = reinterpret_cast<std::uintptr_t>(pair.shapes[1]);
-                if (removed0 || removed1 || pair.events.isSet(physx::PxPairFlag::eNOTIFY_TOUCH_LOST))
+                if (removed0 || removed1)
                 {
-                    // 片側が削除済みでも、生存側の接地情報は取り除く。
-                    if (receiver0) receiver0->OnContactLost(id1);
-                    if (receiver1) receiver1->OnContactLost(id0);
                     continue;
                 }
                 if (pair.events.isSet(physx::PxPairFlag::eNOTIFY_TOUCH_FOUND))
@@ -88,17 +83,6 @@ namespace System
                     InvokeCollisionEnter(receiver0, receiver1);
                     InvokeCollisionEnter(receiver1, receiver0);
                 }
-                physx::PxContactPairPoint points[16];
-                const auto count = pair.extractContacts(points, 16);
-                ContactPoint contacts[16];
-                for (physx::PxU32 j = 0; j < count; ++j)
-                {
-                    const auto& p = points[j];
-                    contacts[j] = {{p.position.x, p.position.y, p.position.z}, {p.normal.x, p.normal.y, p.normal.z}};
-                }
-                if (receiver0) receiver0->OnContactUpdate(id1, {contacts, count});
-                for (physx::PxU32 j = 0; j < count; ++j) contacts[j].normal = -contacts[j].normal;
-                if (receiver1) receiver1->OnContactUpdate(id0, {contacts, count});
             }
         }
 

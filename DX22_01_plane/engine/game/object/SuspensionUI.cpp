@@ -6,7 +6,7 @@
 #include <external/ImGui/imgui.h>
 #include <utility>
 
-#include "engine/game/component/Suspension.h"
+#include "Car.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
 #include "engine/system/ui/ImGuiLayer.h"
 
@@ -235,12 +235,21 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// /// <param name="scene">所属しているシーン</param>
-        /// <param name="suspension">サスペンションコンポーネントへの参照</param>
+        /// <param name="car">4輪の調整値を受け取る車への参照</param>
         SuspensionUI::SuspensionUI(Core::Layer layer,
                                    my::observer_ptr<Scene::GameScene> scene,
-                                   my::observer_ptr<Component::Suspension> suspension) :
+                                   my::observer_ptr<Car> car) :
             GameObject(layer, scene),
-            m_pSuspension(suspension)
+            m_pCar(car),
+            m_selectedPresetIndex(0),
+            m_hasUnsavedChanges(false),
+            m_returnToTitleRequest(false),
+            m_returnToTitleAfterOverwrite(false),
+            m_isDrawerOpen(false),
+            m_focusDrawerOnNextFrame(false),
+            m_drawerOpenAmount(0.0f),
+            m_selectedHelpItem(TuningHelpItem::NONE),
+            m_selectedSection(TuningSection::FRONT)
         {}
 
         SuspensionUI::~SuspensionUI() = default;
@@ -279,7 +288,7 @@ namespace Game
                 m_drawerTabName.clear();
             }
 
-            m_pSuspension.reset();
+            m_pCar.reset();
             GameObject::Finalize();
         }
 
@@ -303,9 +312,9 @@ namespace Game
         void SuspensionUI::ApplySettings()
         {
             m_tuningProfile = Data::SuspensionSettingsIO::Sanitize(m_tuningProfile);
-            if (m_pSuspension)
+            if (m_pCar)
             {
-                m_pSuspension->ApplyTuningProfile(m_tuningProfile);
+                m_pCar->ApplyTuningProfile(m_tuningProfile);
             }
         }
 
@@ -360,9 +369,9 @@ namespace Game
         bool SuspensionUI::SaveSelectedPreset()
         {
             // 開発用テレメトリ等から値が変更された場合も、現在の車の値を保存対象にする。
-            if (m_pSuspension)
+            if (m_pCar)
             {
-                m_tuningProfile = m_pSuspension->GetTuningProfile();
+                m_tuningProfile = m_pCar->GetTuningProfile();
             }
             ApplySettings();
 
@@ -541,7 +550,7 @@ namespace Game
         /// </summary>
         void SuspensionUI::DrawImGui()
         {
-            if (!IsExistence() || !IsActive() || !m_pSuspension)
+            if (!IsExistence() || !IsActive() || !m_pCar)
             {
                 return;
             }

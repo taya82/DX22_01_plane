@@ -1,0 +1,108 @@
+﻿#pragma once
+#include <SimpleMath.h>
+#include <my/observer_ptr.h>
+#include <string>
+
+#include "Component.h"
+#include "engine/common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Component
+    {
+        class Rigidbody;
+        class Suspension;
+        class Transform;
+        class WheelCollider;
+
+        /// <summary>
+        /// 車輪の物理特性を定義する構造体
+        /// </summary>
+        struct WheelSettings
+        {
+            float tireInertia           = 3.24f;    // 回転慣性 [kg m^2]。車体質量には加算しない
+            float longitudinalStiffness = 1800.0f;  // 前後の滑りに対する摩擦力 [N s/m]
+            float lateralStiffness      = 1800.0f;  // 横滑りに対する摩擦力 [N s/m]
+            float supportedMassFraction = 0.25f;    // 接点の有効質量を見積もるための車体質量の分担率
+        };
+
+        /// <summary>
+        /// 車輪の状態を保持する構造体
+        /// </summary>
+        struct WheelState
+        {
+            float angularVelocity   = 0.0f;
+            float rotationAngle     = 0.0f;
+            float longitudinalSlip  = 0.0f;
+            float longitudinalForce = 0.0f;
+            float lateralForce      = 0.0f;
+        };
+
+        /// <summary>
+        /// 1輪の支持力の適用と、回転・滑り・摩擦・反作用トルクを担当するコンポーネント
+        /// </summary>
+        class Wheel : public Component
+        {
+            TYPE_INFO(Wheel, &Component::s_typeInfo);
+
+        public:
+            explicit Wheel(my::observer_ptr<Suspension> suspension, const WheelSettings& settings = {});
+
+            void Initialize() override;
+            void Finalize() override;
+
+            // 全輪の接地計算とアンチロールの後にCarから1回呼ぶ。FixedUpdateでは力を加えない。
+            void Simulate(float deltaTime);
+
+            void ApplySettings(const WheelSettings& settings);
+
+            void ResetState();
+
+            [[nodiscard]] bool IsReady() const;
+
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] const WheelState& GetState() const;
+
+            [[nodiscard]] const WheelSettings& GetSettings() const;
+
+            [[nodiscard]] my::observer_ptr<Suspension> GetSuspension() const;
+
+            [[nodiscard]] my::observer_ptr<WheelCollider> GetCollider() const;
+
+            // --- セッター ---
+
+            void SetDriveForces(float driveForce, float brakeForce, float maxSpeed);
+
+            void SetSteeringAngle(float radians);
+
+        private:
+            my::observer_ptr<Suspension> m_suspension;
+            my::observer_ptr<Rigidbody> m_rigidbody;
+            my::observer_ptr<Transform> m_transform;
+
+            WheelSettings m_settings;
+            WheelState m_state;
+
+            float m_driveForce;
+            float m_brakeForce;
+            float m_maxSpeed;
+            float m_steeringAngle;
+
+        public:
+            void OnEnable() override;
+            void OnDisable() override;
+
+            void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);
+            void ApplyTireFriction(float deltaTime, float& angularVelocity);
+
+            float CalculateInputRotation(float deltaTime) const;
+
+#ifdef _DEBUG
+            std::string m_debugFunctionName;
+            void DrawDebugUI();
+#endif
+        };
+    }  // namespace Component
+}  // namespace Game

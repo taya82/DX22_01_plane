@@ -18,13 +18,15 @@ namespace System
     namespace Physics
     {
         /// <summary>
-        /// レイキャストのヒット情報
+        /// Sweepのヒット情報を格納する構造体
         /// </summary>
-        struct RaycastHit
+        struct SweepHit
         {
+            PhysicsActorHandle actor;
             DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
             DirectX::SimpleMath::Vector3 normal   = DirectX::SimpleMath::Vector3::Up;
             float distance                        = 0.0f;
+            DirectX::SimpleMath::Vector3 velocity = DirectX::SimpleMath::Vector3::Zero;
         };
 
         /// <summary>
@@ -45,14 +47,15 @@ namespace System
             [[nodiscard]] bool AddActor(physx::PxActor& actor);
             [[nodiscard]] bool RemoveActor(physx::PxActor& actor);
 
-            void RegisterResultReceiver(IPhysicsResultReceiver* receiver);
-            void UnregisterResultReceiver(IPhysicsResultReceiver* receiver);
+            void RegisterResultReceiver(my::observer_ptr<IPhysicsResultReceiver> receiver);
+            void UnregisterResultReceiver(my::observer_ptr<IPhysicsResultReceiver> receiver);
 
-            // シーン内へレイを飛ばし、最も近い接触結果を取得する
-            [[nodiscard]] std::optional<RaycastHit> Raycast(const DirectX::SimpleMath::Vector3& origin,
-                                                            const DirectX::SimpleMath::Vector3& direction,
-                                                            float maxDistance,
-                                                            PhysicsActorHandle ignoredActor = {}) const;
+            // 支持面を探す形状Sweep。自分自身・トリガー・判定専用形状を除外する。
+            [[nodiscard]] std::optional<SweepHit> Sweep(const physx::PxGeometry& geometry,
+                                                        const physx::PxTransform& pose,
+                                                        const DirectX::SimpleMath::Vector3& direction,
+                                                        float maxDistance,
+                                                        PhysicsActorHandle ignoredActor = {}) const;
 
         public:
             // --- ゲッター ---
