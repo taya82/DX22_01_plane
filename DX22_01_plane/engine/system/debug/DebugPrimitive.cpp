@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "DebugPrimitive.h"
+#include <d3d11.h>
 
 #include <cmath>
 #include <cstdint>
@@ -16,7 +17,6 @@
 #include "engine/api/ShaderManagerAPI.h"
 
 namespace DSMath   = DirectX::SimpleMath;
-namespace Render   = System::Render;
 using BufferWriter = Graphics::Resources::BufferWriter;
 
 namespace System
@@ -73,7 +73,7 @@ namespace System
             const bool result = s_data.pLineMesh->Modify(s_data.lineVtx);
             s_data.pLineMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->Draw(s_data.lineIndex, 0);
+            System::Render::GetDeviceContext()->Draw(s_data.lineIndex, 0);
 
             s_data.lineIndex = 0;
         }
@@ -93,7 +93,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pBoxMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pBoxMesh->GetDesc().indexCount, 0, 0);
+            System::Render::GetDeviceContext()->DrawIndexed(s_data.pBoxMesh->GetDesc().indexCount, 0, 0);
         }
 
         /// <summary>
@@ -111,7 +111,7 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pSphereMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pSphereMesh->GetDesc().indexCount, 0, 0);
+            System::Render::GetDeviceContext()->DrawIndexed(s_data.pSphereMesh->GetDesc().indexCount, 0, 0);
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ namespace System
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
-            Render::RenderPipeline::SetDepthEnable(depthEnable);
+            System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
@@ -131,12 +131,12 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pWireBoxMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireBoxMesh->GetDesc().indexCount, 0, 0);
+            System::Render::GetDeviceContext()->DrawIndexed(s_data.pWireBoxMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)
             {
-                Render::RenderPipeline::SetDepthEnable(true);
+                System::Render::SetDepthEnable(true);
             }
         }
 
@@ -147,7 +147,7 @@ namespace System
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
-            Render::RenderPipeline::SetDepthEnable(depthEnable);
+            System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
@@ -157,12 +157,12 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pWireSphereMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireSphereMesh->GetDesc().indexCount, 0, 0);
+            System::Render::GetDeviceContext()->DrawIndexed(s_data.pWireSphereMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)
             {
-                Render::RenderPipeline::SetDepthEnable(true);
+                System::Render::SetDepthEnable(true);
             }
         }
 
@@ -173,7 +173,7 @@ namespace System
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
-            Render::RenderPipeline::SetDepthEnable(depthEnable);
+            System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
@@ -183,12 +183,12 @@ namespace System
             s_data.pMtrl->Bind();
             s_data.pWireWheelMesh->Bind();
 
-            Render::RenderSystem::GetDeviceContext()->DrawIndexed(s_data.pWireWheelMesh->GetDesc().indexCount, 0, 0);
+            System::Render::GetDeviceContext()->DrawIndexed(s_data.pWireWheelMesh->GetDesc().indexCount, 0, 0);
 
             // デプスを無効にしている場合は、描画後に再度有効にする
             if (!depthEnable)
             {
-                Render::RenderPipeline::SetDepthEnable(true);
+                System::Render::SetDepthEnable(true);
             }
         }
 

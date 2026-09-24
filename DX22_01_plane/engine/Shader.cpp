@@ -10,8 +10,6 @@
 #pragma comment(lib, "d3dcompiler.lib")
 #pragma comment(lib, "dxguid.lib")
 
-namespace Render = System::Render;
-
 namespace Graphics
 {
     namespace Resources
@@ -31,7 +29,7 @@ namespace Graphics
         /// <param name="pData">書き込むデータへのポインタ</param>
         void Shader::WriteBuffer(UINT slot, my::observer_ptr<const void> pData)
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("Shader::WriteBuffer: Failed to get device context.");
@@ -95,7 +93,7 @@ namespace Graphics
         /// <returns>作成に成功したかどうか</returns>
         bool Shader::CreateConstantBuffers()
         {
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
+            my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
 
             if (!pDevice)
             {

@@ -4,7 +4,8 @@
 #include "System/Debug/DebugLogger.h"
 #include "system/render/RenderSystem.h"
 
-namespace Render = System::Render;
+#pragma comment(lib, "directxtk.lib")
+#pragma comment(lib, "d3d11.lib")
 
 namespace Graphics
 {
@@ -54,7 +55,7 @@ namespace Graphics
                 return false;
             }
 
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer::Write: Failed to get device context.");
@@ -81,7 +82,7 @@ namespace Graphics
         /// </summary>
         void MeshBuffer::Bind() const
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer::Bind: Failed to get device context.");
@@ -138,7 +139,7 @@ namespace Graphics
             D3D11_SUBRESOURCE_DATA subResource {};
             subResource.pSysMem = pVertex.get();
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
+            my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
             HRESULT hr =
                 pDevice->CreateBuffer(&bufDesc, pVertex ? &subResource : nullptr, m_pVertexBuffer.GetAddressOf());
 
@@ -168,7 +169,7 @@ namespace Graphics
             D3D11_SUBRESOURCE_DATA subResource {};
             subResource.pSysMem = pIndex.get();
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
+            my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
             HRESULT hr = pDevice->CreateBuffer(&bufDesc, &subResource, m_pIndexBuffer.GetAddressOf());
 
             return SUCCEEDED(hr);

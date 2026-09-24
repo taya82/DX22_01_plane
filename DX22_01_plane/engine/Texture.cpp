@@ -6,8 +6,6 @@
 #include "System/Debug/DebugLogger.h"
 #include "system/render/RenderSystem.h"
 
-namespace Render = System::Render;
-
 namespace Graphics
 {
     namespace Resources
@@ -91,7 +89,7 @@ namespace Graphics
         /// </summary>
         void Texture::Bind(unsigned int slot) const
         {
-            my::observer_ptr<ID3D11DeviceContext> pContext = Render::RenderSystem::GetDeviceContext();
+            my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
                 System::Debug::DebugLogger::ErrorToMessageBox("Texture::Bind: Failed to get device context.");
@@ -111,7 +109,7 @@ namespace Graphics
                 return false;
             }
 
-            my::observer_ptr<ID3D11Device> pDevice = Render::RenderSystem::GetDevice();
+            my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
             if (!pDevice)
             {
                 return false;

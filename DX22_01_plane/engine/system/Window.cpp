@@ -137,7 +137,7 @@ namespace System
             viewport = s_viewport;
         }
 
-        Render::RenderPipeline::Resize(static_cast<int>(windowWidth), static_cast<int>(windowHeight), viewport);
+        System::Render::Resize(static_cast<int>(windowWidth), static_cast<int>(windowHeight), viewport);
     }
 
     /// <summary>

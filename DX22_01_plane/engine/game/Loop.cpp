@@ -71,8 +71,8 @@ namespace Game
         Common::AwakeAllSingletons();
 
         System::UI::ImGuiLayer::Initialize(System::Window::GetWindow(),
-                                           System::Render::RenderSystem::GetDevice(),
-                                           System::Render::RenderSystem::GetDeviceContext());
+                                           System::Render::GetDevice(),
+                                           System::Render::GetDeviceContext());
 
         InitializeDebug();
 
@@ -106,18 +106,18 @@ namespace Game
     bool Loop::InitializeDirectX()
     {
         // DirectXの起動
-        bool result = System::Render::RenderSystem::BootDirectX();
+        bool result = System::Render::BootDirectX();
         if (!result)
         {
             System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize DirectX.");
             return false;
         }
         // パイプラインの構築
-        result = System::Render::RenderPipeline::ConstructionPipeline();
+        result = System::Render::ConstructionPipeline();
         if (!result)
         {
             System::Debug::DebugLogger::ErrorToMessageBox("Failed to construct render pipeline.");
-            System::Render::RenderSystem::ShutdownDirectX();
+            System::Render::ShutdownDirectX();
             return false;
         }
 
@@ -129,8 +129,8 @@ namespace Game
     /// </summary>
     void Loop::FinalizeDirectX()
     {
-        System::Render::RenderPipeline::FinalizePipeline();
-        System::Render::RenderSystem::ShutdownDirectX();
+        System::Render::FinalizePipeline();
+        System::Render::ShutdownDirectX();
     }
 
     /// <summary>
@@ -175,12 +175,12 @@ namespace Game
     /// </summary>
     void Loop::Draw()
     {
-        System::Render::RenderPipeline::Begin();
+        System::Render::Begin();
 
         API::Scene().Draw();
 
         System::UI::ImGuiLayer::Render();
 
-        System::Render::RenderPipeline::End();
+        System::Render::End();
     }
 }  // namespace Game

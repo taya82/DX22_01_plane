@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "SpriteRenderer.h"
+#include <d3d11.h>
 
 #include <algorithm>
 
@@ -13,7 +14,6 @@
 #include "engine/api/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
-namespace Render = System::Render;
 
 namespace Game
 {
@@ -53,8 +53,8 @@ namespace Game
             // 描画前の処理
             BeforeDraw();
 
-            Render::RenderSystem::GetDeviceContext()->Draw(m_pSprite->GetBufferDesc().vertexCount,  // 頂点数
-                                                           0);
+            System::Render::GetDeviceContext()->Draw(m_pSprite->GetBufferDesc().vertexCount,  // 頂点数
+                                                     0);
         }
 
         /// <summary>

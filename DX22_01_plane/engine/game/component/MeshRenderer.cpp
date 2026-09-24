@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "MeshRenderer.h"
+#include <d3d11.h>
 
 #include <algorithm>
 
@@ -16,7 +17,6 @@
 #include "engine/api/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
-namespace Render = System::Render;
 
 namespace Game
 {
@@ -69,10 +69,9 @@ namespace Game
                 }
 
                 // 描画実行
-                Render::RenderSystem::GetDeviceContext()->DrawIndexed(
-                    subset.indexNum,     // 描画するインデックス数
-                    subset.indexBase,    // 最初のインデックスバッファの位置
-                    subset.vertexBase);  // 頂点バッファの最初の要素番号
+                System::Render::GetDeviceContext()->DrawIndexed(subset.indexNum,     // 描画するインデックス数
+                                                                subset.indexBase,    // 最初のインデックスバッファの位置
+                                                                subset.vertexBase);  // 頂点バッファの最初の要素番号
             }
         }
 
