@@ -44,7 +44,6 @@ namespace Game
 
             m_idSet.clear();
             m_nameSet.clear();
-            m_delayCreates.clear();
         }
 
         /// <summary>
@@ -52,13 +51,18 @@ namespace Game
         /// </summary>
         void GameObjectContainer::Refresh()
         {
-            // 一度ムーブする
-            auto currentCreates = std::move(m_delayCreates);
-
-            // 新規オブジェクトを一括生成
-            for (const auto& create : currentCreates)
+            // 生成予定のオブジェクトを追加
+            for (size_t layer = 0; layer < LAYER_COUNT; ++layer)
             {
-                create();
+                auto& objects = m_objects[layer];
+                auto& pending = m_pendingObjects[layer];
+
+                for (auto& obj : pending)
+                {
+                    objects.emplace_back(std::move(obj));
+                }
+
+                pending.clear();
             }
 
             // オブジェクトの削除

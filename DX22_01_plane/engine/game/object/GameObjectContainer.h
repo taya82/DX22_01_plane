@@ -32,7 +32,8 @@ namespace Game
         public:
             static constexpr size_t LAYER_COUNT = static_cast<size_t>(Core::Layer::LAYER_MAX);
 
-            using ObjectArrays = std::array<std::vector<std::unique_ptr<GameObject>>, LAYER_COUNT>;
+            using ObjectList   = std::vector<std::unique_ptr<GameObject>>;
+            using ObjectArrays = std::array<ObjectList, LAYER_COUNT>;
             using IDSet        = std::unordered_set<GameObject::ID>;
             using NameSet      = std::unordered_set<GameObject::Name>;
 
@@ -97,41 +98,11 @@ namespace Game
                 m_idSet.emplace(id);
 
                 // レイヤーを元に配列に格納
+                // 直接m_objectsに格納せず、次フレームでm_objectsに移動するようにする
                 auto index = static_cast<size_t>(obsPtr->GetLayer());
-                m_objects[index].emplace_back(std::move(obj));
+                m_pendingObjects[index].emplace_back(std::move(obj));
 
                 return obsPtr;
-            }
-
-            /// <summary>
-            /// <para>ゲームオブジェクトを遅延登録</para>
-            /// <para>呼び出し元で必ずstd::futureからポインタを取得し明示的に初期化すること（AddGameObject内では呼ばない）</para>
-            /// </summary>
-            /// <typeparam name="T">登録するゲームオブジェクトの型</typeparam>
-            /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
-            /// <param name="name">登録するゲームオブジェクトの名前</param>
-            /// <param name="layer">登録するゲームオブジェクトのレイヤー</param>
-            /// <param name="scene">登録するゲームオブジェクトの所属しているシーン</param>
-            /// <param name="args">コンストラクタに渡す引数（可変長）</param>
-            /// <returns>Refresh()後にポインタを取得できるstd::future</returns>
-            template<typename T, typename... Args>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] std::future<my::observer_ptr<T>> RequestAddGameObject(const GameObject::Name& name,
-                                                                                Core::Layer layer,
-                                                                                my::observer_ptr<Scene::GameScene> scene,
-                                                                                Args&&... args)
-            {
-                auto promise                            = std::make_shared<std::promise<my::observer_ptr<T>>>();
-                std::future<my::observer_ptr<T>> future = promise->get_future();
-
-                m_delayCreates.emplace_back(
-                    [this, promise, name, layer, scene, ... args = std::forward<Args>(args)]() mutable
-                    {
-                        my::observer_ptr<T> result = this->AddGameObject<T>(name, layer, scene, std::move(args)...);
-                        promise->set_value(result);
-                    });
-
-                return future;
             }
 
         public:
@@ -149,14 +120,13 @@ namespace Game
         private:
             // 生成したオブジェクトをレイヤーごとに格納する配列
             ObjectArrays m_objects;
+            // 生成予定（次フレーム）のオブジェクトを格納する配列
+            ObjectArrays m_pendingObjects;
 
             // ID重複チェック用セット
             IDSet m_idSet;
             // 名前重複チェック用セット
             NameSet m_nameSet;
-
-            // 遅延生成リスト
-            std::vector<std::function<void()>> m_delayCreates;
 
         private:
             // 無効なオブジェクトを削除する
