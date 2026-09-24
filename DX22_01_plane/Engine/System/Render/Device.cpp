@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "Renderer.h"
+#include "Device.h"
 #include <d3d11.h>
 
 #include "engine/system/Window.h"

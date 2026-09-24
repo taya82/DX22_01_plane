@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "Application.h"
 
-#include "game/Loop.h"
+#include "game/Game.h"
 #include "system/Window.h"
 
 /// <summary>
@@ -28,7 +28,7 @@ void Application::Run(uint32_t width, uint32_t height)
     // 初期化に成功したらゲームループを実行する
     if (const bool result = InitializeApp(width, height); result == true)
     {
-        Game::Loop::Execute();
+        Game::Execute();
     }
 
     FinalizeApp();  // 終了処理

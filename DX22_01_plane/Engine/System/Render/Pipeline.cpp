@@ -5,7 +5,7 @@
 #include <array>
 #include <mutex>
 
-#include "Renderer.h"
+#include "Device.h"
 #include "engine/system/Window.h"
 #include "engine/system/debug/DebugLogger.h"
 

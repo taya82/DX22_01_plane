@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "ImGuiLayer.h"
+#include "Renderer.h"
 
 #include <array>
 #include <external/ImGui/imgui.h>

@@ -3,7 +3,7 @@
 #include <d3d11.h>
 
 #include "System/Debug/DebugLogger.h"
-#include "system/render/Renderer.h"
+#include "system/render/Device.h"
 
 namespace Graphics
 {

@@ -4,7 +4,7 @@
 #include <d3dcompiler.h>
 
 #include "System/Debug/DebugLogger.h"
-#include "system/render/Renderer.h"
+#include "system/render/Device.h"
 
 // 外部ライブラリ
 #pragma comment(lib, "dxguid.lib")

@@ -8,7 +8,7 @@
 #include "engine/BufferWriter.h"
 #include "engine/Material.h"
 #include "engine/Sprite.h"
-#include "engine/system/render/Renderer.h"
+#include "engine/system/render/Device.h"
 
 // API
 #include "engine/api/ShaderManagerAPI.h"

@@ -11,7 +11,7 @@
 #include "engine/MeshBuffer.h"
 #include "engine/ShaderType.h"
 #include "engine/system/render/Pipeline.h"
-#include "engine/system/render/Renderer.h"
+#include "engine/system/render/Device.h"
 
 // API
 #include "engine/api/ShaderManagerAPI.h"

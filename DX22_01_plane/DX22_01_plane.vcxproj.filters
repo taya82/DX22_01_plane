@@ -336,7 +336,7 @@
     <ClCompile Include="engine\system\render\Pipeline.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\render\Renderer.cpp">
+    <ClCompile Include="engine\system\render\Device.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
     <ClCompile Include="engine\utility\AssimpPerse.cpp">
@@ -438,7 +438,7 @@
     <ClCompile Include="engine\game\scene\GameScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\Loop.cpp">
+    <ClCompile Include="engine\game\Game.cpp">
       <Filter>ソース ファイル\04_Game</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\Car.cpp">
@@ -540,7 +540,7 @@
     <ClCompile Include="engine\game\scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\ui\ImGuiLayer.cpp">
+    <ClCompile Include="engine\system\ui\Renderer.cpp">
       <Filter>ソース ファイル\03_System\UI</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\BackGround.cpp">
@@ -591,6 +591,9 @@
     <ClCompile Include="Engine\Game\State\CarDriveState.cpp">
       <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Scene\Renderer.cpp">
+      <Filter>ソース ファイル\03_System\Scene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -635,7 +638,7 @@
     <ClInclude Include="engine\system\render\Pipeline.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\render\Renderer.h">
+    <ClInclude Include="engine\system\render\Device.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
     <ClInclude Include="engine\utility\AssimpPerse.h">
@@ -758,7 +761,7 @@
     <ClInclude Include="engine\game\scene\TitleScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\Loop.h">
+    <ClInclude Include="engine\game\Game.h">
       <Filter>ヘッダー ファイル\04_Game</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\GameObject.h">
@@ -905,7 +908,7 @@
     <ClInclude Include="engine\game\scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\ui\ImGuiLayer.h">
+    <ClInclude Include="engine\system\ui\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\UI</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\BackGround.h">
@@ -982,6 +985,9 @@
     </ClInclude>
     <ClInclude Include="PxUniquePtr.h">
       <Filter>ヘッダー ファイル\03_System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\Renderer.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

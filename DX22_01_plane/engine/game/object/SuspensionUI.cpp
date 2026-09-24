@@ -8,7 +8,7 @@
 
 #include "Car.h"
 #include "engine/game/data/SuspensionSettingsIO.h"
-#include "engine/system/ui/ImGuiLayer.h"
+#include "engine/system/ui/Renderer.h"
 
 // API
 #include "engine/api/InputManagerAPI.h"
@@ -267,10 +267,10 @@ namespace Game
             m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(GetId());
             m_drawerTabName  = "##SuspensionDrawerTab" + std::to_string(GetId());
             System::UI::RegisterPanel(m_uiFunctionName,
-                                                  [this]()
-                                                  {
-                                                      DrawImGui();
-                                                  });
+                                      [this]()
+                                      {
+                                          DrawImGui();
+                                      });
         }
 
         /// <summary>
