@@ -2,7 +2,7 @@
 #include "MeshBuffer.h"
 
 #include "System/Debug/DebugLogger.h"
-#include "system/render/RenderSystem.h"
+#include "system/render/Renderer.h"
 
 #pragma comment(lib, "directxtk.lib")
 #pragma comment(lib, "d3d11.lib")

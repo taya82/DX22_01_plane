@@ -122,6 +122,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>C:\MyLibrary;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -144,6 +145,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>C:\MyLibrary;$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -244,8 +246,8 @@
     <ClCompile Include="Engine\System\Input\InputManager.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
-    <ClCompile Include="engine\system\render\RenderPipeline.cpp" />
-    <ClCompile Include="engine\system\render\RenderSystem.cpp" />
+    <ClCompile Include="engine\system\render\Pipeline.cpp" />
+    <ClCompile Include="engine\system\render\Renderer.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
     <ClCompile Include="Engine\System\Thread\ThreadPool.cpp" />
@@ -378,8 +380,8 @@
     <ClInclude Include="Engine\System\Physics\PhysicsEventCallback.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsManager.h" />
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
-    <ClInclude Include="engine\system\render\RenderPipeline.h" />
-    <ClInclude Include="engine\system\render\RenderSystem.h" />
+    <ClInclude Include="engine\system\render\Pipeline.h" />
+    <ClInclude Include="engine\system\render\Renderer.h" />
     <ClInclude Include="Engine\System\Scene\Scene.h" />
     <ClInclude Include="Engine\System\Scene\SceneFactory.h" />
     <ClInclude Include="Engine\System\Scene\SceneManager.h" />

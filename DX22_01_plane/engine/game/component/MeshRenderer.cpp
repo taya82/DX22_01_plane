@@ -10,7 +10,7 @@
 #include "engine/MeshAsset.h"
 #include "engine/ModelNode.h"
 #include "engine/Subset.h"
-#include "engine/system/render/RenderSystem.h"
+#include "engine/system/render/Renderer.h"
 
 // API
 #include "engine/api/MeshManagerAPI.h"

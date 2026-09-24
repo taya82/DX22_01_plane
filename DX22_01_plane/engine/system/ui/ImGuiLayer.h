@@ -13,33 +13,20 @@ namespace System
 {
     namespace UI
     {
-        /// <summary>
-        /// ImGuiのバックエンド処理を包み、ゲームUIとデバッグUIを重ねて描画する共通レイヤー
-        /// </summary>
-        class ImGuiLayer
-        {
-        public:
-            using PanelName         = std::string;
-            using PanelDrawFunction = std::function<void(void)>;
+        using PanelName         = std::string;
+        using PanelDrawFunction = std::function<void(void)>;
 
-        public:
-            ImGuiLayer() = delete;
+        // ImGuiとDirectX11・Win32バックエンドを初期化する
+        void Initialize(HWND hWnd,
+                        my::observer_ptr<ID3D11Device> pDevice,
+                        my::observer_ptr<ID3D11DeviceContext> pContext);
+        void Shutdown();
 
-            static void Initialize(HWND hWnd,
-                                   my::observer_ptr<ID3D11Device> pDevice,
-                                   my::observer_ptr<ID3D11DeviceContext> pContext);
-            static void Shutdown();
-            static void Render();
+        // ImGuiの描画処理を呼び出す
+        void Render();
 
-            static void RegisterPanel(PanelName name, PanelDrawFunction drawFunction);
-            static void UnregisterPanel(const PanelName& name);
-
-        private:
-            using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
-
-            static inline PanelMap s_panels;
-            static inline std::mutex s_mutex;
-            static inline bool s_initialized = false;
-        };
+        // パネルの登録・解除
+        void RegisterPanel(PanelName name, PanelDrawFunction drawFunction);
+        void UnregisterPanel(const PanelName& name);
     }  // namespace UI
 }  // namespace System

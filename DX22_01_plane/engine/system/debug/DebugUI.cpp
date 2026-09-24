@@ -14,7 +14,7 @@ namespace System
         void DebugUI::RegisterDebugFunction(DebugFunctionName name, DebugFunction function)
         {
 #ifdef _DEBUG
-            UI::ImGuiLayer::RegisterPanel(std::move(name), std::move(function));
+            UI::RegisterPanel(std::move(name), std::move(function));
 #else
             (void)name;
             (void)function;
@@ -27,7 +27,7 @@ namespace System
         void DebugUI::UnregisterDebugFunction(const DebugFunctionName& name)
         {
 #ifdef _DEBUG
-            UI::ImGuiLayer::UnregisterPanel(name);
+            UI::UnregisterPanel(name);
 #else
             (void)name;
 #endif

@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "RenderSystem.h"
+#include "Renderer.h"
 #include <d3d11.h>
 
 #include "engine/system/Window.h"
@@ -115,9 +115,9 @@ namespace System
         }
 
         /// <summary>
-        ///
+        /// デバイスを取得する
         /// </summary>
-        /// <returns></returns>
+        /// <returns>デバイスのポインタ</returns>
         my::observer_ptr<ID3D11Device> GetDevice()
         {
             std::lock_guard<std::recursive_mutex> lock(mtx);
@@ -125,9 +125,9 @@ namespace System
         }
 
         /// <summary>
-        ///
+        /// デバイスコンテキストを取得する
         /// </summary>
-        /// <returns></returns>
+        /// <returns>デバイスコンテキストのポインタ</returns>
         my::observer_ptr<ID3D11DeviceContext> GetDeviceContext()
         {
             std::lock_guard<std::recursive_mutex> lock(mtx);
@@ -135,9 +135,9 @@ namespace System
         }
 
         /// <summary>
-        ///
+        /// スワップチェインを取得する
         /// </summary>
-        /// <returns></returns>
+        /// <returns>スワップチェインのポインタ</returns>
         my::observer_ptr<IDXGISwapChain> GetSwapChain()
         {
             std::lock_guard<std::recursive_mutex> lock(mtx);

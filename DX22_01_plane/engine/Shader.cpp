@@ -4,7 +4,7 @@
 
 #include "BufferWriter.h"
 #include "System/Debug/DebugLogger.h"
-#include "system/render/RenderSystem.h"
+#include "system/render/Renderer.h"
 
 // 外部ライブラリ
 #pragma comment(lib, "d3dcompiler.lib")

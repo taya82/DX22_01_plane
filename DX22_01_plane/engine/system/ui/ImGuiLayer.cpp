@@ -12,24 +12,33 @@ namespace System
 {
     namespace UI
     {
+        namespace
+        {
+            using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
+
+            PanelMap panels;
+            std::mutex mutex;
+            bool initialized = false;
+        }  // namespace
+
         /// <summary>
         /// ImGuiとDirectX11・Win32バックエンドを初期化する
         /// </summary>
         /// <param name="hWnd">ウィンドウハンドル</param>
         /// <param name="pDevice">DirectX11デバイス</param>
         /// <param name="pContext">DirectX11デバイスコンテキスト</param>
-        void ImGuiLayer::Initialize(HWND hWnd,
-                                    my::observer_ptr<ID3D11Device> pDevice,
-                                    my::observer_ptr<ID3D11DeviceContext> pContext)
+        void Initialize(HWND hWnd,
+                        my::observer_ptr<ID3D11Device> pDevice,
+                        my::observer_ptr<ID3D11DeviceContext> pContext)
         {
-            if (s_initialized)
+            if (initialized)
             {
                 return;
             }
 
             {
-                std::lock_guard<std::mutex> lock(s_mutex);
-                s_panels.reserve(20);
+                std::lock_guard<std::mutex> lock(mutex);
+                panels.reserve(20);
             }
 
             IMGUI_CHECKVERSION();
@@ -84,20 +93,20 @@ namespace System
 
             ImGui_ImplWin32_Init(hWnd);
             ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
-            s_initialized = true;
+            initialized = true;
         }
 
         /// <summary>
         /// ImGuiバックエンドとコンテキストを終了し、登録済みパネルを破棄する
         /// </summary>
-        void ImGuiLayer::Shutdown()
+        void Shutdown()
         {
             {
-                std::lock_guard<std::mutex> lock(s_mutex);
-                s_panels.clear();
+                std::lock_guard<std::mutex> lock(mutex);
+                panels.clear();
             }
 
-            if (!s_initialized)
+            if (!initialized)
             {
                 return;
             }
@@ -105,15 +114,15 @@ namespace System
             ImGui_ImplDX11_Shutdown();
             ImGui_ImplWin32_Shutdown();
             ImGui::DestroyContext();
-            s_initialized = false;
+            initialized = false;
         }
 
         /// <summary>
         /// ImGuiフレームを開始し、登録されたゲームUIとデバッグUIを描画する
         /// </summary>
-        void ImGuiLayer::Render()
+        void Render()
         {
-            if (!s_initialized)
+            if (!initialized)
             {
                 return;
             }
@@ -125,9 +134,9 @@ namespace System
             // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
             std::vector<PanelDrawFunction> snapshot;
             {
-                std::lock_guard<std::mutex> lock(s_mutex);
-                snapshot.reserve(s_panels.size());
-                for (const auto& [name, drawFunction] : s_panels)
+                std::lock_guard<std::mutex> lock(mutex);
+                snapshot.reserve(panels.size());
+                for (const auto& [name, drawFunction] : panels)
                 {
                     snapshot.emplace_back(drawFunction);
                 }
@@ -157,25 +166,25 @@ namespace System
         /// </summary>
         /// <param name="name">パネルの名前</param>
         /// <param name="drawFunction">パネルの描画関数</param>
-        void ImGuiLayer::RegisterPanel(PanelName name, PanelDrawFunction drawFunction)
+        void RegisterPanel(PanelName name, PanelDrawFunction drawFunction)
         {
             if (name.empty() || !drawFunction)
             {
                 return;
             }
 
-            std::lock_guard<std::mutex> lock(s_mutex);
-            s_panels.insert_or_assign(std::move(name), std::move(drawFunction));
+            std::lock_guard<std::mutex> lock(mutex);
+            panels.insert_or_assign(std::move(name), std::move(drawFunction));
         }
 
         /// <summary>
         /// 名前に一致するImGuiパネルを登録解除する
         /// </summary>
         /// <param name="name">登録解除するパネルの名前</param>
-        void ImGuiLayer::UnregisterPanel(const PanelName& name)
+        void UnregisterPanel(const PanelName& name)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-            s_panels.erase(name);
+            std::lock_guard<std::mutex> lock(mutex);
+            panels.erase(name);
         }
     }  // namespace UI
 }  // namespace System

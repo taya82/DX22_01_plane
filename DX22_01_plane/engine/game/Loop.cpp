@@ -7,14 +7,13 @@
 #include "engine/common/SingletonLocator.h"
 #include "engine/game/scene/SceneTypes.h"
 #include "engine/system/Window.h"
-#include "engine/system/render/RenderPipeline.h"
-#include "engine/system/render/RenderSystem.h"
+#include "engine/system/render/Pipeline.h"
+#include "engine/system/render/Renderer.h"
 #include "engine/system/ui/ImGuiLayer.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
 #include "engine/api/InputManagerAPI.h"
-#include "engine/api/PhysicsManagerAPI.h"
 #include "engine/api/SceneManagerAPI.h"
 #include "engine/api/TimerAPI.h"
 
@@ -70,7 +69,7 @@ namespace Game
 
         Common::AwakeAllSingletons();
 
-        System::UI::ImGuiLayer::Initialize(System::Window::GetWindow(),
+        System::UI::Initialize(System::Window::GetWindow(),
                                            System::Render::GetDevice(),
                                            System::Render::GetDeviceContext());
 
@@ -95,7 +94,7 @@ namespace Game
 
         Common::DisposeAllSingletons();
 
-        System::UI::ImGuiLayer::Shutdown();
+        System::UI::Shutdown();
 
         FinalizeDirectX();
     }
@@ -179,7 +178,7 @@ namespace Game
 
         API::Scene().Draw();
 
-        System::UI::ImGuiLayer::Render();
+        System::UI::Render();
 
         System::Render::End();
     }

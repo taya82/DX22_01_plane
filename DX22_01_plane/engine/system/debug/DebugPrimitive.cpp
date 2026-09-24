@@ -10,8 +10,8 @@
 #include "engine/Material.h"
 #include "engine/MeshBuffer.h"
 #include "engine/ShaderType.h"
-#include "engine/system/render/RenderPipeline.h"
-#include "engine/system/render/RenderSystem.h"
+#include "engine/system/render/Pipeline.h"
+#include "engine/system/render/Renderer.h"
 
 // API
 #include "engine/api/ShaderManagerAPI.h"

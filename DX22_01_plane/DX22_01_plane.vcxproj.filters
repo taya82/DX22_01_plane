@@ -333,10 +333,10 @@
     <ClCompile Include="engine\system\debug\DebugUI.cpp">
       <Filter>ソース ファイル\03_System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\render\RenderPipeline.cpp">
+    <ClCompile Include="engine\system\render\Pipeline.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\render\RenderSystem.cpp">
+    <ClCompile Include="engine\system\render\Renderer.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
     <ClCompile Include="engine\utility\AssimpPerse.cpp">
@@ -632,10 +632,10 @@
     <ClInclude Include="engine\system\debug\DebugUI.h">
       <Filter>ヘッダー ファイル\03_System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\render\RenderPipeline.h">
+    <ClInclude Include="engine\system\render\Pipeline.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\render\RenderSystem.h">
+    <ClInclude Include="engine\system\render\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
     <ClInclude Include="engine\utility\AssimpPerse.h">

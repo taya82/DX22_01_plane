@@ -20,8 +20,10 @@ namespace System
         [[nodiscard]] bool BootDirectX();
         void ShutdownDirectX();
 
+        // スワップチェインのバッファを画面に表示する
         void Present();
 
+        // スワップチェインのバッファサイズを変更する
         [[nodiscard]] HRESULT ResizeSwapChain(int width, int height);
 
         // --- ゲッター ---

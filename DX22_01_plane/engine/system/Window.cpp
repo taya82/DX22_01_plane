@@ -3,7 +3,7 @@
 
 #include <external/ImGui/imgui.h>
 
-#include "render/RenderPipeline.h"
+#include "render/Pipeline.h"
 
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);

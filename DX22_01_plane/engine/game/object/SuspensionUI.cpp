@@ -266,7 +266,7 @@ namespace Game
             // 複数インスタンスが存在しても登録名が衝突しないようBehaviourのIDを使用する。
             m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(GetId());
             m_drawerTabName  = "##SuspensionDrawerTab" + std::to_string(GetId());
-            System::UI::ImGuiLayer::RegisterPanel(m_uiFunctionName,
+            System::UI::RegisterPanel(m_uiFunctionName,
                                                   [this]()
                                                   {
                                                       DrawImGui();
@@ -283,7 +283,7 @@ namespace Game
 
             if (!m_uiFunctionName.empty())
             {
-                System::UI::ImGuiLayer::UnregisterPanel(m_uiFunctionName);
+                System::UI::UnregisterPanel(m_uiFunctionName);
                 m_uiFunctionName.clear();
                 m_drawerTabName.clear();
             }

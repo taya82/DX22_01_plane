@@ -1,11 +1,11 @@
 ﻿//インクルード=================================================
-#include "RenderPipeline.h"
+#include "Pipeline.h"
 #include <d3d11.h>
 
 #include <array>
 #include <mutex>
 
-#include "RenderSystem.h"
+#include "Renderer.h"
 #include "engine/system/Window.h"
 #include "engine/system/debug/DebugLogger.h"
 

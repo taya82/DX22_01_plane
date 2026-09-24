@@ -4,7 +4,7 @@
 #include <external/stb/stb_image.h>
 
 #include "System/Debug/DebugLogger.h"
-#include "system/render/RenderSystem.h"
+#include "system/render/Renderer.h"
 
 namespace Graphics
 {
