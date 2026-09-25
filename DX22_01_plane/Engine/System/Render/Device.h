@@ -2,12 +2,8 @@
 
 #define _CRT_SECURE_NO_WARNINGS
 
-#include <array>
-#include <io.h>
-#include <locale.h>
-#include <mutex>
+#include <Windows.h>
 #include <my/observer_ptr.h>
-#include <wrl/client.h>
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;

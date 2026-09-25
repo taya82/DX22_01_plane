@@ -2,7 +2,7 @@
 #include "Application.h"
 
 #include "game/Game.h"
-#include "system/Window.h"
+#include "system/window/Window.h"
 
 /// <summary>
 /// タイマー精度を設定

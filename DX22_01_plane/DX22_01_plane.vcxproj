@@ -253,7 +253,7 @@
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
     <ClCompile Include="Engine\System\Thread\ThreadPool.cpp" />
     <ClCompile Include="engine\system\ui\Renderer.cpp" />
-    <ClCompile Include="engine\system\Window.cpp" />
+    <ClCompile Include="Engine\System\Window\Window.cpp" />
     <ClCompile Include="engine\Texture.cpp" />
     <ClCompile Include="engine\TextureAsset.cpp" />
     <ClCompile Include="engine\TextureContainer.cpp" />
@@ -391,7 +391,7 @@
     <ClInclude Include="Engine\System\Thread\TaskHandle.h" />
     <ClInclude Include="Engine\System\Thread\ThreadPool.h" />
     <ClInclude Include="engine\system\ui\Renderer.h" />
-    <ClInclude Include="engine\system\Window.h" />
+    <ClInclude Include="Engine\System\Window\Window.h" />
     <ClInclude Include="engine\Texture.h" />
     <ClInclude Include="engine\TextureAsset.h" />
     <ClInclude Include="engine\TextureContainer.h" />

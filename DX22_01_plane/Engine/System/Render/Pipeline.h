@@ -1,11 +1,9 @@
 ﻿#pragma once
 
-#pragma once
-
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <my/observer_ptr.h>
-#include <wrl/client.h>
+#include <Windows.h>
 
 struct D3D11_VIEWPORT;
 struct ID3D11RenderTargetView;
@@ -27,20 +25,22 @@ namespace System
             MAX_BLENDSTATE
         };
 
-        [[nodiscard]] bool ConstructionPipeline();
+        [[nodiscard]] bool InitializePipeline();
         void FinalizePipeline();
 
         void Begin();
         void End();
 
-        HRESULT Resize(int width, int height, D3D11_VIEWPORT vi);
+        HRESULT Resize(int width, int height);
+
+        [[nodiscard]] D3D11_VIEWPORT GetViewport();
 
         // --- ステート切り替え ---
 
         void SetDepthEnable(bool enable);
         void SetATCEnable(bool enable);
         void SetBlendState(BlendState state);
-        void DisableCulling(bool cullflag = false);
+        void SetCullingEnable(bool enable);
         void SetFillMode(D3D11_FILL_MODE FillMode);
 
         // --- レンダーターゲット切り替え ---

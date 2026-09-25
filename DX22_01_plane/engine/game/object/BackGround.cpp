@@ -7,7 +7,7 @@
 #include "engine/game/component/SpriteRenderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/core/Layer.h"
-#include "engine/system/Window.h"
+#include "engine/system/window/Window.h"
 
 // API
 #include "engine/api/ShaderManagerAPI.h"

@@ -6,7 +6,7 @@
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
 #include "engine/game/scene/SceneTypes.h"
-#include "engine/system/Window.h"
+#include "engine/system/window/Window.h"
 #include "engine/system/render/Device.h"
 #include "engine/system/render/Pipeline.h"
 #include "engine/system/scene/Renderer.h"
@@ -37,11 +37,11 @@ namespace Game
                 System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize DirectX.");
                 return false;
             }
-            // パイプラインの構築
-            result = System::Render::ConstructionPipeline();
+            // パイプラインの初期化
+            result = System::Render::InitializePipeline();
             if (!result)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to construct render pipeline.");
+                System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize render pipeline.");
                 System::Render::ShutdownDirectX();
                 return false;
             }

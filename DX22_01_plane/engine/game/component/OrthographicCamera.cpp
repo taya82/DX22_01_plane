@@ -3,7 +3,7 @@
 
 #include "Transform.h"
 #include "engine/BufferWriter.h"
-#include "engine/system/Window.h"
+#include "engine/system/window/Window.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

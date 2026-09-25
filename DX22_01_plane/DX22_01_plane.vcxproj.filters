@@ -292,6 +292,12 @@
     <Filter Include="ソース ファイル\04_Game\State">
       <UniqueIdentifier>{8aa18592-f1b8-441f-912d-d742c5db08c3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\03_System\Window">
+      <UniqueIdentifier>{ef3ef01e-b0ab-400f-b0ee-2a195d9a60ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\03_System\Window">
+      <UniqueIdentifier>{11333a6f-bed1-4b79-ba0f-9b0361812acb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -320,9 +326,6 @@
     </ClCompile>
     <ClCompile Include="engine\api\ThreadPoolAPI.cpp">
       <Filter>ソース ファイル\06_API</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\system\Window.cpp">
-      <Filter>ソース ファイル\03_System</Filter>
     </ClCompile>
     <ClCompile Include="engine\system\debug\DebugLogger.cpp">
       <Filter>ソース ファイル\03_System\Debug</Filter>
@@ -594,6 +597,9 @@
     <ClCompile Include="Engine\System\Scene\Renderer.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Window\Window.cpp">
+      <Filter>ソース ファイル\03_System\Window</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -622,9 +628,6 @@
     </ClInclude>
     <ClInclude Include="engine\api\TimerAPI.h">
       <Filter>ヘッダー ファイル\06_API</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\Window.h">
-      <Filter>ヘッダー ファイル\03_System</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\debug\DebugLogger.h">
       <Filter>ヘッダー ファイル\03_System\Debug</Filter>
@@ -988,6 +991,9 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Window\Window.h">
+      <Filter>ヘッダー ファイル\03_System\Window</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
