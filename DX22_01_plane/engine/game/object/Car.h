@@ -96,7 +96,7 @@ namespace Game
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
 
-            void ApplyLaunchAssist(float deltaTime);
+            void ApplyLaunchAssist(float deltaTime, float maxSpeed);
             void ApplyTurnAssist(float deltaTime);
             void ApplyLateralGrip();
 

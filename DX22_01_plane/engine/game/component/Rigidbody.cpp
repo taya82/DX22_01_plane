@@ -3,6 +3,7 @@
 
 #include <PxPhysicsAPI.h>
 #include <algorithm>
+#include <cmath>
 
 #include "Transform.h"
 #include "engine/game/object/GameObject.h"
@@ -10,6 +11,17 @@
 
 //API
 #include "engine/api/PhysicsManagerAPI.h"
+
+#ifdef _DEBUG
+    #include <external/ImGui/imgui.h>
+    #include <mutex>
+    #include <unordered_set>
+
+    #include "Camera.h"
+    #include "engine/game/object/MainCamera.h"
+    #include "engine/system/debug/DebugPrimitive.h"
+    #include "engine/system/debug/DebugUI.h"
+#endif
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -19,6 +31,14 @@ namespace Game
     {
         namespace
         {
+#ifdef _DEBUG
+            constexpr const char* RIGIDBODY_DEBUG_FUNCTION_NAME = "Rigidbody Debug";
+            std::unordered_set<my::observer_ptr<Rigidbody>> g_rigidbodies;
+            std::mutex g_rigidbodiesMutex;
+            bool g_isCenterOfMassDebugDrawEnabled = false;
+            float g_centerOfMassDebugRadius = 0.25f;  // 全Rigidbody共通の表示半径 [m]
+#endif
+
             /// <summary>
             /// Game側の ForceMode を PhysX の PxForceMode に変換する内部関数
             /// </summary>
@@ -109,6 +129,11 @@ namespace Game
             m_pRigidDynamic.reset(physics ? physics->createRigidDynamic(pxPose) : nullptr);
             m_kinematicTargetPosition = pos;
             m_kinematicTargetRotation = rot;
+            RefreshMassAndInertia();
+
+#ifdef _DEBUG
+            RegisterDebugDraw();
+#endif
         }
 
         /// <summary>
@@ -116,6 +141,10 @@ namespace Game
         /// </summary>
         void Rigidbody::Finalize()
         {
+#ifdef _DEBUG
+            UnregisterDebugDraw();
+#endif
+
             API::Physics().UnregisterResultReceiver(this);
 
             m_pRigidDynamic.reset();
@@ -246,7 +275,7 @@ namespace Game
         {
             if (m_pRigidDynamic)
             {
-                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, m_pRigidDynamic->getMass());
+                SetMass(m_pRigidDynamic->getMass());
             }
         }
 
@@ -486,8 +515,30 @@ namespace Game
             if (m_pRigidDynamic)
             {
                 // 質量を設定すると同時に、現在アタッチされている形状から慣性テンソルを再計算する
-                physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, std::max(mass, 0.0001f));
+                if (physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, std::max(mass, 0.0001f)))
+                {
+                    // 毎回形状から求め直した重心に加えるため、繰り返してもずれが累積しない。
+                    // 操作感の調整として重心だけを移し、形状由来の慣性テンソル・主軸は維持する。
+                    auto massPose = m_pRigidDynamic->getCMassLocalPose();
+                    massPose.p += System::Physics::ToPxVec3(m_centerOfMassOffset);
+                    m_pRigidDynamic->setCMassLocalPose(massPose);
+                }
             }
+        }
+
+        /// <summary>
+        /// 形状から計算した重心に対する調整量を設定する。当たり判定や見た目は移動しない。
+        /// </summary>
+        /// <param name="offset">アクターのローカル座標系での調整量 [m]（Transformのスケールは掛けない）</param>
+        void Rigidbody::SetCenterOfMassOffset(const DSMath::Vector3& offset)
+        {
+            if (!std::isfinite(offset.x) || !std::isfinite(offset.y) || !std::isfinite(offset.z))
+            {
+                return;
+            }
+
+            m_centerOfMassOffset = offset;
+            RefreshMassAndInertia();
         }
 
         /// <summary>
@@ -637,5 +688,98 @@ namespace Game
 
             m_hasKinematicTarget = false;
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// 生存中のRigidbodyを登録し、最初の1個で共通デバッグUIを追加する。
+        /// </summary>
+        void Rigidbody::RegisterDebugDraw()
+        {
+            std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+            if (g_rigidbodies.emplace(this).second && g_rigidbodies.size() == 1)
+            {
+                System::Debug::DebugUI::RegisterDebugFunction(RIGIDBODY_DEBUG_FUNCTION_NAME,
+                                                              []()
+                                                              {
+                                                                  DebugDrawMenu();
+                                                              });
+            }
+        }
+
+        /// <summary>
+        /// 登録を解除し、最後のRigidbodyが消えたら共通デバッグUIも解除する。
+        /// </summary>
+        void Rigidbody::UnregisterDebugDraw()
+        {
+            std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+            if (g_rigidbodies.erase(this) > 0 && g_rigidbodies.empty())
+            {
+                System::Debug::DebugUI::UnregisterDebugFunction(RIGIDBODY_DEBUG_FUNCTION_NAME);
+            }
+        }
+
+        /// <summary>
+        /// 重心の表示切り替えとスフィア半径の調整UIを表示する。
+        /// </summary>
+        void Rigidbody::DebugDrawMenu()
+        {
+            std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+            if (ImGui::Begin("Rigidbody Debug"))
+            {
+                ImGui::Checkbox("Draw Centers of Mass", &g_isCenterOfMassDebugDrawEnabled);
+                ImGui::DragFloat("Sphere Radius (m)", &g_centerOfMassDebugRadius,
+                                 0.01f, 0.01f, 10.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+                ImGui::Text("Rigidbody Count: %zu", g_rigidbodies.size());
+            }
+            ImGui::End();
+
+            g_centerOfMassDebugRadius = std::isfinite(g_centerOfMassDebugRadius)
+                                           ? std::clamp(g_centerOfMassDebugRadius, 0.01f, 10.0f)
+                                           : 0.25f;
+            if (!g_isCenterOfMassDebugDrawEnabled)
+            {
+                return;
+            }
+
+            const auto cam = Object::GameObject::FindByName<Object::MainCamera>("MainCamera");
+            const auto camera = cam ? cam->FindComponent<Camera>() : nullptr;
+            if (!camera)
+            {
+                return;
+            }
+            camera->Adapt();
+
+            for (const auto body : g_rigidbodies)
+            {
+                if (body)
+                {
+                    body->DebugDraw(g_centerOfMassDebugRadius);
+                }
+            }
+        }
+
+        /// <summary>
+        /// PhysXが保持する実際の重心をワールド座標へ変換し、ワイヤースフィアで表示する。
+        /// </summary>
+        /// <param name="radius">ワイヤースフィアの半径</param>
+        void Rigidbody::DebugDraw(float radius) const
+        {
+            if (!m_pRigidDynamic)
+            {
+                return;
+            }
+
+            const auto massPose = m_pRigidDynamic->getGlobalPose() * m_pRigidDynamic->getCMassLocalPose();
+            const auto position = System::Physics::ToVector3(massPose.p);
+            // 表示半径はワールド単位とし、モデルのスケールは掛けない。
+            const auto world = DSMath::Matrix::CreateScale(radius) * DSMath::Matrix::CreateTranslation(position);
+            const DSMath::Color color = IsActiveInHierarchy() ? DSMath::Color(1.0f, 0.4f, 0.0f, 1.0f)
+                                                             : DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
+            System::Debug::DebugPrimitive::SetColor(color);
+            System::Debug::DebugPrimitive::SetWorldMatrix(world.Transpose());
+            // 車体の中にある重心も見えるよう、Colliderのデバッグ表示と同様に深度テストを無効にする。
+            System::Debug::DebugPrimitive::DrawWireSphere(false);
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

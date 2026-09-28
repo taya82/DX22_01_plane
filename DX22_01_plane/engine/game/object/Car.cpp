@@ -45,7 +45,7 @@ namespace Game
             constexpr float REAR_AXLE_Z  = -1.4f;
 
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
-            constexpr float LOW_SPEED_STEERING_DEGREES  = 45.0f;
+            constexpr float LOW_SPEED_STEERING_DEGREES  = 35.0f;
             constexpr float HIGH_SPEED_STEERING_DEGREES = 35.0f;
             constexpr float STEERING_FADE_START_SPEED   = 8.0f;
             constexpr float STEERING_FADE_END_SPEED     = 30.0f;
@@ -145,6 +145,9 @@ namespace Game
             mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
             // 車体の重心と慣性を確定する。検索専用のタイヤ形状は計算対象に含めない。
             m_pRigidbody->RefreshMassAndInertia();
+
+            // 重心専用の調整 [m]。Yを負にすると重心が下がり、制動時の前転を抑えやすくなる。
+            m_pRigidbody->SetCenterOfMassOffset({0.0f, -0.8f, 0.0f});
 
             // 車体に4つのWheelColliderを追加し、サスペンションへ渡す。
             // WHEEL_NODE_NAMESと同じ順序（前右、後右、前左、後左）で設定する。
@@ -288,15 +291,27 @@ namespace Game
             UpdateDriveForce(dt);
             UpdateWheelSteering(input.steering, dt);
 
-            constexpr float MAX_SPEED   = 25.0f;
-            constexpr float BRAKE_FORCE = 1500.0f;
+            // 駆動・発進補助の上限速度 [m/s]。前進・バックを個別に調整する（正の値）。
+            constexpr float FORWARD_MAX_SPEED = 25.0f;
+            constexpr float REVERSE_MAX_SPEED = 10.0f;
+            constexpr float BRAKE_FORCE = 3000.0f;
 
+            const float maxSpeed = m_driveState.GetState() == State::CarDriveState::State::Reverse
+                                       ? REVERSE_MAX_SPEED
+                                       : FORWARD_MAX_SPEED;
             const float brake = m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
+
+            // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
+            const float speedLimit = (std::max)(maxSpeed, 0.01f);
+            const float driveDirection = m_driveState.GetState() == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
+            const float speedFade = std::clamp(
+                (speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
+            const float limitedDriveForce = m_driveForce * speedFade;
 
             // 各Wheelに駆動力と制動力を分配する。前輪のステアリング角は左右のWheelで同じ値を設定する。
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                m_wheels[i]->SetDriveForces(m_driveForce / WHEEL_COUNT, brake / WHEEL_COUNT, MAX_SPEED);
+                m_wheels[i]->SetDriveForces(limitedDriveForce / WHEEL_COUNT, brake / WHEEL_COUNT, speedLimit);
                 m_wheels[i]->SetSteeringAngle((i == 0 || i == 2) ? m_wheelSteeringAngle : 0.0f);
             }
 
@@ -317,7 +332,7 @@ namespace Game
 #endif
             }
 
-            ApplyLaunchAssist(dt);
+            ApplyLaunchAssist(dt, speedLimit);
             ApplyTurnAssist(dt);
             ApplyLateralGrip();
         }
@@ -443,7 +458,8 @@ namespace Game
         /// 発進中だけ車体に補助的な力を加える内部関数
         /// </summary>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void Car::ApplyLaunchAssist(float deltaTime)
+        /// <param name="maxSpeed">現在の駆動方向の上限速度 [m/s]</param>
+        void Car::ApplyLaunchAssist(float deltaTime, float maxSpeed)
         {
             // 補助の開始・入力解除による終了は、FixedUpdateの走行状態切り替えで管理する。
             if (!m_launchAssistActive)
@@ -459,7 +475,8 @@ namespace Game
 
             // 横滑り・上下移動も含む車体の速さで、補助の終了を判定する。
             const float speed = m_pRigidbody->GetVelocity().Length();
-            if (!std::isfinite(speed) || speed >= LAUNCH_END_SPEED)
+            const float endSpeed = (std::min)(LAUNCH_END_SPEED, maxSpeed);
+            if (!std::isfinite(speed) || !std::isfinite(deltaTime) || deltaTime <= 0.0f || speed >= endSpeed)
             {
                 // 一度終了したら、押し続けたまま減速しても補助を再開しない。
                 m_launchAssistActive = false;
@@ -472,13 +489,15 @@ namespace Game
             const float rampScale    = rampProgress * rampProgress * (3.0f - 2.0f * rampProgress);
 
             // 速度側は逆向きのSmoothstep。終了速度に近づくほど補助が0へ近づく。
-            const float speedProgress = std::clamp(speed / LAUNCH_END_SPEED, 0.0f, 1.0f);
+            const float speedProgress = std::clamp(speed / endSpeed, 0.0f, 1.0f);
             const float speedScale    = 1.0f - speedProgress * speedProgress * (3.0f - 2.0f * speedProgress);
 
             // 切り返し時も、新しく入力した駆動方向へ加速する。
             const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
             const float driveDirection = isForward ? 1.0f : -1.0f;
-            const float acceleration   = driveDirection * LAUNCH_ACCELERATION * rampScale * speedScale;
+            // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
+            const float acceleration   = driveDirection * (std::min)(
+                LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
             const auto forward         = m_pTransform->GetForward();
 
             // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。

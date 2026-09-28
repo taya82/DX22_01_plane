@@ -32,7 +32,7 @@ namespace Game
 
         /// <summary>
         /// 物理挙動を付与するコンポーネント
-        /// パラメータは保持せず、すべてPhysX側(PxRigidDynamic)を正として扱う
+        /// 物理状態はPhysX側(PxRigidDynamic)を正とし、重心の調整量は再計算用に保持する
         /// 摩擦・反発係数は接触面(Collider)の性質のため、ここでは持たない
         /// </summary>
         class Rigidbody : public Component, public System::Physics::IPhysicsResultReceiver
@@ -81,6 +81,12 @@ namespace Game
 
             [[nodiscard]] auto GetMass() const -> float;
 
+            // 形状から計算した重心に加える、アクターのローカル座標系での調整量 [m]
+            [[nodiscard]] DirectX::SimpleMath::Vector3 GetCenterOfMassOffset() const
+            {
+                return m_centerOfMassOffset;
+            }
+
             [[nodiscard]] auto GetDrag() const -> float;
 
             [[nodiscard]] auto GetActorHandle() const -> System::Physics::PhysicsActorHandle;
@@ -101,6 +107,9 @@ namespace Game
 
             void SetMass(float mass);
 
+            // 当たり判定を動かさず、重心のみ調整する。ゼロで形状由来の重心に戻す。
+            void SetCenterOfMassOffset(const DirectX::SimpleMath::Vector3& offset);
+
             void SetDrag(float drag);
 
             void SetAngularDrag(float drag);
@@ -115,6 +124,8 @@ namespace Game
 
         private:
             System::Physics::PxUniquePtr<physx::PxRigidDynamic> m_pRigidDynamic;
+
+            DirectX::SimpleMath::Vector3 m_centerOfMassOffset {0.0f, 0.0f, 0.0f};
 
             DirectX::SimpleMath::Vector3 m_kinematicTargetPosition;
             DirectX::SimpleMath::Quaternion m_kinematicTargetRotation;
@@ -133,6 +144,14 @@ namespace Game
                            const DirectX::SimpleMath::Quaternion& rotation);
             void ApplyConstraints();
             void ApplyPhysicsResult() override;
+
+#ifdef _DEBUG
+            // 全Rigidbodyの重心を表示するデバッグ機能
+            void RegisterDebugDraw();
+            void UnregisterDebugDraw();
+            void DebugDraw(float radius) const;
+            static void DebugDrawMenu();
+#endif
         };
     }  // namespace Component
 }  // namespace Game
