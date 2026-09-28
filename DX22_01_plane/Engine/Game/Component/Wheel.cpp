@@ -24,6 +24,38 @@ namespace Game
 {
     namespace Component
     {
+        namespace
+        {
+            // ある接地点への単位力積が、別の接地点の速度をどれだけ変えるかを求める。
+            // 並進に加え、重心まわりの回転と固定軸も考慮する。
+            physx::PxVec3 CalculatePointResponse(const physx::PxRigidDynamic* body,
+                                                 const physx::PxVec3& source,
+                                                 const physx::PxVec3& direction,
+                                                 const physx::PxVec3& target)
+            {
+                if (!body || (body->getRigidBodyFlags() & physx::PxRigidBodyFlag::eKINEMATIC)
+                    || (body->getActorFlags() & physx::PxActorFlag::eDISABLE_SIMULATION))
+                {
+                    return physx::PxVec3(0);
+                }
+
+                const auto center = body->getGlobalPose() * body->getCMassLocalPose();
+                const auto locks  = body->getRigidDynamicLockFlags();
+                const physx::PxVec3 linearMask(locks & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_X ? 0.0f : 1.0f,
+                                               locks & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Y ? 0.0f : 1.0f,
+                                               locks & physx::PxRigidDynamicLockFlag::eLOCK_LINEAR_Z ? 0.0f : 1.0f);
+                const physx::PxVec3 angularMask(locks & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_X ? 0.0f : 1.0f,
+                                                locks & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y ? 0.0f : 1.0f,
+                                                locks & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z ? 0.0f : 1.0f);
+
+                const auto torque      = (source - center.p).cross(direction).multiply(angularMask);
+                const auto localTorque = center.q.rotateInv(torque);
+                const auto angularVelocity =
+                    center.q.rotate(body->getMassSpaceInvInertiaTensor().multiply(localTorque)).multiply(angularMask);
+                return direction.multiply(linearMask) * body->getInvMass() + angularVelocity.cross(target - center.p);
+            }
+        }  // namespace
+
         /// <summary>
         /// セッティングを指定する
         /// </summary>
@@ -111,7 +143,7 @@ namespace Game
                                            && m_suspension->IsActiveInHierarchy()
                                            && GetCollider()->IsActiveInHierarchy();
 
-            const bool isSimulatable = isHierarchyActive && !m_rigidbody->IsKinematic();
+            const bool isSimulatable    = isHierarchyActive && !m_rigidbody->IsKinematic();
             const bool isDeltaTimeValid = std::isfinite(deltaTime) && deltaTime > 0.0f;
 
             // シミュレーション可能でない場合、またはデルタタイムが不正な場合は処理を中断する
@@ -139,7 +171,7 @@ namespace Game
             m_state.rotationAngle =
                 std::remainder(m_state.rotationAngle + angularVelocity * deltaTime, DirectX::XM_2PI);
         }
-        
+
         /// <summary>
         /// ホイールの設定を適用する
         /// </summary>
@@ -152,21 +184,12 @@ namespace Game
                 return std::isfinite(value) ? (std::max)(value, minValue) : defaultValue;
             };
 
-            // 値が有限なら[min, max]の範囲にクランプし、不正値なら既定値にフォールバックする
-            const auto sanitizeRange = [](float value, float minValue, float maxValue, float defaultValue) -> float
-            {
-                return std::isfinite(value) ? std::clamp(value, minValue, maxValue) : defaultValue;
-            };
-
             // タイヤの慣性モーメント: 0以下は物理的に不正なため下限を設ける
             m_settings.tireInertia = sanitizeMin(settings.tireInertia, 0.001f, 3.24f);
 
             // 前後方向・横方向の剛性: 負値は不正なので下限0でクランプ
             m_settings.longitudinalStiffness = sanitizeMin(settings.longitudinalStiffness, 0.0f, 1800.0f);
             m_settings.lateralStiffness      = sanitizeMin(settings.lateralStiffness, 0.0f, 1800.0f);
-
-            // 支持質量の割合: 0〜1の比率として意味を持つため範囲全体をクランプ
-            m_settings.supportedMassFraction = sanitizeRange(settings.supportedMassFraction, 0.001f, 1.0f, 0.25f);
         }
 
         /// <summary>
@@ -290,45 +313,27 @@ namespace Game
             const auto& contact = m_suspension->GetState();
             const float radius  = GetCollider()->GetRadius();
 
-            // --- 接地面内の前後・左右方向を求める ---
-            // 操舵角を反映したタイヤの前方向を求め、接地法線成分を除いて接平面へ投影する
-            auto forward =
-                DSMath::Vector3::Transform(DSMath::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
-                                           m_transform->GetRotationQuaternion());
-            forward -= contact.hitNormal * forward.Dot(contact.hitNormal);
-            if (forward.LengthSquared() <= 0.000001f)
+            DSMath::Vector3 forward, right;
+            if (!TryGetFrictionDirections(forward, right))
             {
-                // 前方向が接地法線とほぼ平行(投影すると消える)場合は前後・左右方向を定義できないため中断
                 return;
             }
-            forward.Normalize();
-            const auto right = contact.hitNormal.Cross(forward);
 
             // --- スリップ速度の計算 ---
             const auto velocity = m_rigidbody->GetVelocityAtPosition(contact.hitPosition) - contact.groundVelocity;
             // タイヤ表面の周速度と、前後方向の並進速度との差(前後スリップ速度)
             const float slip = angularVelocity * radius - velocity.Dot(forward);
 
-            // --- 摩擦力の計算(陰解法) ---
-            // このタイヤが分担する車体質量の逆数。supportedMassFractionで荷重分担を近似する
-            const float inverseMass =
-                1.0f / ((std::max)(m_rigidbody->GetMass(), 0.001f) * m_settings.supportedMassFraction);
-
-            // stiffness * slipVelocity をそのまま力にすると、剛性やdeltaTimeが大きいとき
-            // 「力→スリップ変化→力…」で発振してしまう。今フレームの力自身がスリップを
-            // どれだけ変化させるかを分母に織り込んだ陰的(implicit)な式で解く。
-            const auto solveImplicitFriction =
-                [deltaTime](float stiffness, float slipVelocity, float effectiveInverseMass) -> float
+            // 各輪が同じ更新前の速度を参照するため、自輪だけの有効質量では
+            // 全輪の合力による速度変化を過小評価する。全接地輪の応答から上限を求める。
+            const auto responseBounds = CalculateFrictionResponseBounds(forward, right);
+            const auto solveFriction  = [deltaTime](float stiffness, float slipVelocity, float inverseMassBound)
             {
-                return stiffness * slipVelocity / (1.0f + stiffness * deltaTime * effectiveInverseMass);
+                // 実際の応答以上の値を分母に使い、剛性を上げても修正力の過剰な増加を抑える。
+                return stiffness * slipVelocity / (1.0f + stiffness * deltaTime * inverseMassBound);
             };
-
-            // 前後力: 力はタイヤの回転(radius^2/tireInertia)と車体の並進(inverseMass)の両方を変化させる
-            float longitudinal = solveImplicitFriction(m_settings.longitudinalStiffness,
-                                                       slip,
-                                                       radius * radius / m_settings.tireInertia + inverseMass);
-            // 横力: タイヤの回転には影響しないため、変化させるのは車体の並進(inverseMass)のみ
-            float lateral = solveImplicitFriction(m_settings.lateralStiffness, -velocity.Dot(right), inverseMass);
+            float longitudinal = solveFriction(m_settings.longitudinalStiffness, slip, responseBounds.x);
+            float lateral      = solveFriction(m_settings.lateralStiffness, -velocity.Dot(right), responseBounds.y);
 
             // --- 摩擦円によるクランプ ---
             // 前後力と横力は、サスペンション荷重から求めた摩擦限界を分け合う
@@ -351,6 +356,89 @@ namespace Game
 
             // 前後力の反作用トルクをタイヤの回転速度に反映する(作用・反作用)
             angularVelocity -= longitudinal * radius * deltaTime / m_settings.tireInertia;
+        }
+
+        /// <summary>
+        /// 摩擦力を適用できる接地輪の、路面に沿う前後・左右方向を求める。
+        /// </summary>
+        bool Wheel::TryGetFrictionDirections(DSMath::Vector3& forward, DSMath::Vector3& right) const
+        {
+            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy()
+                || m_rigidbody->IsKinematic() || !m_suspension->IsActiveInHierarchy()
+                || !GetCollider()->IsActiveInHierarchy())
+            {
+                return false;
+            }
+            const auto& contact = m_suspension->GetState();
+            if (!contact.grounded || contact.normalLoad <= 0.0f)
+            {
+                return false;
+            }
+            forward =
+                DSMath::Vector3::Transform(DSMath::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
+                                           m_transform->GetRotationQuaternion());
+            forward -= contact.hitNormal * forward.Dot(contact.hitNormal);
+            if (forward.LengthSquared() <= 0.000001f)
+            {
+                return false;
+            }
+            forward.Normalize();
+            right = contact.hitNormal.Cross(forward);
+            right.Normalize();
+            return true;
+        }
+
+        /// <summary>
+        /// 全輪の摩擦力積による接地速度の変化を、応答行列の絶対行和で保守的に見積もる。
+        /// </summary>
+        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(const DSMath::Vector3& forward,
+                                                               const DSMath::Vector3& right) const
+        {
+            const auto& contact    = m_suspension->GetState();
+            const auto position    = System::Physics::ToPxVec3(contact.hitPosition);
+            const auto forwardPx   = System::Physics::ToPxVec3(forward);
+            const auto rightPx     = System::Physics::ToPxVec3(right);
+            const auto body        = m_rigidbody->GetActorHandle().GetActor()->is<physx::PxRigidDynamic>();
+            const auto groundActor = contact.groundActor.GetActor();
+            const auto ground      = groundActor ? groundActor->is<physx::PxRigidDynamic>() : nullptr;
+
+            // 前後方向では、反作用トルクによる自輪の周速度変化も加わる。
+            const float radius = GetCollider()->GetRadius();
+            float longitudinalResponse =
+                m_settings.longitudinalStiffness > 0.0f ? radius * radius / m_settings.tireInertia : 0.0f;
+            float lateralResponse = 0.0f;
+            for (const auto wheel : m_owner->FindComponents<Wheel>())
+            {
+                DSMath::Vector3 otherForward, otherRight;
+                if (!wheel->TryGetFrictionDirections(otherForward, otherRight))
+                {
+                    continue;
+                }
+                const auto& otherContact      = wheel->m_suspension->GetState();
+                const auto source             = System::Physics::ToPxVec3(otherContact.hitPosition);
+                const auto accumulateResponse = [&](const DSMath::Vector3& direction)
+                {
+                    const auto directionPx = System::Physics::ToPxVec3(direction);
+                    auto response          = CalculatePointResponse(body, source, directionPx, position);
+                    if (groundActor == otherContact.groundActor.GetActor())
+                    {
+                        // 同じ動く路面への反作用も、相対速度の変化に加算する。
+                        response += CalculatePointResponse(ground, source, directionPx, position);
+                    }
+                    longitudinalResponse += std::abs(forwardPx.dot(response));
+                    lateralResponse += std::abs(rightPx.dot(response));
+                };
+                if (wheel->m_settings.longitudinalStiffness > 0.0f)
+                {
+                    accumulateResponse(otherForward);
+                }
+                if (wheel->m_settings.lateralStiffness > 0.0f)
+                {
+                    accumulateResponse(otherRight);
+                }
+            }
+            // 前後・左右の連成も含む上限。摩擦円による制限は、この計算の後に行う。
+            return {longitudinalResponse, lateralResponse};
         }
 
         /// <summary>

@@ -142,12 +142,17 @@ namespace Game
             [[nodiscard]] Data::SuspensionAxleTuning BuildTuning() const;
 
 #ifdef _DEBUG
-            static constexpr std::size_t HISTORY_SIZE            = 300;
-            std::array<float, HISTORY_SIZE> m_compressionHistory = {};
-            std::array<float, HISTORY_SIZE> m_forceHistory       = {};
-            std::size_t m_writeIndex                             = 0;
-            std::size_t m_sampleCount                            = 0;
+            static constexpr std::size_t HISTORY_SIZE                = 300;
+            std::array<float, HISTORY_SIZE> m_compressionHistory     = {};
+            std::array<float, HISTORY_SIZE> m_forceHistory           = {};
+            std::array<float, HISTORY_SIZE> m_springForceHistory     = {};
+            std::array<float, HISTORY_SIZE> m_damperForceHistory     = {};
+            std::array<float, HISTORY_SIZE> m_antiRollForceHistory   = {};
+            std::array<float, HISTORY_SIZE> m_angularVelocityHistory = {};
+            std::size_t m_writeIndex                                 = 0;
+            std::size_t m_sampleCount                                = 0;
             std::string m_debugFunctionName;
+            void ClearTelemetry();
             void DrawDebugUI();
 #endif
         };

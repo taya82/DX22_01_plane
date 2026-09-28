@@ -2,6 +2,7 @@
 #include "Suspension.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "Rigidbody.h"
 #include "Transform.h"
@@ -51,10 +52,6 @@ namespace Game
             ResetState();
 
 #ifdef _DEBUG
-            m_compressionHistory.fill(m_state.compressionRatio);
-            m_forceHistory.fill(m_state.normalLoad);
-            m_writeIndex = 0;
-
             m_debugFunctionName = "Suspension Debug##" + std::to_string(GetId());
             System::Debug::DebugUI::RegisterDebugFunction(m_debugFunctionName,
                                                           [this]()
@@ -149,13 +146,16 @@ namespace Game
                     0.0f,
                     1.0f);
 
-                // --- 力の合成 ---
-                // ばね反力 + バンプストップ反力(2乗で終端に近づくほど急激に立ち上がる)
+                // --- 支持力の計算 ---
+                // ばね反力(kx) + バンプストップ反力(終端付近で急増する非線形項)
                 m_state.springForce =
                     m_settings.springStiffness * m_state.compression + m_settings.bumpStopMaxForce * bump * bump;
+                // ダンパー反力(圧縮/伸び速度に比例)
                 m_state.damperForce = damping * compressionSpeed;
 
-                // 地面を引っ張らない(0未満不可)。ストローク端の強制的なめり込み補正は行わず、maxForceのみで上限クランプ。
+                // --- 支持力の合計 ---
+                // タイヤと地面の垂直抗力は0以上(押す方向にしか働かない)
+                // 異常値を防ぐために、maxForceで上限をかける
                 m_state.suspensionForce =
                     std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
                 m_state.totalForce = m_state.suspensionForce;
@@ -176,7 +176,7 @@ namespace Game
             UpdateOffset();
 
 #ifdef _DEBUG
-            m_writeIndex = m_sampleCount = 0;
+            ClearTelemetry();
 #endif
         }
 
@@ -243,6 +243,7 @@ namespace Game
                 return;
             }
 
+            // 左右の圧縮差に比例してアンチロール力を発生(差が同じなら無効、片輪だけ沈むと反応)
             const float force = std::clamp(m_antiRoll.stiffness * (m_state.compression - other.m_state.compression),
                                            -(std::min)(m_antiRoll.maxForce, m_state.suspensionForce),
                                            (std::min)(m_antiRoll.maxForce, other.m_state.suspensionForce));
@@ -319,10 +320,29 @@ namespace Game
         /// </summary>
         void Suspension::RecordTelemetry()
         {
-            m_compressionHistory[m_writeIndex] = m_state.compressionRatio;
-            m_forceHistory[m_writeIndex]       = m_state.normalLoad;
-            m_writeIndex                       = (m_writeIndex + 1) % HISTORY_SIZE;
-            m_sampleCount                      = (std::min)(m_sampleCount + 1, HISTORY_SIZE);
+            m_compressionHistory[m_writeIndex]   = m_state.compressionRatio;
+            m_forceHistory[m_writeIndex]         = m_state.normalLoad;
+            m_springForceHistory[m_writeIndex]   = m_state.springForce;
+            m_damperForceHistory[m_writeIndex]   = m_state.damperForce;
+            m_antiRollForceHistory[m_writeIndex] = m_state.antiRollForce;
+            m_angularVelocityHistory[m_writeIndex] =
+                (m_rigidbody && m_transform) ? m_rigidbody->GetAngularVelocity().Dot(m_transform->GetForward()) : 0.0f;
+            m_writeIndex  = (m_writeIndex + 1) % HISTORY_SIZE;
+            m_sampleCount = (std::min)(m_sampleCount + 1, HISTORY_SIZE);
+        }
+
+        /// <summary>
+        /// 全グラフを現在の値で初期化する。
+        /// </summary>
+        void Suspension::ClearTelemetry()
+        {
+            m_compressionHistory.fill(m_state.compressionRatio);
+            m_forceHistory.fill(m_state.normalLoad);
+            m_springForceHistory.fill(m_state.springForce);
+            m_damperForceHistory.fill(m_state.damperForce);
+            m_antiRollForceHistory.fill(m_state.antiRollForce);
+            m_angularVelocityHistory.fill(0.0f);
+            m_writeIndex = m_sampleCount = 0;
         }
 
         /// <summary>
@@ -363,11 +383,71 @@ namespace Game
                                      m_settings.maxForce + m_antiRoll.maxForce,
                                      ImVec2(0, 55));
 
+                    ImGui::Text("Spring %.1f N | Damper %.1f N | Anti-roll %.1f N",
+                                m_state.springForce,
+                                m_state.damperForce,
+                                m_state.antiRollForce);
+                    ImGui::TextDisabled("Spring includes bump stop. Components are before load conversion/clamping.");
+
+                    // 同じ縦軸で比較し、減衰力・アンチロール力の負方向も表示する。
+                    // クランプ前の力が上限を超えても、履歴がグラフからはみ出さないようにする。
+                    float forceRange = (std::max)(m_settings.maxForce + m_antiRoll.maxForce, 1.0f);
+                    for (std::size_t i = 0; i < HISTORY_SIZE; ++i)
+                    {
+                        forceRange = (std::max)({forceRange,
+                                                 std::abs(m_springForceHistory[i]),
+                                                 std::abs(m_damperForceHistory[i]),
+                                                 std::abs(m_antiRollForceHistory[i])});
+                    }
+                    ImGui::PlotLines("Spring [N]",
+                                     m_springForceHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     -forceRange,
+                                     forceRange,
+                                     ImVec2(0, 55));
+                    ImGui::PlotLines("Damper [N]",
+                                     m_damperForceHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     -forceRange,
+                                     forceRange,
+                                     ImVec2(0, 55));
+                    ImGui::PlotLines("Anti-roll [N]",
+                                     m_antiRollForceHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     -forceRange,
+                                     forceRange,
+                                     ImVec2(0, 55));
+                    // 比較中に縦軸が変わらないよう、常に±1 rad/sで表示する。
+                    constexpr float ROLL_RATE_RANGE = 1.0f;
+                    float rollRate                  = 0.0f;
+                    float peakToPeak                = 0.0f;
+                    if (m_sampleCount > 0)
+                    {
+                        rollRate          = m_angularVelocityHistory[(m_writeIndex + HISTORY_SIZE - 1) % HISTORY_SIZE];
+                        const auto bounds = std::minmax_element(m_angularVelocityHistory.begin(),
+                                                                m_angularVelocityHistory.begin() + m_sampleCount);
+                        peakToPeak        = *bounds.second - *bounds.first;
+                    }
+                    ImGui::Text("Roll Rate %.4f rad/s | History peak-to-peak %.4f rad/s", rollRate, peakToPeak);
+                    ImGui::TextDisabled("Fixed scale: -1 to +1 rad/s");
+                    ImGui::PlotLines("Roll Rate [rad/s]",
+                                     m_angularVelocityHistory.data(),
+                                     COUNT,
+                                     offset,
+                                     nullptr,
+                                     -ROLL_RATE_RANGE,
+                                     ROLL_RATE_RANGE,
+                                     ImVec2(0, 55));
+
                     if (ImGui::Button("Clear Graphs"))
                     {
-                        m_compressionHistory.fill(m_state.compressionRatio);
-                        m_forceHistory.fill(m_state.normalLoad);
-                        m_writeIndex = 0;
+                        ClearTelemetry();
                     }
 
                     ImGui::PopID();

@@ -23,7 +23,6 @@ namespace Game
             float tireInertia           = 3.24f;    // 回転慣性 [kg m^2]。車体質量には加算しない
             float longitudinalStiffness = 1800.0f;  // 前後の滑りに対する摩擦力 [N s/m]
             float lateralStiffness      = 1800.0f;  // 横滑りに対する摩擦力 [N s/m]
-            float supportedMassFraction = 0.25f;    // 接点の有効質量を見積もるための車体質量の分担率
         };
 
         /// <summary>
@@ -89,6 +88,13 @@ namespace Game
             float m_brakeForce;
             float m_maxSpeed;
             float m_steeringAngle;
+
+        private:
+            bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward,
+                                          DirectX::SimpleMath::Vector3& right) const;
+            DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(
+                const DirectX::SimpleMath::Vector3& forward,
+                const DirectX::SimpleMath::Vector3& right) const;
 
         public:
             void OnEnable() override;
