@@ -17,7 +17,7 @@ namespace Utility
         friend class Common::Singleton<Timer>;
 
     public:
-        static constexpr float FIXED_DELTA_TIME = 1.0f / 60.0f;  // 固定デルタタイム
+        static constexpr float FIXED_DELTA_TIME = 1.0f / 120.0f;  // 120 Hz固定デルタタイム
 
     public:
         void OnAwake();

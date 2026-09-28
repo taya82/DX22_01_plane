@@ -22,7 +22,7 @@ namespace Game
 {
     namespace
     {
-        static inline constexpr int MAX_STEPS = 2;     // 最大固定更新回数
+        static inline constexpr int MAX_STEPS = 4;     // 120 Hzで従来と同じ約33 ms分まで固定更新する
         static inline float s_accumulator     = 0.0f;  // 固定更新のための累積時間
 
         /// <summary>

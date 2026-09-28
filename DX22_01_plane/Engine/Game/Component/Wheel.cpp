@@ -26,8 +26,14 @@ namespace Game
     {
         namespace
         {
-            // ある接地点への単位力積が、別の接地点の速度をどれだけ変えるかを求める。
-            // 並進に加え、重心まわりの回転と固定軸も考慮する。
+            /// <summary>
+            /// ある接地点への単位力積が、別の接地点の速度をどれだけ変えるかを求める
+            /// </summary>
+            /// <param name="body">剛体</param>
+            /// <param name="source">力を加える接地点</param>
+            /// <param name="direction">力の方向</param>
+            /// <param name="target">速度を求める接地点</param>
+            /// <returns>速度の変化量</returns>
             physx::PxVec3 CalculatePointResponse(const physx::PxRigidDynamic* body,
                                                  const physx::PxVec3& source,
                                                  const physx::PxVec3& direction,
@@ -359,8 +365,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 摩擦力を適用できる接地輪の、路面に沿う前後・左右方向を求める。
+        /// 摩擦力を適用できる接地輪の、路面に沿う前後・左右方向を求める内部関数
         /// </summary>
+        /// <param name="forward">前後方向の単位ベクトル</param>
+        /// <param name="right">左右方向の単位ベクトル</param>
+        /// <returns>摩擦力を適用できる場合はtrue、それ以外はfalse</returns>
         bool Wheel::TryGetFrictionDirections(DSMath::Vector3& forward, DSMath::Vector3& right) const
         {
             if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy()
@@ -389,8 +398,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 全輪の摩擦力積による接地速度の変化を、応答行列の絶対行和で保守的に見積もる。
+        /// 全輪の摩擦力積による接地速度の変化を、応答行列の絶対行和で保守的に見積もる内部関数
         /// </summary>
+        /// <param name="forward">前後方向の単位ベクトル</param>
+        /// <param name="right">左右方向の単位ベクトル</param>
+        /// <returns>前後・左右方向の摩擦力による接地速度の変化の上限</returns>
         DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(const DSMath::Vector3& forward,
                                                                const DSMath::Vector3& right) const
         {
