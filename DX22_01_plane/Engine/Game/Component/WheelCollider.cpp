@@ -13,6 +13,9 @@ namespace Game
 {
     namespace Component
     {
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
         WheelCollider::WheelCollider() :
             Collider(Type::Wheel, true),
             m_radius(0.5f),

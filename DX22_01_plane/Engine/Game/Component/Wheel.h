@@ -20,9 +20,11 @@ namespace Game
         /// </summary>
         struct WheelSettings
         {
-            float tireInertia           = 3.24f;    // 回転慣性 [kg m^2]。車体質量には加算しない
-            float longitudinalStiffness = 1800.0f;  // 前後の滑りに対する摩擦力 [N s/m]
-            float lateralStiffness      = 1800.0f;  // 横滑りに対する摩擦力 [N s/m]
+            DirectX::SimpleMath::Vector3 mountPosition =
+                DirectX::SimpleMath::Vector3::Zero;  // 車体のローカル座標でのサスペンション取付位置
+            float tireInertia           = 3.24f;     // 回転慣性 [kg m^2]。車体質量には加算しない
+            float longitudinalStiffness = 1800.0f;   // 前後の滑りに対する摩擦力 [N s/m]
+            float lateralStiffness      = 1800.0f;   // 横滑りに対する摩擦力 [N s/m]
         };
 
         /// <summary>
@@ -45,7 +47,7 @@ namespace Game
             TYPE_INFO(Wheel, &Component::s_typeInfo);
 
         public:
-            explicit Wheel(my::observer_ptr<Suspension> suspension, const WheelSettings& settings = {});
+            Wheel(std::string_view wheelName, bool isFront, const WheelSettings& settings);
 
             void Initialize() override;
             void Finalize() override;
@@ -88,6 +90,8 @@ namespace Game
             float m_brakeForce;
             float m_maxSpeed;
             float m_steeringAngle;
+
+            const bool m_isFront;
 
         private:
             bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward,

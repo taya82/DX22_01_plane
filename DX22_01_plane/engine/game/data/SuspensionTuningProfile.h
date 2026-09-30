@@ -13,13 +13,13 @@ namespace Game
         /// </summary>
         struct SuspensionAxleTuning
         {
-            static constexpr float MIN_STROKE_LENGTH           = 0.1f;
-            static constexpr float MAX_STROKE_LENGTH           = 0.9f;
-            static constexpr float DEFAULT_FRONT_STROKE_LENGTH = 0.6f;
-            static constexpr float DEFAULT_REAR_STROKE_LENGTH  = 0.75f;
+            // 最大圧縮量を0.1～0.9 mの範囲で調整できる
+            static constexpr float MIN_STROKE_LENGTH = 0.1f;
+            static constexpr float MAX_STROKE_LENGTH = 0.9f;
 
+            // フロントのデフォルト値で初期化
             float springStiffness    = 3200.0f;
-            float strokeLength       = DEFAULT_FRONT_STROKE_LENGTH;
+            float strokeLength       = 0.6f;
             float compressionDamping = 400.0f;
             float reboundDamping     = 700.0f;
             float bumpStopStartRatio = 0.75f;
@@ -45,10 +45,18 @@ namespace Game
             static constexpr int CURRENT_VERSION = 2;
 
             int version = CURRENT_VERSION;
-            SuspensionAxleTuning front;
+            SuspensionAxleTuning front {
+                3200.0f,
+                0.6f,
+                400.0f,
+                700.0f,
+                0.75f,
+                1000.0f,
+                4000.0f,
+            };
             SuspensionAxleTuning rear {
                 3000.0f,
-                SuspensionAxleTuning::DEFAULT_REAR_STROKE_LENGTH,
+                0.75f,
                 400.0f,
                 750.0f,
                 0.75f,

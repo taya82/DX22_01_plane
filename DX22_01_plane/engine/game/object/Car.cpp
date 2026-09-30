@@ -29,7 +29,7 @@ namespace Game
     {
         namespace
         {
-            // コライダーと回転状態に同期するモデル内の車輪ノード（前右、後右、前左、後左）。
+            // コライダーと回転状態に同期するモデル内の車輪ノード（前右、後右、前左、後左）
             const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
                 "Monster Truck wheel front right",
                 "Monster Truck wheel rear right",
@@ -37,12 +37,13 @@ namespace Game
                 "Monster Truck wheel rear left",
             };
 
-            constexpr float MODEL_SCALE  = 0.01f;
-            constexpr float WHEEL_RADIUS = 0.9f;
-            constexpr float WHEEL_WIDTH  = 0.9f;
+            constexpr float MODEL_SCALE = 0.01f;  // モデルのスケール
 
-            constexpr float FRONT_AXLE_Z = 1.7f;
-            constexpr float REAR_AXLE_Z  = -1.4f;
+            constexpr float RIGHT_AXLE  = 1.8f;   // 車体のローカルX座標で右側の車軸位置
+            constexpr float LEFT_AXLE   = -1.8f;  // 車体のローカルX座標で左側の車軸位置
+            constexpr float FRONT_AXLE  = 1.7f;   // 前輪のローカルZ座標
+            constexpr float REAR_AXLE   = -1.4f;  // 後輪のローカルZ座標
+            constexpr float HEIGHT_AXLE = 1.6f;   // 車体のローカルY座標で車軸の高さ
 
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
             constexpr float LOW_SPEED_STEERING_DEGREES  = 35.0f;
@@ -65,28 +66,6 @@ namespace Game
             constexpr float TURN_ASSIST_HIGH_SPEED_YAW_RATE = 45.0f;   // 高速時の目標旋回速度の上限 (度/秒)
             constexpr float TURN_ASSIST_RESPONSE            = 6.0f;    // 目標旋回速度への追従の強さ (1/秒)
             constexpr float TURN_ASSIST_MAX_ACCELERATION    = 360.0f;  // 補助の角加速度の上限 (度/秒^2)
-
-            /// <summary>
-            /// ホイール設定を作成する
-            /// </summary>
-            /// <param name="localAnchor">ローカルアンカー位置</param>
-            /// <param name="tuning">サスペンションチューニング設定</param>
-            /// <returns>サスペンションホイール設定</returns>
-            Component::SuspensionWheelSettings CreateWheelSettings(const DSMath::Vector3& localAnchor,
-                                                                   const Data::SuspensionAxleTuning& tuning)
-            {
-                return Component::SuspensionWheelSettings {
-                    localAnchor,
-                    0.9f,
-                    tuning.springStiffness,
-                    tuning.strokeLength,
-                    tuning.compressionDamping,
-                    tuning.reboundDamping,
-                    tuning.bumpStopStartRatio,
-                    tuning.bumpStopMaxForce,
-                    tuning.maxForce,
-                };
-            }
         }  // namespace
 
         /// <summary>
@@ -149,37 +128,32 @@ namespace Game
             // 重心専用の調整 [m]。Yを負にすると重心が下がり、制動時の前転を抑えやすくなる。
             m_pRigidbody->SetCenterOfMassOffset({0.0f, -0.8f, 0.0f});
 
-            // 車体に4つのWheelColliderを追加し、サスペンションへ渡す。
-            // WHEEL_NODE_NAMESと同じ順序（前右、後右、前左、後左）で設定する。
-            // 自然長と取付位置を従来値から同じだけ延ばし、最大900 mmのストロークを収容する。
-            const Data::SuspensionTuningProfile defaultTuning;
-
-            const std::array<Component::SuspensionWheelSettings, WHEEL_COUNT> suspensionSettings = {
-                CreateWheelSettings({1.8f, 1.6f, FRONT_AXLE_Z}, defaultTuning.front),
-                CreateWheelSettings({1.8f, 1.6f, REAR_AXLE_Z}, defaultTuning.rear),
-                CreateWheelSettings({-1.8f, 1.6f, FRONT_AXLE_Z}, defaultTuning.front),
-                CreateWheelSettings({-1.8f, 1.6f, REAR_AXLE_Z}, defaultTuning.rear),
+            // 車輪の位置と名前を定義
+            constexpr std::array<DSMath::Vector3, WHEEL_COUNT> WHEEL_POSITIONS = {
+                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
+                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
             };
-            constexpr std::array<const char*, WHEEL_COUNT> wheelNames = {"Front Right",
-                                                                         "Rear Right",
-                                                                         "Front Left",
-                                                                         "Rear Left"};
+
+            constexpr std::array<std::string_view, WHEEL_COUNT> WHEEL_NAMES = {"Front Right",
+                                                                               "Rear Right",
+                                                                               "Front Left",
+                                                                               "Rear Left"};
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                const auto collider = AddComponent<Component::WheelCollider>();
-                collider->SetRadius(WHEEL_RADIUS);
-                collider->SetWidth(WHEEL_WIDTH);
-                collider->SetStaticFriction(0.8f);
-                collider->SetDynamicFriction(0.7f);
-                const bool front = i == 0 || i == 2;
-                const Component::AntiRollSettings antiRoll {
-                    front ? defaultTuning.antiRoll.frontStiffness : defaultTuning.antiRoll.rearStiffness,
-                    defaultTuning.antiRoll.maxForce};
-                m_suspensions[i] = AddComponent<Component::Suspension>(collider, suspensionSettings[i], antiRoll);
-                m_suspensions[i]->SetName(wheelNames[i]);
-                m_wheels[i] = AddComponent<Component::Wheel>(m_suspensions[i]);
-                m_wheels[i]->SetName(wheelNames[i]);
+                const bool isFront = i == 0 || i == 2;
+
+                Component::WheelSettings settings;
+                settings.mountPosition = WHEEL_POSITIONS[i];
+
+                // 車輪コンポーネントを追加と初期化
+                m_wheels[i] = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
+
+                // サスペンションコンポーネントを保存
+                m_suspensions[i] = m_wheels[i]->GetSuspension();
             }
+
             AddComponent<Component::WheelVisual>(m_wheels, WHEEL_NODE_NAMES, MODEL_SCALE);
         }
 
@@ -212,23 +186,6 @@ namespace Game
                                                               return suspension && suspension->IsActiveInHierarchy()
                                                                      && suspension->GetState().grounded;
                                                           }));
-        }
-
-        Data::SuspensionTuningProfile Car::GetTuningProfile() const
-        {
-            Data::SuspensionTuningProfile profile;
-            if (m_suspensions[0])
-            {
-                profile.front                   = m_suspensions[0]->GetTuning();
-                profile.antiRoll.frontStiffness = m_suspensions[0]->GetAntiRollSettings().stiffness;
-                profile.antiRoll.maxForce       = m_suspensions[0]->GetAntiRollSettings().maxForce;
-            }
-            if (m_suspensions[1])
-            {
-                profile.rear                   = m_suspensions[1]->GetTuning();
-                profile.antiRoll.rearStiffness = m_suspensions[1]->GetAntiRollSettings().stiffness;
-            }
-            return profile;
         }
 
         /// <summary>
@@ -294,18 +251,17 @@ namespace Game
             // 駆動・発進補助の上限速度 [m/s]。前進・バックを個別に調整する（正の値）。
             constexpr float FORWARD_MAX_SPEED = 25.0f;
             constexpr float REVERSE_MAX_SPEED = 10.0f;
-            constexpr float BRAKE_FORCE = 3000.0f;
+            constexpr float BRAKE_FORCE       = 3000.0f;
 
-            const float maxSpeed = m_driveState.GetState() == State::CarDriveState::State::Reverse
-                                       ? REVERSE_MAX_SPEED
-                                       : FORWARD_MAX_SPEED;
+            const float maxSpeed =
+                m_driveState.GetState() == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
             const float brake = m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
 
             // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
-            const float speedLimit = (std::max)(maxSpeed, 0.01f);
+            const float speedLimit     = (std::max)(maxSpeed, 0.01f);
             const float driveDirection = m_driveState.GetState() == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
-            const float speedFade = std::clamp(
-                (speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
+            const float speedFade =
+                std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
             const float limitedDriveForce = m_driveForce * speedFade;
 
             // 各Wheelに駆動力と制動力を分配する。前輪のステアリング角は左右のWheelで同じ値を設定する。
@@ -335,6 +291,14 @@ namespace Game
             ApplyLaunchAssist(dt, speedLimit);
             ApplyTurnAssist(dt);
             ApplyLateralGrip();
+
+            // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
+            if (GetGroundedWheelCount() == 0)
+            {
+                constexpr float AIR_GRAVITY_SCALE = 1.8f;
+                m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f),
+                                       Component::ForceMode::ACCELERATION);
+            }
         }
 
         /// <summary>
@@ -370,6 +334,27 @@ namespace Game
                 }
             }
             return true;
+        }
+
+        /// <summary>
+        /// サスペンションのチューニング情報を収集する内部関数
+        /// </summary>
+        /// <returns>収集したサスペンションチューニングプロファイル</returns>
+        Data::SuspensionTuningProfile Car::CollectTuning() const
+        {
+            Data::SuspensionTuningProfile profile;
+            if (m_suspensions[0])
+            {
+                profile.front                   = m_suspensions[0]->GetTuning();
+                profile.antiRoll.frontStiffness = m_suspensions[0]->GetAntiRollSettings().stiffness;
+                profile.antiRoll.maxForce       = m_suspensions[0]->GetAntiRollSettings().maxForce;
+            }
+            if (m_suspensions[1])
+            {
+                profile.rear                   = m_suspensions[1]->GetTuning();
+                profile.antiRoll.rearStiffness = m_suspensions[1]->GetAntiRollSettings().stiffness;
+            }
+            return profile;
         }
 
         /// <summary>
@@ -474,7 +459,7 @@ namespace Game
             }
 
             // 横滑り・上下移動も含む車体の速さで、補助の終了を判定する。
-            const float speed = m_pRigidbody->GetVelocity().Length();
+            const float speed    = m_pRigidbody->GetVelocity().Length();
             const float endSpeed = (std::min)(LAUNCH_END_SPEED, maxSpeed);
             if (!std::isfinite(speed) || !std::isfinite(deltaTime) || deltaTime <= 0.0f || speed >= endSpeed)
             {
@@ -496,9 +481,10 @@ namespace Game
             const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
             const float driveDirection = isForward ? 1.0f : -1.0f;
             // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
-            const float acceleration   = driveDirection * (std::min)(
-                LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
-            const auto forward         = m_pTransform->GetForward();
+            const float acceleration =
+                driveDirection
+                * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
+            const auto forward = m_pTransform->GetForward();
 
             // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。
             m_pRigidbody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
@@ -591,6 +577,11 @@ namespace Game
         /// </summary>
         void Car::ApplyLateralGrip()
         {
+            if (GetGroundedWheelCount() == 0)
+            {
+                return;
+            }
+
             DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
             DSMath::Vector3 right    = m_pTransform->GetRight();
 

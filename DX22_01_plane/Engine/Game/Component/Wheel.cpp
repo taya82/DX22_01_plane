@@ -26,6 +26,41 @@ namespace Game
     {
         namespace
         {
+            constexpr float WHEEL_RADIUS = 0.9f;  // ホイール半径（ローカルYZ平面）
+            constexpr float WHEEL_WIDTH  = 0.9f;  // ホイール幅（ローカルX軸方向）
+
+            /// <summary>
+            /// ホイール設定を作成する
+            /// </summary>
+            /// <param name="tuning">サスペンションチューニング設定</param>
+            /// <param name="localAnchor">ローカルアンカー位置</param>
+            /// <returns>サスペンションホイール設定</returns>
+            SuspensionWheelSettings CreateWheelSettings(const Data::SuspensionAxleTuning& tuning,
+                                                        const DSMath::Vector3& localAnchor)
+            {
+                return SuspensionWheelSettings {
+                    .localAnchor                  = localAnchor,
+                    .springStiffness              = tuning.springStiffness,
+                    .strokeLength                 = tuning.strokeLength,
+                    .compressionDamperCoefficient = tuning.compressionDamping,
+                    .reboundDamperCoefficient     = tuning.reboundDamping,
+                    .bumpStopStartRatio           = tuning.bumpStopStartRatio,
+                    .bumpStopMaxForce             = tuning.bumpStopMaxForce,
+                    .maxForce                     = tuning.maxForce,
+                };
+            }
+
+            /// <summary>
+            /// アンチロール設定を作成する
+            /// </summary>
+            /// <param name="tuning">サスペンションアンチロールチューニング設定</param>
+            /// <param name="isFront">前輪かどうか</param>
+            /// <returns>アンチロール設定</returns>
+            AntiRollSettings CreateAntiRollSettings(const Data::SuspensionAntiRollTuning& tuning, bool isFront)
+            {
+                return AntiRollSettings {isFront ? tuning.frontStiffness : tuning.rearStiffness, tuning.maxForce};
+            }
+
             /// <summary>
             /// ある接地点への単位力積が、別の接地点の速度をどれだけ変えるかを求める
             /// </summary>
@@ -65,15 +100,17 @@ namespace Game
         /// <summary>
         /// セッティングを指定する
         /// </summary>
-        /// <param name="suspension">このWheelが属するサスペンション</param>
+        /// <param name="wheelName">Wheelの名前</param>
+        /// <param name="isFront">前輪かどうか</param>
         /// <param name="settings">Wheelの物理特性設定</param>
-        Wheel::Wheel(my::observer_ptr<Suspension> suspension, const WheelSettings& settings) :
-            m_suspension(suspension),
+        Wheel::Wheel(std::string_view wheelName, bool isFront, const WheelSettings& settings) :
             m_driveForce(0.0f),
             m_brakeForce(0.0f),
             m_maxSpeed(25.0f),
-            m_steeringAngle(0.0f)
+            m_steeringAngle(0.0f),
+            m_isFront(isFront)
         {
+            SetName(std::string(wheelName));
             ApplySettings(settings);
         }
 
@@ -89,6 +126,27 @@ namespace Game
 
             m_rigidbody = m_owner->FindComponent<Rigidbody>();
             m_transform = m_owner->GetTransform();
+
+            // コライダーの追加
+            const auto collider = m_owner->AddComponent<WheelCollider>();
+            collider->SetRadius(WHEEL_RADIUS);
+            collider->SetWidth(WHEEL_WIDTH);
+            collider->SetStaticFriction(0.8f);
+            collider->SetDynamicFriction(0.7f);
+
+            const Data::SuspensionTuningProfile defaultTuning;
+
+            // サスペンションの初期設定
+            // 前輪・後輪に応じた既定のチューニングを取得する
+            const Data::SuspensionAxleTuning& tuning = m_isFront ? defaultTuning.front : defaultTuning.rear;
+            const SuspensionWheelSettings settings   = CreateWheelSettings(tuning, m_settings.mountPosition);
+
+            // 前輪・後輪に応じたアンチロール設定
+            const AntiRollSettings antiRoll = CreateAntiRollSettings(defaultTuning.antiRoll, m_isFront);
+
+            // この車輪専用のサスペンションを追加する
+            m_suspension = m_owner->AddComponent<Suspension>(collider, settings, antiRoll);
+            m_suspension->SetName(GetName() + " Suspension");
 
 #ifdef _DEBUG
             m_debugFunctionName = "Wheel Debug##" + std::to_string(GetId());
@@ -190,12 +248,28 @@ namespace Game
                 return std::isfinite(value) ? (std::max)(value, minValue) : defaultValue;
             };
 
+            const auto& position = settings.mountPosition;
+            const bool isValidPosition =
+                std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
+
+            // 取付位置を設定する
+            m_settings.mountPosition = isValidPosition ? position : DSMath::Vector3::Zero;
+
             // タイヤの慣性モーメント: 0以下は物理的に不正なため下限を設ける
             m_settings.tireInertia = sanitizeMin(settings.tireInertia, 0.001f, 3.24f);
 
             // 前後方向・横方向の剛性: 負値は不正なので下限0でクランプ
             m_settings.longitudinalStiffness = sanitizeMin(settings.longitudinalStiffness, 0.0f, 1800.0f);
             m_settings.lateralStiffness      = sanitizeMin(settings.lateralStiffness, 0.0f, 1800.0f);
+
+            // サスペンションが生成済みなら、取付位置を反映する
+            if (m_suspension)
+            {
+                auto suspensionSettings        = m_suspension->GetSettings();
+                suspensionSettings.localAnchor = m_settings.mountPosition;
+
+                m_suspension->ApplySettings(suspensionSettings, m_suspension->GetAntiRollSettings());
+            }
         }
 
         /// <summary>

@@ -58,7 +58,10 @@ namespace Game
 
             [[nodiscard]] std::size_t GetGroundedWheelCount() const;
 
-            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
+            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const
+            {
+                return CollectTuning();
+            }
 
         private:
             // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
@@ -92,6 +95,8 @@ namespace Game
             void OnDisable() override;
 
             [[nodiscard]] bool AreWheelsReady() const;
+
+            [[nodiscard]] Data::SuspensionTuningProfile CollectTuning() const;
 
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);

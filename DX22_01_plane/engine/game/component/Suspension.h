@@ -24,12 +24,12 @@ namespace Game
         struct SuspensionWheelSettings
         {
             DirectX::SimpleMath::Vector3 localAnchor =
-                DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
-            float restLength      = 0.9f;            // サスペンションの自然長（最大ストロークを収容する）
-            float springStiffness = 1200.0f;         // スプリングの剛性（バネ定数）
-            float strokeLength    = Data::SuspensionAxleTuning::DEFAULT_FRONT_STROKE_LENGTH;  // 最大圧縮ストローク
-            float compressionDamperCoefficient = 140.0f;                                      // 縮み側のダンパー係数
-            float reboundDamperCoefficient     = 220.0f;                                      // 伸び側のダンパー係数
+                DirectX::SimpleMath::Vector3::Zero;        // サスペンションの取り付け位置（ローカル座標）
+            float restLength                   = 0.9f;     // サスペンションの自然長（最大ストロークを収容する）
+            float springStiffness              = 1200.0f;  // スプリングの剛性（バネ定数）
+            float strokeLength                 = 0.6f;     // 最大圧縮ストローク
+            float compressionDamperCoefficient = 140.0f;   // 縮み側のダンパー係数
+            float reboundDamperCoefficient     = 220.0f;   // 伸び側のダンパー係数
             float bumpStopStartRatio           = 0.75f;    // バンプストップが効き始める圧縮率
             float bumpStopMaxForce             = 3000.0f;  // 完全圧縮時の追加支持力
             float maxForce                     = 5000.0f;  // ばね・ダンパー力の上限
@@ -50,17 +50,18 @@ namespace Game
         struct SuspensionWheelState
         {
             System::Physics::PhysicsActorHandle groundActor;  // 同じ物理ステップ内で力を返す路面
-            DirectX::SimpleMath::Vector3 groundVelocity = DirectX::SimpleMath::Vector3::Zero;
-            bool grounded                               = false;  // 地面に接地しているかどうか
-            float currentLength                         = 0.0f;   // 現在のサスペンションの長さ
-            float compression                           = 0.0f;   // サスペンションの圧縮量
-            float compressionRatio                      = 0.0f;   // ストロークに対する圧縮率（0～1）
-            float springForce                           = 0.0f;   // バンプストップを含むばね力
-            float damperForce                           = 0.0f;   // 縮み・伸び方向を含むダンパー力
-            float suspensionForce                       = 0.0f;   // 路面を押すばね・ダンパー力（0以上）
-            float antiRollForce                         = 0.0f;   // アンチロールバーが加えた符号付きの力
-            float normalLoad                            = 0.0f;   // 路面法線方向の支持荷重（摩擦力の上限に使う）
-            float totalForce                            = 0.0f;   // アンチロールを含む支持軸方向の力（0以上）
+            DirectX::SimpleMath::Vector3 groundVelocity =
+                DirectX::SimpleMath::Vector3::Zero;  // 同じ物理ステップ内で力を返す路面の速度
+            bool grounded          = false;          // 地面に接地しているかどうか
+            float currentLength    = 0.0f;           // 現在のサスペンションの長さ
+            float compression      = 0.0f;           // サスペンションの圧縮量
+            float compressionRatio = 0.0f;           // ストロークに対する圧縮率（0～1）
+            float springForce      = 0.0f;           // バンプストップを含むばね力
+            float damperForce      = 0.0f;           // 縮み・伸び方向を含むダンパー力
+            float suspensionForce  = 0.0f;           // 路面を押すばね・ダンパー力（0以上）
+            float antiRollForce    = 0.0f;           // アンチロールバーが加えた符号付きの力
+            float normalLoad       = 0.0f;           // 路面法線方向の支持荷重（摩擦力の上限に使う）
+            float totalForce       = 0.0f;           // アンチロールを含む支持軸方向の力（0以上）
             DirectX::SimpleMath::Vector3 hitPosition =
                 DirectX::SimpleMath::Vector3::Zero;                                     // 接地している場合のヒット位置
             DirectX::SimpleMath::Vector3 hitNormal = DirectX::SimpleMath::Vector3::Up;  // 接地している場合のヒット法線
@@ -76,7 +77,7 @@ namespace Game
         public:
             Suspension(my::observer_ptr<WheelCollider> collider,
                        const SuspensionWheelSettings& settings,
-                       const AntiRollSettings& antiRoll = {});
+                       const AntiRollSettings& antiRoll);
 
             void Initialize() override;
             void Finalize() override;
