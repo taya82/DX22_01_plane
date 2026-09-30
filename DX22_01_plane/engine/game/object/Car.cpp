@@ -66,6 +66,18 @@ namespace Game
             constexpr float TURN_ASSIST_HIGH_SPEED_YAW_RATE = 45.0f;   // 高速時の目標旋回速度の上限 (度/秒)
             constexpr float TURN_ASSIST_RESPONSE            = 6.0f;    // 目標旋回速度への追従の強さ (1/秒)
             constexpr float TURN_ASSIST_MAX_ACCELERATION    = 360.0f;  // 補助の角加速度の上限 (度/秒^2)
+
+            // 車輪の位置と名前を定義
+            constexpr std::array<DSMath::Vector3, Car::WHEEL_COUNT> WHEEL_POSITIONS = {
+                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
+                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
+            };
+            constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right",
+                                                                                    "Rear Right",
+                                                                                    "Front Left",
+                                                                                    "Rear Left"};
         }  // namespace
 
         /// <summary>
@@ -128,18 +140,6 @@ namespace Game
             // 重心専用の調整 [m]。Yを負にすると重心が下がり、制動時の前転を抑えやすくなる。
             m_pRigidbody->SetCenterOfMassOffset({0.0f, -0.8f, 0.0f});
 
-            // 車輪の位置と名前を定義
-            constexpr std::array<DSMath::Vector3, WHEEL_COUNT> WHEEL_POSITIONS = {
-                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
-                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
-            };
-
-            constexpr std::array<std::string_view, WHEEL_COUNT> WHEEL_NAMES = {"Front Right",
-                                                                               "Rear Right",
-                                                                               "Front Left",
-                                                                               "Rear Left"};
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 const bool isFront = i == 0 || i == 2;
@@ -175,17 +175,6 @@ namespace Game
         {
             ResetControls();
             GameObject::OnDisable();
-        }
-
-        std::size_t Car::GetGroundedWheelCount() const
-        {
-            return static_cast<std::size_t>(std::count_if(m_suspensions.begin(),
-                                                          m_suspensions.end(),
-                                                          [](const auto& suspension)
-                                                          {
-                                                              return suspension && suspension->IsActiveInHierarchy()
-                                                                     && suspension->GetState().grounded;
-                                                          }));
         }
 
         /// <summary>
@@ -293,7 +282,7 @@ namespace Game
             ApplyLateralGrip();
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
-            if (GetGroundedWheelCount() == 0)
+            if (CountGroundedWheels() == 0)
             {
                 constexpr float AIR_GRAVITY_SCALE = 1.8f;
                 m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f),
@@ -318,6 +307,21 @@ namespace Game
                                               {front ? profile.antiRoll.frontStiffness : profile.antiRoll.rearStiffness,
                                                profile.antiRoll.maxForce});
             }
+        }
+
+        /// <summary>
+        /// 接地している車輪の数をカウントする
+        /// </summary>
+        /// <returns>接地している車輪の数</returns>
+        std::size_t Car::CountGroundedWheels() const
+        {
+            return static_cast<std::size_t>(std::count_if(m_suspensions.begin(),
+                                                          m_suspensions.end(),
+                                                          [](const auto& suspension)
+                                                          {
+                                                              return suspension && suspension->IsActiveInHierarchy()
+                                                                     && suspension->GetState().grounded;
+                                                          }));
         }
 
         /// <summary>
@@ -452,7 +456,7 @@ namespace Game
                 return;
             }
 
-            if (GetGroundedWheelCount() != 4)
+            if (CountGroundedWheels() != 4)
             {
                 // 空中ではステアリングによる姿勢変更や回転の抑制を行わない。
                 return;
@@ -502,7 +506,7 @@ namespace Game
                 return;
             }
 
-            if (GetGroundedWheelCount() != 4)
+            if (CountGroundedWheels() != 4)
             {
                 // 空中ではステアリングによる姿勢変更や回転の抑制を行わない。
                 return;
@@ -577,7 +581,7 @@ namespace Game
         /// </summary>
         void Car::ApplyLateralGrip()
         {
-            if (GetGroundedWheelCount() == 0)
+            if (CountGroundedWheels() == 0)
             {
                 return;
             }

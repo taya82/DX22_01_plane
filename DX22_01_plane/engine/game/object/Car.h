@@ -38,6 +38,8 @@ namespace Game
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
+            std::size_t CountGroundedWheels() const;
+
         public:
             // --- ゲッター ---
 
@@ -55,8 +57,6 @@ namespace Game
             {
                 return m_wheels;
             }
-
-            [[nodiscard]] std::size_t GetGroundedWheelCount() const;
 
             [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const
             {
