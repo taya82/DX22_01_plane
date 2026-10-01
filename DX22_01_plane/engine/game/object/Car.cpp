@@ -284,7 +284,7 @@ namespace Game
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (CountGroundedWheels() == 0)
             {
-                constexpr float AIR_GRAVITY_SCALE = 1.8f;
+                constexpr float AIR_GRAVITY_SCALE = 1.4f;
                 m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f),
                                        Component::ForceMode::ACCELERATION);
             }
@@ -663,7 +663,7 @@ namespace Game
             {
                 return;
             }
-            m_pRigidbody->SetPose({0.0f, 25.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
+            m_pRigidbody->SetPose({0.0f, 15.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
             m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
             m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)

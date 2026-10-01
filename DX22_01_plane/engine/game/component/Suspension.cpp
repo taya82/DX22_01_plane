@@ -122,7 +122,9 @@ namespace Game
 
                 // --- ストローク量の計算 ---
                 // 自然長からヒット距離を引いた分だけ縮んでいるとみなし、ストローク範囲内にクランプ
-                m_state.compression = std::clamp(m_settings.restLength - hit->distance, 0.0f, m_settings.strokeLength);
+                const float requiredCompression = m_settings.restLength - hit->distance;
+                m_state.overtravel = (std::max)(requiredCompression - m_settings.strokeLength, 0.0f);
+                m_state.compression = std::clamp(requiredCompression, 0.0f, m_settings.strokeLength);
                 m_state.compressionRatio =
                     m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
 
@@ -158,6 +160,21 @@ namespace Game
                 // 異常値を防ぐために、maxForceで上限をかける
                 m_state.suspensionForce =
                     std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
+
+                // ストローク終端を超えた分は、通常のばねとは別の硬いばねと減衰で押し戻す。
+                // 伸び側では減衰で反力を弱めるが、路面を引っ張る力にはしない。
+                // 通常のmaxForceとは別枠にし、短いストロークでも追加反力が失われないようにする。
+                if (m_state.overtravel > 0.0f)
+                {
+                    constexpr float BOTTOM_OUT_STIFFNESS = 30000.0f;  // N/m
+                    constexpr float BOTTOM_OUT_DAMPING   = 1500.0f;   // N s/m
+                    constexpr float BOTTOM_OUT_MAX_FORCE = 20000.0f;  // N / 輪
+                    m_state.bottomOutForce = std::clamp(
+                        BOTTOM_OUT_STIFFNESS * m_state.overtravel + BOTTOM_OUT_DAMPING * compressionSpeed,
+                        0.0f,
+                        BOTTOM_OUT_MAX_FORCE);
+                    m_state.suspensionForce += m_state.bottomOutForce;
+                }
                 m_state.totalForce = m_state.suspensionForce;
 
                 UpdateNormalLoad();
@@ -374,13 +391,16 @@ namespace Game
                                      0,
                                      1,
                                      ImVec2(0, 55));
+                    // 底つき反力や法線方向への変換で通常の上限を超えても表示する。
+                    const float loadRange = (std::max)(m_settings.maxForce + m_antiRoll.maxForce,
+                                                       *std::max_element(m_forceHistory.begin(), m_forceHistory.end()));
                     ImGui::PlotLines("Load",
                                      m_forceHistory.data(),
                                      COUNT,
                                      offset,
                                      nullptr,
                                      0,
-                                     m_settings.maxForce + m_antiRoll.maxForce,
+                                     (std::max)(loadRange, 1.0f),
                                      ImVec2(0, 55));
 
                     ImGui::Text("Spring %.1f N | Damper %.1f N | Anti-roll %.1f N",
@@ -388,6 +408,9 @@ namespace Game
                                 m_state.damperForce,
                                 m_state.antiRollForce);
                     ImGui::TextDisabled("Spring includes bump stop. Components are before load conversion/clamping.");
+                    ImGui::Text("Overtravel %.1f mm | Bottom-out %.1f N",
+                                m_state.overtravel * 1000.0f,
+                                m_state.bottomOutForce);
 
                     // 同じ縦軸で比較し、減衰力・アンチロール力の負方向も表示する。
                     // クランプ前の力が上限を超えても、履歴がグラフからはみ出さないようにする。

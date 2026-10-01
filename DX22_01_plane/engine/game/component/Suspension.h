@@ -56,9 +56,11 @@ namespace Game
             float currentLength    = 0.0f;           // 現在のサスペンションの長さ
             float compression      = 0.0f;           // サスペンションの圧縮量
             float compressionRatio = 0.0f;           // ストロークに対する圧縮率（0～1）
+            float overtravel       = 0.0f;           // ストローク上限を超えた圧縮量 [m]
+            float bottomOutForce   = 0.0f;           // 底つき時の追加支持力 [N]
             float springForce      = 0.0f;           // バンプストップを含むばね力
             float damperForce      = 0.0f;           // 縮み・伸び方向を含むダンパー力
-            float suspensionForce  = 0.0f;           // 路面を押すばね・ダンパー力（0以上）
+            float suspensionForce  = 0.0f;           // 底つき反力を含む支持力（0以上）
             float antiRollForce    = 0.0f;           // アンチロールバーが加えた符号付きの力
             float normalLoad       = 0.0f;           // 路面法線方向の支持荷重（摩擦力の上限に使う）
             float totalForce       = 0.0f;           // アンチロールを含む支持軸方向の力（0以上）
