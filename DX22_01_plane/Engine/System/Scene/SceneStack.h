@@ -73,12 +73,18 @@ namespace System
             }
 
         private:
+            /// <summary>
+            /// スタックに格納されるシーンの情報を表す構造体
+            /// </summary>
             struct SceneEntry
             {
                 std::unique_ptr<Scene> scene;
                 SceneMode mode = SceneMode::Additive;
             };
 
+            /// <summary>
+            /// 保留中の操作の種類を表す列挙型
+            /// </summary>
             enum class PendingOperationType
             {
                 Push,
@@ -86,6 +92,9 @@ namespace System
                 Clear,
             };
 
+            /// <summary>
+            /// 保留中の操作の情報を表す構造体
+            /// </summary>
             struct PendingOperation
             {
                 PendingOperationType type;

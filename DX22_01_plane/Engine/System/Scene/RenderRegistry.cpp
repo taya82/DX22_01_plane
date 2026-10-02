@@ -1,3 +1,4 @@
+﻿//インクルード=================================================
 #include "RenderRegistry.h"
 
 #include <algorithm>
