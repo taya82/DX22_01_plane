@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "GameObjectContainer.h"
 
-#include "GameObjectRegistry.h"
+#include "ContainerRegistry.h"
 
 namespace Game
 {
@@ -12,7 +12,7 @@ namespace Game
         /// </summary>
         GameObjectContainer::GameObjectContainer()
         {
-            GameObjectRegistry::RegisterContainer(*this);
+            ContainerRegistry::RegisterContainer(*this);
         }
 
         /// <summary>
@@ -20,7 +20,7 @@ namespace Game
         /// </summary>
         GameObjectContainer::~GameObjectContainer()
         {
-            GameObjectRegistry::UnregisterContainer(*this);
+            ContainerRegistry::UnregisterContainer(*this);
         }
 
         /// <summary>

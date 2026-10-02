@@ -13,11 +13,13 @@ namespace Game
         class GameObjectContainer;
 
         /// <summary>
-        /// ゲームオブジェクトのレジストリ
+        /// ゲームオブジェクトコンテナのレジストリ
         /// </summary>
-        class GameObjectRegistry : private Common::NonCopyable
+        class ContainerRegistry : private Common::NonCopyable
         {
         public:
+            ContainerRegistry() = delete;
+
             static void RegisterContainer(GameObjectContainer& container);
             static void UnregisterContainer(GameObjectContainer& container);
 

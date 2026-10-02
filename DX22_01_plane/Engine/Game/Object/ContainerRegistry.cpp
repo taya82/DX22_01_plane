@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "GameObjectRegistry.h"
+#include "ContainerRegistry.h"
 
 #include "GameObjectContainer.h"
 
@@ -11,7 +11,7 @@ namespace Game
         /// 有効なコンテナを登録する
         /// </summary>
         /// <param name="container">登録するコンテナ</param>
-        void GameObjectRegistry::RegisterContainer(GameObjectContainer& container)
+        void ContainerRegistry::RegisterContainer(GameObjectContainer& container)
         {
             auto& containers = Containers();
 
@@ -27,7 +27,7 @@ namespace Game
         /// 無効になるコンテナを登録解除する
         /// </summary>
         /// <param name="container">登録解除するコンテナ</param>
-        void GameObjectRegistry::UnregisterContainer(GameObjectContainer& container)
+        void ContainerRegistry::UnregisterContainer(GameObjectContainer& container)
         {
             auto& containers = Containers();
 
@@ -39,7 +39,7 @@ namespace Game
         /// 登録されている全てのコンテナからゲームオブジェクトを収集する
         /// </summary>
         /// <returns>収集されたゲームオブジェクトのリスト</returns>
-        std::vector<my::observer_ptr<GameObject>> GameObjectRegistry::CollectAll()
+        std::vector<my::observer_ptr<GameObject>> ContainerRegistry::CollectAll()
         {
             std::vector<my::observer_ptr<GameObject>> result;
 
@@ -68,7 +68,7 @@ namespace Game
         /// <returns>検索対象となるゲームオブジェクトのポインタ配列</returns>
         std::vector<my::observer_ptr<GameObject>> CollectRegisteredGameObjects()
         {
-            return GameObjectRegistry::CollectAll();
+            return ContainerRegistry::CollectAll();
         }
     }  // namespace Object
 }  // namespace Game
