@@ -6,6 +6,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "GameObjectSearch.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/core/Behaviour.h"
 
@@ -27,11 +28,6 @@ namespace Game
 
     namespace Object
     {
-        class GameObject;
-
-        // GameObjectRegistry へのヘッダー依存を避けるための、GameObject::Find系用の橋渡し関数
-        [[nodiscard]] std::vector<my::observer_ptr<GameObject>> CollectRegisteredGameObjects();
-
         /// <summary>
         /// ゲームオブジェクトを表現する抽象クラス
         /// </summary>
@@ -171,7 +167,7 @@ namespace Game
                 // 取得したい型の情報を取得
                 const my::type_info& targetTypeInfo = T::s_typeInfo;
 
-                for (auto obj : CollectRegisteredGameObjects())
+                for (auto obj : CollectSearchTargets())
                 {
                     if (!obj || !obj->IsExistence())
                     {
@@ -212,7 +208,7 @@ namespace Game
                 // 取得したい型の情報を取得
                 const my::type_info& targetTypeInfo = T::s_typeInfo;
 
-                for (auto obj : CollectRegisteredGameObjects())
+                for (auto obj : CollectSearchTargets())
                 {
                     if (!obj || !obj->IsExistence())
                     {

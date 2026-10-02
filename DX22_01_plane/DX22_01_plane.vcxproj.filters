@@ -606,6 +606,9 @@
     <ClCompile Include="engine\game\object\UICamera.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp">
+      <Filter>ソース ファイル\04_Game\Object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -1012,6 +1015,9 @@
     </ClInclude>
     <ClInclude Include="engine\game\object\UICamera.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\GameObjectSearch.h">
+      <Filter>ヘッダー ファイル\04_Game\Object</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

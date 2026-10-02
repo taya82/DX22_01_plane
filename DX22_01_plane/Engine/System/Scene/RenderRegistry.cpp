@@ -28,7 +28,7 @@ namespace System
                 std::vector<Entry<IRenderCamera>> cameras;
                 std::vector<Entry<IRenderable>> renderables;
             };
-            
+
             /// <summary>
             /// レジストリを取得する
             /// </summary>
@@ -141,5 +141,5 @@ namespace System
             }
             return result;
         }
-    }
-}
+    }  // namespace Scene
+}  // namespace System

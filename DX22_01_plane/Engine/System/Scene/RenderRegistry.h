@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <my/observer_ptr.h>
 #include <vector>
@@ -29,6 +29,8 @@ namespace System
         class RenderRegistry
         {
         public:
+            RenderRegistry() = delete;
+
             // シーンで使うるカメラの登録と解除
             static void RegisterCamera(const Scene& scene, IRenderCamera& camera);
             static void UnregisterCamera(IRenderCamera& camera);
@@ -38,9 +40,6 @@ namespace System
             static void UnregisterRenderable(IRenderable& renderable);
 
             [[nodiscard]] static RenderEntries GetEntries(const Scene& scene);
-
-        private:
-            RenderRegistry() = delete;
         };
     }  // namespace Scene
 }  // namespace System

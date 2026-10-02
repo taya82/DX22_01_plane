@@ -6,5 +6,5 @@ namespace System
     {
         // シーンの描画
         void Render();
-    }
+    }  // namespace Scene
 }  // namespace System
