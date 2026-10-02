@@ -2,7 +2,7 @@
 #include "PixelShader.h"
 #include <d3d11.h>
 
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "system/render/Device.h"
 
 namespace Graphics
@@ -35,7 +35,7 @@ namespace Graphics
 
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreatePixelShader Error");
+                System::Debug::Logger::ErrorToMessageBox("CreatePixelShader Error");
                 return false;
             }
 
@@ -50,7 +50,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("PixelShader::Bind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("PixelShader::Bind: Failed to get device context.");
                 return;
             }
 
@@ -70,7 +70,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("PixelShader::Unbind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("PixelShader::Unbind: Failed to get device context.");
                 return;
             }
 

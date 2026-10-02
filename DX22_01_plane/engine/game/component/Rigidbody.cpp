@@ -19,8 +19,8 @@
 
     #include "Camera.h"
     #include "engine/game/object/MainCamera.h"
-    #include "engine/system/debug/DebugPrimitive.h"
-    #include "engine/system/debug/DebugUI.h"
+    #include "engine/system/debug/Primitive.h"
+    #include "engine/system/ui/Renderer.h"
 #endif
 
 namespace DSMath = DirectX::SimpleMath;
@@ -698,7 +698,7 @@ namespace Game
             std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
             if (g_rigidbodies.emplace(this).second && g_rigidbodies.size() == 1)
             {
-                System::Debug::DebugUI::RegisterDebugFunction(RIGIDBODY_DEBUG_FUNCTION_NAME,
+                System::UI::RegisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME,
                                                               []()
                                                               {
                                                                   DebugDrawMenu();
@@ -714,7 +714,7 @@ namespace Game
             std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
             if (g_rigidbodies.erase(this) > 0 && g_rigidbodies.empty())
             {
-                System::Debug::DebugUI::UnregisterDebugFunction(RIGIDBODY_DEBUG_FUNCTION_NAME);
+                System::UI::UnregisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME);
             }
         }
 
@@ -775,10 +775,10 @@ namespace Game
             const auto world = DSMath::Matrix::CreateScale(radius) * DSMath::Matrix::CreateTranslation(position);
             const DSMath::Color color = IsActiveInHierarchy() ? DSMath::Color(1.0f, 0.4f, 0.0f, 1.0f)
                                                              : DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
-            System::Debug::DebugPrimitive::SetColor(color);
-            System::Debug::DebugPrimitive::SetWorldMatrix(world.Transpose());
+            System::Debug::Primitive::SetColor(color);
+            System::Debug::Primitive::SetWorldMatrix(world.Transpose());
             // 車体の中にある重心も見えるよう、Colliderのデバッグ表示と同様に深度テストを無効にする。
-            System::Debug::DebugPrimitive::DrawWireSphere(false);
+            System::Debug::Primitive::DrawWireSphere(false);
         }
 #endif
     }  // namespace Component

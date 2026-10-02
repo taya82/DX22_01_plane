@@ -6,7 +6,7 @@
 
 #include "BaseScene.h"
 #include "SceneFactory.h"
-#include "debug/DebugLogger.h"
+#include "debug/Logger.h"
 
 // API
 #include "api/ThreadPoolAPI.h"
@@ -92,7 +92,7 @@ namespace Game
                 return;
             }
 
-            Debug::DebugLogger::Log(Debug::DebugLogger::LogColor::Green,
+            Debug::Logger::Log(Debug::Logger::LogColor::Green,
                                     "Start loading scene: " + std::string(sceneName));
 
             m_isLoading = true;
@@ -106,7 +106,7 @@ namespace Game
                     auto scene = SceneFactory::Create(name);
                     if (!scene)
                     {
-                        Debug::DebugLogger::Warn("Failed to create scene: " + name);
+                        Debug::Logger::Warn("Failed to create scene: " + name);
                     }
 
                     return scene;
@@ -182,7 +182,7 @@ namespace Game
             }
             catch (const std::exception& e)
             {
-                Debug::DebugLogger::Warn(std::string("Scene load failed: ") + e.what());
+                Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
                 RemoveScene();
                 return;
             }
@@ -196,7 +196,7 @@ namespace Game
             m_sceneStack.Clear();
             AddScene(std::move(newScene));
 
-            Debug::DebugLogger::Log(Debug::DebugLogger::LogColor::Green, "Scene loaded successfully");
+            Debug::Logger::Log(Debug::Logger::LogColor::Green, "Scene loaded successfully");
         }
 
         /// <summary>

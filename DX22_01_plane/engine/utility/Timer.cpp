@@ -6,7 +6,7 @@
 #include <limits>
 #include <thread>
 
-#include "engine/system/debug/DebugUI.h"
+#include "engine/system/ui/Renderer.h"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -33,7 +33,7 @@ namespace Utility
         m_previousTime = Clock::now();
 
 #ifdef _DEBUG
-        System::Debug::DebugUI::RegisterDebugFunction("FPS Monitoring",
+        System::UI::RegisterPanel("FPS Monitoring",
                                                       [this]()
                                                       {
                                                           DebugFPS();

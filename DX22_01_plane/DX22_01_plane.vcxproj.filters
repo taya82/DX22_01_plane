@@ -333,13 +333,10 @@
     <ClCompile Include="engine\api\ThreadPoolAPI.cpp">
       <Filter>ソース ファイル\06_API</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\debug\DebugLogger.cpp">
+    <ClCompile Include="engine\system\debug\Logger.cpp">
       <Filter>ソース ファイル\03_System\Debug</Filter>
     </ClCompile>
-    <ClCompile Include="engine\system\debug\DebugPrimitive.cpp">
-      <Filter>ソース ファイル\03_System\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\system\debug\DebugUI.cpp">
+    <ClCompile Include="engine\system\debug\Primitive.cpp">
       <Filter>ソース ファイル\03_System\Debug</Filter>
     </ClCompile>
     <ClCompile Include="engine\system\render\Pipeline.cpp">
@@ -638,13 +635,10 @@
     <ClInclude Include="engine\api\TimerAPI.h">
       <Filter>ヘッダー ファイル\06_API</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\debug\DebugLogger.h">
+    <ClInclude Include="engine\system\debug\Logger.h">
       <Filter>ヘッダー ファイル\03_System\Debug</Filter>
     </ClInclude>
-    <ClInclude Include="engine\system\debug\DebugPrimitive.h">
-      <Filter>ヘッダー ファイル\03_System\Debug</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\system\debug\DebugUI.h">
+    <ClInclude Include="engine\system\debug\Primitive.h">
       <Filter>ヘッダー ファイル\03_System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\render\Pipeline.h">

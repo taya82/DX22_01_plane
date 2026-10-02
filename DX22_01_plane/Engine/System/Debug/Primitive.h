@@ -29,10 +29,10 @@ namespace System
         /// <summary>
         /// デバッグ用のプリミティブを描画するためのクラス
         /// </summary>
-        class DebugPrimitive
+        class Primitive
         {
         public:
-            DebugPrimitive() = delete;
+            Primitive() = delete;
 
             static void Init();
             static void Uninit();

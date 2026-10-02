@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "MeshBuffer.h"
 
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "system/render/Device.h"
 
 #pragma comment(lib, "directxtk.lib")
@@ -24,7 +24,7 @@ namespace Graphics
             if (const bool result = CreateVertexBuffer(desc.pVertex, desc.vertexSize, desc.vertexCount, desc.isWrite);
                 result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer: Failed to create vertex buffer.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Failed to create vertex buffer.");
                 return false;
             }
 
@@ -33,7 +33,7 @@ namespace Graphics
                 if (const bool result = CreateIndexBuffer(desc.pIndex, desc.indexSize, desc.indexCount);
                     result == false)
                 {
-                    System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer: Failed to create index buffer.");
+                    System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Failed to create index buffer.");
                     return false;
                 }
             }
@@ -50,7 +50,7 @@ namespace Graphics
         {
             if (!m_desc.isWrite)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox(
+                System::Debug::Logger::ErrorToMessageBox(
                     "MeshBuffer: Cannot write to a buffer with isWrite=false.");
                 return false;
             }
@@ -58,7 +58,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer::Write: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer::Write: Failed to get device context.");
                 return false;
             }
 
@@ -85,7 +85,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer::Bind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer::Bind: Failed to get device context.");
                 return;
             }
 
@@ -131,7 +131,7 @@ namespace Graphics
             // 静的バッファで初期データがない場合はエラー
             if (pVertex == nullptr && !isWrite)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox(
+                System::Debug::Logger::ErrorToMessageBox(
                     "MeshBuffer: Static buffer requires initial vertex data.");
                 return false;
             }
@@ -157,7 +157,7 @@ namespace Graphics
         {
             if (size != 2 && size != 4)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshBuffer: Index size must be 2 or 4.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Index size must be 2 or 4.");
                 return false;
             }
 

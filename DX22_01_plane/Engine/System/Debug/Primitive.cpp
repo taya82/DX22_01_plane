@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "DebugPrimitive.h"
+#include "Primitive.h"
 #include <d3d11.h>
 
 #include <cmath>
@@ -26,7 +26,7 @@ namespace System
         /// <summary>
         /// プリミティブの初期化
         /// </summary>
-        void DebugPrimitive::Init()
+        void Primitive::Init()
         {
             s_data.pMtrl = std::make_shared<Graphics::Assets::Material>();
 
@@ -44,7 +44,7 @@ namespace System
         /// <summary>
         /// プリミティブの終了処理
         /// </summary>
-        void DebugPrimitive::Uninit()
+        void Primitive::Uninit()
         {
             s_data.pVS.reset();
             s_data.pPS.reset();
@@ -60,7 +60,7 @@ namespace System
         /// <summary>
         /// 線の描画
         /// </summary>
-        void DebugPrimitive::DrawLines()
+        void Primitive::DrawLines()
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -81,7 +81,7 @@ namespace System
         /// <summary>
         /// ボックスの描画
         /// </summary>
-        void DebugPrimitive::DrawBox()
+        void Primitive::DrawBox()
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -99,7 +99,7 @@ namespace System
         /// <summary>
         /// 球の描画
         /// </summary>
-        void DebugPrimitive::DrawSphere()
+        void Primitive::DrawSphere()
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -117,7 +117,7 @@ namespace System
         /// <summary>
         /// ワイヤーフレームのボックスの描画
         /// </summary>
-        void DebugPrimitive::DrawWireBox(bool depthEnable)
+        void Primitive::DrawWireBox(bool depthEnable)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -143,7 +143,7 @@ namespace System
         /// <summary>
         /// ワイヤーフレームの球の描画
         /// </summary>
-        void DebugPrimitive::DrawWireSphere(bool depthEnable)
+        void Primitive::DrawWireSphere(bool depthEnable)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -169,7 +169,7 @@ namespace System
         /// <summary>
         /// ワイヤーフレームのホイールの描画
         /// </summary>
-        void DebugPrimitive::DrawWireWheel(bool depthEnable)
+        void Primitive::DrawWireWheel(bool depthEnable)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -196,7 +196,7 @@ namespace System
         /// 頂点シェーダーの設定
         /// </summary>
         /// <param name="vs">頂点シェーダーのアセット</param>
-        void DebugPrimitive::SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs)
+        void Primitive::SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -207,7 +207,7 @@ namespace System
         /// ピクセルシェーダーの設定
         /// </summary>
         /// <param name="ps">ピクセルシェーダーのアセット</param>
-        void DebugPrimitive::SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps)
+        void Primitive::SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -218,7 +218,7 @@ namespace System
         /// 色を設定
         /// </summary>
         /// <param name="color">設定する色</param>
-        void DebugPrimitive::SetColor(const DSMath::Color& color)
+        void Primitive::SetColor(const DSMath::Color& color)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -230,7 +230,7 @@ namespace System
         /// ワールド行列を設定
         /// </summary>
         /// <param name="world">設定するワールド行列</param>
-        void DebugPrimitive::SetWorldMatrix(const DSMath::Matrix& world)
+        void Primitive::SetWorldMatrix(const DSMath::Matrix& world)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
             s_data.world = world;
@@ -241,7 +241,7 @@ namespace System
         /// </summary>
         /// <param name="start">線の始点</param>
         /// <param name="end">線の終点</param>
-        void DebugPrimitive::AddLine(const DSMath::Vector3& start, const DSMath::Vector3& end)
+        void Primitive::AddLine(const DSMath::Vector3& start, const DSMath::Vector3& end)
         {
             std::lock_guard<std::mutex> lock(s_mutex);
 
@@ -263,7 +263,7 @@ namespace System
         /// <param name="startColor">線の始点の色</param>
         /// <param name="endPos">線の終点</param>
         /// <param name="endColor">線の終点の色</param>
-        void DebugPrimitive::AddLine(const DSMath::Vector3& startPos,
+        void Primitive::AddLine(const DSMath::Vector3& startPos,
                                      const DSMath::Color& startColor,
                                      const DSMath::Vector3& endPos,
                                      const DSMath::Color& endColor)
@@ -284,7 +284,7 @@ namespace System
         /// <summary>
         /// 線のメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeLine()
+        void Primitive::MakeLine()
         {
             for (int i = 0; i < Data::LineNum; ++i)
             {
@@ -306,7 +306,7 @@ namespace System
         /// <summary>
         /// ボックスのメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeBox()
+        void Primitive::MakeBox()
         {
             constexpr float s = 0.5f;  // ハーフサイズ
 
@@ -367,7 +367,7 @@ namespace System
         /// <summary>
         /// 球のメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeSphere()
+        void Primitive::MakeSphere()
         {
             constexpr float radius     = 1.0f;  // 半径
             constexpr int tessellation = 16;    // 分割数
@@ -434,7 +434,7 @@ namespace System
         /// <summary>
         /// ワイヤーボックスのメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeWireBox()
+        void Primitive::MakeWireBox()
         {
             constexpr float s = 0.5f;  // ハーフサイズ
 
@@ -474,7 +474,7 @@ namespace System
         /// <summary>
         /// ワイヤースフィアのメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeWireSphere()
+        void Primitive::MakeWireSphere()
         {
             constexpr float radius     = 1.0f;  // 半径
             constexpr int tessellation = 16;    // 分割数
@@ -533,7 +533,7 @@ namespace System
         /// <summary>
         /// ワイヤーホイールのメッシュを作成する内部関数
         /// </summary>
-        void DebugPrimitive::MakeWireWheel()
+        void Primitive::MakeWireWheel()
         {
             constexpr float radius       = 1.0f;  // 半径
             constexpr float halfWidth    = 0.5f;  // 幅の半分（車軸はX軸）

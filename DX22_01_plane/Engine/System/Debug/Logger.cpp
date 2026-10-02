@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "DebugLogger.h"
+#include "Logger.h"
 
 #include <ctime>
 #include <regex>
@@ -11,13 +11,13 @@ namespace System
         /// <summary>
         /// インプットスレッドの生成
         /// </summary>
-        void DebugLogger::StartCommandLineListener()
+        void Logger::StartCommandLineListener()
         {
 #ifdef _DEBUG
             s_inputThread = std::thread(
                 []()
                 {
-                    DebugLogger::InputThread();
+                    Logger::InputThread();
                 });
 #endif
         }
@@ -25,7 +25,7 @@ namespace System
         /// <summary>
         /// インプットスレッドの終了とログ保存の確認
         /// </summary>
-        void DebugLogger::ShutdownAndSaveLog()
+        void Logger::ShutdownAndSaveLog()
         {
 #ifdef _DEBUG
             if (s_inputThread.joinable())
@@ -46,7 +46,7 @@ namespace System
         /// <summary>
         /// ログをファイルに書き出す
         /// </summary>
-        void DebugLogger::SaveLogToFile()
+        void Logger::SaveLogToFile()
         {
             std::lock_guard<std::mutex> lock(s_logMutex);
 
@@ -79,7 +79,7 @@ namespace System
         /// <summary>
         /// コンソールからのコマンド入力を処理するスレッド関数
         /// </summary>
-        void DebugLogger::InputThread()
+        void Logger::InputThread()
         {
             std::string cmd;
             while (true)
@@ -101,7 +101,7 @@ namespace System
         /// ログバッファに追加を行う内部関数
         /// </summary>
         /// <param name="message">追加するログメッセージ</param>
-        void DebugLogger::AddToLogBuffer(const std::string& message)
+        void Logger::AddToLogBuffer(const std::string& message)
         {
             std::lock_guard<std::mutex> lock(s_logMutex);
             s_logBuffer.emplace_back(message);
@@ -111,7 +111,7 @@ namespace System
         /// 現在の時間を "HH:MM:SS" 形式で取得する内部関数
         /// </summary>
         /// <returns>現在の時間の文字列</returns>
-        std::string DebugLogger::nowTime()
+        std::string Logger::nowTime()
         {
             std::time_t now = std::time(nullptr);
             std::tm localTime;
@@ -127,7 +127,7 @@ namespace System
         /// </summary>
         /// <param name="str">ANSIエスケープコードを含む文字列</param>
         /// <returns>ANSIエスケープコードを削除した文字列</returns>
-        std::string DebugLogger::RemoveAnsiCodes(const std::string& str)
+        std::string Logger::RemoveAnsiCodes(const std::string& str)
         {
             // ANSIエスケープコードを削除する正規表現
             std::regex ansiRegex("\033\\[[0-9;]*m");
@@ -139,7 +139,7 @@ namespace System
         /// </summary>
         /// <param name="str">スペースで分割するコマンド文字列</param>
         /// <returns>スペースで分割されたコマンドの引数のリスト</returns>
-        std::vector<std::string> DebugLogger::Split(std::string str)
+        std::vector<std::string> Logger::Split(std::string str)
         {
             int first = 0;
             int last  = static_cast<int>(str.find_first_of(' '));
@@ -169,7 +169,7 @@ namespace System
         /// </summary>
         /// <param name="cmd">処理するコマンド文字列</param>
         /// <returns>コマンドが正常に処理されたかどうか</returns>
-        bool DebugLogger::CommandHandler(const std::string& cmd)
+        bool Logger::CommandHandler(const std::string& cmd)
         {
             std::vector<std::string> args = Split(cmd);
 

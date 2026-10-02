@@ -3,7 +3,7 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>
 
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "system/render/Device.h"
 
 // 外部ライブラリ
@@ -116,7 +116,7 @@ namespace Graphics
 
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateVertexShader Error");
+                System::Debug::Logger::ErrorToMessageBox("CreateVertexShader Error");
                 return false;
             }
 
@@ -137,7 +137,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("VertexShader::Bind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("VertexShader::Bind: Failed to get device context.");
                 return;
             }
 
@@ -158,7 +158,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("VertexShader::Unbind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("VertexShader::Unbind: Failed to get device context.");
                 return;
             }
 
@@ -175,7 +175,7 @@ namespace Graphics
             my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
             if (!pDevice)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox(
+                System::Debug::Logger::ErrorToMessageBox(
                     "CreateInputLayoutFromReflection: Device is not available");
                 return false;
             }
@@ -188,7 +188,7 @@ namespace Graphics
                                     reinterpret_cast<void**>(pReflection.GetAddressOf()));
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("D3DReflect Error");
+                System::Debug::Logger::ErrorToMessageBox("D3DReflect Error");
                 return false;
             }
 
@@ -221,7 +221,7 @@ namespace Graphics
 
                 if (elem.Format == DXGI_FORMAT_UNKNOWN)
                 {
-                    System::Debug::DebugLogger::ErrorToMessageBox(std::string("Unknown format for semantic: ")
+                    System::Debug::Logger::ErrorToMessageBox(std::string("Unknown format for semantic: ")
                                                                   + paramDesc.SemanticName);
                     return false;
                 }
@@ -238,7 +238,7 @@ namespace Graphics
 
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateInputLayout Error");
+                System::Debug::Logger::ErrorToMessageBox("CreateInputLayout Error");
                 return false;
             }
 

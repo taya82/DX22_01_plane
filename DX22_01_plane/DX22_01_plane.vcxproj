@@ -240,9 +240,8 @@
     <ClCompile Include="engine\Sprite.cpp" />
     <ClCompile Include="engine\StaticMesh.cpp" />
     <ClCompile Include="Engine\System\Audio\AudioManager.cpp" />
-    <ClCompile Include="engine\system\debug\DebugLogger.cpp" />
-    <ClCompile Include="engine\system\debug\DebugPrimitive.cpp" />
-    <ClCompile Include="engine\system\debug\DebugUI.cpp" />
+    <ClCompile Include="engine\system\debug\Logger.cpp" />
+    <ClCompile Include="engine\system\debug\Primitive.cpp" />
     <ClCompile Include="Engine\System\Input\InputManager.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
@@ -372,9 +371,8 @@
     <ClInclude Include="engine\StaticMesh.h" />
     <ClInclude Include="engine\Subset.h" />
     <ClInclude Include="Engine\System\Audio\AudioManager.h" />
-    <ClInclude Include="engine\system\debug\DebugLogger.h" />
-    <ClInclude Include="engine\system\debug\DebugPrimitive.h" />
-    <ClInclude Include="engine\system\debug\DebugUI.h" />
+    <ClInclude Include="engine\system\debug\Logger.h" />
+    <ClInclude Include="engine\system\debug\Primitive.h" />
     <ClInclude Include="Engine\System\Input\InputManager.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsResultReceiver.h" />

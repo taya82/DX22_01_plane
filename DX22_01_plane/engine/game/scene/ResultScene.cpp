@@ -6,7 +6,6 @@
 
 #include "GameScene.h"
 #include "SceneTypes.h"
-#include "engine/System/Debug/DebugUI.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/BackGround.h"
 #include "engine/game/object/GameObjectContainer.h"

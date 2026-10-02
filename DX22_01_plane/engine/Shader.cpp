@@ -3,7 +3,7 @@
 #include <d3dcompiler.h>
 
 #include "BufferWriter.h"
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "system/render/Device.h"
 
 // 外部ライブラリ
@@ -32,7 +32,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Shader::WriteBuffer: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("Shader::WriteBuffer: Failed to get device context.");
                 return;
             }
 
@@ -51,7 +51,7 @@ namespace Graphics
         /// <returns>コンパイルに成功したかどうか</returns>
         bool Shader::Compile(const std::string& filePath, const std::string& entryPoint, const std::string& shaderModel)
         {
-            System::Debug::DebugLogger::Log("Compiling shader: " + filePath);
+            System::Debug::Logger::Log("Compiling shader: " + filePath);
 
             UINT compileFlags = 0;
 
@@ -76,13 +76,13 @@ namespace Graphics
             // コンパイル失敗時のエラーメッセージを表示
             if (FAILED(hr) && pErrorBlob)
             {
-                System::Debug::DebugLogger::Error(static_cast<const char*>(pErrorBlob->GetBufferPointer()));
-                System::Debug::DebugLogger::ErrorToMessageBox("Shader Compile Error : " + filePath);
+                System::Debug::Logger::Error(static_cast<const char*>(pErrorBlob->GetBufferPointer()));
+                System::Debug::Logger::ErrorToMessageBox("Shader Compile Error : " + filePath);
 
                 return false;
             }
 
-            System::Debug::DebugLogger::Log("Shader compiled successfully: " + filePath);
+            System::Debug::Logger::Log("Shader compiled successfully: " + filePath);
 
             return CreateConstantBuffers();
         }
@@ -97,7 +97,7 @@ namespace Graphics
 
             if (!pDevice)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateConstantBuffers: Device is not available");
+                System::Debug::Logger::ErrorToMessageBox("CreateConstantBuffers: Device is not available");
                 return false;
             }
 
@@ -109,7 +109,7 @@ namespace Graphics
                                     reinterpret_cast<void**>(pReflection.GetAddressOf()));
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("D3DReflect Error");
+                System::Debug::Logger::ErrorToMessageBox("D3DReflect Error");
                 return false;
             }
 
@@ -147,7 +147,7 @@ namespace Graphics
                 hr = pDevice->CreateBuffer(&bufDesc, &initialData, m_buffers[i].GetAddressOf());
                 if (FAILED(hr))
                 {
-                    System::Debug::DebugLogger::ErrorToMessageBox("CreateBuffer(constant buffer) Error");
+                    System::Debug::Logger::ErrorToMessageBox("CreateBuffer(constant buffer) Error");
                     return false;
                 }
 

@@ -5,7 +5,7 @@
 
 #include "SpriteRenderer.h"
 #include "engine/game/object/GameObject.h"
-#include "engine/system/Debug/DebugLogger.h"
+#include "engine/system/Debug/Logger.h"
 
 // API
 #include "engine/api/TimerAPI.h"
@@ -35,7 +35,7 @@ namespace Game
             m_pRenderer = m_owner->FindComponent<SpriteRenderer>();
             if (!m_pRenderer)
             {
-                System::Debug::DebugLogger::Warn(
+                System::Debug::Logger::Warn(
                     "Animator2D component requires a SpriteRenderer component to function properly.");
             }
         }

@@ -8,7 +8,7 @@
 #include "StaticMesh.h"
 #include "Subset.h"
 #include "game/math/Bounds.h"
-#include "system/debug/DebugLogger.h"
+#include "system/debug/Logger.h"
 
 // API
 #include "api/ThreadPoolAPI.h"
@@ -226,7 +226,7 @@ namespace Graphics
         {
             if (!asset)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("MeshManager::Bind - Invalid asset");
+                System::Debug::Logger::ErrorToMessageBox("MeshManager::Bind - Invalid asset");
                 return;
             }
 

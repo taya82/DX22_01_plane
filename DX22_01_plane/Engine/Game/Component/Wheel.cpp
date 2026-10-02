@@ -15,7 +15,7 @@
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
 
-    #include "engine/system/debug/DebugUI.h"
+    #include "engine/system/ui/Renderer.h"
 #endif
 
 namespace DSMath = DirectX::SimpleMath;
@@ -150,7 +150,7 @@ namespace Game
 
 #ifdef _DEBUG
             m_debugFunctionName = "Wheel Debug##" + std::to_string(GetId());
-            System::Debug::DebugUI::RegisterDebugFunction(m_debugFunctionName,
+            System::UI::RegisterPanel(m_debugFunctionName,
                                                           [this]()
                                                           {
                                                               DrawDebugUI();
@@ -166,7 +166,7 @@ namespace Game
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
             {
-                System::Debug::DebugUI::UnregisterDebugFunction(m_debugFunctionName);
+                System::UI::UnregisterPanel(m_debugFunctionName);
             }
             m_debugFunctionName.clear();
 #endif

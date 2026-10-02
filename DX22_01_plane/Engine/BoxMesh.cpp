@@ -7,7 +7,7 @@
 #include "Material.h"
 #include "ModelNode.h"
 #include "Subset.h"
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "game/math/Bounds.h"
 
 namespace
@@ -61,7 +61,7 @@ namespace Graphics
                              std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
                              Game::Math::Bounds& outBounds)
         {
-            System::Debug::DebugLogger::Log("Creating box mesh");
+            System::Debug::Logger::Log("Creating box mesh");
 
             m_vertices.clear();
             m_indices.clear();
@@ -105,7 +105,7 @@ namespace Graphics
 
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("BoxMesh Create Error (MeshBuffer)");
+                System::Debug::Logger::ErrorToMessageBox("BoxMesh Create Error (MeshBuffer)");
                 return false;
             }
 
@@ -137,14 +137,14 @@ namespace Graphics
             auto material = std::make_unique<Assets::Material>();
             if (const bool result = material->Create(materialData); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("BoxMesh Create Error (Material)");
+                System::Debug::Logger::ErrorToMessageBox("BoxMesh Create Error (Material)");
                 return false;
             }
             outMaterials.emplace_back(std::move(material));
 
             outBounds = Game::Math::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
 
-            System::Debug::DebugLogger::Log("BoxMesh created successfully");
+            System::Debug::Logger::Log("BoxMesh created successfully");
             return true;
         }
     }  // namespace Resources

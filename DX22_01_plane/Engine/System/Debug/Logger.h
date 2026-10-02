@@ -21,7 +21,7 @@ namespace System
         /// <para>デバッグクラス</para>
         /// <para>コマンドでの操作やログ保存ができる</para>
         /// </summary>
-        class DebugLogger
+        class Logger
         {
         public:
             // ログ・メッセージボックスの文字色
@@ -149,7 +149,7 @@ namespace System
             static inline std::mutex s_logMutex;                 // ログバッファへのアクセスを保護
 
         private:
-            DebugLogger() = delete;
+            Logger() = delete;
 
             static void InputThread();
             static bool CommandHandler(const std::string& cmd);

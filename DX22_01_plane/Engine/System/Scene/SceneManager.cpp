@@ -6,7 +6,7 @@
 
 #include "Scene.h"
 #include "SceneFactory.h"
-#include "engine/System/Debug/DebugLogger.h"
+#include "engine/System/Debug/Logger.h"
 
 // API
 #include "engine/api/PhysicsManagerAPI.h"
@@ -55,7 +55,7 @@ namespace System
                 return;
             }
 
-            System::Debug::DebugLogger::Log(System::Debug::DebugLogger::LogColor::Green,
+            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
                                             "Start loading and adding scene: " + std::string(sceneName));
 
             m_isLoading = true;
@@ -68,7 +68,7 @@ namespace System
                     return;
                 }
                 m_sceneStack.Push(std::move(scene), mode, true);
-                System::Debug::DebugLogger::Log(System::Debug::DebugLogger::LogColor::Green,
+                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
                                                 "Scene added successfully");
             };
 
@@ -104,7 +104,7 @@ namespace System
                 return;
             }
 
-            System::Debug::DebugLogger::Log(System::Debug::DebugLogger::LogColor::Green,
+            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
                                             "Start loading and changing scene: " + std::string(sceneName));
 
             m_isLoading = true;
@@ -125,7 +125,7 @@ namespace System
                 }
                 m_sceneStack.Clear();
                 m_sceneStack.Push(std::move(scene), SceneMode::Additive, true);
-                System::Debug::DebugLogger::Log(System::Debug::DebugLogger::LogColor::Green,
+                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
                                                 "Scene Changed successfully");
             };
 
@@ -192,7 +192,7 @@ namespace System
             auto scene = SceneFactory::Create(name);
             if (!scene)
             {
-                System::Debug::DebugLogger::Warn("Failed to create scene: " + std::string(name));
+                System::Debug::Logger::Warn("Failed to create scene: " + std::string(name));
                 return nullptr;
             }
 
@@ -225,7 +225,7 @@ namespace System
             }
             catch (const std::exception& e)
             {
-                System::Debug::DebugLogger::Warn(std::string("Scene load failed: ") + e.what());
+                System::Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
 
                 if (m_onLoadComplete)
                 {
@@ -266,7 +266,7 @@ namespace System
             auto scene = SceneFactory::Create(transitionSceneName);
             if (!scene)
             {
-                System::Debug::DebugLogger::Warn("Failed to create transition scene: "
+                System::Debug::Logger::Warn("Failed to create transition scene: "
                                                  + std::string(transitionSceneName));
                 return false;
             }

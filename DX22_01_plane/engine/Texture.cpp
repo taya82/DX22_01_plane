@@ -3,7 +3,7 @@
 
 #include <external/stb/stb_image.h>
 
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "system/render/Device.h"
 
 namespace Graphics
@@ -26,25 +26,25 @@ namespace Graphics
         /// <returns>ロードに成功したかどうか</returns>
         bool Texture::Load(const std::string& fileName, int& widthOut, int& heightOut)
         {
-            System::Debug::DebugLogger::Log("Loading texture: " + fileName);
+            System::Debug::Logger::Log("Loading texture: " + fileName);
 
             // stb_imageでロード
             unsigned char* pPixels = stbi_load(fileName.c_str(), &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
             if (pPixels == nullptr)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("LoadTexture Error");
+                System::Debug::Logger::ErrorToMessageBox("LoadTexture Error");
                 return false;
             }
 
             if (const bool result = CreateTextureResource(pPixels, widthOut, heightOut); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateTextureResource Error");
+                System::Debug::Logger::ErrorToMessageBox("CreateTextureResource Error");
                 stbi_image_free(pPixels);
                 return false;
             }
 
             stbi_image_free(pPixels);
-            System::Debug::DebugLogger::Log("Texture loaded successfully: " + fileName);
+            System::Debug::Logger::Log("Texture loaded successfully: " + fileName);
 
             return true;
         }
@@ -67,19 +67,19 @@ namespace Graphics
                 stbi_load_from_memory(pData.get(), len, &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
             if (pPixels == nullptr)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("LoadTextureFromMemory Error");
+                System::Debug::Logger::ErrorToMessageBox("LoadTextureFromMemory Error");
                 return false;
             }
 
             if (const bool result = CreateTextureResource(pPixels, widthOut, heightOut); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("CreateTextureResource Error");
+                System::Debug::Logger::ErrorToMessageBox("CreateTextureResource Error");
                 stbi_image_free(pPixels.get());
                 return false;
             }
 
             stbi_image_free(pPixels.get());
-            System::Debug::DebugLogger::Log("Texture loaded successfully: FromMemory");
+            System::Debug::Logger::Log("Texture loaded successfully: FromMemory");
 
             return true;
         }
@@ -92,7 +92,7 @@ namespace Graphics
             my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
             if (!pContext)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Texture::Bind: Failed to get device context.");
+                System::Debug::Logger::ErrorToMessageBox("Texture::Bind: Failed to get device context.");
                 return;
             }
 

@@ -2,7 +2,6 @@
 #include "LoadScene.h"
 
 #include "SceneTypes.h"
-#include "engine/System/Debug/DebugUI.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/LoadSceneObject.h"
 #include "engine/game/object/UICamera.h"

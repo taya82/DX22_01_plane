@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-#include "engine/system/debug/DebugLogger.h"
+#include "engine/system/debug/Logger.h"
 
 #ifdef _XBOX  //Big-Endian
     #define fourccRIFF 'RIFF'
@@ -267,7 +267,7 @@ namespace System
             hFile = CreateFileA(filename.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
             if (hFile == INVALID_HANDLE_VALUE)
             {
-                System::Debug::DebugLogger::Warn("Failed to open sound file: ", filename);
+                System::Debug::Logger::Warn("Failed to open sound file: ", filename);
                 return;  // 失敗
             }
 
@@ -351,7 +351,7 @@ namespace System
 
             if (it == m_soundMap.end())
             {
-                System::Debug::DebugLogger::Warn("AudioManager::Play Key not found: ", key);
+                System::Debug::Logger::Warn("AudioManager::Play Key not found: ", key);
 
                 return;  // 存在しない
             }

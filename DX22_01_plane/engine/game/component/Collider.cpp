@@ -15,8 +15,8 @@
 #include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/game/object/MainCamera.h"
-#include "engine/system/debug/DebugPrimitive.h"
-#include "engine/system/debug/DebugUI.h"
+#include "engine/system/debug/Primitive.h"
+#include "engine/system/ui/Renderer.h"
 
 //API
 #include "engine/api/PhysicsManagerAPI.h"
@@ -347,7 +347,7 @@ namespace Game
 #ifdef _DEBUG
         /// <summary>
         /// 生存中Colliderの集合に自身を登録する。
-        /// 最初のCollider登録時だけDebugUIへ関数を登録する。
+        /// 最初のCollider登録時だけUIへ関数を登録する。
         /// </summary>
         void Collider::RegisterDebugDraw()
         {
@@ -356,7 +356,7 @@ namespace Game
             const bool inserted = g_colliders.emplace(this).second;
             if (inserted && g_colliders.size() == 1)
             {
-                System::Debug::DebugUI::RegisterDebugFunction(COLLIDER_DEBUG_FUNCTION_NAME,
+                System::UI::RegisterPanel(COLLIDER_DEBUG_FUNCTION_NAME,
                                                               []()
                                                               {
                                                                   DebugDrawMenu();
@@ -366,7 +366,7 @@ namespace Game
 
         /// <summary>
         /// 生存中Colliderの集合から自身を解除する。
-        /// 最後のCollider解除時にDebugUIの登録も解除する。
+        /// 最後のCollider解除時にUIの登録も解除する。
         /// </summary>
         void Collider::UnregisterDebugDraw()
         {
@@ -374,7 +374,7 @@ namespace Game
 
             if (g_colliders.erase(this) > 0 && g_colliders.empty())
             {
-                System::Debug::DebugUI::UnregisterDebugFunction(COLLIDER_DEBUG_FUNCTION_NAME);
+                System::UI::UnregisterPanel(COLLIDER_DEBUG_FUNCTION_NAME);
             }
         }
 
@@ -493,21 +493,21 @@ namespace Game
                                         : m_isTrigger          ? DSMath::Color(1.0f, 0.85f, 0.0f, 1.0f)
                                                                : DSMath::Color(0.0f, 1.0f, 0.25f, 1.0f);
 
-            System::Debug::DebugPrimitive::SetColor(color);
-            System::Debug::DebugPrimitive::SetWorldMatrix(world.Transpose());
+            System::Debug::Primitive::SetColor(color);
+            System::Debug::Primitive::SetWorldMatrix(world.Transpose());
 
             switch (m_type)
             {
                 case Type::Box:
-                    System::Debug::DebugPrimitive::DrawWireBox(false);
+                    System::Debug::Primitive::DrawWireBox(false);
                     break;
 
                 case Type::Sphere:
-                    System::Debug::DebugPrimitive::DrawWireSphere(false);
+                    System::Debug::Primitive::DrawWireSphere(false);
                     break;
 
                 case Type::Wheel:
-                    System::Debug::DebugPrimitive::DrawWireWheel(false);
+                    System::Debug::Primitive::DrawWireWheel(false);
                     break;
 
                 default:

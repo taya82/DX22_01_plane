@@ -7,7 +7,7 @@
 #include <wrl/client.h>
 
 #include "Device.h"
-#include "engine/system/debug/DebugLogger.h"
+#include "engine/system/debug/Logger.h"
 #include "engine/system/window/Window.h"
 
 using Microsoft::WRL::ComPtr;
@@ -147,7 +147,7 @@ namespace System
             HRESULT hr = CreateRenderAndDepthResources(pDevice, pSwapChain);
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create render and depth resources: "
+                System::Debug::Logger::ErrorToMessageBox("Failed to create render and depth resources: "
                                                               + std::to_string(hr));
                 return false;
             }
@@ -194,7 +194,7 @@ namespace System
             hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[0].GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
                 return false;
             }
 
@@ -203,7 +203,7 @@ namespace System
             hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[1].GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
                 return false;
             }
 
@@ -212,7 +212,7 @@ namespace System
             hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[2].GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
                 return false;
             }
 
@@ -221,7 +221,7 @@ namespace System
             hr                                = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[3].GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
                 return false;
             }
 
@@ -244,7 +244,7 @@ namespace System
 
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create alpha-to-coverage blend state: "
+                System::Debug::Logger::ErrorToMessageBox("Failed to create alpha-to-coverage blend state: "
                                                               + std::to_string(hr));
                 return false;
             }
@@ -261,7 +261,7 @@ namespace System
             hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g_pDepthStateEnable.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create depth stencil state: "
+                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: "
                                                               + std::to_string(hr));
                 return false;
             }
@@ -272,7 +272,7 @@ namespace System
             hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g_pDepthStateDisable.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create depth stencil state: "
+                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: "
                                                               + std::to_string(hr));
                 return false;
             }
@@ -292,7 +292,7 @@ namespace System
             hr = pDevice->CreateSamplerState(&smpDesc, pSamplerState.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create sampler state: " + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create sampler state: " + std::to_string(hr));
                 return false;
             }
 
@@ -306,7 +306,7 @@ namespace System
 
                     if (FAILED(hr))
                     {
-                        System::Debug::DebugLogger::ErrorToMessageBox("Failed to resize render resources: "
+                        System::Debug::Logger::ErrorToMessageBox("Failed to resize render resources: "
                                                                       + std::to_string(hr));
                     }
                 });

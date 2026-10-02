@@ -6,7 +6,7 @@
 #include "Material.h"
 #include "ModelNode.h"
 #include "Subset.h"
-#include "System/Debug/DebugLogger.h"
+#include "System/Debug/Logger.h"
 #include "game/math/Bounds.h"
 #include "utility/AssimpPerse.h"
 
@@ -102,12 +102,12 @@ namespace Graphics
                               std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
                               Game::Math::Bounds& outBounds)
         {
-            System::Debug::DebugLogger::Log("Loading staticmesh: " + filename);
+            System::Debug::Logger::Log("Loading staticmesh: " + filename);
 
             Utility::AssimpParser parser;
             if (const bool result = parser.LoadModel(filename, textureDirectory, flip); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("StaticMesh Load Error: " + filename);
+                System::Debug::Logger::ErrorToMessageBox("StaticMesh Load Error: " + filename);
                 return false;
             }
 
@@ -180,7 +180,7 @@ namespace Graphics
 
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("StaticMesh Load Error (MeshBuffer): " + filename);
+                System::Debug::Logger::ErrorToMessageBox("StaticMesh Load Error (MeshBuffer): " + filename);
                 return false;
             }
 
@@ -297,7 +297,7 @@ namespace Graphics
                 auto mat = std::make_unique<Assets::Material>();
                 if (const bool result = mat->Create(matData, std::move(textureData[i])); result == false)
                 {
-                    System::Debug::DebugLogger::ErrorToMessageBox(
+                    System::Debug::Logger::ErrorToMessageBox(
                         "StaticMesh Error (Failed to create material : " + std::to_string(i) + ")");
                     return false;
                 }
@@ -317,7 +317,7 @@ namespace Graphics
             }
             outBounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
 
-            System::Debug::DebugLogger::Log("StaticMesh loaded successfully: " + filename);
+            System::Debug::Logger::Log("StaticMesh loaded successfully: " + filename);
 
             return true;
         }

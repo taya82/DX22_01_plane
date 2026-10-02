@@ -4,7 +4,7 @@
 #include <cassert>
 #include <utility>
 
-#include "engine/system/debug/DebugLogger.h"
+#include "engine/system/debug/Logger.h"
 
 // API
 #include "engine/api/TextureManagerAPI.h"
@@ -46,7 +46,7 @@ namespace Utility
         const aiScene* pScene = importer.ReadFile(filename.c_str(), flags);
         if (pScene == nullptr)
         {
-            System::Debug::DebugLogger::Log("load error", filename.c_str(), importer.GetErrorString());
+            System::Debug::Logger::Log("load error", filename.c_str(), importer.GetErrorString());
             return false;
         }
 
@@ -324,7 +324,7 @@ namespace Utility
 
             // マテリアル名取得
             std::string mtrlname = material->GetName().C_Str();
-            System::Debug::DebugLogger::Log(mtrlname);
+            System::Debug::Logger::Log(mtrlname);
 
             // マテリアル情報
             aiColor4D ambient(0.0f, 0.0f, 0.0f, 0.0f);
@@ -357,7 +357,7 @@ namespace Utility
                 if (AI_SUCCESS == material->Get(AI_MATKEY_TEXTURE(aiTextureType_DIFFUSE, t), path))
                 {
                     std::string texpath = path.C_Str();
-                    System::Debug::DebugLogger::Log(texpath);
+                    System::Debug::Logger::Log(texpath);
 
                     // パス加工
                     size_t pos = texpath.find_last_of("/\\");
@@ -380,7 +380,7 @@ namespace Utility
                             m_textures[m] = texture;
                         }
 
-                        System::Debug::DebugLogger::Log("Embedded");
+                        System::Debug::Logger::Log("Embedded");
                     }
                     else
                     {
@@ -391,7 +391,7 @@ namespace Utility
                             m_textures[m] = texture;
                         }
 
-                        System::Debug::DebugLogger::Log("other Embedded");
+                        System::Debug::Logger::Log("other Embedded");
                     }
                 }
             }

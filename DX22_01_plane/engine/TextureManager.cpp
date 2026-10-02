@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "TextureManager.h"
 
-#include "System/debug/DebugLogger.h"
+#include "System/debug/Logger.h"
 #include "Texture.h"
 #include "TextureAsset.h"
 
@@ -200,7 +200,7 @@ namespace Graphics
         {
             if (!asset)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("TextureManager::Bind - Invalid asset");
+                System::Debug::Logger::ErrorToMessageBox("TextureManager::Bind - Invalid asset");
                 return;
             }
 

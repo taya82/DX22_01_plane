@@ -1,8 +1,8 @@
 ﻿//インクルード=================================================
 #include "Game.h"
 
-#include "engine/System/Debug/DebugLogger.h"
-#include "engine/System/Debug/DebugPrimitive.h"
+#include "engine/System/Debug/Logger.h"
+#include "engine/System/Debug/Primitive.h"
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
 #include "engine/game/scene/SceneTypes.h"
@@ -34,14 +34,14 @@ namespace Game
             bool result = System::Render::BootDirectX();
             if (!result)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize DirectX.");
+                System::Debug::Logger::ErrorToMessageBox("Failed to initialize DirectX.");
                 return false;
             }
             // パイプラインの初期化
             result = System::Render::InitializePipeline();
             if (!result)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to initialize render pipeline.");
+                System::Debug::Logger::ErrorToMessageBox("Failed to initialize render pipeline.");
                 System::Render::ShutdownDirectX();
                 return false;
             }
@@ -68,8 +68,8 @@ namespace Game
         /// </summary>
         void InitializeDebug()
         {
-            System::Debug::DebugPrimitive::Init();
-            System::Debug::DebugLogger::StartCommandLineListener();
+            System::Debug::Primitive::Init();
+            System::Debug::Logger::StartCommandLineListener();
         }
 
         /// <summary>
@@ -77,8 +77,8 @@ namespace Game
         /// </summary>
         void FinalizeDebug()
         {
-            System::Debug::DebugLogger::ShutdownAndSaveLog();
-            System::Debug::DebugPrimitive::Uninit();
+            System::Debug::Logger::ShutdownAndSaveLog();
+            System::Debug::Primitive::Uninit();
         }
 
         /// <summary>

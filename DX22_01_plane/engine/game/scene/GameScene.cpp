@@ -6,7 +6,7 @@
 
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObject.h"
-#include "engine/system/debug/DebugUI.h"
+#include "engine/system/ui/Renderer.h"
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;
@@ -32,7 +32,7 @@ namespace Game
 
 #ifdef _DEBUG
             m_debugName = GetName() + " Hierarchy";
-            System::Debug::DebugUI::RegisterDebugFunction(m_debugName,
+            System::UI::RegisterPanel(m_debugName,
                                                           [this]()
                                                           {
                                                               DebugDrawHierarchy();
@@ -46,7 +46,7 @@ namespace Game
         void GameScene::Finalize()
         {
 #ifdef _DEBUG
-            System::Debug::DebugUI::UnregisterDebugFunction(m_debugName);
+            System::UI::UnregisterPanel(m_debugName);
 #endif
 
             OnFinalize();

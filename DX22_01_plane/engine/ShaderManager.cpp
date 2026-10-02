@@ -5,7 +5,7 @@
 #include "ShaderAsset.h"
 #include "ShaderType.h"
 #include "VertexShader.h"
-#include "system/debug/DebugLogger.h"
+#include "system/debug/Logger.h"
 
 // API
 #include "api/ThreadPoolAPI.h"
@@ -99,7 +99,7 @@ namespace Graphics
         {
             if (!asset)
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("ShaderManager::Bind - Invalid asset");
+                System::Debug::Logger::ErrorToMessageBox("ShaderManager::Bind - Invalid asset");
                 return;
             }
 

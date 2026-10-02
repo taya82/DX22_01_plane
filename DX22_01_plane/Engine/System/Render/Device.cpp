@@ -5,7 +5,7 @@
 #include <mutex>
 #include <wrl/client.h>
 
-#include "engine/system/debug/DebugLogger.h"
+#include "engine/system/debug/Logger.h"
 #include "engine/system/window/Window.h"
 
 #pragma comment(lib, "directxtk.lib")
@@ -67,7 +67,7 @@ namespace System
                                                g_pDeviceContext.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::DebugLogger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: "
+                System::Debug::Logger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: "
                                                               + std::to_string(hr));
                 return false;
             }
