@@ -23,7 +23,8 @@ namespace Game
         {
             GameObject::Initialize();
 
-            AddComponent<Component::OrthographicCamera>();
+            auto camera = AddComponent<Component::OrthographicCamera>();
+            camera->RegisterTargetLayers({Core::Layer::UI});
         }
     }  // namespace Object
 }  // namespace Game

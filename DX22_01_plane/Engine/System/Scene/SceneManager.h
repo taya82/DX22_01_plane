@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <functional>
 #include <memory>
@@ -42,7 +42,8 @@ namespace System
             void OnDispose();
 
             void Update(int fixedUpdateCount = 0);
-            void Draw();
+            // スタック順に参照する。visitor実行中もシーンの寿命を保護する。
+            void ForEachScene(const std::function<void(const Scene&)>& visitor) const;
 
             void AddScene(std::string_view sceneName, SceneMode mode = SceneMode::Additive);
             void RemoveScene();

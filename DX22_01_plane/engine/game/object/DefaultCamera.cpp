@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "DefaultCamera.h"
 #include <Windows.h>
 
@@ -35,6 +35,7 @@ namespace Game
             GameObject::Initialize();
 
             m_pCamera = AddComponent<Component::PerspectiveCamera>();
+            m_pCamera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::WORLD_OBJECT});
 
             m_pTransform->SetPosition(0.0f, 20.0f, -10.0f);
 
@@ -46,7 +47,7 @@ namespace Game
         /// </summary>
         void DefaultCamera::Update()
         {
-            if (API::Input().IsKeyPress(VK_SHIFT))
+            if (m_pCamera->IsActiveInHierarchy() && API::Input().IsKeyPress(VK_SHIFT))
             {
                 const float deltaTime = API::Timer().GetDeltaTime();
 

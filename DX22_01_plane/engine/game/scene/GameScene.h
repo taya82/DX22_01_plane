@@ -4,7 +4,6 @@
 #include <my/observer_ptr.h>
 #include <string>
 #include <string_view>
-#include <unordered_map>
 
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/object/GameObjectContainer.h"
@@ -12,16 +11,11 @@
 
 namespace Game
 {
-    namespace Component
-    {
-        class Camera;
-    }
-
     namespace Scene
     {
-        //// <summary>
+        /// <summary>
         /// <para>ゲーム用シーンの基底クラス</para>
-        /// <para>シーン内のゲームオブジェクトの保持・更新と、カメラの管理を行う</para>
+        /// <para>シーン内のゲームオブジェクトの保持・更新を行う</para>
         /// </summary>
         class GameScene : public System::Scene::Scene
         {
@@ -64,8 +58,6 @@ namespace Game
         protected:
             // ゲームオブジェクトを格納するコンテナ
             Game::Object::GameObjectContainer m_container;
-            // カメラ
-            std::unordered_map<std::string, my::observer_ptr<Component::Camera>> m_cameras;
 
         private:
 #ifdef _DEBUG

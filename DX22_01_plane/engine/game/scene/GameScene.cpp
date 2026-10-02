@@ -1,12 +1,10 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "GameScene.h"
 
 #include <external/ImGui/imgui.h>
 #include <external/magic_enum/magic_enum.h>
 
-#include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
-#include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/debug/DebugUI.h"
 
@@ -30,15 +28,6 @@ namespace Game
         /// </summary>
         void GameScene::Initialize()
         {
-            my::observer_ptr<Object::DefaultCamera> cam =
-                m_container.AddGameObject<Object::DefaultCamera>("DefaultCamera", Core::Layer::SYSTEM, this);
-            if (cam)
-            {
-                cam->Initialize();
-                cam->Activation();
-                m_cameras["default"] = cam->FindComponent<Component::PerspectiveCamera>();
-            }
-
             OnInitialize();
 
 #ifdef _DEBUG
@@ -63,7 +52,6 @@ namespace Game
             OnFinalize();
 
             m_container.Clear();
-            m_cameras.clear();
         }
 
         /// <summary>
@@ -124,7 +112,6 @@ namespace Game
 
         /// <summary>
         /// <para>遅延生成や削除予約をシーン内コンテナへ反映する</para>
-        /// <para>デフォルトのカメラを適応する</para>
         /// </summary>
         void GameScene::Refresh()
         {

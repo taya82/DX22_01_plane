@@ -1,11 +1,13 @@
-﻿#pragma once
+#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/core/RenderLayer.h"
 #include "engine/game/math/Bounds.h"
+#include "engine/system/scene/IRenderable.h"
 
 namespace Graphics
 {
@@ -19,6 +21,11 @@ namespace Graphics
 
 namespace Game
 {
+    namespace Core
+    {
+        enum class Layer;
+    }
+
     namespace Component
     {
         class Transform;
@@ -27,20 +34,31 @@ namespace Game
         /// <para>描画コンポーネントの基底クラス</para>
         /// <para>描画に必要な機能を定義する</para>
         /// </summary>
-        class Renderer : public Component
+        class Renderer : public Component, public System::Scene::IRenderable
         {
             TYPE_INFO(Renderer, &Component::s_typeInfo);
 
         public:
+            ~Renderer() override;
+
             void Initialize() override;
-            virtual void Draw() = 0;
+            void Finalize() override;
+
+            void Draw() override = 0;
+
+            [[nodiscard]] bool IsRenderEnabled() const override;
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetBounds() const -> Game::Math::Bounds
+            [[nodiscard]] System::Scene::RenderLayer GetRenderLayer() const override
             {
-                return CalculateWorldBounds();
+                return Core::ToRenderLayer(m_ownerLayer);
+            }
+
+            [[nodiscard]] DirectX::BoundingBox GetRenderBounds() const override
+            {
+                return CalculateWorldBounds().ToBoundingBox();
             }
 
             // --- セッター ---
@@ -78,6 +96,9 @@ namespace Game
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
+
+            // 所有するゲームオブジェクトのレイヤー
+            Core::Layer m_ownerLayer;
 
         private:
             Game::Math::Bounds CalculateWorldBounds() const;

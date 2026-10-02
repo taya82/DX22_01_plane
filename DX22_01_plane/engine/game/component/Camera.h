@@ -1,11 +1,15 @@
-﻿#pragma once
+#pragma once
 
 #include <DirectXCollision.h>
 #include <SimpleMath.h>
+#include <bitset>
+#include <initializer_list>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/core/Layer.h"
+#include "engine/system/scene/IRenderCamera.h"
 
 namespace Game
 {
@@ -16,18 +20,30 @@ namespace Game
         /// <summary>
         /// カメラの基底クラス
         /// </summary>
-        class Camera : public Component
+        class Camera : public Component, public System::Scene::IRenderCamera
         {
             TYPE_INFO(Camera, &Component::s_typeInfo);
 
         public:
             Camera();
+            ~Camera() override;
 
             void Initialize() override;
+            void Finalize() override;
 
-            virtual void Adapt() = 0;
+            [[nodiscard]] bool IsRenderEnabled() const override;
+            [[nodiscard]] bool IsTargetsRenderLayer(System::Scene::RenderLayerId layer) const override;
 
-            [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
+            // シーンではなく、Game側のカメラ操作から呼ぶ切り替え処理。
+            static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
+
+            void Adapt() override = 0;
+
+            [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override = 0;
+
+            // 所属レイヤーとは独立した描画対象。空の指定は何も描画しない。
+            void RegisterTargetLayers(std::initializer_list<Core::Layer> layers);
+            [[nodiscard]] bool IsTargetsLayer(Core::Layer layer) const;
 
         public:
             // --- ゲッター ---
@@ -53,6 +69,9 @@ namespace Game
 
             // トランスフォーム
             my::observer_ptr<Game::Component::Transform> m_pTransform;
+
+        private:
+            std::bitset<static_cast<size_t>(Core::Layer::LAYER_MAX)> m_targetLayers;
         };
     }  // namespace Component
 }  // namespace Game

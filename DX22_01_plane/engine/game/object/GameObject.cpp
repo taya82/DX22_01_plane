@@ -16,7 +16,8 @@ namespace Game
         /// <param name="scene">所属しているシーン</param>
         GameObject::GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             m_layer(layer),
-            m_pScene(scene)
+            m_pScene(scene),
+            m_isInScene(false)
         {}
 
         /// <summary>
@@ -38,6 +39,7 @@ namespace Game
         /// </summary>
         void GameObject::Finalize()
         {
+            m_isInScene = false;
             if (m_components.empty())
             {
                 m_pTransform.reset();

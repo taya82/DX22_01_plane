@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cstddef>
+#include <functional>
 #include <deque>
 #include <memory>
 #include <my/observer_ptr.h>
@@ -28,7 +29,7 @@ namespace System
 
         /// <summary>
         /// <para>シーンをスタックで管理するクラス</para>
-        /// <para>シーンの追加・削除・更新・描画を行う</para>
+        /// <para>シーンの追加・削除・更新を行う</para>
         /// </summary>
         class SceneStack : private Common::NonCopyable
         {
@@ -47,9 +48,7 @@ namespace System
             void FrameUpdate();
             void LateUpdate();
 
-            void DrawAll();
-
-            [[nodiscard]] auto FindScene(std::string_view sceneName) -> my::observer_ptr<Scene>;
+            void ForEachScene(const std::function<void(const Scene&)>& visitor) const;
 
             /// <summary>
             /// 指定された名前と型に一致するシーンを検索する

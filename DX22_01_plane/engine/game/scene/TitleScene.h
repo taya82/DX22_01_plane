@@ -14,8 +14,6 @@ namespace Game
         public:
             TitleScene();
 
-            void Draw() override;
-
         private:
             void OnInitialize() override;
             void OnFinalize() override;

@@ -1,12 +1,10 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "FreeRunScene.h"
 
 #include <array>
 #include <string>
 
 #include "SceneTypes.h"
-#include "engine/game/component/Camera.h"
-#include "engine/game/component/Renderer.h"
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/Box.h"
@@ -27,9 +25,7 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::FreeRunScene);
 
-using GameObjectContainer = Game::Object::GameObjectContainer;
-using ObjectArrays        = GameObjectContainer::ObjectArrays;
-namespace DSMath          = DirectX::SimpleMath;
+namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -146,7 +142,6 @@ namespace Game
                     mainCam->Initialize();
                     mainCam->Activation();
                     mainCam->SetTarget(car->GetTransform());
-                    m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
                 }
 
                 my::observer_ptr<Object::UICamera> uiCam =
@@ -155,7 +150,6 @@ namespace Game
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
                 }
             }
         }
@@ -169,7 +163,7 @@ namespace Game
         }
 
         /// <summary>
-        /// シーン遷移とカメラ切り替えを処理する
+        /// シーン遷移を処理する
         /// </summary>
         void FreeRunScene::OnUpdate()
         {
@@ -182,68 +176,6 @@ namespace Game
             if (API::Input().IsKeyTrigger(VK_RETURN))
             {
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
-            }
-        }
-
-        /// <summary>
-        /// フリー走行シーンの3DオブジェクトとスプライトUIを描画する
-        /// </summary>
-        void FreeRunScene::Draw()
-        {
-            const ObjectArrays& objects = m_container.GetLayerArrays();
-
-            m_cameras["car"]->Adapt();
-
-            for (size_t i = 0; i < GameObjectContainer::LAYER_COUNT; ++i)
-            {
-                if (i == static_cast<size_t>(Core::Layer::UI))
-                {
-                    continue;
-                }
-
-                for (const auto& obj : objects[i])
-                {
-                    if (!obj)
-                    {
-                        continue;
-                    }
-
-                    my::observer_ptr renderer = obj->FindComponent<Component::Renderer>();
-                    if (!renderer || !renderer->IsActive())
-                    {
-                        continue;
-                    }
-
-                    if (!m_cameras["car"]->Intersects(renderer->GetBounds()))
-                    {
-                        continue;
-                    }
-
-                    renderer->Draw();
-                }
-            }
-
-            m_cameras["ui"]->Adapt();
-
-            for (const auto& obj : objects[static_cast<size_t>(Core::Layer::UI)])
-            {
-                if (!obj)
-                {
-                    continue;
-                }
-
-                my::observer_ptr renderer = obj->FindComponent<Component::Renderer>();
-                if (!renderer || !renderer->IsActive())
-                {
-                    continue;
-                }
-
-                if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
-                {
-                    continue;
-                }
-
-                renderer->Draw();
             }
         }
     }  // namespace Scene

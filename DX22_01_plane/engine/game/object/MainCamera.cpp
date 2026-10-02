@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "MainCamera.h"
 
 #include "engine/game/component/PerspectiveCamera.h"
@@ -56,6 +56,7 @@ namespace Game
             GameObject::Initialize();
 
             m_camera = AddComponent<Component::PerspectiveCamera>();
+            m_camera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::WORLD_OBJECT});
 
             m_pTransform->SetPosition(DSMath::Vector3(0.0f, 20.0f, 0.0f));
         }

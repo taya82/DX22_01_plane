@@ -298,6 +298,12 @@
     <Filter Include="ソース ファイル\03_System\Window">
       <UniqueIdentifier>{11333a6f-bed1-4b79-ba0f-9b0361812acb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\04_Game\Object\Objects\Camera">
+      <UniqueIdentifier>{c288e282-bd4d-49e2-8256-33baeaa32715}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\04_Game\Object\Objects\Camera">
+      <UniqueIdentifier>{13fc9023-72c9-42b3-bc47-14269269fa19}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -450,9 +456,6 @@
     <ClCompile Include="engine\game\object\Ground.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\MainCamera.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\object\Pole.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
@@ -460,9 +463,6 @@
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\SunLight.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\object\UICamera.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\GameObject.cpp">
@@ -531,9 +531,6 @@
     <ClCompile Include="engine\Sprite.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\DefaultCamera.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\component\Suspension.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
@@ -597,8 +594,20 @@
     <ClCompile Include="Engine\System\Scene\Renderer.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Scene\RenderRegistry.cpp">
+      <Filter>ソース ファイル\03_System\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\System\Window\Window.cpp">
       <Filter>ソース ファイル\03_System\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\DefaultCamera.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\MainCamera.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\object\UICamera.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -740,6 +749,9 @@
     <ClInclude Include="engine\game\core\Layer.h">
       <Filter>ヘッダー ファイル\04_Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Core\RenderLayer.h">
+      <Filter>ヘッダー ファイル\04_Game\Core</Filter>
+    </ClInclude>
     <ClInclude Include="engine\game\math\Bounds.h">
       <Filter>ヘッダー ファイル\04_Game\Math</Filter>
     </ClInclude>
@@ -782,9 +794,6 @@
     <ClInclude Include="engine\game\object\Ground.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\object\MainCamera.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\object\Pole.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
@@ -792,9 +801,6 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\SunLight.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\UICamera.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\StaticMesh.h">
@@ -889,9 +895,6 @@
     </ClInclude>
     <ClInclude Include="engine\Sprite.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\DefaultCamera.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\ModelNode.h">
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
@@ -992,8 +995,29 @@
     <ClInclude Include="Engine\System\Scene\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\System\Scene\RenderLayer.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\IRenderCamera.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\IRenderable.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\RenderRegistry.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\System\Window\Window.h">
       <Filter>ヘッダー ファイル\03_System\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\DefaultCamera.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\MainCamera.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\UICamera.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

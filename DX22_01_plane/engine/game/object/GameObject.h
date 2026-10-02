@@ -50,6 +50,20 @@ namespace Game
             void LateUpdate() override;
             void FixedUpdate() override;
 
+            /// <summary>
+            /// コンテナが遅延生成を反映した後に呼び、シーンへの追加完了を通知する
+            /// </summary>
+            void AddedToScene()
+            {
+                m_isInScene = true;
+            }
+
+            // 遅延生成をコンテナへ反映するまでは描画対象にしない。
+            [[nodiscard]] bool IsInScene() const
+            {
+                return m_isInScene;
+            }
+
         public:
             // ---コンポーネントに関するメソッド---
 
@@ -263,6 +277,11 @@ namespace Game
         public:
             // --- ゲッター ---
 
+            [[nodiscard]] auto GetScene() const -> my::observer_ptr<Scene::GameScene>
+            {
+                return m_pScene;
+            }
+
             [[nodiscard]] auto GetLayer() const -> Core::Layer
             {
                 return m_layer;
@@ -289,6 +308,8 @@ namespace Game
             void OnDisable() override;
 
         private:
+            bool m_isInScene;
+
             void DeleteInvalidComponents();
         };
     }  // namespace Object

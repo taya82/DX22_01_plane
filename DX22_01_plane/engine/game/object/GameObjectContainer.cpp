@@ -28,18 +28,21 @@ namespace Game
         /// </summary>
         void GameObjectContainer::Clear()
         {
-            for (auto& vec : m_objects)
+            // 初回Refresh前の終了でも、生成待ちのコンポーネントを登録解除する。
+            for (auto* arrays : {&m_objects, &m_pendingObjects})
             {
-                for (const auto& obj : vec)
+                for (auto& objects : *arrays)
                 {
-                    if (obj)
+                    for (const auto& obj : objects)
                     {
-                        // ゲームオブジェクトの終了処理
-                        obj->Finalize();
+                        if (obj)
+                        {
+                            obj->Deactivation();
+                            obj->Finalize();
+                        }
                     }
+                    objects.clear();
                 }
-
-                vec.clear();
             }
 
             m_idSet.clear();
@@ -60,6 +63,7 @@ namespace Game
                 for (auto& obj : pending)
                 {
                     objects.emplace_back(std::move(obj));
+                    objects.back()->AddedToScene();
                 }
 
                 pending.clear();

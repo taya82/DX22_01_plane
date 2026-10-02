@@ -173,15 +173,16 @@ namespace System
         }
 
         /// <summary>
-        /// 全てのシーンを描画する
+        /// スタック順に全てのシーンを参照する（Overlayの下のシーンも含む）
         /// </summary>
-        void SceneStack::DrawAll()
+        /// <param name="visitor">各シーンに対して実行される関数オブジェクト</param>
+        void SceneStack::ForEachScene(const std::function<void(const Scene&)>& visitor) const
         {
             for (const auto& entry : m_stack)
             {
                 if (entry.scene)
                 {
-                    entry.scene->Draw();
+                    visitor(*entry.scene);
                 }
             }
         }

@@ -14,8 +14,6 @@ namespace Game
         public:
             ResultScene();
 
-            void Draw() override;
-
             void SetScore();
 
         private:

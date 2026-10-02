@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 #include <string_view>
@@ -33,8 +33,6 @@ namespace System
             virtual void FixedUpdate() = 0;
             virtual void Update()      = 0;
             virtual void LateUpdate()  = 0;
-
-            virtual void Draw() = 0;
 
             virtual void Refresh() = 0;
             virtual void Resume()  = 0;

@@ -21,8 +21,6 @@ namespace Game
         public:
             FreeRunScene();
 
-            void Draw() override;
-
         private:
             my::observer_ptr<Object::SuspensionUI> m_pSuspensionUI;
 

@@ -3,8 +3,6 @@
 
 #include "SceneTypes.h"
 #include "engine/System/Debug/DebugUI.h"
-#include "engine/game/component/Camera.h"
-#include "engine/game/component/Renderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/BackGround.h"
 #include "engine/game/object/GameObjectContainer.h"
@@ -20,9 +18,7 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::TitleScene);
 
-namespace Math            = DirectX::SimpleMath;
-using GameObjectContainer = Game::Object::GameObjectContainer;
-using ObjectArrays        = GameObjectContainer::ObjectArrays;
+namespace Math = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -50,7 +46,6 @@ namespace Game
                 {
                     uiCam->Initialize();
                     uiCam->Activation();
-                    m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
                 }
             }
 
@@ -87,39 +82,6 @@ namespace Game
             {
                 //API::Audio().FadeOutMaster(3.0f);
                 API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
-            }
-        }
-
-        /// <summary>
-        /// タイトルシーンの描画処理
-        /// </summary>
-        void TitleScene::Draw()
-        {
-            // コンテナからゲームオブジェクトを取得
-            const ObjectArrays& objects = m_container.GetLayerArrays();
-
-            // カメラをセット
-            m_cameras["ui"]->Adapt();
-
-            // UIオブジェクトの描画
-            for (const auto& obj : objects[static_cast<size_t>(Core::Layer::UI)])
-            {
-                if (obj)
-                {
-                    my::observer_ptr renderer = obj->FindComponent<Component::Renderer>();
-
-                    // 描画コンポーネントを持っていてアクティブなものだけ描画する
-                    if (renderer && renderer->IsActive())
-                    {
-                        // 描画範囲との当たり判定
-                        if (!m_cameras["ui"]->Intersects(renderer->GetBounds()))
-                        {
-                            continue;  // 描画範囲外の外なら描画をスキップ
-                        }
-
-                        renderer->Draw();
-                    }
-                }
             }
         }
     }  // namespace Scene

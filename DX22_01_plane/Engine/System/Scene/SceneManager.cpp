@@ -7,7 +7,6 @@
 #include "Scene.h"
 #include "SceneFactory.h"
 #include "engine/System/Debug/DebugLogger.h"
-#include "engine/game/scene/SceneTypes.h"
 
 // API
 #include "engine/api/PhysicsManagerAPI.h"
@@ -170,13 +169,14 @@ namespace System
         }
 
         /// <summary>
-        /// シーンを描画する
+        /// シーンの寿命を保護しながら、スタック順に参照する
         /// </summary>
-        void SceneManager::Draw()
+        /// <param name="visitor">各シーンに対して実行される関数オブジェクト</param>
+        void SceneManager::ForEachScene(const std::function<void(const Scene&)>& visitor) const
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
 
-            m_sceneStack.DrawAll();
+            m_sceneStack.ForEachScene(visitor);
         }
 
         /// <summary>
