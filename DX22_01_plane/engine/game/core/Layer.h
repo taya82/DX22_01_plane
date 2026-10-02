@@ -1,18 +1,18 @@
-﻿#pragma once
+#pragma once
 
 namespace Game
 {
     namespace Core
     {
         /// <summary>
-        /// シーン内のレイヤーを表す列挙型
+        /// シーン内のレイヤー。列挙順をコンテナの更新順と描画順に使用する
         /// </summary>
         enum class Layer
         {
             DEFAULT,
+            SYSTEM,
             WORLD_OBJECT,
             UI,
-            SYSTEM,
 
             LAYER_MAX,
         };

@@ -88,11 +88,13 @@ Game の Layer は、`Engine/Game/Core/RenderLayer.h` の `ToRenderLayer()` で 
 | Game の Layer | RenderLayerId | 描画順 order |
 |---|---:|---:|
 | DEFAULT | 0 | 0 |
-| WORLD_OBJECT | 1 | 1 |
-| UI | 2 | 4 |
-| SYSTEM | 3 | 3 |
+| SYSTEM | 1 | 1 |
+| WORLD_OBJECT | 2 | 2 |
+| UI | 3 | 3 |
 
-数値は現在の enum 定義に対応する。UI の order は `Layer::LAYER_MAX` としているため、UI は同じシーン内の他レイヤーより後になる。System の Renderer に UI 専用の分岐はない。
+enum は `DEFAULT → SYSTEM → WORLD_OBJECT → UI` の順で定義し、ID と order の両方にその値を使う。UI は列挙順で最後になるため、`LAYER_MAX` を描画順に使う特別扱いは不要。`LAYER_MAX` はレイヤー数・範囲判定に使う。
+
+SYSTEM はカメラなど、直接描画しない GameObject の所属先として使う。描画対象が登録されていなければ、描画するレイヤーとして収集されない。コンテナの更新も enum 順になるため、SYSTEM は WORLD_OBJECT より先に更新される。MainCamera の追従は LateUpdate で行い、全レイヤーの Update が終了した後に対象の位置を読む。将来、追従対象の位置を LateUpdate で変更する場合は、その前後関係も考慮する。
 
 同じレイヤー ID には同じ order を返すこと。現在の収集処理は、そのレイヤーで最初に見つかった有効な描画対象の order を使用する。
 

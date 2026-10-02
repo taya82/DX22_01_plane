@@ -15,7 +15,7 @@ namespace Game
         [[nodiscard]] inline System::Scene::RenderLayer ToRenderLayer(Layer layer)
         {
             const auto id   = static_cast<System::Scene::RenderLayerId>(layer);
-            const int order = layer == Layer::UI ? static_cast<int>(Layer::LAYER_MAX) : static_cast<int>(layer);
+            const int order = static_cast<int>(layer);
             return {id, order};
         }
     }
