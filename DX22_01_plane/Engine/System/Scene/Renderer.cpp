@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Renderer.h"
 
 #include <algorithm>
@@ -33,6 +33,7 @@ namespace System
             /// <returns>レイヤーごとにまとめられたオブジェクトのリスト</returns>
             std::vector<LayerObjects> CollectLayers(const RenderEntries& entries)
             {
+                // 同じレイヤーIDのオブジェクトをまとめる
                 std::map<RenderLayerId, LayerObjects> groups;
                 for (auto object : entries.renderables)
                 {
@@ -40,14 +41,15 @@ namespace System
                     {
                         const auto layer = object->GetRenderLayer();
                         auto [it, inserted] = groups.try_emplace(layer.id, LayerObjects {layer, {}});
-                        it->second.objects.push_back(object);
+                        it->second.objects.emplace_back(object);
                     }
                 }
 
+                // レイヤーIDの昇順でソートする
                 std::vector<LayerObjects> layers;
                 for (auto& [id, group] : groups)
                 {
-                    layers.push_back(std::move(group));
+                    layers.emplace_back(std::move(group));
                 }
                 std::stable_sort(layers.begin(), layers.end(), [](const auto& a, const auto& b)
                 {
@@ -83,6 +85,7 @@ namespace System
             {
                 for (auto object : layer.objects)
                 {
+                    // カメラの視錐台に入っているオブジェクトのみ描画する
                     if (object->IsRenderEnabled() && camera.Intersects(object->GetRenderBounds()))
                     {
                         object->Draw();
@@ -97,9 +100,11 @@ namespace System
             void RenderScene(const Scene& scene)
             {
                 const auto entries = RenderRegistry::GetEntries(scene);
+
                 my::observer_ptr<IRenderCamera> currentCamera;
                 for (const auto& layer : CollectLayers(entries))
                 {
+                    // レイヤーに対応するカメラを選択する
                     auto camera = SelectCamera(entries, layer.layer.id);
                     if (!camera)
                     {
@@ -107,6 +112,7 @@ namespace System
                     }
                     if (currentCamera != camera)
                     {
+                        // カメラが切り替わった場合は、カメラの設定を反映する
                         camera->Adapt();
                         currentCamera = camera;
                     }
