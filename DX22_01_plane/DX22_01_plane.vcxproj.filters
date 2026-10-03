@@ -468,9 +468,6 @@
     <ClCompile Include="engine\game\object\GameObjectContainer.cpp">
       <Filter>ソース ファイル\04_Game\Object</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\object\ContainerRegistry.cpp">
-      <Filter>ソース ファイル\04_Game\Object</Filter>
-    </ClCompile>
     <ClCompile Include="engine\StaticMesh.cpp">
       <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
     </ClCompile>
@@ -780,9 +777,6 @@
       <Filter>ヘッダー ファイル\04_Game\Object</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\GameObjectContainer.h">
-      <Filter>ヘッダー ファイル\04_Game\Object</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\ContainerRegistry.h">
       <Filter>ヘッダー ファイル\04_Game\Object</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Car.h">

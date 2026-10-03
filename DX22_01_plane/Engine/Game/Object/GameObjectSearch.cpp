@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "GameObjectSearch.h"
 
-#include "ContainerRegistry.h"
+#include "GameObjectContainer.h"
 
 namespace Game
 {
@@ -13,7 +13,7 @@ namespace Game
         /// <returns>検索対象のゲームオブジェクトのリスト</returns>
         std::vector<my::observer_ptr<GameObject>> CollectSearchTargets()
         {
-            return ContainerRegistry::CollectAll();
+            return GameObjectContainer::CollectGameObjectsFromAllContainers();
         }
     }  // namespace Object
 }  // namespace Game

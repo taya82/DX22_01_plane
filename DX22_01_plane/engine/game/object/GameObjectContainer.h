@@ -24,7 +24,7 @@ namespace Game
     {
         /// <summary>
         /// <para>ゲームオブジェクトを格納するクラス</para>
-        /// <para>このクラスはゲームオブジェクトを格納するだけで、具体的な処理は行わない</para>
+        /// <para>生存中のコンテナを管理し、全コンテナを対象とする検索用の収集も行う</para>
         /// <para>ゲームオブジェクトを使用する側がこのクラスからゲームオブジェクトを取得する</para>
         /// </summary>
         class GameObjectContainer : private Common::NonCopyable
@@ -109,6 +109,10 @@ namespace Game
             // 登録されている全てのゲームオブジェクトを一つの配列にまとめて取得するヘルパー関数
             [[nodiscard]] auto CollectAllGameObjects() const -> std::vector<my::observer_ptr<GameObject>>;
 
+            // 生存中の全コンテナから、登録順の逆順でゲームオブジェクトを収集する
+            [[nodiscard]] static auto CollectGameObjectsFromAllContainers()
+                -> std::vector<my::observer_ptr<GameObject>>;
+
         public:
             // --- ゲッター ---
 
@@ -129,6 +133,9 @@ namespace Game
             NameSet m_nameSet;
 
         private:
+            // 生存中のコンテナ一覧（所有権は持たない）
+            [[nodiscard]] static auto Containers() -> std::vector<my::observer_ptr<GameObjectContainer>>&;
+
             // 無効なオブジェクトを削除する
             void DeleteInvalidObjects();
         };

@@ -1,26 +1,24 @@
 ﻿//インクルード=================================================
 #include "GameObjectContainer.h"
 
-#include "ContainerRegistry.h"
-
 namespace Game
 {
     namespace Object
     {
         /// <summary>
-        /// レジストリにコンテナを登録する
+        /// 生存中のコンテナ一覧に自身を登録する
         /// </summary>
         GameObjectContainer::GameObjectContainer()
         {
-            ContainerRegistry::RegisterContainer(*this);
+            Containers().emplace_back(this);
         }
 
         /// <summary>
-        /// レジストリからコンテナを登録解除する
+        /// 生存中のコンテナ一覧から自身を登録解除する
         /// </summary>
         GameObjectContainer::~GameObjectContainer()
         {
-            ContainerRegistry::UnregisterContainer(*this);
+            std::erase(Containers(), this);
         }
 
         /// <summary>
@@ -93,6 +91,39 @@ namespace Game
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// 生存中の全コンテナからゲームオブジェクトを収集する
+        /// </summary>
+        /// <returns>検索対象となるゲームオブジェクトのポインタ配列</returns>
+        std::vector<my::observer_ptr<GameObject>> GameObjectContainer::CollectGameObjectsFromAllContainers()
+        {
+            std::vector<my::observer_ptr<GameObject>> result;
+            const auto& containers = Containers();
+
+            // 後から登録されたコンテナを優先する。
+            for (auto it = containers.rbegin(); it != containers.rend(); ++it)
+            {
+                if (!*it)
+                {
+                    continue;
+                }
+
+                auto objects = (*it)->CollectAllGameObjects();
+                result.insert(result.end(), objects.begin(), objects.end());
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 生存中のコンテナ一覧を取得する内部関数
+        /// </summary>
+        std::vector<my::observer_ptr<GameObjectContainer>>& GameObjectContainer::Containers()
+        {
+            static std::vector<my::observer_ptr<GameObjectContainer>> s_containers;
+            return s_containers;
         }
 
         /// <summary>

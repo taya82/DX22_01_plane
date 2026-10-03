@@ -204,7 +204,6 @@
     <ClCompile Include="engine\game\object\DefaultCamera.cpp" />
     <ClCompile Include="engine\game\object\GameObject.cpp" />
     <ClCompile Include="engine\game\object\GameObjectContainer.cpp" />
-    <ClCompile Include="engine\game\object\ContainerRegistry.cpp" />
     <ClCompile Include="engine\game\object\Car.cpp" />
     <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp" />
     <ClCompile Include="engine\game\object\Ground.cpp" />
@@ -325,7 +324,6 @@
     <ClInclude Include="engine\game\object\DefaultCamera.h" />
     <ClInclude Include="engine\game\object\GameObject.h" />
     <ClInclude Include="engine\game\object\GameObjectContainer.h" />
-    <ClInclude Include="engine\game\object\ContainerRegistry.h" />
     <ClInclude Include="engine\game\object\Car.h" />
     <ClInclude Include="Engine\Game\Object\GameObjectSearch.h" />
     <ClInclude Include="engine\game\object\Ground.h" />
