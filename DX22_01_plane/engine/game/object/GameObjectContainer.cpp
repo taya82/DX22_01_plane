@@ -10,7 +10,7 @@ namespace Game
         /// </summary>
         GameObjectContainer::GameObjectContainer()
         {
-            Containers().emplace_back(this);
+            GetContainers().emplace_back(this);
         }
 
         /// <summary>
@@ -18,7 +18,7 @@ namespace Game
         /// </summary>
         GameObjectContainer::~GameObjectContainer()
         {
-            std::erase(Containers(), this);
+            std::erase(GetContainers(), this);
         }
 
         /// <summary>
@@ -100,7 +100,7 @@ namespace Game
         std::vector<my::observer_ptr<GameObject>> GameObjectContainer::CollectGameObjectsFromAllContainers()
         {
             std::vector<my::observer_ptr<GameObject>> result;
-            const auto& containers = Containers();
+            const auto& containers = GetContainers();
 
             // 後から登録されたコンテナを優先する。
             for (auto it = containers.rbegin(); it != containers.rend(); ++it)
@@ -115,15 +115,6 @@ namespace Game
             }
 
             return result;
-        }
-
-        /// <summary>
-        /// 生存中のコンテナ一覧を取得する内部関数
-        /// </summary>
-        std::vector<my::observer_ptr<GameObjectContainer>>& GameObjectContainer::Containers()
-        {
-            static std::vector<my::observer_ptr<GameObjectContainer>> s_containers;
-            return s_containers;
         }
 
         /// <summary>

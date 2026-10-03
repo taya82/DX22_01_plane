@@ -421,6 +421,15 @@ namespace Game
         }
 
         /// <summary>
+        /// 現在の重心オフセットを取得する
+        /// </summary>
+        /// <returns>現在の重心オフセット</returns>
+        DirectX::SimpleMath::Vector3 Rigidbody::GetCenterOfMassOffset() const
+        {
+            return m_centerOfMassOffset;
+        }
+
+        /// <summary>
         /// 現在のドラッグ（空気抵抗）を取得する
         /// </summary>
         /// <returns>現在のドラッグ</returns>

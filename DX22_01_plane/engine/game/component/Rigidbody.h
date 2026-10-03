@@ -81,11 +81,7 @@ namespace Game
 
             [[nodiscard]] auto GetMass() const -> float;
 
-            // 形状から計算した重心に加える、アクターのローカル座標系での調整量 [m]
-            [[nodiscard]] DirectX::SimpleMath::Vector3 GetCenterOfMassOffset() const
-            {
-                return m_centerOfMassOffset;
-            }
+            [[nodiscard]] auto GetCenterOfMassOffset() const -> DirectX::SimpleMath::Vector3;
 
             [[nodiscard]] auto GetDrag() const -> float;
 

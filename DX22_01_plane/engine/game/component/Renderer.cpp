@@ -2,7 +2,6 @@
 #include "Renderer.h"
 
 #include "Transform.h"
-#include "engine/game/core/Layer.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/game/scene/GameScene.h"
 #include "engine/system/scene/RenderRegistry.h"

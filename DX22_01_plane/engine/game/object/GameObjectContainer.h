@@ -133,11 +133,18 @@ namespace Game
             NameSet m_nameSet;
 
         private:
-            // 生存中のコンテナ一覧（所有権は持たない）
-            [[nodiscard]] static auto Containers() -> std::vector<my::observer_ptr<GameObjectContainer>>&;
-
             // 無効なオブジェクトを削除する
             void DeleteInvalidObjects();
+
+        private:
+            // --- ゲッター ---
+
+            // 生存中のコンテナ一覧（所有権は持たない）
+            [[nodiscard]] static auto GetContainers() -> std::vector<my::observer_ptr<GameObjectContainer>>&
+            {
+                static std::vector<my::observer_ptr<GameObjectContainer>> s_containers;
+                return s_containers;
+            }
         };
     }  // namespace Object
 }  // namespace Game

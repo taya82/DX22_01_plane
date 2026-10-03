@@ -33,7 +33,7 @@ namespace System
             {
                 std::unique_lock lock(s_mutex);
 
-                registry()[std::string(name)] = std::move(creator);
+                GetRegistry()[std::string(name)] = std::move(creator);
             }
 
             /// <summary>
@@ -49,7 +49,7 @@ namespace System
                 std::shared_lock lock(s_mutex);
 
                 const std::string name(sceneName);
-                auto& reg = registry();
+                auto& reg = GetRegistry();
 
                 auto it = reg.find(name);
                 if (it == reg.end())
@@ -65,7 +65,7 @@ namespace System
             /// シーンの登録情報を保持するマップを取得する
             /// </summary>
             /// <returns>シーンの登録情報を保持するマップの参照</returns>
-            static std::unordered_map<std::string, Creator>& registry()
+            static std::unordered_map<std::string, Creator>& GetRegistry()
             {
                 static std::unordered_map<std::string, Creator> s_registry;
                 return s_registry;
