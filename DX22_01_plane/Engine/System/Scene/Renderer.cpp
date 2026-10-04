@@ -3,12 +3,12 @@
 
 #include <algorithm>
 #include <map>
-#include <my/observer_ptr.h>
+#include <span>
 #include <vector>
 
-#include "RenderRegistry.h"
-
-// API
+#include "IRenderCamera.h"
+#include "IRenderable.h"
+#include "Scene.h"
 #include "engine/api/SceneManagerAPI.h"
 
 namespace System
@@ -29,17 +29,17 @@ namespace System
             /// <summary>
             /// 同じレイヤー内の登録順を維持し、利用側が指定した描画順で並べる
             /// </summary>
-            /// <param name="entries">レンダリング対象のエントリ</param>
+            /// <param name="renderables">登録された描画対象</param>
             /// <returns>レイヤーごとにまとめられたオブジェクトのリスト</returns>
-            std::vector<LayerObjects> CollectLayers(const RenderEntries& entries)
+            std::vector<LayerObjects> CollectLayers(const std::vector<my::observer_ptr<IRenderable>>& renderables)
             {
                 // 同じレイヤーIDのオブジェクトをまとめる
                 std::map<RenderLayerId, LayerObjects> groups;
-                for (auto object : entries.renderables)
+                for (auto object : renderables)
                 {
                     if (object->IsRenderEnabled())
                     {
-                        const auto layer = object->GetRenderLayer();
+                        const auto layer    = object->GetRenderLayer();
                         auto [it, inserted] = groups.try_emplace(layer.id, LayerObjects {layer, {}});
                         it->second.objects.emplace_back(object);
                     }
@@ -51,22 +51,25 @@ namespace System
                 {
                     layers.emplace_back(std::move(group));
                 }
-                std::stable_sort(layers.begin(), layers.end(), [](const auto& a, const auto& b)
-                {
-                    return a.layer.order < b.layer.order;
-                });
+                std::stable_sort(layers.begin(),
+                                 layers.end(),
+                                 [](const auto& a, const auto& b)
+                                 {
+                                     return a.layer.order < b.layer.order;
+                                 });
                 return layers;
             }
 
             /// <summary>
             /// 指定されたレイヤーを対象とするカメラを選択する
             /// </summary>
-            /// <param name="entries">レンダリング対象のエントリ</param>
+            /// <param name="cameras">登録されたカメラ</param>
             /// <param name="layer">対象のレイヤーID</param>
             /// <returns>選択されたカメラ、存在しない場合はnullptr</returns>
-            my::observer_ptr<IRenderCamera> SelectCamera(const RenderEntries& entries, RenderLayerId layer)
+            my::observer_ptr<IRenderCamera> SelectCamera(const std::vector<my::observer_ptr<IRenderCamera>>& cameras,
+                                                         RenderLayerId layer)
             {
-                for (auto camera : entries.cameras)
+                for (auto camera : cameras)
                 {
                     if (camera->IsRenderEnabled() && camera->IsTargetsRenderLayer(layer))
                     {
@@ -94,39 +97,56 @@ namespace System
             }
 
             /// <summary>
-            /// シーン内のすべてのレイヤーを描画する
+            /// シーンの参加者を役割別に扱い、レイヤー順に描画する
             /// </summary>
-            /// <param name="scene">描画するシーン</param>
-            void RenderScene(const Scene& scene)
+            /// <param name="objects">描画対象のシーン参加者一覧</param>
+            void RenderObjects(std::span<const my::observer_ptr<ISceneRender>> objects)
             {
-                const auto entries = RenderRegistry::GetEntries(scene);
+                // 描画を始める前に一覧を作り、描画中の追加は次の描画から反映する。
+                std::vector<my::observer_ptr<IRenderCamera>> cameras;
+                std::vector<my::observer_ptr<IRenderable>> renderables;
+                for (auto object : objects)
+                {
+                    // GetRenderTypeと派生インターフェースの対応は各実装が保証する。
+                    switch (object->GetRenderType())
+                    {
+                        case RenderType::Camera:
+                            cameras.emplace_back(static_cast<IRenderCamera*>(object.get()));
+                            break;
+                        case RenderType::Renderable:
+                            renderables.emplace_back(static_cast<IRenderable*>(object.get()));
+                            break;
+                    }
+                }
 
                 my::observer_ptr<IRenderCamera> currentCamera;
-                for (const auto& layer : CollectLayers(entries))
+                for (const auto& layer : CollectLayers(renderables))
                 {
-                    // レイヤーに対応するカメラを選択する
-                    auto camera = SelectCamera(entries, layer.layer.id);
+                    auto camera = SelectCamera(cameras, layer.layer.id);
                     if (!camera)
                     {
                         continue;
                     }
                     if (currentCamera != camera)
                     {
-                        // カメラが切り替わった場合は、カメラの設定を反映する
                         camera->Adapt();
                         currentCamera = camera;
                     }
                     DrawLayer(layer, *camera);
                 }
             }
-        }
+        }  // namespace
 
         /// <summary>
-        /// シーンの描画を行う
+        /// シーンの描画
         /// </summary>
         void Render()
         {
-            API::Scene().ForEachScene(RenderScene);
+            API::Scene().ForEachScene(
+                [](const Scene& scene)
+                {
+                    RenderObjects(scene.GetRenderObjects());
+                });
         }
     }  // namespace Scene
 }  // namespace System

@@ -16,8 +16,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        WheelCollider::WheelCollider() :
-            Collider(Type::Wheel, true),
+        /// <param name="scene">所属するシーン</param>
+        WheelCollider::WheelCollider(my::observer_ptr<Scene::GameScene> scene) :
+            Collider(scene, Type::Wheel, true),
             m_radius(0.5f),
             m_width(0.3f)
         {}

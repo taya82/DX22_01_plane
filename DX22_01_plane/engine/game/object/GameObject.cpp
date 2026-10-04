@@ -4,6 +4,7 @@
 #include "engine/game/component/Component.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/core/Layer.h"
+#include "engine/game/scene/GameScene.h"
 
 namespace Game
 {
@@ -15,15 +16,20 @@ namespace Game
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
         GameObject::GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            Core::Behaviour(scene),
             m_layer(layer),
-            m_pScene(scene),
+            m_pGameScene(scene),
             m_isInScene(false)
         {}
 
         /// <summary>
-        /// デフォルトデストラクタ
+        /// 所属シーンを参照できる間にコンポーネントを破棄する
         /// </summary>
-        GameObject::~GameObject() = default;
+        GameObject::~GameObject()
+        {
+            // Finalizeを経由しない破棄でも、コンポーネントがシーンから登録解除できるようにする。
+            m_components.clear();
+        }
 
         /// <summary>
         /// トランスフォームコンポーネントを追加する
@@ -40,11 +46,6 @@ namespace Game
         void GameObject::Finalize()
         {
             m_isInScene = false;
-            if (m_components.empty())
-            {
-                m_pTransform.reset();
-                return;
-            }
 
             for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
             {
@@ -54,7 +55,8 @@ namespace Game
 
             m_components.clear();
             m_pTransform.reset();
-            m_pScene.reset();
+            m_pGameScene.reset();
+            SetScene(nullptr);
         }
 
         /// <summary>

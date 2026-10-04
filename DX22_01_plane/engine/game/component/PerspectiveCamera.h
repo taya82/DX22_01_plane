@@ -15,6 +15,8 @@ namespace Game
             TYPE_INFO(PerspectiveCamera, &Camera::s_typeInfo);
 
         public:
+            explicit PerspectiveCamera(my::observer_ptr<Scene::GameScene> scene) : Camera(scene) {}
+
             void Initialize() override;
 
             void Adapt() override;

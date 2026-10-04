@@ -18,8 +18,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        BoxCollider::BoxCollider() :
-            Collider(Type::Box),
+        /// <param name="scene">所属するシーン</param>
+        BoxCollider::BoxCollider(my::observer_ptr<Scene::GameScene> scene) :
+            Collider(scene, Type::Box),
             m_size(1.0f, 1.0f, 1.0f)
         {}
 

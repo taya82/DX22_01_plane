@@ -18,8 +18,8 @@ namespace Game
             TYPE_INFO(Transform, &Component::s_typeInfo);
 
         public:
-            Transform();
-            Transform(const DirectX::SimpleMath::Vector3& position,
+            Transform(my::observer_ptr<Scene::GameScene> scene);
+            Transform(my::observer_ptr<Scene::GameScene> scene, const DirectX::SimpleMath::Vector3& position,
                       const DirectX::SimpleMath::Vector3& scale,
                       const DirectX::SimpleMath::Vector3& rotation);
 

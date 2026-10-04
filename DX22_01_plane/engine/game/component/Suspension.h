@@ -77,7 +77,7 @@ namespace Game
             TYPE_INFO(Suspension, &Component::s_typeInfo);
 
         public:
-            Suspension(my::observer_ptr<WheelCollider> collider,
+            Suspension(my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<WheelCollider> collider,
                        const SuspensionWheelSettings& settings,
                        const AntiRollSettings& antiRoll);
 

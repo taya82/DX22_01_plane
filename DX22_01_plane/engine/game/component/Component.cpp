@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "Component.h"
 
-#include "engine/game/object/GameObject.h"
+#include "engine/game/scene/GameScene.h"
 
 namespace Game
 {
@@ -10,7 +10,8 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Component::Component() :
+        Component::Component(my::observer_ptr<Scene::GameScene> scene) :
+            Core::Behaviour(scene),
             m_activeInHierarchy(false)
         {}
 

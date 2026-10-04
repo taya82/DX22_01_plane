@@ -47,7 +47,7 @@ namespace Game
             TYPE_INFO(Wheel, &Component::s_typeInfo);
 
         public:
-            Wheel(std::string_view wheelName, bool isFront, const WheelSettings& settings);
+            Wheel(my::observer_ptr<Scene::GameScene> scene, std::string_view wheelName, bool isFront, const WheelSettings& settings);
 
             void Initialize() override;
             void Finalize() override;

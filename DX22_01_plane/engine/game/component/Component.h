@@ -7,6 +7,10 @@
 
 namespace Game
 {
+    namespace Scene
+    {
+        class GameScene;
+    }
     namespace Object
     {
         class GameObject;
@@ -22,7 +26,7 @@ namespace Game
             TYPE_INFO(Component, &Core::Behaviour::s_typeInfo);
 
         public:
-            Component();
+            Component(my::observer_ptr<Scene::GameScene> scene);
 
             // 自身と owner の有効状態をもとに、実際に動作可能かどうかを再計算する
             void RefreshActiveInHierarchy();

@@ -18,10 +18,15 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
+        /// <param name="scene">所属するシーン</param>
         /// <param name="wheels">参照する車輪の配列</param>
         /// <param name="nodeNames">車輪のノード名配列</param>
         /// <param name="modelScale">モデルのスケール</param>
-        WheelVisual::WheelVisual(const WheelArray& wheels, const NodeNames& nodeNames, float modelScale) :
+        WheelVisual::WheelVisual(my::observer_ptr<Scene::GameScene> scene,
+                                 const WheelArray& wheels,
+                                 const NodeNames& nodeNames,
+                                 float modelScale) :
+            Component(scene),
             m_wheels(wheels),
             m_nodeNames(nodeNames),
             m_modelScale(modelScale)

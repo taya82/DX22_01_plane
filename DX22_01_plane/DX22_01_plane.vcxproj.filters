@@ -304,6 +304,9 @@
     <Filter Include="ヘッダー ファイル\04_Game\Object\Objects\Camera">
       <UniqueIdentifier>{13fc9023-72c9-42b3-bc47-14269269fa19}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\03_System\Object">
+      <UniqueIdentifier>{4e06e7d9-db18-4630-af59-d6fb800c64ba}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -588,7 +591,7 @@
     <ClCompile Include="Engine\System\Scene\Renderer.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\System\Scene\RenderRegistry.cpp">
+    <ClCompile Include="Engine\System\Scene\Scene.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Engine\System\Window\Window.cpp">
@@ -995,7 +998,7 @@
     <ClInclude Include="Engine\System\Scene\IRenderable.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\System\Scene\RenderRegistry.h">
+    <ClInclude Include="Engine\System\Scene\ISceneRender.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Window\Window.h">
@@ -1012,6 +1015,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\GameObjectSearch.h">
       <Filter>ヘッダー ファイル\04_Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Object\Object.h">
+      <Filter>ヘッダー ファイル\03_System\Object</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

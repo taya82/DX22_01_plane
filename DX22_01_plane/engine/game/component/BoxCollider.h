@@ -15,7 +15,7 @@ namespace Game
             TYPE_INFO(BoxCollider, &Collider::s_typeInfo);
 
         public:
-            BoxCollider();
+            BoxCollider(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
 

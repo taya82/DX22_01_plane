@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
@@ -39,14 +39,16 @@ namespace Game
             TYPE_INFO(Renderer, &Component::s_typeInfo);
 
         public:
+            explicit Renderer(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
+
             ~Renderer() override;
 
             void Initialize() override;
             void Finalize() override;
 
-            void Draw() override = 0;
-
             [[nodiscard]] bool IsRenderEnabled() const override;
+
+            void Draw() override = 0;
 
         public:
             // --- ゲッター ---

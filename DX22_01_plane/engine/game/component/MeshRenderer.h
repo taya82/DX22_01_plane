@@ -31,6 +31,8 @@ namespace Game
             TYPE_INFO(MeshRenderer, &Renderer::s_typeInfo);
 
         public:
+            explicit MeshRenderer(my::observer_ptr<Scene::GameScene> scene) : Renderer(scene) {}
+
             void Initialize() override;
 
             void Draw() override;

@@ -30,7 +30,7 @@ namespace Game
 
         public:
             // 車輪とノード名は同じ順序で渡す
-            WheelVisual(const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
+            WheelVisual(my::observer_ptr<Scene::GameScene> scene, const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
 
             void Initialize() override;
             void Finalize() override;

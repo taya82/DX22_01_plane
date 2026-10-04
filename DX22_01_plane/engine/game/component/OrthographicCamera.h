@@ -15,6 +15,8 @@ namespace Game
             TYPE_INFO(OrthographicCamera, &Camera::s_typeInfo);
 
         public:
+            explicit OrthographicCamera(my::observer_ptr<Scene::GameScene> scene) : Camera(scene) {}
+
             void Initialize() override;
 
             void Adapt() override;

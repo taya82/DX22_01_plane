@@ -23,6 +23,8 @@ namespace Game
             TYPE_INFO(DirectionalLight, &Component::s_typeInfo);
 
         public:
+            explicit DirectionalLight(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
+
             /*
             * 概要：定数バッファに送る点光源のデータ構造
             */

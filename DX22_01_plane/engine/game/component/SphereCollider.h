@@ -17,7 +17,7 @@ namespace Game
             TYPE_INFO(SphereCollider, &Collider::s_typeInfo);
 
         public:
-            SphereCollider();
+            SphereCollider(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
 

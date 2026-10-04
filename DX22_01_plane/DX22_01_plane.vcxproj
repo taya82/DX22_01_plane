@@ -248,7 +248,7 @@
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
     <ClCompile Include="engine\system\render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
-    <ClCompile Include="Engine\System\Scene\RenderRegistry.cpp" />
+    <ClCompile Include="Engine\System\Scene\Scene.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
     <ClCompile Include="Engine\System\Thread\ThreadPool.cpp" />
@@ -374,6 +374,7 @@
     <ClInclude Include="engine\system\debug\Logger.h" />
     <ClInclude Include="engine\system\debug\Primitive.h" />
     <ClInclude Include="Engine\System\Input\InputManager.h" />
+    <ClInclude Include="Engine\System\Object\Object.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsResultReceiver.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsActorHandle.h" />
@@ -386,7 +387,7 @@
     <ClInclude Include="Engine\System\Scene\RenderLayer.h" />
     <ClInclude Include="Engine\System\Scene\IRenderCamera.h" />
     <ClInclude Include="Engine\System\Scene\IRenderable.h" />
-    <ClInclude Include="Engine\System\Scene\RenderRegistry.h" />
+    <ClInclude Include="Engine\System\Scene\ISceneRender.h" />
     <ClInclude Include="Engine\Game\Core\RenderLayer.h" />
     <ClInclude Include="Engine\System\Scene\Scene.h" />
     <ClInclude Include="Engine\System\Scene\SceneFactory.h" />

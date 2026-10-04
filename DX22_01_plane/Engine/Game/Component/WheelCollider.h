@@ -18,7 +18,7 @@ namespace Game
             TYPE_INFO(WheelCollider, &Collider::s_typeInfo);
 
         public:
-            WheelCollider();
+            WheelCollider(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
 

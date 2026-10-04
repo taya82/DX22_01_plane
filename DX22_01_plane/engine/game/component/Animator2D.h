@@ -22,7 +22,7 @@ namespace Game
             TYPE_INFO(Animator2D, &Component::s_typeInfo);
 
         public:
-            Animator2D();
+            Animator2D(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
 

@@ -17,7 +17,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Animator2D::Animator2D() :
+        /// <param name="scene">所属するシーン</param>
+        Animator2D::Animator2D(my::observer_ptr<Scene::GameScene> scene) :
+            Component(scene),
             m_currentTime(0.0f),
             m_isPlaying(false)
         {}

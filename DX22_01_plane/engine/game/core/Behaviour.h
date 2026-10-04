@@ -1,10 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include <atomic>
-#include <cstdint>
-#include <string>
-
-#include "engine/common/NonCopyable.h"
+#include "engine/system/object/Object.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace Game
@@ -14,20 +10,13 @@ namespace Game
         /// <summary>
         /// ライフサイクルと有効状態を持つ基底クラス
         /// </summary>
-        class Behaviour : private Common::NonCopyable
+        class Behaviour : public System::Object::Object
         {
-            TYPE_INFO(Behaviour);
+            TYPE_INFO(Behaviour, &System::Object::Object::s_typeInfo);
 
         public:
-            using ID   = uint64_t;
-            using Name = std::string;
-
-            static constexpr ID INVALID_ID = 0;
-
-        public:
-            Behaviour() :
-                m_id(s_nextID.fetch_add(1)),
-                m_name(),
+            explicit Behaviour(my::observer_ptr<System::Scene::Scene> scene = nullptr) :
+                System::Object::Object(scene),
                 m_isExistence(true),
                 m_isActive(false)
             {}
@@ -69,36 +58,6 @@ namespace Game
                 return m_isActive;
             }
 
-            // IDで比較するための演算子オーバーロード
-            bool operator==(const Behaviour& other) const
-            {
-                return m_id == other.m_id;
-            }
-            bool operator!=(const Behaviour& other) const
-            {
-                return m_id != other.m_id;
-            }
-
-        public:
-            // --- ゲッター ---
-
-            [[nodiscard]] ID GetId() const
-            {
-                return m_id;
-            }
-
-            [[nodiscard]] const Name& GetName() const
-            {
-                return m_name;
-            }
-
-            // --- セッター ---
-
-            void SetName(const Name& n)
-            {
-                m_name = n;
-            }
-
         protected:
             virtual void OnEnable() {}
             virtual void OnDisable() {}
@@ -106,13 +65,8 @@ namespace Game
             virtual void OnActiveChanged();
 
         private:
-            ID m_id;
-            Name m_name;
             bool m_isExistence;
             bool m_isActive;
-
-            // 次に割り振るIDを管理する変数
-            static inline std::atomic<ID> s_nextID {1};
         };
     }  // namespace Core
 }  // namespace Game

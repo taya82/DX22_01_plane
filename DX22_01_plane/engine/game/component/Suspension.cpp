@@ -24,12 +24,14 @@ namespace Game
         /// <summary>
         /// セッティングを適用するコンストラクタ
         /// </summary>
+        /// <param name="scene">所属するシーン</param>
         /// <param name="collider">ホイールコライダーへの参照</param>
         /// <param name="settings">サスペンションの設定</param>
         /// <param name="antiRoll">アンチロールバーの設定</param>
-        Suspension::Suspension(my::observer_ptr<WheelCollider> collider,
+        Suspension::Suspension(my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<WheelCollider> collider,
                                const SuspensionWheelSettings& settings,
                                const AntiRollSettings& antiRoll) :
+            Component(scene),
             m_collider(collider)
         {
             ApplySettings(settings, antiRoll);

@@ -4,8 +4,7 @@
 #include <cassert>
 
 #include "engine/game/object/GameObject.h"
-#include "engine/game/scene/GameScene.h"
-#include "engine/system/scene/RenderRegistry.h"
+#include "engine/system/scene/Scene.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -16,7 +15,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Camera::Camera() :
+        /// <param name="scene">所属するシーン</param>
+        Camera::Camera(my::observer_ptr<Scene::GameScene> scene) :
+            Component(scene),
             m_lookAt(DSMath::Vector3(0.0f, 0.0f, 1.0f))
         {}
 
@@ -25,7 +26,10 @@ namespace Game
         /// </summary>
         Camera::~Camera()
         {
-            System::Scene::RenderRegistry::UnregisterCamera(*this);
+            if (const auto scene = GetScene())
+            {
+                scene->Unregister(*this);
+            }
         }
 
         /// <summary>
@@ -36,9 +40,9 @@ namespace Game
             if (m_owner)
             {
                 m_pTransform = m_owner->GetTransform();
-                if (const auto scene = m_owner->GetScene())
+                if (const auto scene = GetScene())
                 {
-                    System::Scene::RenderRegistry::RegisterCamera(*scene, *this);
+                    scene->Register(*this);
                 }
             }
         }
@@ -48,33 +52,11 @@ namespace Game
         /// </summary>
         void Camera::Finalize()
         {
-            System::Scene::RenderRegistry::UnregisterCamera(*this);
+            if (const auto scene = GetScene())
+            {
+                scene->Unregister(*this);
+            }
             m_pTransform.reset();
-        }
-
-        /// <summary>
-        /// 現在のカメラから次のカメラに切り替える
-        /// </summary>
-        /// <param name="currentCamera">現在のカメラ</param>
-        /// <param name="nextCamera">次のカメラ</param>
-        /// <returns>切り替えに成功した場合はtrue、それ以外はfalse</returns>
-        bool Camera::Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera)
-        {
-            if (!nextCamera || !nextCamera->IsExistence())
-            {
-                return false;
-            }
-            const auto owner = nextCamera->GetOwner();
-            if (!owner || !owner->IsExistence() || !owner->IsActive())
-            {
-                return false;
-            }
-            if (currentCamera && currentCamera.get() != nextCamera.get())
-            {
-                currentCamera->Deactivation();
-            }
-            nextCamera->Activation();
-            return true;
         }
 
         /// <summary>
@@ -124,6 +106,31 @@ namespace Game
         {
             return layer < static_cast<System::Scene::RenderLayerId>(Core::Layer::LAYER_MAX)
                    && IsTargetsLayer(static_cast<Core::Layer>(layer));
+        }
+
+        /// <summary>
+        /// 現在のカメラから次のカメラに切り替える
+        /// </summary>
+        /// <param name="currentCamera">現在のカメラ</param>
+        /// <param name="nextCamera">次のカメラ</param>
+        /// <returns>切り替えに成功した場合はtrue、それ以外はfalse</returns>
+        bool Camera::Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera)
+        {
+            if (!nextCamera || !nextCamera->IsExistence())
+            {
+                return false;
+            }
+            const auto owner = nextCamera->GetOwner();
+            if (!owner || !owner->IsExistence() || !owner->IsActive())
+            {
+                return false;
+            }
+            if (currentCamera && currentCamera.get() != nextCamera.get())
+            {
+                currentCamera->Deactivation();
+            }
+            nextCamera->Activation();
+            return true;
         }
     }  // namespace Component
 }  // namespace Game

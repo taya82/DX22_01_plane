@@ -1,10 +1,9 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Renderer.h"
 
 #include "Transform.h"
 #include "engine/game/object/GameObject.h"
-#include "engine/game/scene/GameScene.h"
-#include "engine/system/scene/RenderRegistry.h"
+#include "engine/system/scene/Scene.h"
 
 using Bounds = Game::Math::Bounds;
 
@@ -13,24 +12,27 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// シーンのレンダリングレジストリから登録を解除する
+        /// シーンから登録を解除する
         /// </summary>
         Renderer::~Renderer()
         {
-            System::Scene::RenderRegistry::UnregisterRenderable(*this);
+            if (const auto scene = GetScene())
+            {
+                scene->Unregister(*this);
+            }
         }
 
         /// <summary>
-        /// トランスフォームの取得とシーンのレンダリングレジストリへの登録を行う
+        /// トランスフォームの取得とシーンへの登録を行う
         /// </summary>
         void Renderer::Initialize()
         {
             if (m_owner)
             {
                 m_pTransform = m_owner->GetTransform();
-                if (const auto scene = m_owner->GetScene())
+                if (const auto scene = GetScene())
                 {
-                    System::Scene::RenderRegistry::RegisterRenderable(*scene, *this);
+                    scene->Register(*this);
                 }
 
                 m_ownerLayer = m_owner->GetLayer();
@@ -38,11 +40,14 @@ namespace Game
         }
 
         /// <summary>
-        /// シーンのレンダリングレジストリから登録を解除する
+        /// シーンから登録を解除する
         /// </summary>
         void Renderer::Finalize()
         {
-            System::Scene::RenderRegistry::UnregisterRenderable(*this);
+            if (const auto scene = GetScene())
+            {
+                scene->Unregister(*this);
+            }
             m_pTransform.reset();
         }
 

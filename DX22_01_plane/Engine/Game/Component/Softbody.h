@@ -45,7 +45,7 @@ namespace Game
 
         public:
             // 頂点はオブジェクトのローカル座標。三角形は外向きの頂点順で指定する。
-            Softbody(std::vector<DirectX::SimpleMath::Vector3> vertices,
+            Softbody(my::observer_ptr<Scene::GameScene> scene, std::vector<DirectX::SimpleMath::Vector3> vertices,
                      std::vector<std::uint32_t> indices,
                      const SoftbodySettings& settings = {});
             ~Softbody() override;

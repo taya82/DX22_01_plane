@@ -17,8 +17,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        SphereCollider::SphereCollider() :
-            Collider(Type::Sphere),
+        /// <param name="scene">所属するシーン</param>
+        SphereCollider::SphereCollider(my::observer_ptr<Scene::GameScene> scene) :
+            Collider(scene, Type::Sphere),
             m_radius(1.0f)
         {}
 

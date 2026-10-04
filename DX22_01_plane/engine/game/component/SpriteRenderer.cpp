@@ -22,7 +22,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        SpriteRenderer::SpriteRenderer() :
+        /// <param name="scene">所属するシーン</param>
+        SpriteRenderer::SpriteRenderer(my::observer_ptr<Scene::GameScene> scene) :
+            Renderer(scene),
             m_frame(0)
         {}
 

@@ -28,7 +28,7 @@ namespace Game
             TYPE_INFO(SpriteRenderer, &Renderer::s_typeInfo);
 
         public:
-            SpriteRenderer();
+            SpriteRenderer(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
             void Draw() override;

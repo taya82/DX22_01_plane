@@ -40,7 +40,7 @@ namespace Game
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
         public:
-            Rigidbody();
+            Rigidbody(my::observer_ptr<Scene::GameScene> scene);
 
             void Initialize() override;
             void Finalize() override;

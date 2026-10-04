@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <DirectXCollision.h>
 #include <SimpleMath.h>
@@ -25,7 +25,7 @@ namespace Game
             TYPE_INFO(Camera, &Component::s_typeInfo);
 
         public:
-            Camera();
+            Camera(my::observer_ptr<Scene::GameScene> scene);
             ~Camera() override;
 
             void Initialize() override;
@@ -34,16 +34,16 @@ namespace Game
             [[nodiscard]] bool IsRenderEnabled() const override;
             [[nodiscard]] bool IsTargetsRenderLayer(System::Scene::RenderLayerId layer) const override;
 
+            // 所属レイヤーとは独立した描画対象。空の指定は何も描画しない。
+            void RegisterTargetLayers(std::initializer_list<Core::Layer> layers);
+            [[nodiscard]] bool IsTargetsLayer(Core::Layer layer) const;
+
             // シーンではなく、Game側のカメラ操作から呼ぶ切り替え処理。
             static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
 
             void Adapt() override = 0;
 
             [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override = 0;
-
-            // 所属レイヤーとは独立した描画対象。空の指定は何も描画しない。
-            void RegisterTargetLayers(std::initializer_list<Core::Layer> layers);
-            [[nodiscard]] bool IsTargetsLayer(Core::Layer layer) const;
 
         public:
             // --- ゲッター ---

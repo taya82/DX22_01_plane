@@ -3,6 +3,7 @@
 #include <DirectXCollision.h>
 
 #include "RenderLayer.h"
+#include "ISceneRender.h"
 
 namespace System
 {
@@ -11,12 +12,15 @@ namespace System
         /// <summary>
         /// 描画機能を持つオブジェクトのインターフェース
         /// </summary>
-        class IRenderable
+        class IRenderable : public ISceneRender
         {
         public:
             virtual ~IRenderable() = default;
 
-            [[nodiscard]] virtual bool IsRenderEnabled() const = 0;
+            [[nodiscard]] RenderType GetRenderType() const final
+            {
+                return RenderType::Renderable;
+            }
 
             [[nodiscard]] virtual RenderLayer GetRenderLayer() const           = 0;
             [[nodiscard]] virtual DirectX::BoundingBox GetRenderBounds() const = 0;

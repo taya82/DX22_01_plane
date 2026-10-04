@@ -103,7 +103,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Rigidbody::Rigidbody() :
+        /// <param name="scene">所属するシーン</param>
+        Rigidbody::Rigidbody(my::observer_ptr<Scene::GameScene> scene) :
+            Component(scene),
             m_hasKinematicTarget(false),
             m_constraints(RigidbodyConstraints::None)
         {}
@@ -750,7 +752,7 @@ namespace Game
                 return;
             }
 
-            const auto cam = Object::GameObject::FindByName<Object::MainCamera>("MainCamera");
+            const auto cam = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
             const auto camera = cam ? cam->FindComponent<Camera>() : nullptr;
             if (!camera)
             {

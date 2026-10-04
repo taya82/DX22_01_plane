@@ -74,7 +74,7 @@ namespace Game
             requires std::is_base_of_v<Component::Component, T>
             my::observer_ptr<T> AddComponent(Args&&... args)
             {
-                auto comp = std::make_unique<T>(std::forward<Args>(args)...);
+                auto comp = std::make_unique<T>(GetGameScene(), std::forward<Args>(args)...);
                 my::observer_ptr<T> obsPtr(comp);
 
                 // コンテナに格納
@@ -273,9 +273,9 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetScene() const -> my::observer_ptr<Scene::GameScene>
+            [[nodiscard]] auto GetGameScene() const -> my::observer_ptr<Scene::GameScene>
             {
-                return m_pScene;
+                return m_pGameScene;
             }
 
             [[nodiscard]] auto GetLayer() const -> Core::Layer
@@ -295,8 +295,6 @@ namespace Game
             Core::Layer m_layer;
             ComponentContainer m_components;
 
-            my::observer_ptr<Scene::GameScene> m_pScene;
-
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 
         protected:
@@ -304,6 +302,7 @@ namespace Game
             void OnDisable() override;
 
         private:
+            my::observer_ptr<Scene::GameScene> m_pGameScene;
             bool m_isInScene;
 
             void DeleteInvalidComponents();

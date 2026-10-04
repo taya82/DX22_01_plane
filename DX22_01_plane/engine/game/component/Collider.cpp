@@ -39,7 +39,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        Collider::Collider(Type type, bool queryOnly) :
+        /// <param name="scene">所属するシーン</param>
+        Collider::Collider(my::observer_ptr<Scene::GameScene> scene, Type type, bool queryOnly) :
+            Component(scene),
             m_type(type),
             m_queryOnly(queryOnly),
             m_isTrigger(false)
@@ -395,7 +397,7 @@ namespace Game
                 return;
             }
 
-            auto cam = Object::GameObject::FindByName<Object::MainCamera>("MainCamera");
+            auto cam = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
             if (cam)
             {
                 auto camera = cam->FindComponent<Camera>();
