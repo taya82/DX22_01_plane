@@ -12,7 +12,8 @@ namespace System
         /// </summary>
         /// <param name="scene"></param>
         Object::Object(my::observer_ptr<Scene::Scene> scene) :
-            m_id(s_nextID.fetch_add(1))
+            m_id(s_nextID.fetch_add(1)),
+            m_name("Object_" + std::to_string(m_id))
         {
             if (scene)
             {

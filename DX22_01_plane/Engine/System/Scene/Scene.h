@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <my/observer_ptr.h>
 #include <span>
@@ -10,7 +10,10 @@
 
 namespace System
 {
-    namespace Object { class Object; }
+    namespace Object
+    {
+        class Object;
+    }
 
     namespace Scene
     {
@@ -26,9 +29,7 @@ namespace System
             using Name = std::string;
 
         public:
-            explicit Scene(std::string_view name) :
-                m_name(name)
-            {}
+            explicit Scene(std::string_view name);
 
             virtual ~Scene();
 
@@ -69,8 +70,13 @@ namespace System
 
         private:
             Name m_name;
-
             std::vector<my::observer_ptr<Object::Object>> m_objects;  // 所属するObject一覧
+
+#ifdef _DEBUG
+            void DebugDrawObjects();
+            std::string m_debugObjectsName;
+            char m_debugObjectFilter[128] {};
+#endif
         };
     }  // namespace Scene
 }  // namespace System

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <future>
 #include <my/observer_ptr.h>
@@ -23,7 +23,7 @@ namespace Game
 
         public:
             explicit GameScene(std::string_view name);
-            virtual ~GameScene() = default;
+            ~GameScene() override = default;
 
             void Initialize() final;
             void Finalize() final;
@@ -62,6 +62,7 @@ namespace Game
         private:
 #ifdef _DEBUG
             std::string m_debugName;
+            Object::GameObject::ID m_debugSelectedObjectID = Object::GameObject::INVALID_ID;
 #endif
 
         private:

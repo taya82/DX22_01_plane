@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "GameScene.h"
 
 #include <external/ImGui/imgui.h>
@@ -132,14 +132,20 @@ namespace Game
         /// </summary>
         void GameScene::DebugDrawHierarchy()
         {
-            ImGui::Begin("Hierarchy");
+            if (!ImGui::Begin("Hierarchy"))
+            {
+                ImGui::End();
+                return;
+            }
+            ImGui::PushID(this);
 
             ImGui::Text("Scene: %s", GetName().c_str());
             ImGui::Separator();
 
             if (ImGui::BeginTable("ObjectsTable",
                                   6,
-                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
+                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
+                                  | ImGuiTableFlags_ScrollY, ImVec2(0.0f, 240.0f)))
             {
                 // ヘッダーの設定
                 ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 40.0f);
@@ -148,6 +154,7 @@ namespace Game
                 ImGui::TableSetupColumn("Position (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
                 ImGui::TableSetupColumn("Rotation (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
                 ImGui::TableSetupColumn("Scale (X,Y,Z)", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableSetupScrollFreeze(0, 1);
                 ImGui::TableHeadersRow();
 
                 const auto& layerArrays = m_container.GetLayerArrays();
@@ -169,14 +176,14 @@ namespace Game
                         // 2列目：名前
                         ImGui::TableSetColumnIndex(1);
                         const std::string& name = obj->GetName();
-                        if (name.empty())
+                        const auto rowID = std::to_string(obj->GetId());
+                        ImGui::PushID(rowID.c_str());
+                        if (ImGui::Selectable(name.empty() ? "(No Name)" : name.c_str(), m_debugSelectedObjectID == obj->GetId(),
+                                              ImGuiSelectableFlags_SpanAllColumns))
                         {
-                            ImGui::TextDisabled("(No Name)");
+                            m_debugSelectedObjectID = obj->GetId();
                         }
-                        else
-                        {
-                            ImGui::Text("%s", name.c_str());
-                        }
+                        ImGui::PopID();
 
                         // 3列目：レイヤー
                         ImGui::TableSetColumnIndex(2);
@@ -215,6 +222,67 @@ namespace Game
                 ImGui::EndTable();
             }
 
+            // ポインタをフレーム間で保持せず、現在のコンテナからIDで選択対象を探す。
+            my::observer_ptr<Object::GameObject> selected;
+            for (const auto& objects : m_container.GetLayerArrays())
+            {
+                for (const auto& object : objects)
+                {
+                    if (object && object->IsExistence() && object->GetId() == m_debugSelectedObjectID)
+                    {
+                        selected = object.get();
+                        break;
+                    }
+                }
+                if (selected)
+                {
+                    break;
+                }
+            }
+
+            ImGui::Separator();
+            if (!selected)
+            {
+                m_debugSelectedObjectID = Object::GameObject::INVALID_ID;
+                ImGui::TextDisabled("Select a GameObject to inspect its components.");
+            }
+            else
+            {
+                ImGui::Text("Selected: %s (#%llu)",
+                            selected->GetName().empty() ? "(No Name)" : selected->GetName().c_str(),
+                            static_cast<unsigned long long>(selected->GetId()));
+                const auto components = selected->FindComponents<Component::Component>();
+                ImGui::Text("Components: %zu", components.size());
+                if (components.empty())
+                {
+                    ImGui::TextDisabled("No components attached.");
+                }
+                else if (ImGui::BeginTable("ComponentsTable", 4,
+                                           ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
+                {
+                    ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 65.0f);
+                    ImGui::TableSetupColumn("Class");
+                    ImGui::TableSetupColumn("Name");
+                    ImGui::TableSetupColumn("State");
+                    ImGui::TableHeadersRow();
+                    for (auto component : components)
+                    {
+                        ImGui::TableNextRow();
+                        ImGui::TableSetColumnIndex(0);
+                        ImGui::Text("%llu", static_cast<unsigned long long>(component->GetId()));
+                        ImGui::TableSetColumnIndex(1);
+                        const auto typeName = component->GetTypeName();
+                        ImGui::TextUnformatted(typeName.data(), typeName.data() + typeName.size());
+                        ImGui::TableSetColumnIndex(2);
+                        ImGui::TextUnformatted(component->GetName().empty() ? "(No Name)" : component->GetName().c_str());
+                        ImGui::TableSetColumnIndex(3);
+                        ImGui::TextUnformatted(!component->IsExistence() ? "Pending deletion"
+                                              : component->IsActiveInHierarchy() ? "Active" : "Inactive");
+                    }
+                    ImGui::EndTable();
+                }
+            }
+            ImGui::PopID();
             ImGui::End();
         }
 #endif

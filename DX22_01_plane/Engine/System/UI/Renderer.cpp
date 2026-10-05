@@ -131,6 +131,9 @@ namespace System
             ImGui_ImplWin32_NewFrame();
             ImGui::NewFrame();
 
+            // 画面端へのドッキングを受け付け、中央のゲーム描画とマウス操作は透過する。
+            ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
+
             // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
             std::vector<PanelDrawFunction> snapshot;
             {
