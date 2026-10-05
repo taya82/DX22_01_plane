@@ -33,11 +33,8 @@ namespace System
             static constexpr ID INVALID_ID = 0;
 
         public:
-            explicit Object(my::observer_ptr<Scene::Scene> scene) :
-                m_id(s_nextID.fetch_add(1)),
-                m_pScene(scene)
-            {}
-            virtual ~Object() = default;
+            explicit Object(my::observer_ptr<Scene::Scene> scene);
+            virtual ~Object() = 0;
 
             bool operator==(const Object& other) const
             {
@@ -74,11 +71,11 @@ namespace System
             }
 
         protected:
-            // 所有者への追加・終了処理からのみ所属シーンを設定する。
-            void SetScene(my::observer_ptr<Scene::Scene> scene)
-            {
-                m_pScene = scene;
-            }
+            // 所属先を変更する。同じシーンへの再登録は何もしない。
+            void AttachToScene(Scene::Scene& scene);
+
+            // 所属を解除する。未所属でも呼び出せる。
+            void DetachFromScene();
 
         private:
             ID m_id;

@@ -2,33 +2,42 @@
 #include "Scene.h"
 
 #include <algorithm>
+#include <cassert>
 
-#include "ISceneRender.h"
+#include "engine/system/object/Object.h"
 
 namespace System
 {
     namespace Scene
     {
         /// <summary>
-        /// 描画への参加者を登録する
+        /// オブジェクトの確認
         /// </summary>
-        /// <param name="target">登録する描画参加者</param>
-        void Scene::Register(ISceneRender& target)
+        Scene::~Scene()
         {
-            if (std::find(m_renderObjects.begin(), m_renderObjects.end(), &target) == m_renderObjects.end())
+            // 所属ObjectはSceneより先に破棄、または登録解除する。
+            assert(m_objects.empty() && "Objects must be detached before their scene is destroyed");
+        }
+
+        /// <summary>
+        /// オブジェクトをシーンに登録する
+        /// </summary>
+        /// <param name="target">登録するオブジェクト</param>
+        void Scene::Register(Object::Object& target)
+        {
+            if (std::find(m_objects.begin(), m_objects.end(), &target) == m_objects.end())
             {
-                m_renderObjects.emplace_back(&target);
+                m_objects.emplace_back(&target);
             }
         }
 
         /// <summary>
-        /// 描画への参加者の登録を解除する
+        /// オブジェクトをシーンから登録解除する
         /// </summary>
-        /// <param name="target">登録を解除する描画参加者</param>
-        void Scene::Unregister(ISceneRender& target)
+        /// <param name="target">登録解除するオブジェクト</param>
+        void Scene::Unregister(Object::Object& target)
         {
-            std::erase(m_renderObjects, &target);
+            std::erase(m_objects, &target);
         }
-
     }  // namespace Scene
 }  // namespace System

@@ -248,6 +248,7 @@
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
     <ClCompile Include="engine\system\render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
+    <ClCompile Include="Engine\System\Object\Object.cpp" />
     <ClCompile Include="Engine\System\Scene\Scene.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />

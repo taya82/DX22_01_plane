@@ -1,10 +1,9 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Camera.h"
 
 #include <cassert>
 
 #include "engine/game/object/GameObject.h"
-#include "engine/system/scene/Scene.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -22,40 +21,21 @@ namespace Game
         {}
 
         /// <summary>
-        /// カメラをシーンから削除する
-        /// </summary>
-        Camera::~Camera()
-        {
-            if (const auto scene = GetScene())
-            {
-                scene->Unregister(*this);
-            }
-        }
-
-        /// <summary>
-        /// トランスフォームの取得とシーンへのカメラ登録
+        /// トランスフォームの取得
         /// </summary>
         void Camera::Initialize()
         {
             if (m_owner)
             {
                 m_pTransform = m_owner->GetTransform();
-                if (const auto scene = GetScene())
-                {
-                    scene->Register(*this);
-                }
             }
         }
 
         /// <summary>
-        /// カメラをシーンから削除する
+        /// 描画に使用する参照を解除する
         /// </summary>
         void Camera::Finalize()
         {
-            if (const auto scene = GetScene())
-            {
-                scene->Unregister(*this);
-            }
             m_pTransform.reset();
         }
 
@@ -94,7 +74,7 @@ namespace Game
         /// <returns>描画可能であればtrue、それ以外はfalse</returns>
         bool Camera::IsRenderEnabled() const
         {
-            return IsExistence() && IsActiveInHierarchy() && m_owner && m_owner->IsExistence() && m_owner->IsInScene();
+            return m_pTransform && IsExistence() && IsActiveInHierarchy() && m_owner && m_owner->IsExistence() && m_owner->IsInScene();
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
@@ -41,7 +41,7 @@ namespace Game
         public:
             explicit Renderer(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
 
-            ~Renderer() override;
+            ~Renderer() override = default;
 
             void Initialize() override;
             void Finalize() override;

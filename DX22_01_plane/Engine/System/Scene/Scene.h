@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <my/observer_ptr.h>
 #include <span>
@@ -10,10 +10,10 @@
 
 namespace System
 {
+    namespace Object { class Object; }
+
     namespace Scene
     {
-        class ISceneRender;
-
         /// <summary>
         /// <para>シーンの抽象基底クラス</para>
         /// <para>シーン名を保持し、初期化・更新・終了などの共通操作を定義する</para>
@@ -30,7 +30,7 @@ namespace System
                 m_name(name)
             {}
 
-            virtual ~Scene() = default;
+            virtual ~Scene();
 
             // 登録先のアドレスと非所有参照を安定させる。
             Scene(const Scene&)            = delete;
@@ -38,9 +38,10 @@ namespace System
             Scene(Scene&&)                 = delete;
             Scene& operator=(Scene&&)      = delete;
 
-            // 対象は破棄前に登録を解除すること。
-            void Register(ISceneRender& target);
-            void Unregister(ISceneRender& target);
+            // Object::AttachToScene / DetachFromSceneから呼ぶ一覧管理。Objectの所属先自体は変更しない。
+            // 所属ObjectはSceneより先に破棄、または登録解除すること。
+            void Register(Object::Object& target);
+            void Unregister(Object::Object& target);
 
             virtual void Initialize() = 0;
             virtual void Finalize()   = 0;
@@ -61,15 +62,15 @@ namespace System
             }
 
             // 一覧の要素は変更不可。登録・解除後は取得し直すこと。
-            [[nodiscard]] std::span<const my::observer_ptr<ISceneRender>> GetRenderObjects() const
+            [[nodiscard]] std::span<const my::observer_ptr<Object::Object>> GetObjects() const
             {
-                return m_renderObjects;
+                return m_objects;
             }
 
         private:
             Name m_name;
 
-            std::vector<my::observer_ptr<ISceneRender>> m_renderObjects;  // 描画への参加者一覧
+            std::vector<my::observer_ptr<Object::Object>> m_objects;  // 所属するObject一覧
         };
     }  // namespace Scene
 }  // namespace System

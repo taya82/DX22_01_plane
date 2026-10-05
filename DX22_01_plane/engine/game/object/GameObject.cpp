@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "GameObject.h"
 
 #include "engine/game/component/Component.h"
@@ -56,7 +56,7 @@ namespace Game
             m_components.clear();
             m_pTransform.reset();
             m_pGameScene.reset();
-            SetScene(nullptr);
+            DetachFromScene();
         }
 
         /// <summary>

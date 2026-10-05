@@ -307,6 +307,9 @@
     <Filter Include="ヘッダー ファイル\03_System\Object">
       <UniqueIdentifier>{4e06e7d9-db18-4630-af59-d6fb800c64ba}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\03_System\Object">
+      <UniqueIdentifier>{de8e5c6d-3718-4573-8d37-a1f3e1c9820d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -608,6 +611,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp">
       <Filter>ソース ファイル\04_Game\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Object\Object.cpp">
+      <Filter>ソース ファイル\03_System\Object</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

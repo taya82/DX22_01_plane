@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <DirectXCollision.h>
 #include <SimpleMath.h>
@@ -26,7 +26,7 @@ namespace Game
 
         public:
             Camera(my::observer_ptr<Scene::GameScene> scene);
-            ~Camera() override;
+            ~Camera() override = default;
 
             void Initialize() override;
             void Finalize() override;

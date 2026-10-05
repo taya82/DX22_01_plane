@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Renderer.h"
 
 #include <algorithm>
@@ -9,6 +9,7 @@
 #include "IRenderCamera.h"
 #include "IRenderable.h"
 #include "Scene.h"
+#include "engine/system/object/Object.h"
 #include "engine/api/SceneManagerAPI.h"
 
 namespace System
@@ -100,21 +101,26 @@ namespace System
             /// シーンの参加者を役割別に扱い、レイヤー順に描画する
             /// </summary>
             /// <param name="objects">描画対象のシーン参加者一覧</param>
-            void RenderObjects(std::span<const my::observer_ptr<ISceneRender>> objects)
+            void RenderObjects(std::span<const my::observer_ptr<Object::Object>> objects)
             {
                 // 描画を始める前に一覧を作り、描画中の追加は次の描画から反映する。
                 std::vector<my::observer_ptr<IRenderCamera>> cameras;
                 std::vector<my::observer_ptr<IRenderable>> renderables;
                 for (auto object : objects)
                 {
+                    auto* participant = dynamic_cast<ISceneRender*>(object.get());
+                    if (!participant)
+                    {
+                        continue;
+                    }
                     // GetRenderTypeと派生インターフェースの対応は各実装が保証する。
-                    switch (object->GetRenderType())
+                    switch (participant->GetRenderType())
                     {
                         case RenderType::Camera:
-                            cameras.emplace_back(static_cast<IRenderCamera*>(object.get()));
+                            cameras.emplace_back(static_cast<IRenderCamera*>(participant));
                             break;
                         case RenderType::Renderable:
-                            renderables.emplace_back(static_cast<IRenderable*>(object.get()));
+                            renderables.emplace_back(static_cast<IRenderable*>(participant));
                             break;
                     }
                 }
@@ -145,7 +151,7 @@ namespace System
             API::Scene().ForEachScene(
                 [](const Scene& scene)
                 {
-                    RenderObjects(scene.GetRenderObjects());
+                    RenderObjects(scene.GetObjects());
                 });
         }
     }  // namespace Scene
