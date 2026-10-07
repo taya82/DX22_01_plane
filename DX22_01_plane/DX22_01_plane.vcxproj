@@ -248,6 +248,8 @@
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
     <ClCompile Include="engine\system\render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
+    <ClCompile Include="Engine\System\Scene\RenderCamera.cpp" />
+    <ClCompile Include="Engine\System\Scene\Renderable.cpp" />
     <ClCompile Include="Engine\System\Object\Object.cpp" />
     <ClCompile Include="Engine\System\Scene\Scene.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
@@ -386,8 +388,8 @@
     <ClInclude Include="engine\system\render\Device.h" />
     <ClInclude Include="Engine\System\Scene\Renderer.h" />
     <ClInclude Include="Engine\System\Scene\RenderLayer.h" />
-    <ClInclude Include="Engine\System\Scene\IRenderCamera.h" />
-    <ClInclude Include="Engine\System\Scene\IRenderable.h" />
+    <ClInclude Include="Engine\System\Scene\RenderCamera.h" />
+    <ClInclude Include="Engine\System\Scene\Renderable.h" />
     <ClInclude Include="Engine\System\Scene\ISceneRender.h" />
     <ClInclude Include="Engine\Game\Core\RenderLayer.h" />
     <ClInclude Include="Engine\System\Scene\Scene.h" />

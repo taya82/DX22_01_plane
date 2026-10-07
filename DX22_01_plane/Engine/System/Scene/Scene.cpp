@@ -7,10 +7,11 @@
 #include "engine/system/object/Object.h"
 
 #ifdef _DEBUG
-#include <cstdint>
-#include <external/ImGui/imgui.h>
-#include "engine/api/SceneManagerAPI.h"
-#include "engine/system/ui/Renderer.h"
+    #include <cstdint>
+    #include <external/ImGui/imgui.h>
+
+    #include "engine/api/SceneManagerAPI.h"
+    #include "engine/system/ui/Renderer.h"
 #endif
 
 namespace System
@@ -26,19 +27,21 @@ namespace System
         {
 #ifdef _DEBUG
             // 登録キーはインスタンスごとに分け、表示先のウィンドウ名とは独立させる。
-            m_debugObjectsName = "SceneObjects/" + GetName() + "/"
-                               + std::to_string(reinterpret_cast<std::uintptr_t>(this));
-            System::UI::RegisterPanel(m_debugObjectsName, [this]()
-            {
-                // 非同期で構築中のSceneは表示しない。巡回中は寿命も保護される。
-                API::Scene().ForEachScene([this](const Scene& scene)
-                {
-                    if (&scene == this)
-                    {
-                        DebugDrawObjects();
-                    }
-                });
-            });
+            m_debugObjectsName =
+                "SceneObjects/" + GetName() + "/" + std::to_string(reinterpret_cast<std::uintptr_t>(this));
+            System::UI::RegisterPanel(m_debugObjectsName,
+                                      [this]()
+                                      {
+                                          // 非同期で構築中のSceneは表示しない。巡回中は寿命も保護される。
+                                          API::Scene().ForEachScene(
+                                              [this](const Scene& scene)
+                                              {
+                                                  if (&scene == this)
+                                                  {
+                                                      DebugDrawObjects();
+                                                  }
+                                              });
+                                      });
 #endif
         }
 
@@ -97,10 +100,11 @@ namespace System
             ImGui::TextDisabled("Read only. All registered objects.");
 
             size_t visible = 0;
-            if (ImGui::BeginTable("RegisteredObjects", 3,
-                                 ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg
-                                 | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY,
-                                 ImVec2(0.0f, 240.0f)))
+            if (ImGui::BeginTable("RegisteredObjects",
+                                  3,
+                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
+                                      | ImGuiTableFlags_ScrollY,
+                                  ImVec2(0.0f, 240.0f)))
             {
                 ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 65.0f);
                 ImGui::TableSetupColumn("Name");
@@ -110,8 +114,8 @@ namespace System
 
                 for (auto object : objects)
                 {
-                    const auto id = std::to_string(object->GetId());
-                    const auto typeName = object->GetTypeName();
+                    const auto id         = std::to_string(object->GetId());
+                    const auto typeName   = object->GetTypeName();
                     const auto searchable = id + " " + object->GetName() + " " + std::string(typeName);
                     if (!filter.PassFilter(searchable.c_str()))
                     {

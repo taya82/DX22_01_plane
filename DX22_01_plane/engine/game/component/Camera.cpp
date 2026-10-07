@@ -17,6 +17,7 @@ namespace Game
         /// <param name="scene">所属するシーン</param>
         Camera::Camera(my::observer_ptr<Scene::GameScene> scene) :
             Component(scene),
+            System::Scene::RenderCamera(Component::GetScene()),
             m_lookAt(DSMath::Vector3(0.0f, 0.0f, 1.0f))
         {}
 

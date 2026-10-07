@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "engine/common/NonCopyable.h"
+
 namespace System
 {
     namespace Scene
@@ -16,7 +18,7 @@ namespace System
         /// <summary>
         /// シーンの描画に参加するオブジェクトの共通インターフェース
         /// </summary>
-        class ISceneRender
+        class ISceneRender : private Common::NonCopyable
         {
         public:
             virtual ~ISceneRender() = default;

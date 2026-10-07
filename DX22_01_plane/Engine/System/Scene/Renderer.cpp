@@ -1,15 +1,19 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Renderer.h"
 
 #include <algorithm>
 #include <map>
-#include <span>
+#include <mutex>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
-#include "IRenderCamera.h"
-#include "IRenderable.h"
+#include "ISceneRender.h"
+#include "RenderCamera.h"
+#include "Renderable.h"
 #include "Scene.h"
-#include "engine/system/object/Object.h"
+
+// API
 #include "engine/api/SceneManagerAPI.h"
 
 namespace System
@@ -18,21 +22,114 @@ namespace System
     {
         namespace
         {
+            using RenderEntries =
+                std::pair<std::vector<my::observer_ptr<RenderCamera>>, std::vector<my::observer_ptr<Renderable>>>;
+
             /// <summary>
             /// レイヤー内のオブジェクトをまとめた構造体
             /// </summary>
             struct LayerObjects
             {
                 RenderLayer layer;
-                std::vector<my::observer_ptr<IRenderable>> objects;
+                std::vector<my::observer_ptr<Renderable>> objects;
             };
+
+            /// <summary>
+            /// シーンごとの描画対象の登録情報を取得する
+            /// </summary>
+            /// <returns>シーンごとの描画対象の登録情報</returns>
+            auto& GetRegistrations()
+            {
+                static std::unordered_map<my::observer_ptr<const Scene>, RenderEntries> entries;
+                return entries;
+            }
+
+            /// <summary>
+            /// シーンごとの描画対象の登録情報にアクセスするためのミューテックスを取得する
+            /// </summary>
+            /// <returns>シーンごとの描画対象の登録情報にアクセスするためのミューテックス</returns>
+            std::mutex& GetRegistrationMutex()
+            {
+                static std::mutex mutex;
+                return mutex;
+            }
+
+            /// <summary>
+            /// シーンに登録された描画対象の情報を取得する
+            /// </summary>
+            /// <param name="scene">対象のシーン</param>
+            /// <returns>シーンに登録された描画対象の情報</returns>
+            RenderEntries GetRenderEntries(const Scene& scene)
+            {
+                std::lock_guard lock(GetRegistrationMutex());
+                const auto& registrations = GetRegistrations();
+                const auto it             = registrations.find(my::observer_ptr<const Scene>(&scene));
+                return it == registrations.end() ? RenderEntries {} : it->second;
+            }
+
+            /// <summary>
+            /// シーンに描画対象を登録する
+            /// </summary>
+            /// <typeparam name="T">登録する描画対象の型</typeparam>
+            /// <param name="scene">対象のシーン</param>
+            /// <param name="target">登録する描画対象</param>
+            template<class T>
+            void RegisterEntry(my::observer_ptr<const Scene> scene, T& target)
+            {
+                if (!scene)
+                {
+                    return;
+                }
+                std::lock_guard lock(GetRegistrationMutex());
+                auto& registrations = GetRegistrations();
+                auto [it, inserted] = registrations.try_emplace(scene);
+                try
+                {
+                    std::get<std::vector<my::observer_ptr<T>>>(it->second).emplace_back(&target);
+                }
+                catch (...)
+                {
+                    if (inserted)
+                    {
+                        registrations.erase(it);
+                    }
+                    throw;
+                }
+            }
+
+            /// <summary>
+            /// シーンから描画対象の登録を解除する
+            /// </summary>
+            /// <typeparam name="T">登録解除する描画対象の型</typeparam>
+            /// <param name="scene">対象のシーン</param>
+            /// <param name="target">登録解除する描画対象</param>
+            template<class T>
+            void UnregisterEntry(my::observer_ptr<const Scene> scene, T& target)
+            {
+                if (!scene)
+                {
+                    return;
+                }
+                std::lock_guard lock(GetRegistrationMutex());
+                auto& registrations = GetRegistrations();
+                const auto it       = registrations.find(scene);
+                if (it == registrations.end())
+                {
+                    return;
+                }
+                std::erase(std::get<std::vector<my::observer_ptr<T>>>(it->second), &target);
+                if (it->second.first.empty() && it->second.second.empty())
+                {
+                    registrations.erase(it);
+                }
+            }
 
             /// <summary>
             /// 同じレイヤー内の登録順を維持し、利用側が指定した描画順で並べる
             /// </summary>
             /// <param name="renderables">登録された描画対象</param>
             /// <returns>レイヤーごとにまとめられたオブジェクトのリスト</returns>
-            std::vector<LayerObjects> CollectLayers(const std::vector<my::observer_ptr<IRenderable>>& renderables)
+            std::vector<LayerObjects> CollectLayers(const std::vector<my::observer_ptr<Renderable>>& renderables)
             {
                 // 同じレイヤーIDのオブジェクトをまとめる
                 std::map<RenderLayerId, LayerObjects> groups;
@@ -67,8 +164,8 @@ namespace System
             /// <param name="cameras">登録されたカメラ</param>
             /// <param name="layer">対象のレイヤーID</param>
             /// <returns>選択されたカメラ、存在しない場合はnullptr</returns>
-            my::observer_ptr<IRenderCamera> SelectCamera(const std::vector<my::observer_ptr<IRenderCamera>>& cameras,
-                                                         RenderLayerId layer)
+            my::observer_ptr<RenderCamera> SelectCamera(const std::vector<my::observer_ptr<RenderCamera>>& cameras,
+                                                        RenderLayerId layer)
             {
                 for (auto camera : cameras)
                 {
@@ -85,7 +182,7 @@ namespace System
             /// </summary>
             /// <param name="layer">描画するレイヤー内のオブジェクト</param>
             /// <param name="camera">描画に使用するカメラ</param>
-            void DrawLayer(const LayerObjects& layer, IRenderCamera& camera)
+            void DrawLayer(const LayerObjects& layer, RenderCamera& camera)
             {
                 for (auto object : layer.objects)
                 {
@@ -100,32 +197,13 @@ namespace System
             /// <summary>
             /// シーンの参加者を役割別に扱い、レイヤー順に描画する
             /// </summary>
-            /// <param name="objects">描画対象のシーン参加者一覧</param>
-            void RenderObjects(std::span<const my::observer_ptr<Object::Object>> objects)
+            /// <param name="scene">描画するシーン</param>
+            void RenderObjects(const Scene& scene)
             {
-                // 描画を始める前に一覧を作り、描画中の追加は次の描画から反映する。
-                std::vector<my::observer_ptr<IRenderCamera>> cameras;
-                std::vector<my::observer_ptr<IRenderable>> renderables;
-                for (auto object : objects)
-                {
-                    auto* participant = dynamic_cast<ISceneRender*>(object.get());
-                    if (!participant)
-                    {
-                        continue;
-                    }
-                    // GetRenderTypeと派生インターフェースの対応は各実装が保証する。
-                    switch (participant->GetRenderType())
-                    {
-                        case RenderType::Camera:
-                            cameras.emplace_back(static_cast<IRenderCamera*>(participant));
-                            break;
-                        case RenderType::Renderable:
-                            renderables.emplace_back(static_cast<IRenderable*>(participant));
-                            break;
-                    }
-                }
+                // 描画中の追加は次回から反映する。型判定や全Object走査は不要。
+                const auto [cameras, renderables] = GetRenderEntries(scene);
 
-                my::observer_ptr<IRenderCamera> currentCamera;
+                my::observer_ptr<RenderCamera> currentCamera;
                 for (const auto& layer : CollectLayers(renderables))
                 {
                     auto camera = SelectCamera(cameras, layer.layer.id);
@@ -144,6 +222,52 @@ namespace System
         }  // namespace
 
         /// <summary>
+        /// シーンに描画対象を登録する
+        /// </summary>
+        /// <param name="scene">登録先のシーン</param>
+        /// <param name="target">登録する描画対象</param>
+        void Register(my::observer_ptr<const Scene> scene, ISceneRender& target)
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            switch (target.GetRenderType())
+            {
+                case RenderType::Camera:
+                    RegisterEntry(scene, static_cast<RenderCamera&>(target));
+                    break;
+                case RenderType::Renderable:
+                    RegisterEntry(scene, static_cast<Renderable&>(target));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// シーンから描画対象を登録解除する
+        /// </summary>
+        /// <param name="scene">登録先のシーン</param>
+        /// <param name="target">登録解除する描画対象</param>
+        void Unregister(my::observer_ptr<const Scene> scene, ISceneRender& target)
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            switch (target.GetRenderType())
+            {
+                case RenderType::Camera:
+                    UnregisterEntry(scene, static_cast<RenderCamera&>(target));
+                    break;
+                case RenderType::Renderable:
+                    UnregisterEntry(scene, static_cast<Renderable&>(target));
+                    break;
+            }
+        }
+
+        /// <summary>
         /// シーンの描画
         /// </summary>
         void Render()
@@ -151,7 +275,7 @@ namespace System
             API::Scene().ForEachScene(
                 [](const Scene& scene)
                 {
-                    RenderObjects(scene.GetObjects());
+                    RenderObjects(scene);
                 });
         }
     }  // namespace Scene

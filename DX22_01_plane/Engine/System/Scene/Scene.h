@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+#include "engine/common/NonCopyable.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace System
@@ -21,7 +22,7 @@ namespace System
         /// <para>シーンの抽象基底クラス</para>
         /// <para>シーン名を保持し、初期化・更新・終了などの共通操作を定義する</para>
         /// </summary>
-        class Scene
+        class Scene : private Common::NonCopyable
         {
             TYPE_INFO(Scene);
 
@@ -32,12 +33,6 @@ namespace System
             explicit Scene(std::string_view name);
 
             virtual ~Scene();
-
-            // 登録先のアドレスと非所有参照を安定させる。
-            Scene(const Scene&)            = delete;
-            Scene& operator=(const Scene&) = delete;
-            Scene(Scene&&)                 = delete;
-            Scene& operator=(Scene&&)      = delete;
 
             // Object::AttachToScene / DetachFromSceneから呼ぶ一覧管理。Objectの所属先自体は変更しない。
             // 所属ObjectはSceneより先に破棄、または登録解除すること。
@@ -55,7 +50,7 @@ namespace System
             virtual void Resume()  = 0;
 
         public:
-            /// --- ゲッター ---
+            // --- ゲッター ---
 
             [[nodiscard]] const Name& GetName() const
             {

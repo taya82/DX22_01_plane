@@ -591,6 +591,12 @@
     <ClCompile Include="Engine\Game\State\CarDriveState.cpp">
       <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Scene\RenderCamera.cpp">
+      <Filter>ソース ファイル\03_System\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Scene\Renderable.cpp">
+      <Filter>ソース ファイル\03_System\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\System\Scene\Renderer.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
@@ -998,10 +1004,10 @@
     <ClInclude Include="Engine\System\Scene\RenderLayer.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\System\Scene\IRenderCamera.h">
+    <ClInclude Include="Engine\System\Scene\RenderCamera.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\System\Scene\IRenderable.h">
+    <ClInclude Include="Engine\System\Scene\Renderable.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\ISceneRender.h">

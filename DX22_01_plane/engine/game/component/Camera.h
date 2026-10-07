@@ -9,7 +9,7 @@
 #include "Component.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/core/Layer.h"
-#include "engine/system/scene/IRenderCamera.h"
+#include "engine/system/scene/RenderCamera.h"
 
 namespace Game
 {
@@ -20,7 +20,7 @@ namespace Game
         /// <summary>
         /// カメラの基底クラス
         /// </summary>
-        class Camera : public Component, public System::Scene::IRenderCamera
+        class Camera : public Component, public System::Scene::RenderCamera
         {
             TYPE_INFO(Camera, &Component::s_typeInfo);
 

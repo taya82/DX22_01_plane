@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <DirectXCollision.h>
+#include <my/observer_ptr.h>
 
 #include "RenderLayer.h"
 #include "ISceneRender.h"
@@ -9,13 +10,16 @@ namespace System
 {
     namespace Scene
     {
+        class Scene;
+
         /// <summary>
-        /// カメラ機能を持つオブジェクトのインターフェース
+        /// カメラ機能を持つオブジェクトの登録を管理する基底クラス
         /// </summary>
-        class IRenderCamera : public ISceneRender
+        class RenderCamera : public ISceneRender
         {
         public:
-            virtual ~IRenderCamera() = default;
+            explicit RenderCamera(my::observer_ptr<Scene> scene);
+            virtual ~RenderCamera();
 
             [[nodiscard]] RenderType GetRenderType() const final
             {
@@ -26,6 +30,9 @@ namespace System
 
             virtual void Adapt() = 0;
             [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
+        private:
+            // 登録先は生存中に変えない。Sceneより先に破棄する。
+            my::observer_ptr<const Scene> m_registeredScene;
         };
     }  // namespace Scene
 }  // namespace System

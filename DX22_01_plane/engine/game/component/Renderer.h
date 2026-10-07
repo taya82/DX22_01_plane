@@ -7,7 +7,7 @@
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/core/RenderLayer.h"
 #include "engine/game/math/Bounds.h"
-#include "engine/system/scene/IRenderable.h"
+#include "engine/system/scene/Renderable.h"
 
 namespace Graphics
 {
@@ -34,12 +34,15 @@ namespace Game
         /// <para>描画コンポーネントの基底クラス</para>
         /// <para>描画に必要な機能を定義する</para>
         /// </summary>
-        class Renderer : public Component, public System::Scene::IRenderable
+        class Renderer : public Component, public System::Scene::Renderable
         {
             TYPE_INFO(Renderer, &Component::s_typeInfo);
 
         public:
-            explicit Renderer(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
+            explicit Renderer(my::observer_ptr<Scene::GameScene> scene) :
+                Component(scene),
+                System::Scene::Renderable(Component::GetScene())
+            {}
 
             ~Renderer() override = default;
 

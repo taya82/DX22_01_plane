@@ -45,7 +45,7 @@ namespace System
             DetachFromScene();
             m_pScene = &scene;
         }
-        
+
         /// <summary>
         /// 所属先を解除する
         /// </summary>
