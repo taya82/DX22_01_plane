@@ -7,10 +7,6 @@
 
 namespace Game
 {
-    namespace Scene
-    {
-        class GameScene;
-    }
     namespace Object
     {
         class GameObject;
@@ -26,10 +22,12 @@ namespace Game
             TYPE_INFO(Component, &Core::Behaviour::s_typeInfo);
 
         public:
-            Component(my::observer_ptr<Scene::GameScene> scene);
+            explicit Component(Game::Object::GameObject& owner);
 
             // 自身と owner の有効状態をもとに、実際に動作可能かどうかを再計算する
             void RefreshActiveInHierarchy();
+
+            void OnDestroy() override;
 
             /// <summary>
             /// owner の状態も含めて、このコンポーネントが実際に有効かどうかを取得する
@@ -50,22 +48,11 @@ namespace Game
                 return my::observer_ptr(self.m_owner);
             }
 
-            // --- セッター ---
-
-            void SetOwner(my::observer_ptr<Game::Object::GameObject> owner)
-            {
-                m_owner = owner;
-                RefreshActiveInHierarchy();
-            }
+        protected:
+            const my::observer_ptr<Game::Object::GameObject> m_owner;
 
         protected:
-            my::observer_ptr<Game::Object::GameObject> m_owner;
-
-        protected:
-            void OnActiveChanged() override
-            {
-                RefreshActiveInHierarchy();
-            }
+            void ActiveChanged() override;
 
         private:
             bool m_activeInHierarchy;

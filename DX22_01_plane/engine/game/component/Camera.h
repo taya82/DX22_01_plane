@@ -25,7 +25,7 @@ namespace Game
             TYPE_INFO(Camera, &Component::s_typeInfo);
 
         public:
-            Camera(my::observer_ptr<Scene::GameScene> scene);
+            Camera(Game::Object::GameObject& owner);
             ~Camera() override = default;
 
             void Initialize() override;

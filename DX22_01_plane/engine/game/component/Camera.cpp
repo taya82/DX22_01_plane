@@ -14,9 +14,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        Camera::Camera(my::observer_ptr<Scene::GameScene> scene) :
-            Component(scene),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        Camera::Camera(Game::Object::GameObject& owner) :
+            Component(owner),
             System::Scene::RenderCamera(Component::GetScene()),
             m_lookAt(DSMath::Vector3(0.0f, 0.0f, 1.0f))
         {}

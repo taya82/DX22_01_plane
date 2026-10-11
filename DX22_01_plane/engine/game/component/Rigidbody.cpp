@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Rigidbody.h"
 
 #include <PxPhysicsAPI.h>
@@ -103,9 +103,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        Rigidbody::Rigidbody(my::observer_ptr<Scene::GameScene> scene) :
-            Component(scene),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        Rigidbody::Rigidbody(Game::Object::GameObject& owner) :
+            Component(owner),
             m_hasKinematicTarget(false),
             m_constraints(RigidbodyConstraints::None)
         {}

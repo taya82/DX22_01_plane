@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <array>
@@ -23,7 +23,7 @@ namespace Game
             TYPE_INFO(DirectionalLight, &Component::s_typeInfo);
 
         public:
-            explicit DirectionalLight(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
+            explicit DirectionalLight(Game::Object::GameObject& owner) : Component(owner) {}
 
             /*
             * 概要：定数バッファに送る点光源のデータ構造

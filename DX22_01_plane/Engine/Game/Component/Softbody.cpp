@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Softbody.h"
 
 #include <algorithm>
@@ -42,10 +42,10 @@ namespace Game
         /// <param name="vertices">ローカル座標の頂点</param>
         /// <param name="indices">外向きの三角形を構成する頂点インデックス</param>
         /// <param name="settings">材質・密度・計算精度の設定</param>
-        Softbody::Softbody(my::observer_ptr<Scene::GameScene> scene, std::vector<DirectX::SimpleMath::Vector3> vertices,
+        Softbody::Softbody(Game::Object::GameObject& owner, std::vector<DirectX::SimpleMath::Vector3> vertices,
                            std::vector<std::uint32_t> indices,
                            const SoftbodySettings& settings) :
-            Component(scene),
+            Component(owner),
             m_vertices(std::move(vertices)),
             m_indices(std::move(indices)),
             m_settings(settings)

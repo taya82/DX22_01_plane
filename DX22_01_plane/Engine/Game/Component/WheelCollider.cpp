@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "WheelCollider.h"
 
 #include <geometry/PxConvexCoreGeometry.h>
@@ -16,9 +16,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        WheelCollider::WheelCollider(my::observer_ptr<Scene::GameScene> scene) :
-            Collider(scene, Type::Wheel, true),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        WheelCollider::WheelCollider(Game::Object::GameObject& owner) :
+            Collider(owner, Type::Wheel, true),
             m_radius(0.5f),
             m_width(0.3f)
         {}

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <cmath>
 
@@ -18,7 +18,7 @@ namespace Game
             TYPE_INFO(WheelCollider, &Collider::s_typeInfo);
 
         public:
-            WheelCollider(my::observer_ptr<Scene::GameScene> scene);
+            WheelCollider(Game::Object::GameObject& owner);
 
             void Initialize() override;
 

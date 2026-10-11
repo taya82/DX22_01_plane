@@ -618,6 +618,9 @@
     <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp">
       <Filter>ソース ファイル\04_Game\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Object\ObjectStorage.cpp">
+      <Filter>ソース ファイル\03_System\Object</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\System\Object\Object.cpp">
       <Filter>ソース ファイル\03_System\Object</Filter>
     </ClCompile>
@@ -1027,6 +1030,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\GameObjectSearch.h">
       <Filter>ヘッダー ファイル\04_Game\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Object\ObjectStorage.h">
+      <Filter>ヘッダー ファイル\03_System\Object</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Object\Object.h">
       <Filter>ヘッダー ファイル\03_System\Object</Filter>

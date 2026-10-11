@@ -32,7 +32,6 @@ namespace Game
             void Update() final;
             void LateUpdate() final;
 
-            void Refresh() final;
             void Resume() final;
 
         public:

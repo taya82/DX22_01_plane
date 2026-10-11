@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "SpriteRenderer.h"
 #include <d3d11.h>
 
@@ -22,9 +22,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        SpriteRenderer::SpriteRenderer(my::observer_ptr<Scene::GameScene> scene) :
-            Renderer(scene),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        SpriteRenderer::SpriteRenderer(Game::Object::GameObject& owner) :
+            Renderer(owner),
             m_frame(0)
         {}
 

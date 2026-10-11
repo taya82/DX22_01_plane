@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
@@ -40,7 +40,7 @@ namespace Game
             TYPE_INFO(Rigidbody, &Component::s_typeInfo);
 
         public:
-            Rigidbody(my::observer_ptr<Scene::GameScene> scene);
+            Rigidbody(Game::Object::GameObject& owner);
 
             void Initialize() override;
             void Finalize() override;

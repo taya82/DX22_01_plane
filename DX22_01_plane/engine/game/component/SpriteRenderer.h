@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <my/observer_ptr.h>
 
@@ -28,7 +28,7 @@ namespace Game
             TYPE_INFO(SpriteRenderer, &Renderer::s_typeInfo);
 
         public:
-            SpriteRenderer(my::observer_ptr<Scene::GameScene> scene);
+            SpriteRenderer(Game::Object::GameObject& owner);
 
             void Initialize() override;
             void Draw() override;

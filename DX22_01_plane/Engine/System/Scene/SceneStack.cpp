@@ -2,6 +2,7 @@
 #include "SceneStack.h"
 
 #include "Scene.h"
+#include "engine/system/debug/Logger.h"
 
 namespace System
 {
@@ -28,49 +29,82 @@ namespace System
                 return;
             }
 
-            if (m_isUpdateCycleActive)
+            if (m_phase == Phase::Disposed)
             {
-                PendingOperation operation;
-                operation.type        = PendingOperationType::Push;
-                operation.scene       = std::move(scene);
-                operation.mode        = mode;
-                operation.initialized = isInitialized;
-                m_pendingOperations.emplace_back(std::move(operation));
+                if (isInitialized)
+                {
+                    scene->Finalize();
+                }
+                scene->Close();
                 return;
             }
 
-            PushImmediate(std::move(scene), mode, isInitialized);
+            PendingOperation operation;
+            operation.type        = PendingOperationType::Push;
+            operation.scene       = std::move(scene);
+            operation.mode        = mode;
+            operation.initialized = isInitialized;
+            m_pendingOperations.emplace_back(std::move(operation));
         }
 
         /// <summary>
-        /// 一番上のシーンを取り除く
+        /// スタックからシーンを削除する
         /// </summary>
         void SceneStack::Pop()
         {
-            if (m_isUpdateCycleActive)
+            if (m_phase == Phase::Disposed)
             {
-                PendingOperation operation;
-                operation.type = PendingOperationType::Pop;
-                m_pendingOperations.emplace_back(std::move(operation));
                 return;
             }
-
-            PopImmediate();
+            PendingOperation operation;
+            operation.type = PendingOperationType::Pop;
+            m_pendingOperations.emplace_back(std::move(operation));
         }
 
         /// <summary>
-        /// 全てのシーンを破棄する
+        /// スタックをクリアする
         /// </summary>
         void SceneStack::Clear()
         {
-            if (m_isUpdateCycleActive)
+            if (m_phase == Phase::Disposed)
             {
-                PendingOperation operation;
-                operation.type = PendingOperationType::Clear;
-                m_pendingOperations.emplace_back(std::move(operation));
+                return;
+            }
+            PendingOperation operation;
+            operation.type = PendingOperationType::Clear;
+            m_pendingOperations.emplace_back(std::move(operation));
+        }
+
+        /// <summary>
+        /// スタックを即座に破棄する
+        /// </summary>
+        void SceneStack::Dispose()
+        {
+            if (m_phase == Phase::Disposed)
+            {
+                return;
+            }
+            if (m_phase != Phase::Idle)
+            {
+                Debug::Logger::Error("SceneStack::Dispose requires an idle stack");
                 return;
             }
 
+            // 終了コールバックからの操作も予約させない。
+            m_phase = Phase::Disposed;
+            while (!m_pendingOperations.empty())
+            {
+                auto operation = std::move(m_pendingOperations.front());
+                m_pendingOperations.pop_front();
+                if (operation.scene)
+                {
+                    if (operation.initialized)
+                    {
+                        operation.scene->Finalize();
+                    }
+                    operation.scene->Close();
+                }
+            }
             ClearImmediate();
         }
 
@@ -79,7 +113,10 @@ namespace System
         /// </summary>
         void SceneStack::BeginUpdateCycle()
         {
-            m_isUpdateCycleActive = true;
+            if (m_phase == Phase::Idle)
+            {
+                m_phase = Phase::Updating;
+            }
         }
 
         /// <summary>
@@ -87,18 +124,19 @@ namespace System
         /// </summary>
         void SceneStack::EndUpdateCycle()
         {
-            if (!m_isUpdateCycleActive)
+            if (m_phase != Phase::Updating)
             {
                 return;
             }
 
-            // シーンの状態を更新する
-            const size_t begin = UpdateBeginIndex();
-            for (size_t i = begin; i < m_stack.size(); ++i)
+            m_phase = Phase::Finishing;
+
+            // 停止中のシーンも含め、更新走査が終わってから所有者に削除を依頼する。
+            for (auto& entry : m_stack)
             {
-                if (m_stack[i].scene)
+                if (entry.scene)
                 {
-                    m_stack[i].scene->Refresh();
+                    entry.scene->ProcessPendingDestroy();
                 }
             }
 
@@ -124,7 +162,7 @@ namespace System
                 }
             }
 
-            m_isUpdateCycleActive = false;
+            m_phase = Phase::Idle;
         }
 
         /// <summary>
@@ -218,6 +256,7 @@ namespace System
             }
 
             m_stack.back().scene->Finalize();
+            m_stack.back().scene->Close();
             m_stack.pop_back();
 
             if (!m_stack.empty())
@@ -236,6 +275,7 @@ namespace System
                 if (it->scene)
                 {
                     it->scene->Finalize();
+                    it->scene->Close();
                 }
             }
 

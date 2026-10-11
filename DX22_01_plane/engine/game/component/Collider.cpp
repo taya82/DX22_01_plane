@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Collider.h"
 
 #include <PxPhysicsAPI.h>
@@ -39,9 +39,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        Collider::Collider(my::observer_ptr<Scene::GameScene> scene, Type type, bool queryOnly) :
-            Component(scene),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        Collider::Collider(Game::Object::GameObject& owner, Type type, bool queryOnly) :
+            Component(owner),
             m_type(type),
             m_queryOnly(queryOnly),
             m_isTrigger(false)

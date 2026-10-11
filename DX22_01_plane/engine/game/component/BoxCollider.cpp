@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "BoxCollider.h"
 
 #include <PxPhysicsAPI.h>
@@ -18,9 +18,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        BoxCollider::BoxCollider(my::observer_ptr<Scene::GameScene> scene) :
-            Collider(scene, Type::Box),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        BoxCollider::BoxCollider(Game::Object::GameObject& owner) :
+            Collider(owner, Type::Box),
             m_size(1.0f, 1.0f, 1.0f)
         {}
 

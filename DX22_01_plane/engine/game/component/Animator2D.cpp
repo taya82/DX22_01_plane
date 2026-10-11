@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Animator2D.h"
 
 #include <cmath>
@@ -17,9 +17,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        Animator2D::Animator2D(my::observer_ptr<Scene::GameScene> scene) :
-            Component(scene),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        Animator2D::Animator2D(Game::Object::GameObject& owner) :
+            Component(owner),
             m_currentTime(0.0f),
             m_isPlaying(false)
         {}

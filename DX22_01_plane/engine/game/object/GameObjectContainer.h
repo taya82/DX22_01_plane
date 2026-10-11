@@ -1,12 +1,13 @@
-﻿#pragma once
+#pragma once
 
+#include <algorithm>
 #include <array>
 #include <functional>
 #include <future>
 #include <memory>
 #include <my/observer_ptr.h>
 #include <type_traits>
-#include <unordered_set>
+#include <unordered_map>
 #include <vector>
 
 #include "GameObject.h"
@@ -32,17 +33,15 @@ namespace Game
         public:
             static constexpr size_t LAYER_COUNT = static_cast<size_t>(Core::Layer::LAYER_MAX);
 
-            using ObjectList   = std::vector<std::unique_ptr<GameObject>>;
+            using ObjectList   = std::vector<GameObject::ID>;
             using ObjectArrays = std::array<ObjectList, LAYER_COUNT>;
-            using IDSet        = std::unordered_set<GameObject::ID>;
-            using NameSet      = std::unordered_set<GameObject::Name>;
 
         public:
             GameObjectContainer();
             ~GameObjectContainer();
 
             void Refresh();
-            void Clear();
+            void Clear();  // ID一覧のみ解除する。実体の寿命はSystem側で管理。
 
         public:
             // --- 登録系メソッド ---
@@ -68,41 +67,42 @@ namespace Game
                                                             my::observer_ptr<Scene::GameScene> scene,
                                                             Args&&... args)
             {
-                auto obj = std::make_unique<T>(layer, scene, std::forward<Args>(args)...);
-                my::observer_ptr<T> obsPtr(obj);
-
-                // ゲームオブジェクトのIDを取得
-                GameObject::ID id = obsPtr->GetId();
-
-                // 無効なIDまたは既に同じIDが登録されている場合はnullptrを返す
-                if (id == GameObject::INVALID_ID || m_idSet.contains(id))
+                if (static_cast<size_t>(layer) >= LAYER_COUNT)
                 {
+                    System::Debug::Logger::Error("Invalid GameObject layer");
                     return nullptr;
                 }
-
-                // 名前が空でない場合は名前を登録
                 if (!name.empty())
                 {
-                    // 同じ名前のゲームオブジェクトが既に存在する場合はnullptrを返す
-                    if (m_nameSet.contains(name))
+                    const auto it = m_namedObjects.find(name);
+                    if (it != m_namedObjects.end() && GameObject::FindByID(it->second))
                     {
                         return nullptr;
                     }
-
-                    // 名前を登録してゲームオブジェクトに名前をセット
-                    m_nameSet.emplace(name);
-                    obsPtr->SetName(name);
                 }
 
-                // IDを登録
-                m_idSet.emplace(id);
+                auto object = GameObject::Instantiate<T>(layer, scene, std::forward<Args>(args)...);
+                if (!object) return nullptr;
 
-                // レイヤーを元に配列に格納
-                // 直接m_objectsに格納せず、次フレームでm_objectsに移動するようにする
-                auto index = static_cast<size_t>(obsPtr->GetLayer());
-                m_pendingObjects[index].emplace_back(std::move(obj));
+                if (!name.empty())
+                {
+                    object->SetName(name);
+                }
 
-                return obsPtr;
+                auto& pending = m_pendingObjects.at(static_cast<size_t>(object->GetLayer()));
+
+                // 名前索引の登録後にID追加が失敗しないよう、先に容量を確保する。
+                if (pending.size() == pending.capacity())
+                {
+                    pending.reserve(pending.size() + std::max(pending.size(), size_t {1}));
+                }
+                if (!name.empty())
+                {
+                    m_namedObjects.insert_or_assign(name, object->GetId());
+                }
+
+                pending.emplace_back(object->GetId());
+                return object;
             }
 
         public:
@@ -127,14 +127,7 @@ namespace Game
             // 生成予定（次フレーム）のオブジェクトを格納する配列
             ObjectArrays m_pendingObjects;
 
-            // ID重複チェック用セット
-            IDSet m_idSet;
-            // 名前重複チェック用セット
-            NameSet m_nameSet;
-
-        private:
-            // 無効なオブジェクトを削除する
-            void DeleteInvalidObjects();
+            std::unordered_map<GameObject::Name, GameObject::ID> m_namedObjects;
 
         private:
             // --- ゲッター ---

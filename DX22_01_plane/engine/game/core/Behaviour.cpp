@@ -21,7 +21,7 @@ namespace Game
             }
 
             m_isActive = true;
-            OnActiveChanged();
+            ActiveChanged();
         }
 
         /// <summary>
@@ -35,14 +35,14 @@ namespace Game
             }
 
             m_isActive = false;
-            OnActiveChanged();
+            ActiveChanged();
         }
 
         /// <summary>
         /// このオブジェクト自身の有効状態が変更されたときに呼ばれる内部関数
         /// </summary>
         /// <param name="active">新しい有効状態</param>
-        void Behaviour::OnActiveChanged()
+        void Behaviour::ActiveChanged()
         {
             if (m_isActive)
             {
@@ -52,6 +52,15 @@ namespace Game
             {
                 OnDisable();
             }
+        }
+
+        /// <summary>
+        /// オブジェクトが破棄されるときに呼ばれる内部関数
+        /// </summary>
+        void Behaviour::OnDestroy()
+        {
+            Deactivation();
+            Finalize();
         }
     }  // namespace Core
 }  // namespace Game

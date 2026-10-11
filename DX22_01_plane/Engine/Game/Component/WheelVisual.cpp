@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "WheelVisual.h"
 
 #include <iostream>
@@ -18,15 +18,15 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
+        /// <param name="owner">所属するゲームオブジェクト</param>
         /// <param name="wheels">参照する車輪の配列</param>
         /// <param name="nodeNames">車輪のノード名配列</param>
         /// <param name="modelScale">モデルのスケール</param>
-        WheelVisual::WheelVisual(my::observer_ptr<Scene::GameScene> scene,
+        WheelVisual::WheelVisual(Game::Object::GameObject& owner,
                                  const WheelArray& wheels,
                                  const NodeNames& nodeNames,
                                  float modelScale) :
-            Component(scene),
+            Component(owner),
             m_wheels(wheels),
             m_nodeNames(nodeNames),
             m_modelScale(modelScale)

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Collider.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -15,7 +15,7 @@ namespace Game
             TYPE_INFO(BoxCollider, &Collider::s_typeInfo);
 
         public:
-            BoxCollider(my::observer_ptr<Scene::GameScene> scene);
+            BoxCollider(Game::Object::GameObject& owner);
 
             void Initialize() override;
 

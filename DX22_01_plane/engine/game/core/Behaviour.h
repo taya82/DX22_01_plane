@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "engine/system/object/Object.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -17,12 +17,12 @@ namespace Game
         public:
             explicit Behaviour(my::observer_ptr<System::Scene::Scene> scene = nullptr) :
                 System::Object::Object(scene),
-                m_isExistence(true),
                 m_isActive(false)
             {}
             virtual ~Behaviour() = 0;
 
             virtual void Initialize() {};
+            // 終了処理は例外を投げず、想定する失敗はログ等で処理する。
             virtual void Finalize() {};
 
             virtual void Update() {};
@@ -32,22 +32,7 @@ namespace Game
             void Activation();
             void Deactivation();
 
-            /// <summary>
-            /// このオブジェクトを破棄予定にする
-            /// </summary>
-            void Destroy()
-            {
-                m_isExistence = false;
-            }
-
-            /// <summary>
-            /// このオブジェクト自身が破棄予定でないかどうか
-            /// </summary>
-            /// <returns>破棄予定でなければ true、破棄予定であれば false</returns>
-            [[nodiscard]] bool IsExistence() const
-            {
-                return m_isExistence;
-            }
+            void OnDestroy() override;
 
             /// <summary>
             /// このオブジェクト自身が有効かどうか
@@ -62,10 +47,9 @@ namespace Game
             virtual void OnEnable() {}
             virtual void OnDisable() {}
 
-            virtual void OnActiveChanged();
+            virtual void ActiveChanged();
 
         private:
-            bool m_isExistence;
             bool m_isActive;
         };
     }  // namespace Core

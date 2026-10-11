@@ -251,6 +251,7 @@
     <ClCompile Include="Engine\System\Scene\RenderCamera.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderable.cpp" />
     <ClCompile Include="Engine\System\Object\Object.cpp" />
+    <ClCompile Include="Engine\System\Object\ObjectStorage.cpp" />
     <ClCompile Include="Engine\System\Scene\Scene.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
@@ -378,6 +379,7 @@
     <ClInclude Include="engine\system\debug\Primitive.h" />
     <ClInclude Include="Engine\System\Input\InputManager.h" />
     <ClInclude Include="Engine\System\Object\Object.h" />
+    <ClInclude Include="Engine\System\Object\ObjectStorage.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsEventReceiver.h" />
     <ClInclude Include="Engine\System\Physics\IPhysicsResultReceiver.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsActorHandle.h" />

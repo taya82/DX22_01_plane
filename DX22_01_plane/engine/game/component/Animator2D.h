@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <my/observer_ptr.h>
 #include <unordered_map>
@@ -22,7 +22,7 @@ namespace Game
             TYPE_INFO(Animator2D, &Component::s_typeInfo);
 
         public:
-            Animator2D(my::observer_ptr<Scene::GameScene> scene);
+            Animator2D(Game::Object::GameObject& owner);
 
             void Initialize() override;
 

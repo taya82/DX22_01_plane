@@ -33,10 +33,10 @@ namespace Game
 #ifdef _DEBUG
             m_debugName = GetName() + " Hierarchy";
             System::UI::RegisterPanel(m_debugName,
-                                                          [this]()
-                                                          {
-                                                              DebugDrawHierarchy();
-                                                          });
+                                      [this]()
+                                      {
+                                          DebugDrawHierarchy();
+                                      });
 #endif
         }
 
@@ -62,8 +62,9 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (const auto& obj : vec)
+                for (auto id : vec)
                 {
+                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->FixedUpdate();
@@ -82,8 +83,9 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (const auto& obj : vec)
+                for (auto id : vec)
                 {
+                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->Update();
@@ -100,21 +102,16 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (const auto& obj : vec)
+                for (auto id : vec)
                 {
+                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->LateUpdate();
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// <para>遅延生成や削除予約をシーン内コンテナへ反映する</para>
-        /// </summary>
-        void GameScene::Refresh()
-        {
+            // 一覧の走査後に、追加待ちと破棄済みIDの整理を反映する。
             m_container.Refresh();
         }
 
@@ -145,7 +142,8 @@ namespace Game
             if (ImGui::BeginTable("ObjectsTable",
                                   6,
                                   ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
-                                  | ImGuiTableFlags_ScrollY, ImVec2(0.0f, 240.0f)))
+                                      | ImGuiTableFlags_ScrollY,
+                                  ImVec2(0.0f, 240.0f)))
             {
                 // ヘッダーの設定
                 ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 40.0f);
@@ -160,8 +158,9 @@ namespace Game
                 const auto& layerArrays = m_container.GetLayerArrays();
                 for (const auto& vec : layerArrays)
                 {
-                    for (const auto& obj : vec)
+                    for (auto id : vec)
                     {
+                        auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                         if (!obj || !obj->IsExistence())
                         {
                             continue;
@@ -176,9 +175,10 @@ namespace Game
                         // 2列目：名前
                         ImGui::TableSetColumnIndex(1);
                         const std::string& name = obj->GetName();
-                        const auto rowID = std::to_string(obj->GetId());
+                        const auto rowID        = std::to_string(obj->GetId());
                         ImGui::PushID(rowID.c_str());
-                        if (ImGui::Selectable(name.empty() ? "(No Name)" : name.c_str(), m_debugSelectedObjectID == obj->GetId(),
+                        if (ImGui::Selectable(name.empty() ? "(No Name)" : name.c_str(),
+                                              m_debugSelectedObjectID == obj->GetId(),
                                               ImGuiSelectableFlags_SpanAllColumns))
                         {
                             m_debugSelectedObjectID = obj->GetId();
@@ -226,8 +226,9 @@ namespace Game
             my::observer_ptr<Object::GameObject> selected;
             for (const auto& objects : m_container.GetLayerArrays())
             {
-                for (const auto& object : objects)
+                for (auto id : objects)
                 {
+                    auto object = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (object && object->IsExistence() && object->GetId() == m_debugSelectedObjectID)
                     {
                         selected = object.get();
@@ -257,7 +258,8 @@ namespace Game
                 {
                     ImGui::TextDisabled("No components attached.");
                 }
-                else if (ImGui::BeginTable("ComponentsTable", 4,
+                else if (ImGui::BeginTable("ComponentsTable",
+                                           4,
                                            ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
                 {
                     ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 65.0f);
@@ -274,10 +276,12 @@ namespace Game
                         const auto typeName = component->GetTypeName();
                         ImGui::TextUnformatted(typeName.data(), typeName.data() + typeName.size());
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted(component->GetName().empty() ? "(No Name)" : component->GetName().c_str());
+                        ImGui::TextUnformatted(component->GetName().empty() ? "(No Name)"
+                                                                            : component->GetName().c_str());
                         ImGui::TableSetColumnIndex(3);
-                        ImGui::TextUnformatted(!component->IsExistence() ? "Pending deletion"
-                                              : component->IsActiveInHierarchy() ? "Active" : "Inactive");
+                        ImGui::TextUnformatted(!component->IsExistence()          ? "Pending deletion"
+                                               : component->IsActiveInHierarchy() ? "Active"
+                                                                                  : "Inactive");
                     }
                     ImGui::EndTable();
                 }

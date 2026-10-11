@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <array>
@@ -25,7 +25,7 @@ namespace Game
             TYPE_INFO(PointLight, &Component::s_typeInfo);
 
         public:
-            explicit PointLight(my::observer_ptr<Scene::GameScene> scene) : Component(scene) {}
+            explicit PointLight(Game::Object::GameObject& owner) : Component(owner) {}
 
             static constexpr size_t MAX_POINT_LIGHTS = 10;
 

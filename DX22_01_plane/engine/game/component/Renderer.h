@@ -39,8 +39,8 @@ namespace Game
             TYPE_INFO(Renderer, &Component::s_typeInfo);
 
         public:
-            explicit Renderer(my::observer_ptr<Scene::GameScene> scene) :
-                Component(scene),
+            explicit Renderer(Game::Object::GameObject& owner) :
+                Component(owner),
                 System::Scene::Renderable(Component::GetScene())
             {}
 

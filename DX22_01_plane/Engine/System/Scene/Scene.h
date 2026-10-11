@@ -1,21 +1,17 @@
 ﻿#pragma once
 
+#include <deque>
 #include <my/observer_ptr.h>
-#include <span>
 #include <string>
 #include <string_view>
-#include <vector>
+#include <unordered_map>
 
 #include "engine/common/NonCopyable.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/object/Object.h"
 
 namespace System
 {
-    namespace Object
-    {
-        class Object;
-    }
-
     namespace Scene
     {
         /// <summary>
@@ -27,7 +23,8 @@ namespace System
             TYPE_INFO(Scene);
 
         public:
-            using Name = std::string;
+            using Name      = std::string;
+            using ObjectMap = std::unordered_map<Object::Object::ID, my::observer_ptr<Object::Object>>;
 
         public:
             explicit Scene(std::string_view name);
@@ -36,8 +33,23 @@ namespace System
 
             // Object::AttachToScene / DetachFromSceneから呼ぶ一覧管理。Objectの所属先自体は変更しない。
             // 所属ObjectはSceneより先に破棄、または登録解除すること。
-            void Register(Object::Object& target);
+            [[nodiscard]] bool Register(Object::Object& target);
             void Unregister(Object::Object& target);
+
+            // Systemの終了処理・デストラクタから呼ぶ。終了処理中に直接呼ばない。
+            void Close();
+
+            void ReserveDestroy(Object::Object::ID id);
+            void ProcessPendingDestroy();
+
+            /// <summary>
+            /// シーンが閉じられているかどうかを取得する
+            /// </summary>
+            /// <returns>閉じられている場合はtrue、そうでない場合はfalse</returns>
+            [[nodiscard]] bool IsClosing() const
+            {
+                return m_isClosing;
+            }
 
             virtual void Initialize() = 0;
             virtual void Finalize()   = 0;
@@ -46,7 +58,6 @@ namespace System
             virtual void Update()      = 0;
             virtual void LateUpdate()  = 0;
 
-            virtual void Refresh() = 0;
             virtual void Resume()  = 0;
 
         public:
@@ -57,15 +68,18 @@ namespace System
                 return m_name;
             }
 
-            // 一覧の要素は変更不可。登録・解除後は取得し直すこと。
-            [[nodiscard]] std::span<const my::observer_ptr<Object::Object>> GetObjects() const
+            // 一覧の要素は変更不可。列挙順は未規定。登録・解除中に走査しないこと。
+            [[nodiscard]] const ObjectMap& GetObjects() const
             {
-                return m_objects;
+                return m_objectsByID;
             }
 
         private:
             Name m_name;
-            std::vector<my::observer_ptr<Object::Object>> m_objects;  // 所属するObject一覧
+            ObjectMap m_objectsByID;
+
+            std::deque<Object::Object::ID> m_pendingDestroy;
+            bool m_isClosing;
 
 #ifdef _DEBUG
             void DebugDrawObjects();

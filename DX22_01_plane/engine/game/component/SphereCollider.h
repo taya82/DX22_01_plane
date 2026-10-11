@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <my/type_info.h>
 
@@ -17,7 +17,7 @@ namespace Game
             TYPE_INFO(SphereCollider, &Collider::s_typeInfo);
 
         public:
-            SphereCollider(my::observer_ptr<Scene::GameScene> scene);
+            SphereCollider(Game::Object::GameObject& owner);
 
             void Initialize() override;
 

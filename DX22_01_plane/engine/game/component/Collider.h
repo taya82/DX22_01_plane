@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <functional>
@@ -39,7 +39,7 @@ namespace Game
             };
 
         public:
-            explicit Collider(my::observer_ptr<Scene::GameScene> scene, Type type, bool queryOnly = false);
+            explicit Collider(Game::Object::GameObject& owner, Type type, bool queryOnly = false);
 
             // 衝突・トリガー時のコールバック
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;

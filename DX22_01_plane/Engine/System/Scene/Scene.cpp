@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <cassert>
+#include <utility>
+#include <vector>
 
-#include "engine/system/object/Object.h"
+#include "engine/system/debug/Logger.h"
 
 #ifdef _DEBUG
     #include <cstdint>
@@ -23,7 +25,8 @@ namespace System
         /// </summary>
         /// <param name="name">シーンの名前</param>
         Scene::Scene(std::string_view name) :
-            m_name(name)
+            m_name(name),
+            m_isClosing(false)
         {
 #ifdef _DEBUG
             // 登録キーはインスタンスごとに分け、表示先のウィンドウ名とは独立させる。
@@ -53,20 +56,25 @@ namespace System
 #ifdef _DEBUG
             System::UI::UnregisterPanel(m_debugObjectsName);
 #endif
+            Close();
             // 所属ObjectはSceneより先に破棄、または登録解除する。
-            assert(m_objects.empty() && "Objects must be detached before their scene is destroyed");
+            assert(m_objectsByID.empty() && "Objects must be detached before their scene is destroyed");
         }
 
         /// <summary>
         /// オブジェクトをシーンに登録する
         /// </summary>
         /// <param name="target">登録するオブジェクト</param>
-        void Scene::Register(Object::Object& target)
+        /// <returns>登録可能ならtrue、終了中ならfalse</returns>
+        bool Scene::Register(Object::Object& target)
         {
-            if (std::find(m_objects.begin(), m_objects.end(), &target) == m_objects.end())
+            if (m_isClosing)
             {
-                m_objects.emplace_back(&target);
+                Debug::Logger::Error("Cannot register an object in a closing scene");
+                return false;
             }
+            m_objectsByID.emplace(target.GetId(), &target);
+            return true;
         }
 
         /// <summary>
@@ -75,7 +83,55 @@ namespace System
         /// <param name="target">登録解除するオブジェクト</param>
         void Scene::Unregister(Object::Object& target)
         {
-            std::erase(m_objects, &target);
+            m_objectsByID.erase(target.GetId());
+        }
+
+        /// <summary>
+        /// 生成待ちを含む所属オブジェクトを破棄する
+        /// </summary>
+        void Scene::Close()
+        {
+            if (m_isClosing) return;
+            m_isClosing = true;
+            // 一覧は破棄に伴い更新されるため、先に全対象の破棄を予約する。
+            for (const auto& [id, object] : m_objectsByID)
+            {
+                Object::Object::Destroy(object);
+            }
+            ProcessPendingDestroy();
+            m_pendingDestroy.clear();
+        }
+
+        /// <summary>
+        /// オブジェクトの破棄を予約する
+        /// </summary>
+        /// <param name="id">破棄するオブジェクトのID</param>
+        void Scene::ReserveDestroy(Object::Object::ID id)
+        {
+            m_pendingDestroy.emplace_back(id);
+        }
+
+        /// <summary>
+        /// 予約されたオブジェクトの破棄を処理する
+        /// </summary>
+        void Scene::ProcessPendingDestroy()
+        {
+
+            // 終了処理中の追加予約は次回へ回す。終了処理は例外を投げない前提。
+            std::vector<Object::Object::ID> ids(m_pendingDestroy.begin(), m_pendingDestroy.end());
+            m_pendingDestroy.clear();
+            // 生成順に処理し、同じバッチの所有者をComponentより先に破棄する。
+            std::sort(ids.begin(), ids.end());
+            for (auto id : ids)
+            {
+                auto object = Object::Object::FindByID(id);
+                if (!object || !object->IsPendingDestroy())
+                {
+                    continue;
+                }
+                Object::Object::DestroyNow(object);
+            }
+
         }
 
 #ifdef _DEBUG
@@ -93,7 +149,7 @@ namespace System
             }
             ImGui::PushID(this);
 
-            const auto objects = GetObjects();
+            const auto& objects = GetObjects();
             ImGui::Text("Scene: %s | Registered: %zu", GetName().c_str(), objects.size());
             ImGui::InputTextWithHint("Search", "Name / ID / Class", m_debugObjectFilter, sizeof(m_debugObjectFilter));
             const ImGuiTextFilter filter(m_debugObjectFilter);
@@ -112,9 +168,9 @@ namespace System
                 ImGui::TableSetupScrollFreeze(0, 1);
                 ImGui::TableHeadersRow();
 
-                for (auto object : objects)
+                for (const auto& [objectID, object] : objects)
                 {
-                    const auto id         = std::to_string(object->GetId());
+                    const auto id         = std::to_string(objectID);
                     const auto typeName   = object->GetTypeName();
                     const auto searchable = id + " " + object->GetName() + " " + std::string(typeName);
                     if (!filter.PassFilter(searchable.c_str()))

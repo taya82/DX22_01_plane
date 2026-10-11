@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <array>
@@ -30,7 +30,7 @@ namespace Game
 
         public:
             // 車輪とノード名は同じ順序で渡す
-            WheelVisual(my::observer_ptr<Scene::GameScene> scene, const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
+            WheelVisual(Game::Object::GameObject& owner, const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
 
             void Initialize() override;
             void Finalize() override;

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include <cstddef>
-#include <functional>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <my/observer_ptr.h>
 #include <my/type_info.h>
@@ -36,10 +36,14 @@ namespace System
         public:
             SceneStack();
 
+            // 操作を予約し、EndUpdateCycleで順次実行する。
             void Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized = false);
             void Pop();
 
             void Clear();
+
+            // 更新サイクル外で呼ぶ。追加待ちを含めて終了し、以後の操作を受け付けない。
+            void Dispose();
 
             void BeginUpdateCycle();
             void EndUpdateCycle();
@@ -103,10 +107,22 @@ namespace System
                 bool initialized = false;
             };
 
+            /// <summary>
+            /// シーンスタックの現在の状態を表す列挙型
+            /// </summary>
+            enum class Phase
+            {
+                Idle,
+                Updating,
+                Finishing,
+                Disposed
+            };
+
         private:
             std::vector<SceneEntry> m_stack;
             std::deque<PendingOperation> m_pendingOperations;
-            bool m_isUpdateCycleActive = false;
+
+            Phase m_phase = Phase::Idle;
 
         private:
             void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);

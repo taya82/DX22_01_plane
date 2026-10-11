@@ -1,7 +1,8 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "GameObject.h"
 
-#include "engine/game/component/Component.h"
+#include <algorithm>
+
 #include "engine/game/component/Transform.h"
 #include "engine/game/core/Layer.h"
 #include "engine/game/scene/GameScene.h"
@@ -23,13 +24,9 @@ namespace Game
         {}
 
         /// <summary>
-        /// 所属シーンを参照できる間にコンポーネントを破棄する
+        /// デフォルトデストラクタ
         /// </summary>
-        GameObject::~GameObject()
-        {
-            // Finalizeを経由しない破棄でも、コンポーネントがシーンから登録解除できるようにする。
-            m_components.clear();
-        }
+        GameObject::~GameObject() = default;
 
         /// <summary>
         /// トランスフォームコンポーネントを追加する
@@ -41,22 +38,61 @@ namespace Game
         }
 
         /// <summary>
-        /// 全てのコンポーネントを削除する
+        /// 子の破棄前に、シーンでの実行を終了する
         /// </summary>
         void GameObject::Finalize()
         {
             m_isInScene = false;
+        }
 
-            for (auto it = m_components.rbegin(); it != m_components.rend(); ++it)
+        /// <summary>
+        /// 所有する全コンポーネントの実行可能状態を再計算する
+        /// </summary>
+        void GameObject::OnEnable()
+        {
+            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
+            const auto count = m_componentIDs.size();
+            for (size_t index = 0; index < count; ++index)
             {
-                (*it)->Deactivation();
-                (*it)->Finalize();
+                const auto id = m_componentIDs[index];
+                if (auto comp = Component::Component::FindByID<Component::Component>(id))
+                {
+                    comp->RefreshActiveInHierarchy();
+                }
             }
+        }
 
-            m_components.clear();
-            m_pTransform.reset();
-            m_pGameScene.reset();
-            DetachFromScene();
+        /// <summary>
+        /// 所有する全コンポーネントの実行可能状態を再計算する
+        /// </summary>
+        void GameObject::OnDisable()
+        {
+            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
+            const auto count = m_componentIDs.size();
+            for (size_t index = 0; index < count; ++index)
+            {
+                const auto id = m_componentIDs[index];
+                if (auto comp = Component::Component::FindByID<Component::Component>(id))
+                {
+                    comp->RefreshActiveInHierarchy();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 自身の終了処理後、アタッチされたComponentを破棄する
+        /// </summary>
+        void GameObject::OnDestroy()
+        {
+            Core::Behaviour::OnDestroy();
+
+            // 追加順の逆に破棄し、最初に追加されたTransformを最後まで残す。
+            while (!m_componentIDs.empty())
+            {
+                const auto id = m_componentIDs.back();
+                DestroyNow(Component::Component::FindByID(id));
+                std::erase(m_componentIDs, id);
+            }
         }
 
         /// <summary>
@@ -64,15 +100,18 @@ namespace Game
         /// </summary>
         void GameObject::Update()
         {
-            for (auto& comp : m_components)
+            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
+            const auto count = m_componentIDs.size();
+            for (size_t index = 0; index < count; ++index)
             {
-                if (comp->IsExistence() && comp->IsActiveInHierarchy())
+                const auto id = m_componentIDs[index];
+                auto comp     = Component::Component::FindByID<Component::Component>(id);
+
+                if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->Update();
                 }
             }
-
-            DeleteInvalidComponents();
         }
 
         /// <summary>
@@ -80,15 +119,18 @@ namespace Game
         /// </summary>
         void GameObject::LateUpdate()
         {
-            for (auto& comp : m_components)
+            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
+            const auto count = m_componentIDs.size();
+            for (size_t index = 0; index < count; ++index)
             {
-                if (comp->IsExistence() && comp->IsActiveInHierarchy())
+                const auto id = m_componentIDs[index];
+                auto comp     = Component::Component::FindByID<Component::Component>(id);
+
+                if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->LateUpdate();
                 }
             }
-
-            DeleteInvalidComponents();
         }
 
         /// <summary>
@@ -96,65 +138,31 @@ namespace Game
         /// </summary>
         void GameObject::FixedUpdate()
         {
-            for (auto& comp : m_components)
+            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
+            const auto count = m_componentIDs.size();
+            for (size_t index = 0; index < count; ++index)
             {
-                if (comp->IsExistence() && comp->IsActiveInHierarchy())
+                const auto id = m_componentIDs[index];
+                auto comp     = Component::Component::FindByID<Component::Component>(id);
+
+                if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
                     comp->FixedUpdate();
                 }
             }
-
-            DeleteInvalidComponents();
         }
 
         /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する内部関数
+        /// 指定されたIDのコンポーネントを削除する
         /// </summary>
-        void GameObject::OnEnable()
+        /// <param name="id">削除するコンポーネントのID</param>
+        void GameObject::DestroyComponent(Component::Component::ID id)
         {
-            for (auto& comp : m_components)
+            std::erase(m_componentIDs, id);
+            if (m_pTransform && m_pTransform->GetId() == id)
             {
-                comp->RefreshActiveInHierarchy();
+                m_pTransform.reset();
             }
-        }
-
-        /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する内部関数
-        /// </summary>
-        void GameObject::OnDisable()
-        {
-            for (auto& comp : m_components)
-            {
-                comp->RefreshActiveInHierarchy();
-            }
-        }
-
-        /// <summary>
-        /// 削除予約されたコンポーネントを削除する内部関数
-        /// </summary>
-        void GameObject::DeleteInvalidComponents()
-        {
-            std::erase_if(m_components,
-                          [&](const std::unique_ptr<Component::Component>& component)
-                          {
-                              if (!component || !component->IsExistence())
-                              {
-                                  if (component)
-                                  {
-                                      if (m_pTransform == component.get())
-                                      {
-                                          m_pTransform.reset();
-                                      }
-
-                                      component->Deactivation();
-                                      component->Finalize();
-                                  }
-
-                                  return true;
-                              }
-
-                              return false;
-                          });
         }
     }  // namespace Object
 }  // namespace Game

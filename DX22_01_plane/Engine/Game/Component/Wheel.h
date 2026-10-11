@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <string>
@@ -47,7 +47,7 @@ namespace Game
             TYPE_INFO(Wheel, &Component::s_typeInfo);
 
         public:
-            Wheel(my::observer_ptr<Scene::GameScene> scene, std::string_view wheelName, bool isFront, const WheelSettings& settings);
+            Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings);
 
             void Initialize() override;
             void Finalize() override;

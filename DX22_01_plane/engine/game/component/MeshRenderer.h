@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <SimpleMath.h>
 #include <cstddef>
@@ -31,7 +31,7 @@ namespace Game
             TYPE_INFO(MeshRenderer, &Renderer::s_typeInfo);
 
         public:
-            explicit MeshRenderer(my::observer_ptr<Scene::GameScene> scene) : Renderer(scene) {}
+            explicit MeshRenderer(Game::Object::GameObject& owner) : Renderer(owner) {}
 
             void Initialize() override;
 

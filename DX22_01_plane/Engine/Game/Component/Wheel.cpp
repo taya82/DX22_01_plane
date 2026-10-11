@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Wheel.h"
 
 #include <PxPhysicsAPI.h>
@@ -100,12 +100,12 @@ namespace Game
         /// <summary>
         /// セッティングを指定する
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
+        /// <param name="owner">所属するゲームオブジェクト</param>
         /// <param name="wheelName">Wheelの名前</param>
         /// <param name="isFront">前輪かどうか</param>
         /// <param name="settings">Wheelの物理特性設定</param>
-        Wheel::Wheel(my::observer_ptr<Scene::GameScene> scene, std::string_view wheelName, bool isFront, const WheelSettings& settings) :
-            Component(scene),
+        Wheel::Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings) :
+            Component(owner),
             m_driveForce(0.0f),
             m_brakeForce(0.0f),
             m_maxSpeed(25.0f),

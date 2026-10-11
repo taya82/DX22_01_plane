@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "SphereCollider.h"
 
 #include <PxPhysicsAPI.h>
@@ -17,9 +17,9 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="scene">所属するシーン</param>
-        SphereCollider::SphereCollider(my::observer_ptr<Scene::GameScene> scene) :
-            Collider(scene, Type::Sphere),
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        SphereCollider::SphereCollider(Game::Object::GameObject& owner) :
+            Collider(owner, Type::Sphere),
             m_radius(1.0f)
         {}
 

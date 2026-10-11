@@ -1,13 +1,15 @@
 ﻿#pragma once
 
-#include <memory>
+#include <algorithm>
 #include <my/observer_ptr.h>
 #include <my/type_info.h>
 #include <type_traits>
 #include <vector>
 
 #include "GameObjectSearch.h"
+#include "engine/system/debug/Logger.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/game/component/Component.h"
 #include "engine/game/core/Behaviour.h"
 
 namespace Game
@@ -22,7 +24,6 @@ namespace Game
     }
     namespace Component
     {
-        class Component;
         class Transform;
     }  // namespace Component
 
@@ -45,6 +46,8 @@ namespace Game
             void Update() override;
             void LateUpdate() override;
             void FixedUpdate() override;
+
+            void OnDestroy() override;
 
             /// <summary>
             /// コンテナが遅延生成を反映した後に呼び、シーンへの追加完了を通知する
@@ -74,20 +77,17 @@ namespace Game
             requires std::is_base_of_v<Component::Component, T>
             my::observer_ptr<T> AddComponent(Args&&... args)
             {
-                auto comp = std::make_unique<T>(GetGameScene(), std::forward<Args>(args)...);
-                my::observer_ptr<T> obsPtr(comp);
-
-                // コンテナに格納
-                m_components.emplace_back(std::move(comp));
-
-                obsPtr->SetOwner(this);
-
-                obsPtr->Initialize();
-
-                // Component自身を有効にする
-                obsPtr->Activation();
-
-                return obsPtr;
+                if (IsPendingDestroy() || !GetScene())
+                {
+                    System::Debug::Logger::Error("Cannot add a component to an unavailable owner");
+                    return nullptr;
+                }
+                auto component = Component::Component::Instantiate<T>(*this, std::forward<Args>(args)...);
+                if (!component) return nullptr;
+                m_componentIDs.emplace_back(component->GetId());
+                component->Initialize();
+                component->Activation();
+                return component;
             }
 
             /// <summary>
@@ -102,17 +102,14 @@ namespace Game
             requires std::is_base_of_v<Component::Component, T>
             [[nodiscard]] my::observer_ptr<T> FindComponent() const
             {
-                // 取得したい型の情報を取得
-                const my::type_info& targetTypeInfo = T::s_typeInfo;
-
-                for (const auto& comp : m_components)
+                for (auto id : m_componentIDs)
                 {
-                    // 型情報をチェック
-                    if (comp->GetTypeInfo().is_derived_from(targetTypeInfo))
+                    auto comp = Component::Component::FindByID<T>(id);
+                    if (!comp || comp->IsPendingDestroy())
                     {
-                        my::observer_ptr<T> casted = static_cast<T*>(comp.get());
-                        return casted;
+                        continue;
                     }
+                    return comp;
                 }
 
                 return nullptr;
@@ -132,21 +129,21 @@ namespace Game
             {
                 std::vector<my::observer_ptr<T>> result;
 
-                // 取得したい型の情報を取得
-                const my::type_info& targetTypeInfo = T::s_typeInfo;
-
-                for (const auto& comp : m_components)
+                for (auto id : m_componentIDs)
                 {
-                    // 型情報をチェック
-                    if (comp->GetTypeInfo().is_derived_from(targetTypeInfo))
+                    auto comp = Component::Component::FindByID<T>(id);
+                    if (!comp || comp->IsPendingDestroy())
                     {
-                        my::observer_ptr<T> casted = static_cast<T*>(comp.get());
-                        result.emplace_back(casted);
+                        continue;
                     }
+                    result.emplace_back(comp);
                 }
 
                 return result;
             }
+
+            // コンポーネントの破棄
+            void DestroyComponent(Component::Component::ID id);
 
         public:
             // -- ゲームオブジェクトに関するメソッド ---
@@ -250,26 +247,6 @@ namespace Game
                     });
             }
 
-            /// <summary>
-            /// 指定されたIDに対応するオブジェクトを取得する
-            /// </summary>
-            /// <typeparam name="T">取得するオブジェクトの型</typeparam>
-            /// <param name="id">検索するオブジェクトのID</param>
-            /// <returns>
-            /// <para>該当するIDのオブジェクトのポインタ</para>
-            /// <para>存在しなければ nullptr を返す</para>
-            /// </returns>
-            template<typename T>
-            requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] static my::observer_ptr<T> FindByID(const GameObject::ID& id)
-            {
-                return Find<T>(
-                    [&id](my::observer_ptr<T> obj)
-                    {
-                        return obj && obj->GetId() == id;
-                    });
-            }
-
         public:
             // --- ゲッター ---
 
@@ -289,11 +266,11 @@ namespace Game
             }
 
         protected:
-            using ComponentContainer = std::vector<std::unique_ptr<Component::Component>>;
+            using ComponentContainer = std::vector<Component::Component::ID>;
 
         protected:
             Core::Layer m_layer;
-            ComponentContainer m_components;
+            ComponentContainer m_componentIDs;
 
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 
@@ -304,8 +281,6 @@ namespace Game
         private:
             my::observer_ptr<Scene::GameScene> m_pGameScene;
             bool m_isInScene;
-
-            void DeleteInvalidComponents();
         };
     }  // namespace Object
 }  // namespace Game

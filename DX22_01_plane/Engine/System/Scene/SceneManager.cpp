@@ -1,4 +1,4 @@
-﻿// インクルード=================================================
+// インクルード=================================================
 #include "SceneManager.h"
 
 #include <chrono>
@@ -38,7 +38,7 @@ namespace System
                 m_task.Wait();
             }
 
-            m_sceneStack.Clear();
+            m_sceneStack.Dispose();
         }
 
         /// <summary>

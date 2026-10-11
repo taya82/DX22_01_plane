@@ -1,6 +1,8 @@
 ﻿//インクルード=================================================
 #include "GameObjectContainer.h"
 
+#include <algorithm>
+
 namespace Game
 {
     namespace Object
@@ -26,25 +28,15 @@ namespace Game
         /// </summary>
         void GameObjectContainer::Clear()
         {
-            // 初回Refresh前の終了でも、生成待ちのコンポーネントを登録解除する。
-            for (auto* arrays : {&m_objects, &m_pendingObjects})
+            for (auto& objects : m_objects)
             {
-                for (auto& objects : *arrays)
-                {
-                    for (const auto& obj : objects)
-                    {
-                        if (obj)
-                        {
-                            obj->Deactivation();
-                            obj->Finalize();
-                        }
-                    }
-                    objects.clear();
-                }
+                objects.clear();
             }
-
-            m_idSet.clear();
-            m_nameSet.clear();
+            for (auto& objects : m_pendingObjects)
+            {
+                objects.clear();
+            }
+            m_namedObjects.clear();
         }
 
         /// <summary>
@@ -58,17 +50,29 @@ namespace Game
                 auto& objects = m_objects[layer];
                 auto& pending = m_pendingObjects[layer];
 
-                for (auto& obj : pending)
+                std::erase_if(objects,
+                              [](auto id)
+                              {
+                                  return !GameObject::FindByID(id);
+                              });
+
+                for (auto id : pending)
                 {
-                    objects.emplace_back(std::move(obj));
-                    objects.back()->AddedToScene();
+                    if (auto object = GameObject::FindByID<GameObject>(id))
+                    {
+                        objects.push_back(id);
+                        object->AddedToScene();
+                    }
                 }
 
                 pending.clear();
             }
 
-            // オブジェクトの削除
-            DeleteInvalidObjects();
+            std::erase_if(m_namedObjects,
+                          [](const auto& item)
+                          {
+                              return !GameObject::FindByID(item.second);
+                          });
         }
 
         /// <summary>
@@ -81,8 +85,9 @@ namespace Game
 
             for (const auto& vec : m_objects)
             {
-                for (const auto& obj : vec)
+                for (auto id : vec)
                 {
+                    auto obj = GameObject::FindByID<GameObject>(id);
                     if (obj && obj->IsExistence())
                     {
                         result.emplace_back(obj.get());
@@ -117,36 +122,5 @@ namespace Game
             return result;
         }
 
-        /// <summary>
-        /// 削除予約されたオブジェクトを削除する内部関数
-        /// </summary>
-        void GameObjectContainer::DeleteInvalidObjects()
-        {
-            for (auto& vec : m_objects)
-            {
-                std::erase_if(vec,
-                              [&](const std::unique_ptr<GameObject>& obj)
-                              {
-                                  // 存在フラグが倒れていたら
-                                  if (!obj || !obj->IsExistence())
-                                  {
-                                      if (obj)
-                                      {
-                                          m_idSet.erase(obj->GetId());
-                                          m_nameSet.erase(obj->GetName());
-
-                                          obj->Deactivation();
-                                          obj->Finalize();
-                                      }
-
-                                      // 削除対象にする
-                                      return true;
-                                  }
-
-                                  // 残す
-                                  return false;
-                              });
-            }
-        }
     }  // namespace Object
 }  // namespace Game
