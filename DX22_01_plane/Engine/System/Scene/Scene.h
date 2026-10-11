@@ -58,7 +58,7 @@ namespace System
             virtual void Update()      = 0;
             virtual void LateUpdate()  = 0;
 
-            virtual void Resume()  = 0;
+            virtual void Resume() = 0;
 
         public:
             // --- ゲッター ---

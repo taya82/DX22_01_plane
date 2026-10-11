@@ -91,7 +91,10 @@ namespace System
         /// </summary>
         void Scene::Close()
         {
-            if (m_isClosing) return;
+            if (m_isClosing)
+            {
+                return;
+            }
             m_isClosing = true;
             // 一覧は破棄に伴い更新されるため、先に全対象の破棄を予約する。
             for (const auto& [id, object] : m_objectsByID)
@@ -116,7 +119,6 @@ namespace System
         /// </summary>
         void Scene::ProcessPendingDestroy()
         {
-
             // 終了処理中の追加予約は次回へ回す。終了処理は例外を投げない前提。
             std::vector<Object::Object::ID> ids(m_pendingDestroy.begin(), m_pendingDestroy.end());
             m_pendingDestroy.clear();
@@ -131,7 +133,6 @@ namespace System
                 }
                 Object::Object::DestroyNow(object);
             }
-
         }
 
 #ifdef _DEBUG

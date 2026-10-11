@@ -1,4 +1,4 @@
-// インクルード=================================================
+﻿// インクルード=================================================
 #include "SceneManager.h"
 
 #include <chrono>
@@ -56,7 +56,7 @@ namespace System
             }
 
             System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                            "Start loading and adding scene: " + std::string(sceneName));
+                                       "Start loading and adding scene: " + std::string(sceneName));
 
             m_isLoading = true;
 
@@ -68,8 +68,7 @@ namespace System
                     return;
                 }
                 m_sceneStack.Push(std::move(scene), mode, true);
-                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                                "Scene added successfully");
+                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene added successfully");
             };
 
             // シーンの準備を非同期で行う
@@ -105,7 +104,7 @@ namespace System
             }
 
             System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                            "Start loading and changing scene: " + std::string(sceneName));
+                                       "Start loading and changing scene: " + std::string(sceneName));
 
             m_isLoading = true;
             const bool transitionSceneShown =
@@ -125,8 +124,7 @@ namespace System
                 }
                 m_sceneStack.Clear();
                 m_sceneStack.Push(std::move(scene), SceneMode::Additive, true);
-                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                                "Scene Changed successfully");
+                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene Changed successfully");
             };
 
             // シーンの準備を非同期で行う
@@ -266,8 +264,7 @@ namespace System
             auto scene = SceneFactory::Create(transitionSceneName);
             if (!scene)
             {
-                System::Debug::Logger::Warn("Failed to create transition scene: "
-                                                 + std::string(transitionSceneName));
+                System::Debug::Logger::Warn("Failed to create transition scene: " + std::string(transitionSceneName));
                 return false;
             }
 
