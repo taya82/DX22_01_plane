@@ -24,7 +24,6 @@ namespace Game
         public:
             Animator2D(Game::Object::GameObject& owner);
 
-            void Initialize() override;
 
             void AddClip(const Data::AnimationClip2D& clip);
             void AddClip(const std::string& name, int start, int end, float rate, bool isLoop);
@@ -57,6 +56,9 @@ namespace Game
             {
                 return m_currentClip ? m_currentClip->IsFinishedClip(m_currentTime) : true;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             using ClipMap = std::unordered_map<std::string, Data::AnimationClip2D>;

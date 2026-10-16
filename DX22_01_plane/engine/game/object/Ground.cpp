@@ -29,9 +29,9 @@ namespace Game
         //=======================================
         //初期化処理
         //=======================================
-        void Ground::Initialize()
+        void Ground::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
@@ -69,9 +69,10 @@ namespace Game
         //=======================================
         //終了処理
         //=======================================
-        void Ground::Finalize()
+        void Ground::OnDestroy()
         {
-            GameObject::Finalize();
+            Deactivation();
+            GameObject::OnDestroy();
         }
 
         //=======================================

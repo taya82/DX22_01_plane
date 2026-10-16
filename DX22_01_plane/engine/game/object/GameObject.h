@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "GameObjectSearch.h"
-#include "engine/system/debug/Logger.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/component/Component.h"
-#include "engine/game/core/Behaviour.h"
+#include "engine/system/debug/Logger.h"
+#include "engine/system/object/Behaviour.h"
 
 namespace Game
 {
@@ -32,22 +32,20 @@ namespace Game
         /// <summary>
         /// ゲームオブジェクトを表現する抽象クラス
         /// </summary>
-        class GameObject : public Core::Behaviour
+        class GameObject : public System::Object::Behaviour
         {
-            TYPE_INFO(GameObject, &Core::Behaviour::s_typeInfo);
+            TYPE_INFO(GameObject, &System::Object::Behaviour::s_typeInfo);
 
         public:
             explicit GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~GameObject() = 0;
 
-            void Initialize() override;
-            void Finalize() override;
+            virtual void Update();
+            virtual void LateUpdate();
+            virtual void FixedUpdate();
 
-            void Update() override;
-            void LateUpdate() override;
-            void FixedUpdate() override;
-
-            void OnDestroy() override;
+            void Activation() final;
+            void Deactivation() final;
 
             /// <summary>
             /// コンテナが遅延生成を反映した後に呼び、シーンへの追加完了を通知する
@@ -82,11 +80,15 @@ namespace Game
                     System::Debug::Logger::Error("Cannot add a component to an unavailable owner");
                     return nullptr;
                 }
+
                 auto component = Component::Component::Instantiate<T>(*this, std::forward<Args>(args)...);
-                if (!component) return nullptr;
-                m_componentIDs.emplace_back(component->GetId());
-                component->Initialize();
+                if (!component)
+                {
+                    return nullptr;
+                }
+
                 component->Activation();
+
                 return component;
             }
 
@@ -109,6 +111,7 @@ namespace Game
                     {
                         continue;
                     }
+
                     return comp;
                 }
 
@@ -136,11 +139,15 @@ namespace Game
                     {
                         continue;
                     }
+
                     result.emplace_back(comp);
                 }
 
                 return result;
             }
+
+            // Componentの構築時に登録し、OnAwakeより前に検索・破棄順へ反映する。
+            void RegisterComponent(Component::Component::ID id);
 
             // コンポーネントの破棄
             void DestroyComponent(Component::Component::ID id);
@@ -275,12 +282,15 @@ namespace Game
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 
         protected:
-            void OnEnable() override;
-            void OnDisable() override;
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             my::observer_ptr<Scene::GameScene> m_pGameScene;
             bool m_isInScene;
+
+        private:
+            void RefreshComponentsActiveState();
         };
     }  // namespace Object
 }  // namespace Game

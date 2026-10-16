@@ -27,16 +27,16 @@ namespace Game
         /// <summary>
         /// 必要なコンポーネントの追加とジオメトリの生成
         /// </summary>
-        void BoxCollider::Initialize()
+        void BoxCollider::OnAwake()
         {
-            Collider::Initialize();
+            Collider::OnAwake();
 
             if (!m_pRigidbody || !m_pMaterial)
             {
                 return;
             }
 
-            // PhysXのBoxGeometry作成（マテリアルはCollider::Initialize()で生成済み）
+            // PhysXのBoxGeometry作成（マテリアルはCollider::OnAwake()で生成済み）
             physx::PxBoxGeometry geometry(m_size.x * 0.5f, m_size.y * 0.5f, m_size.z * 0.5f);
             auto physics = API::Physics().GetPhysics();
             m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);

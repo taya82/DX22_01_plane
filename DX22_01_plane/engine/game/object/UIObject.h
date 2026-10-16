@@ -32,8 +32,6 @@ namespace Game
             explicit UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~UIObject() override;
 
-            void Initialize() override;
-            void Finalize() override;
 
             void Update() override;
 
@@ -41,6 +39,10 @@ namespace Game
 
             void SetTexture(const std::string& texPath);
             void SetFrame(int frame);
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;

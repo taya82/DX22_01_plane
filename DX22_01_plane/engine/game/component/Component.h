@@ -3,7 +3,7 @@
 #include <my/observer_ptr.h>
 
 #include "engine/common/TypeInfoMacro.h"
-#include "engine/game/core/Behaviour.h"
+#include "engine/system/object/Behaviour.h"
 
 namespace Game
 {
@@ -17,17 +17,24 @@ namespace Game
         /// <summary>
         /// コンポーネントの基底クラス
         /// </summary>
-        class Component : public Core::Behaviour
+        class Component : public System::Object::Behaviour
         {
-            TYPE_INFO(Component, &Core::Behaviour::s_typeInfo);
+            TYPE_INFO(Component, &System::Object::Behaviour::s_typeInfo);
 
         public:
             explicit Component(Game::Object::GameObject& owner);
+            ~Component() override;
+
+            virtual void Update() {};
+            virtual void LateUpdate() {};
+            virtual void FixedUpdate() {};
+
+            void Activation() final;
+            void Deactivation() final;
 
             // 自身と owner の有効状態をもとに、実際に動作可能かどうかを再計算する
             void RefreshActiveInHierarchy();
 
-            void OnDestroy() override;
 
             /// <summary>
             /// owner の状態も含めて、このコンポーネントが実際に有効かどうかを取得する
@@ -52,7 +59,7 @@ namespace Game
             const my::observer_ptr<Game::Object::GameObject> m_owner;
 
         protected:
-            void ActiveChanged() override;
+            void OnDestroy() override;
 
         private:
             bool m_activeInHierarchy;

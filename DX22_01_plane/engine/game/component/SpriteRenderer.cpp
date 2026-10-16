@@ -31,9 +31,9 @@ namespace Game
         /// <summary>
         /// 初期化
         /// </summary>
-        void SpriteRenderer::Initialize()
+        void SpriteRenderer::OnAwake()
         {
-            Renderer::Initialize();
+            Renderer::OnAwake();
 
             // ローカル空間のBoundsを計算してキャッシュ
             DSMath::Vector3 center(0.0f, 0.0f, 0.0f);

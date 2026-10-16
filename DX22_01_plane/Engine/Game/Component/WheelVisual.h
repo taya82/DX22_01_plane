@@ -32,9 +32,11 @@ namespace Game
             // 車輪とノード名は同じ順序で渡す
             WheelVisual(Game::Object::GameObject& owner, const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
 
-            void Initialize() override;
-            void Finalize() override;
             void LateUpdate() override;
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();

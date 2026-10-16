@@ -13,7 +13,7 @@ namespace Game
         /// <summary>
         /// トランスフォームと所属レイヤーの取得
         /// </summary>
-        void Renderer::Initialize()
+        void Renderer::OnAwake()
         {
             if (m_owner)
             {
@@ -26,9 +26,11 @@ namespace Game
         /// <summary>
         /// 描画に使用する参照を解除する
         /// </summary>
-        void Renderer::Finalize()
+        void Renderer::OnDestroy()
         {
+            Deactivation();
             m_pTransform.reset();
+            Component::OnDestroy();
         }
 
         /// <summary>

@@ -81,8 +81,6 @@ namespace Game
                        const SuspensionWheelSettings& settings,
                        const AntiRollSettings& antiRoll);
 
-            void Initialize() override;
-            void Finalize() override;
             void FixedUpdate() override;
 
             void ResetState();
@@ -126,6 +124,12 @@ namespace Game
             void RecordTelemetry();
 #endif
 
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnEnable() override;
+            void OnDisable() override;
+
         private:
             my::observer_ptr<WheelCollider> m_collider;
             my::observer_ptr<Rigidbody> m_rigidbody;
@@ -136,8 +140,6 @@ namespace Game
             SuspensionWheelState m_state;
 
         private:
-            void OnEnable() override;
-            void OnDisable() override;
 
             void UpdateOffset();
             void UpdateNormalLoad();

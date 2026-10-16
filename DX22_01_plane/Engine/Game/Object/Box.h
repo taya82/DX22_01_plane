@@ -28,8 +28,6 @@ namespace Game
             explicit Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Box() override;
 
-            void Initialize() override;
-            void Finalize() override;
             void Update() override;
 
             // 位置の設定
@@ -43,6 +41,10 @@ namespace Game
             // 回転の設定（度数法）
             void SetRotation(const DirectX::SimpleMath::Vector3& rotation);
             void SetRotation(float x, float y, float z);
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             DirectX::SimpleMath::Vector3 m_position;

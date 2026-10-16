@@ -41,6 +41,9 @@ namespace System
             explicit Object(my::observer_ptr<Scene::Scene> scene);
             virtual ~Object() = 0;
 
+            void Initialize();
+            void Finalize();
+
             /// <summary>
             /// 指定された型のオブジェクトを新規生成する
             /// </summary>
@@ -65,9 +68,6 @@ namespace System
 
             // 終了処理内で関連Objectを即時破棄する。通常はDestroyを使う。
             static void DestroyNow(my::observer_ptr<Object> target);
-
-            // 実体を削除する前に一度だけ呼ばれる終了通知。
-            virtual void OnDestroy() {}
 
             /// <summary>
             /// 指定されたIDのオブジェクトを検索する
@@ -142,6 +142,9 @@ namespace System
             }
 
         protected:
+            virtual void OnAwake() {}
+            virtual void OnDestroy() {}
+
             // 所属先を変更する。同じシーンへの再登録は何もしない。
             void AttachToScene(Scene::Scene& scene);
 

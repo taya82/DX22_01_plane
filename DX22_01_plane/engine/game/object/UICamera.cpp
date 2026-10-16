@@ -19,9 +19,9 @@ namespace Game
         /// <summary>
         /// カメラコンポーネントの追加
         /// </summary>
-        void UICamera::Initialize()
+        void UICamera::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             auto camera = AddComponent<Component::OrthographicCamera>();
             camera->RegisterTargetLayers({Core::Layer::UI});

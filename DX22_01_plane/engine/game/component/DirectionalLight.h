@@ -38,7 +38,6 @@ namespace Game
             };
 
         public:
-            void Initialize() override;
 
             void Update() override;
 
@@ -49,6 +48,9 @@ namespace Game
             {
                 m_data = data;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             Data m_data;

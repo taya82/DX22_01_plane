@@ -28,9 +28,9 @@ namespace Game
         //=======================================
         //初期化処理
         //=======================================
-        void UIObject::Initialize()
+        void UIObject::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             m_pSpriteRenderer = AddComponent<Component::SpriteRenderer>();
 
@@ -48,9 +48,10 @@ namespace Game
         //=======================================
         //終了処理
         //=======================================
-        void UIObject::Finalize()
+        void UIObject::OnDestroy()
         {
-            GameObject::Finalize();
+            Deactivation();
+            GameObject::OnDestroy();
         }
 
         //=======================================

@@ -25,9 +25,11 @@ namespace Game
         public:
             explicit DefaultCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            void Initialize() override;
 
             void Update() override;
+
+        protected:
+            void OnAwake() override;
 
         private:
             static constexpr float MOVE_SPEED        = 10.0f;

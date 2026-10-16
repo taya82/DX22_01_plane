@@ -31,10 +31,12 @@ namespace Game
             explicit LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~LoadSceneObject() override;
 
-            void Initialize() override;
-            void Finalize() override;
 
             void Update() override;
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;

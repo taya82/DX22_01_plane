@@ -50,7 +50,7 @@ namespace Game
         /// <summary>
         /// 必要なコンポーネントの追加とマテリアルの生成
         /// </summary>
-        void Collider::Initialize()
+        void Collider::OnAwake()
         {
             if (!m_owner)
             {
@@ -77,8 +77,9 @@ namespace Game
         /// <summary>
         /// シェイプとマテリアルの後片付けの後片付け
         /// </summary>
-        void Collider::Finalize()
+        void Collider::OnDestroy()
         {
+            Deactivation();
 #ifdef _DEBUG
             UnregisterDebugDraw();
 #endif
@@ -97,6 +98,7 @@ namespace Game
             }
 
             m_pMaterial.reset();
+            Component::OnDestroy();
         }
 
         /// <summary>

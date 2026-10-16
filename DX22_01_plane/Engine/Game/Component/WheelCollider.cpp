@@ -26,14 +26,14 @@ namespace Game
         /// <summary>
         /// 車体の剛体に、質量・衝突反応を持たない検索専用の円柱を追加する。
         /// </summary>
-        void WheelCollider::Initialize()
+        void WheelCollider::OnAwake()
         {
             if (m_pShape)
             {
                 return;
             }
 
-            Collider::Initialize();
+            Collider::OnAwake();
 
             auto physics = API::Physics().GetPhysics();
             if (!physics || !m_pRigidbody || !m_pMaterial)

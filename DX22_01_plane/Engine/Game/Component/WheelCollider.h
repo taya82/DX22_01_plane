@@ -20,7 +20,6 @@ namespace Game
         public:
             WheelCollider(Game::Object::GameObject& owner);
 
-            void Initialize() override;
 
             void ApplySteeringAngle(float radians);
 
@@ -64,6 +63,9 @@ namespace Game
                     CalulateShapeGeometry();
                 }
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             float m_radius;  // 車輪の半径（ローカルYZ平面）

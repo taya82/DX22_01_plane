@@ -257,9 +257,9 @@ namespace Game
         /// <summary>
         /// 保存済みプリセットを車へ適用し、Release共通のImGuiLayerへパネルを登録する
         /// </summary>
-        void SuspensionUI::Initialize()
+        void SuspensionUI::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
             LoadSettings();
             API::Input().SetGameplayInputBlocked(false);
 
@@ -276,8 +276,9 @@ namespace Game
         /// <summary>
         /// ImGuiLayerからパネルを解除して、参照とコンポーネントを破棄する
         /// </summary>
-        void SuspensionUI::Finalize()
+        void SuspensionUI::OnDestroy()
         {
+            Deactivation();
             // シーン遷移中も入力禁止状態を残さない。
             API::Input().SetGameplayInputBlocked(false);
 
@@ -289,7 +290,7 @@ namespace Game
             }
 
             m_pCar.reset();
-            GameObject::Finalize();
+            GameObject::OnDestroy();
         }
 
         /// <summary>

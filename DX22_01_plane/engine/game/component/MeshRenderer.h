@@ -33,7 +33,6 @@ namespace Game
         public:
             explicit MeshRenderer(Game::Object::GameObject& owner) : Renderer(owner) {}
 
-            void Initialize() override;
 
             void Draw() override;
 
@@ -85,6 +84,9 @@ namespace Game
             {
                 m_boneMatrices = matrices;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             // メッシュ情報

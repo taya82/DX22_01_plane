@@ -24,9 +24,9 @@ namespace System
             [[nodiscard]] static my::observer_ptr<Object> Create(
                 const std::function<std::unique_ptr<Object>()>& factory);
 
-            [[nodiscard]] static my::observer_ptr<Object> Find(Object::ID id);
-
             static void Destroy(Object::ID id);
+
+            [[nodiscard]] static my::observer_ptr<Object> Find(Object::ID id);
 
         private:
             /// <summary>

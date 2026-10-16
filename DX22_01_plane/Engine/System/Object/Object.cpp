@@ -33,6 +33,22 @@ namespace System
         }
 
         /// <summary>
+        /// オブジェクトの初期化処理を実行する
+        /// </summary>
+        void Object::Initialize()
+        {
+            OnAwake();
+        }
+
+        /// <summary>
+        /// オブジェクトの破棄処理を実行する
+        /// </summary>
+        void Object::Finalize()
+        {
+            OnDestroy();
+        }
+
+        /// <summary>
         /// オブジェクトの破棄を予約する。実際の削除は更新終了時に行われる。
         /// </summary>
         /// <param name="target">破棄するオブジェクト</param>

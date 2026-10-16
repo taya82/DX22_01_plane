@@ -26,9 +26,9 @@ namespace Game
         //=======================================
         //初期化処理
         //=======================================
-        void LoadSceneObject::Initialize()
+        void LoadSceneObject::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
             m_pSpriteRenderer = AddComponent<Component::SpriteRenderer>();
 
             m_pSprite = std::make_unique<Graphics::Assets::Sprite>();
@@ -57,9 +57,10 @@ namespace Game
         //=======================================
         //終了処理
         //=======================================
-        void LoadSceneObject::Finalize()
+        void LoadSceneObject::OnDestroy()
         {
-            GameObject::Finalize();
+            Deactivation();
+            GameObject::OnDestroy();
         }
 
         //=======================================

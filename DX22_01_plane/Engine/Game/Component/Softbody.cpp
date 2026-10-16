@@ -56,13 +56,13 @@ namespace Game
         /// </summary>
         Softbody::~Softbody()
         {
-            Finalize();
+            ReleaseResources();
         }
 
         /// <summary>
         /// メッシュから変形物体を生成し、初期状態をGPUへ転送する
         /// </summary>
-        void Softbody::Initialize()
+        void Softbody::OnAwake()
         {
             if (m_pActor)
             {
@@ -81,7 +81,7 @@ namespace Game
             // 途中で失敗した場合も、生成済みのリソースをまとめて解放する。
             if (!CreateMesh(scale) || !CreateActor() || !InitializeGpuData(pose))
             {
-                Finalize();
+                ReleaseResources();
                 return;
             }
 
@@ -99,7 +99,14 @@ namespace Game
         /// <summary>
         /// シーンから外し、参照する側から順に物理リソースを解放する
         /// </summary>
-        void Softbody::Finalize()
+        void Softbody::OnDestroy()
+        {
+            Deactivation();
+            ReleaseResources();
+            Component::OnDestroy();
+        }
+
+        void Softbody::ReleaseResources()
         {
             OnDisable();
 

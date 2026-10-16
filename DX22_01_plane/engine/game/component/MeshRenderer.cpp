@@ -25,9 +25,9 @@ namespace Game
         /// <summary>
         /// 初期化
         /// </summary>
-        void MeshRenderer::Initialize()
+        void MeshRenderer::OnAwake()
         {
-            Renderer::Initialize();
+            Renderer::OnAwake();
         }
 
         /// <summary>

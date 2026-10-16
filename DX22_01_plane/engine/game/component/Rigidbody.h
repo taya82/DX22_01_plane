@@ -42,8 +42,6 @@ namespace Game
         public:
             Rigidbody(Game::Object::GameObject& owner);
 
-            void Initialize() override;
-            void Finalize() override;
 
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddForceAtLocalPosition(const DirectX::SimpleMath::Vector3& force,
@@ -118,6 +116,12 @@ namespace Game
 
             void SetConstraints(RigidbodyConstraints constraints);
 
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnEnable() override;
+            void OnDisable() override;
+
         private:
             System::Physics::PxUniquePtr<physx::PxRigidDynamic> m_pRigidDynamic;
 
@@ -133,8 +137,6 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
 
         private:
-            void OnEnable() override;
-            void OnDisable() override;
 
             void ApplyPose(const DirectX::SimpleMath::Vector3& position,
                            const DirectX::SimpleMath::Quaternion& rotation);

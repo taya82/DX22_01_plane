@@ -24,7 +24,7 @@ namespace Game
         /// <summary>
         /// トランスフォームの取得
         /// </summary>
-        void Camera::Initialize()
+        void Camera::OnAwake()
         {
             if (m_owner)
             {
@@ -35,9 +35,11 @@ namespace Game
         /// <summary>
         /// 描画に使用する参照を解除する
         /// </summary>
-        void Camera::Finalize()
+        void Camera::OnDestroy()
         {
+            Deactivation();
             m_pTransform.reset();
+            Component::OnDestroy();
         }
 
         /// <summary>

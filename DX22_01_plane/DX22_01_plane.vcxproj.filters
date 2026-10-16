@@ -106,9 +106,6 @@
     <Filter Include="ソース ファイル\04_Game\Component\Components\Rigidbody">
       <UniqueIdentifier>{28b829e9-c7f0-43c7-9a26-8ce9dcf2d4ec}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\04_Game\Core">
-      <UniqueIdentifier>{d90c9d4a-e530-417c-b825-d58f33f16fe0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ソース ファイル\04_Game\Data">
       <UniqueIdentifier>{7bc20d0e-9c35-4d06-812b-2468bd54be83}</UniqueIdentifier>
     </Filter>
@@ -429,9 +426,6 @@
     <ClCompile Include="engine\game\component\Transform.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\core\Behaviour.cpp">
-      <Filter>ソース ファイル\04_Game\Core</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\math\Collision.cpp">
       <Filter>ソース ファイル\04_Game\Math</Filter>
     </ClCompile>
@@ -624,6 +618,9 @@
     <ClCompile Include="Engine\System\Object\Object.cpp">
       <Filter>ソース ファイル\03_System\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Object\Behaviour.cpp">
+      <Filter>ソース ファイル\03_System\Object</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -755,8 +752,8 @@
     <ClInclude Include="engine\game\component\Transform.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\core\Behaviour.h">
-      <Filter>ヘッダー ファイル\04_Game\Core</Filter>
+    <ClInclude Include="engine\system\object\Behaviour.h">
+      <Filter>ヘッダー ファイル\03_System\Object</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\core\Layer.h">
       <Filter>ヘッダー ファイル\04_Game\Core</Filter>

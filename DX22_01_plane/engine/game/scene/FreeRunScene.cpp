@@ -82,14 +82,12 @@ namespace Game
                     m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
                 if (lightObj)
                 {
-                    lightObj->Initialize();
                     lightObj->Activation();
                 }
             }
 
             {
                 auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
-                ground->Initialize();
                 ground->Activation();
             }
 
@@ -100,7 +98,6 @@ namespace Game
                     jumpRamp->SetSize(JUMP_RAMP_SIZE);
                     jumpRamp->SetPosition(JUMP_RAMP_POSITION);
                     jumpRamp->SetRotation(JUMP_RAMP_ROTATION);
-                    jumpRamp->Initialize();
                     jumpRamp->Activation();
                 }
             }
@@ -117,12 +114,10 @@ namespace Game
 
                 box->SetSize(BOX_SIZE);
                 box->SetPosition(BOX_POSITIONS[i]);
-                box->Initialize();
                 box->Activation();
             }
 
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
-            car->Initialize();
             car->Activation();
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
@@ -130,7 +125,6 @@ namespace Game
                 m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);
             if (m_pSuspensionUI)
             {
-                m_pSuspensionUI->Initialize();
                 m_pSuspensionUI->Activation();
             }
 
@@ -139,7 +133,6 @@ namespace Game
                     m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 if (mainCam)
                 {
-                    mainCam->Initialize();
                     mainCam->Activation();
                     mainCam->SetTarget(car->GetTransform());
                 }
@@ -148,7 +141,6 @@ namespace Game
                     m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 if (uiCam)
                 {
-                    uiCam->Initialize();
                     uiCam->Activation();
                 }
             }

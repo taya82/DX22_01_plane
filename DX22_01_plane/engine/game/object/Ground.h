@@ -31,12 +31,14 @@ namespace Game
             explicit Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Ground();
 
-            void Initialize() override;
-            void Finalize() override;
 
             void Update() override;
 
             std::vector<Graphics::Data::StandardVertex> GetVertices();
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             int m_sizeX;

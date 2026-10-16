@@ -37,7 +37,7 @@ namespace Game
         /// <summary>
         /// 所有者のMeshRendererを取得し、車輪ノードの補正行列を準備する
         /// </summary>
-        void WheelVisual::Initialize()
+        void WheelVisual::OnAwake()
         {
             if (!m_owner)
             {
@@ -51,11 +51,13 @@ namespace Game
         /// <summary>
         /// 車輪やレンダラーを破棄する前に参照を解放する
         /// </summary>
-        void WheelVisual::Finalize()
+        void WheelVisual::OnDestroy()
         {
+            Deactivation();
             m_pMeshRenderer.reset();
             m_wheels.fill(nullptr);
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
+            Component::OnDestroy();
         }
 
         /// <summary>

@@ -113,7 +113,7 @@ namespace Game
         /// <summary>
         /// アクターをデフォルト値で生成する。
         /// </summary>
-        void Rigidbody::Initialize()
+        void Rigidbody::OnAwake()
         {
             if (!m_owner)
             {
@@ -141,8 +141,9 @@ namespace Game
         /// <summary>
         /// Rigidbodyの終了処理
         /// </summary>
-        void Rigidbody::Finalize()
+        void Rigidbody::OnDestroy()
         {
+            Deactivation();
 #ifdef _DEBUG
             UnregisterDebugDraw();
 #endif
@@ -150,6 +151,7 @@ namespace Game
             API::Physics().UnregisterResultReceiver(this);
 
             m_pRigidDynamic.reset();
+            Component::OnDestroy();
         }
 
         /// <summary>

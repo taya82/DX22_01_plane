@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <functional>
@@ -45,8 +45,6 @@ namespace Game
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
             std::function<void(my::observer_ptr<Collider>)> onTriggerEnter;
 
-            void Initialize() override;
-            void Finalize() override;
 
             /// <summary>
             /// トリガーモードかどうかを返す
@@ -95,6 +93,11 @@ namespace Game
             bool m_isTrigger;
 
         protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnEnable() override;
+            void OnDisable() override;
+
             [[nodiscard]] bool AttachShape();
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
@@ -102,8 +105,6 @@ namespace Game
                                                          const DirectX::SimpleMath::Vector3& value);
 
         private:
-            void OnEnable() override;
-            void OnDisable() override;
 
             // 物理側から通知を受け取る
             void OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other) override;

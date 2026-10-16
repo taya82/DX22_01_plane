@@ -17,7 +17,7 @@ namespace Game
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
         GameObject::GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            Core::Behaviour(scene),
+            System::Object::Behaviour(scene),
             m_layer(layer),
             m_pGameScene(scene),
             m_isInScene(false)
@@ -31,52 +31,10 @@ namespace Game
         /// <summary>
         /// トランスフォームコンポーネントを追加する
         /// </summary>
-        void GameObject::Initialize()
+        void GameObject::OnAwake()
         {
             // トランスフォーム
             m_pTransform = AddComponent<Component::Transform>();
-        }
-
-        /// <summary>
-        /// 子の破棄前に、シーンでの実行を終了する
-        /// </summary>
-        void GameObject::Finalize()
-        {
-            m_isInScene = false;
-        }
-
-        /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する
-        /// </summary>
-        void GameObject::OnEnable()
-        {
-            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
-            const auto count = m_componentIDs.size();
-            for (size_t index = 0; index < count; ++index)
-            {
-                const auto id = m_componentIDs[index];
-                if (auto comp = Component::Component::FindByID<Component::Component>(id))
-                {
-                    comp->RefreshActiveInHierarchy();
-                }
-            }
-        }
-
-        /// <summary>
-        /// 所有する全コンポーネントの実行可能状態を再計算する
-        /// </summary>
-        void GameObject::OnDisable()
-        {
-            // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
-            const auto count = m_componentIDs.size();
-            for (size_t index = 0; index < count; ++index)
-            {
-                const auto id = m_componentIDs[index];
-                if (auto comp = Component::Component::FindByID<Component::Component>(id))
-                {
-                    comp->RefreshActiveInHierarchy();
-                }
-            }
         }
 
         /// <summary>
@@ -84,7 +42,8 @@ namespace Game
         /// </summary>
         void GameObject::OnDestroy()
         {
-            Core::Behaviour::OnDestroy();
+            Deactivation();
+            m_isInScene = false;
 
             // 追加順の逆に破棄し、最初に追加されたTransformを最後まで残す。
             while (!m_componentIDs.empty())
@@ -93,6 +52,36 @@ namespace Game
                 DestroyNow(Component::Component::FindByID(id));
                 std::erase(m_componentIDs, id);
             }
+        }
+
+        /// <summary>
+        /// 自身を有効にし、所有するコンポーネントへ状態を反映する
+        /// </summary>
+        void GameObject::Activation()
+        {
+            if (m_isActive)
+            {
+                return;
+            }
+
+            m_isActive = true;
+            OnEnable();
+            RefreshComponentsActiveState();
+        }
+
+        /// <summary>
+        /// 自身を無効にし、所有するコンポーネントへ状態を反映する
+        /// </summary>
+        void GameObject::Deactivation()
+        {
+            if (!m_isActive)
+            {
+                return;
+            }
+
+            m_isActive = false;
+            OnDisable();
+            RefreshComponentsActiveState();
         }
 
         /// <summary>
@@ -153,6 +142,15 @@ namespace Game
         }
 
         /// <summary>
+        /// 初期化前のコンポーネントを登録する
+        /// </summary>
+        /// <param name="id">登録するコンポーネントのID</param>
+        void GameObject::RegisterComponent(Component::Component::ID id)
+        {
+            m_componentIDs.emplace_back(id);
+        }
+
+        /// <summary>
         /// 指定されたIDのコンポーネントを削除する
         /// </summary>
         /// <param name="id">削除するコンポーネントのID</param>
@@ -162,6 +160,22 @@ namespace Game
             if (m_pTransform && m_pTransform->GetId() == id)
             {
                 m_pTransform.reset();
+            }
+        }
+
+        /// <summary>
+        /// 所有する全コンポーネントの実行可能状態を再計算する内部関数
+        /// </summary>
+        void GameObject::RefreshComponentsActiveState()
+        {
+            // 通知中の追加・削除に影響されないよう、開始時点のIDを保存する。
+            const auto componentIDs = m_componentIDs;
+            for (const auto id : componentIDs)
+            {
+                if (auto comp = Component::Component::FindByID<Component::Component>(id))
+                {
+                    comp->RefreshActiveInHierarchy();
+                }
             }
         }
     }  // namespace Object

@@ -28,9 +28,9 @@ namespace Game
         //=======================================
         // 初期化処理
         //=======================================
-        void Pole::Initialize()
+        void Pole::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
@@ -75,9 +75,10 @@ namespace Game
         //=======================================
         // 終了処理
         //=======================================
-        void Pole::Finalize()
+        void Pole::OnDestroy()
         {
-            GameObject::Finalize();
+            Deactivation();
+            GameObject::OnDestroy();
         }
 
         //位置の設定

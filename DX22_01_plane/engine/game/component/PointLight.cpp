@@ -17,7 +17,7 @@ namespace Game
         /// <summary>
         /// 点光源の初期化
         /// </summary>
-        void PointLight::Initialize()
+        void PointLight::OnAwake()
         {
             m_data.enable      = TRUE;
             m_data.range       = 10000.0f;
@@ -37,8 +37,9 @@ namespace Game
         /// <summary>
         /// 点光源の終了処理
         /// </summary>
-        void PointLight::Finalize()
+        void PointLight::OnDestroy()
         {
+            Deactivation();
             std::lock_guard lock(s_instanceMutex);
 
             std::erase_if(s_instances,
@@ -46,6 +47,7 @@ namespace Game
                           {
                               return light.get() == this;
                           });
+            Component::OnDestroy();
         }
 
         /// <summary>

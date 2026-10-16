@@ -27,7 +27,7 @@ namespace Game
         /// <summary>
         /// ゲームオブジェクトからスプライトレンダラーを取得
         /// </summary>
-        void Animator2D::Initialize()
+        void Animator2D::OnAwake()
         {
             if (!m_owner)
             {

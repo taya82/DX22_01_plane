@@ -17,7 +17,6 @@ namespace Game
         public:
             explicit OrthographicCamera(Game::Object::GameObject& owner) : Camera(owner) {}
 
-            void Initialize() override;
 
             void Adapt() override;
 
@@ -25,6 +24,9 @@ namespace Game
             {
                 return m_orthoBox.Intersects(bounds);
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             DirectX::BoundingOrientedBox m_orthoBox;

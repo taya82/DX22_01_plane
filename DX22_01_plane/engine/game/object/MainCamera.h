@@ -23,13 +23,15 @@ namespace Game
         public:
             explicit MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            void Initialize() override;
             void LateUpdate() override;
 
             void SetTarget(my::observer_ptr<Component::Transform> target)
             {
                 m_targetTransform = target;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             my::observer_ptr<Component::PerspectiveCamera> m_camera;

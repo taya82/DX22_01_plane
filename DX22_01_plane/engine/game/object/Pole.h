@@ -26,8 +26,6 @@ namespace Game
             explicit Pole(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Pole();
 
-            void Initialize() override;
-            void Finalize() override;
 
             void Update();
 
@@ -42,6 +40,10 @@ namespace Game
             {
                 return m_collisionFg;
             }
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             // 描画の機能

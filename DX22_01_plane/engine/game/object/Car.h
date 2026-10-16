@@ -30,8 +30,6 @@ namespace Game
             explicit Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Car();
 
-            void Initialize() override;
-            void Finalize() override;
 
             void Update() override;
             void FixedUpdate() override;
@@ -63,6 +61,11 @@ namespace Game
                 return CollectTuning();
             }
 
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnDisable() override;
+
         private:
             // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
             struct ControlInput
@@ -92,7 +95,6 @@ namespace Game
             float m_launchAssistElapsed = 0.0f;
 
         private:
-            void OnDisable() override;
 
             [[nodiscard]] bool AreWheelsReady() const;
 

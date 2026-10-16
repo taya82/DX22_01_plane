@@ -194,7 +194,6 @@
     <ClCompile Include="engine\game\component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
-    <ClCompile Include="engine\game\core\Behaviour.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="engine\game\Game.cpp" />
@@ -243,6 +242,7 @@
     <ClCompile Include="engine\system\debug\Logger.cpp" />
     <ClCompile Include="engine\system\debug\Primitive.cpp" />
     <ClCompile Include="Engine\System\Input\InputManager.cpp" />
+    <ClCompile Include="Engine\System\Object\Behaviour.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
@@ -314,7 +314,7 @@
     <ClInclude Include="engine\game\component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
-    <ClInclude Include="engine\game\core\Behaviour.h" />
+    <ClInclude Include="engine\system\object\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h" />

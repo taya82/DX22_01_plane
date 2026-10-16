@@ -1,14 +1,14 @@
 ﻿#pragma once
 
-#include "engine/system/object/Object.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/object/Object.h"
 
-namespace Game
+namespace System
 {
-    namespace Core
+    namespace Object
     {
         /// <summary>
-        /// ライフサイクルと有効状態を持つ基底クラス
+        /// 有効・無効状態を持つクラス
         /// </summary>
         class Behaviour : public System::Object::Object
         {
@@ -19,20 +19,10 @@ namespace Game
                 System::Object::Object(scene),
                 m_isActive(false)
             {}
-            virtual ~Behaviour() = 0;
+            virtual ~Behaviour() override = 0;
 
-            virtual void Initialize() {};
-            // 終了処理は例外を投げず、想定する失敗はログ等で処理する。
-            virtual void Finalize() {};
-
-            virtual void Update() {};
-            virtual void LateUpdate() {}
-            virtual void FixedUpdate() {}
-
-            void Activation();
-            void Deactivation();
-
-            void OnDestroy() override;
+            virtual void Activation();
+            virtual void Deactivation();
 
             /// <summary>
             /// このオブジェクト自身が有効かどうか
@@ -44,13 +34,11 @@ namespace Game
             }
 
         protected:
+            bool m_isActive;
+
+        protected:
             virtual void OnEnable() {}
             virtual void OnDisable() {}
-
-            virtual void ActiveChanged();
-
-        private:
-            bool m_isActive;
         };
-    }  // namespace Core
-}  // namespace Game
+    }  // namespace Object
+}  // namespace System

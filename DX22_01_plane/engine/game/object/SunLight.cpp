@@ -19,7 +19,7 @@ namespace Game
         /// <summary>
         /// ライトコンポーネントの追加
         /// </summary>
-        void SunLight::Initialize()
+        void SunLight::OnAwake()
         {
             AddComponent<Component::DirectionalLight>();
         }

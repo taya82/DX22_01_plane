@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <DirectXCollision.h>
 #include <SimpleMath.h>
@@ -27,9 +27,6 @@ namespace Game
         public:
             Camera(Game::Object::GameObject& owner);
             ~Camera() override = default;
-
-            void Initialize() override;
-            void Finalize() override;
 
             [[nodiscard]] bool IsRenderEnabled() const override;
             [[nodiscard]] bool IsTargetsRenderLayer(System::Scene::RenderLayerId layer) const override;
@@ -69,6 +66,10 @@ namespace Game
 
             // トランスフォーム
             my::observer_ptr<Game::Component::Transform> m_pTransform;
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             std::bitset<static_cast<size_t>(Core::Layer::LAYER_MAX)> m_targetLayers;

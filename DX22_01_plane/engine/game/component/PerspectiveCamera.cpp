@@ -14,9 +14,9 @@ namespace Game
         /// <summary>
         /// カメラの初期位置を設定
         /// </summary>
-        void PerspectiveCamera::Initialize()
+        void PerspectiveCamera::OnAwake()
         {
-            Camera::Initialize();
+            Camera::OnAwake();
         }
 
         /// <summary>

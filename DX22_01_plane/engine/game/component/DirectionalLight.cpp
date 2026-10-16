@@ -15,7 +15,7 @@ namespace Game
         /// <summary>
         /// 点光源の初期化
         /// </summary>
-        void DirectionalLight::Initialize()
+        void DirectionalLight::OnAwake()
         {
             m_data.enable    = TRUE;
             m_data.direction = DSMath::Vector4(0.5f, -1.0f, 0.3f, 0.0f);

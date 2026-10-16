@@ -51,9 +51,9 @@ namespace Game
         /// <summary>
         /// カメラコンポーネントの追加
         /// </summary>
-        void MainCamera::Initialize()
+        void MainCamera::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             m_camera = AddComponent<Component::PerspectiveCamera>();
             m_camera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::WORLD_OBJECT});

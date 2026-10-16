@@ -17,7 +17,6 @@ namespace Game
         public:
             BoxCollider(Game::Object::GameObject& owner);
 
-            void Initialize() override;
 
         public:
             // --- ゲッター ---
@@ -44,6 +43,9 @@ namespace Game
                     CalulateShapeGeometry();
                 }
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き

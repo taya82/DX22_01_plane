@@ -38,13 +38,11 @@ namespace Game
                     m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 if (uiCam)
                 {
-                    uiCam->Initialize();
                     uiCam->Activation();
                 }
             }
 
             auto load = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
-            load->Initialize();
             load->Activation();
         }
 

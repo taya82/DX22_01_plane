@@ -14,9 +14,9 @@ namespace Game
         /// <summary>
         /// カメラの初期化
         /// </summary>
-        void OrthographicCamera::Initialize()
+        void OrthographicCamera::OnAwake()
         {
-            Camera::Initialize();
+            Camera::OnAwake();
         }
 
         /// <summary>

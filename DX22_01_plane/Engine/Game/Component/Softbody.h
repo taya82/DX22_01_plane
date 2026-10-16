@@ -50,8 +50,6 @@ namespace Game
                      const SoftbodySettings& settings = {});
             ~Softbody() override;
 
-            void Initialize() override;
-            void Finalize() override;
 
             [[nodiscard]] bool IsReady() const;
 
@@ -78,6 +76,12 @@ namespace Game
             // 材質のみを変更する。密度とメッシュ分割数は生成時に指定する。
             [[nodiscard]] bool SetMaterial(float youngsModulus, float poissonsRatio, float dynamicFriction);
 
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnEnable() override;
+            void OnDisable() override;
+
         private:
             std::vector<DirectX::SimpleMath::Vector3> m_vertices;
             std::vector<std::uint32_t> m_indices;
@@ -91,14 +95,15 @@ namespace Game
             System::Physics::PxUniquePtr<physx::PxShape> m_pShape;
 
         private:
-            void OnEnable() override;
-            void OnDisable() override;
 
             [[nodiscard]] bool ValidateInput();
             [[nodiscard]] bool TryGetInitialTransform(physx::PxTransform& pose, DirectX::SimpleMath::Vector3& scale);
             [[nodiscard]] bool CreateMesh(const DirectX::SimpleMath::Vector3& scale);
             [[nodiscard]] bool CreateActor();
             [[nodiscard]] bool InitializeGpuData(const physx::PxTransform& pose);
+        private:
+            void ReleaseResources();
+
         };
     }  // namespace Component
 }  // namespace Game

@@ -38,22 +38,10 @@ namespace System
             my::observer_ptr<Object> result(object);
 
             state.objects.emplace(id, Entry {std::move(object), false});
-            return result;
-        }
 
-        /// <summary>
-        /// IDからオブジェクトを検索する
-        /// </summary>
-        /// <param name="id">検索するオブジェクトのID</param>
-        /// <returns>オブジェクトのポインタ。見つからなかった場合はnullptr。</returns>
-        my::observer_ptr<Object> ObjectStorage::Find(Object::ID id)
-        {
-            auto& state = GetState();
+            result->Initialize();
 
-            std::lock_guard lock(state.mutex);
-
-            const auto it = state.objects.find(id);
-            return it == state.objects.end() ? nullptr : it->second.object.get();
+            return Find(id);
         }
 
         /// <summary>
@@ -74,12 +62,27 @@ namespace System
             it->second.destroying = true;
 
             auto object = my::observer_ptr<Object>(it->second.object);
-            object->OnDestroy();
+            object->Finalize();
 
             // デストラクタからStorageを参照しても、不完全なEntryを見せない。
             auto owned = std::move(state.objects.at(id).object);
             state.objects.erase(id);
             owned.reset();
+        }
+
+        /// <summary>
+        /// IDからオブジェクトを検索する
+        /// </summary>
+        /// <param name="id">検索するオブジェクトのID</param>
+        /// <returns>オブジェクトのポインタ。見つからなかった場合はnullptr。</returns>
+        my::observer_ptr<Object> ObjectStorage::Find(Object::ID id)
+        {
+            auto& state = GetState();
+
+            std::lock_guard lock(state.mutex);
+
+            const auto it = state.objects.find(id);
+            return it == state.objects.end() ? nullptr : it->second.object.get();
         }
     }  // namespace Object
 }  // namespace System

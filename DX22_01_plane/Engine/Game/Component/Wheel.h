@@ -49,8 +49,6 @@ namespace Game
         public:
             Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings);
 
-            void Initialize() override;
-            void Finalize() override;
 
             // 全輪の接地計算とアンチロールの後にCarから1回呼ぶ。FixedUpdateでは力を加えない。
             void Simulate(float deltaTime);
@@ -78,6 +76,12 @@ namespace Game
 
             void SetSteeringAngle(float radians);
 
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
+            void OnEnable() override;
+            void OnDisable() override;
+
         private:
             my::observer_ptr<Suspension> m_suspension;
             my::observer_ptr<Rigidbody> m_rigidbody;
@@ -101,8 +105,6 @@ namespace Game
                 const DirectX::SimpleMath::Vector3& right) const;
 
         public:
-            void OnEnable() override;
-            void OnDisable() override;
 
             void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);
             void ApplyTireFriction(float deltaTime, float& angularVelocity);

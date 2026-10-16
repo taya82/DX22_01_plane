@@ -25,13 +25,15 @@ namespace Game
             SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car);
             ~SuspensionUI() override;
 
-            void Initialize() override;
-            void Finalize() override;
 
             /// <summary>
             /// 設定保存後のタイトル復帰要求を1回だけ取得する
             /// </summary>
             [[nodiscard]] bool ConsumeReturnToTitleRequest();
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             // --- UIの状態管理用列挙型 ---

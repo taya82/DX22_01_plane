@@ -17,7 +17,9 @@ namespace Game
         public:
             explicit SunLight(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            void Initialize() override;
+        protected:
+            void OnAwake() override;
+
         };
     }  // namespace Object
 }  // namespace Game

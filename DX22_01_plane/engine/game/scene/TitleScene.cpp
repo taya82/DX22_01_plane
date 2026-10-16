@@ -43,19 +43,16 @@ namespace Game
                     m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 if (uiCam)
                 {
-                    uiCam->Initialize();
                     uiCam->Activation();
                 }
             }
 
             auto bg01 = m_container.AddGameObject<Object::BackGround>("bg01", Core::Layer::UI, this);
-            bg01->Initialize();
             bg01->Activation();
             bg01->SetTexture("assets/texture/TitleBG.png");
 
             {
                 auto text = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
-                text->Initialize();
                 text->Activation();
                 text->SetTexture("assets/texture/titletext.png");
                 auto tf = text->GetTransform();

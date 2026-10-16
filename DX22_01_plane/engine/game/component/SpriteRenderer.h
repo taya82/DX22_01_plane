@@ -30,7 +30,6 @@ namespace Game
         public:
             SpriteRenderer(Game::Object::GameObject& owner);
 
-            void Initialize() override;
             void Draw() override;
 
         public:
@@ -50,6 +49,9 @@ namespace Game
             {
                 m_frame = frame;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             // スプライト情報

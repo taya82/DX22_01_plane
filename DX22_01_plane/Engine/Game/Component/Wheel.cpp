@@ -119,7 +119,7 @@ namespace Game
         /// <summary>
         /// コンポーネントの初期化
         /// </summary>
-        void Wheel::Initialize()
+        void Wheel::OnAwake()
         {
             if (!m_owner)
             {
@@ -163,8 +163,9 @@ namespace Game
         /// <summary>
         /// コンポーネントの終了処理
         /// </summary>
-        void Wheel::Finalize()
+        void Wheel::OnDestroy()
         {
+            Deactivation();
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
             {
@@ -176,6 +177,7 @@ namespace Game
             m_suspension.reset();
             m_rigidbody.reset();
             m_transform.reset();
+            Component::OnDestroy();
         }
 
         /// <summary>

@@ -17,7 +17,6 @@ namespace Game
         public:
             explicit PerspectiveCamera(Game::Object::GameObject& owner) : Camera(owner) {}
 
-            void Initialize() override;
 
             void Adapt() override;
 
@@ -33,6 +32,9 @@ namespace Game
             {
                 return m_frustum;
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             // 定数バッファ用の構造体

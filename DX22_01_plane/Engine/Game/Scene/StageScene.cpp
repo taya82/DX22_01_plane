@@ -61,14 +61,12 @@ namespace Game
                 auto lightObj = m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
                 if (lightObj)
                 {
-                    lightObj->Initialize();
                     lightObj->Activation();
                 }
             }
 
             {
                 auto uiBack = m_container.AddGameObject<Object::UIObject>("uiback", Core::Layer::UI);
-                uiBack->Initialize();
                 uiBack->Activation();
                 uiBack->SetTexture("assets/texture/ui_back.png");
                 auto tf = uiBack->GetTransform();
@@ -78,7 +76,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("number_1", Core::Layer::UI);
-                number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
@@ -90,7 +87,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("number_10", Core::Layer::UI);
-                number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
@@ -102,7 +98,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("poletext", Core::Layer::UI);
-                number->Initialize();
                 number->Activation();
                 number->SetTexture("assets/texture/poletext.png");
                 auto tf = number->GetTransform();
@@ -114,12 +109,10 @@ namespace Game
 
             {
                 auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
-                ground->Initialize();
                 ground->Activation();
             }
 
             auto ball = m_container.AddGameObject<Object::Car>("ball", Core::Layer::WORLD_OBJECT);
-            ball->Initialize();
             {
                 const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
                 const Data::SuspensionPresetCollection& presets = result.collection;
@@ -134,7 +127,6 @@ namespace Game
                     m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM);
                 if (mainCam)
                 {
-                    mainCam->Initialize();
                     mainCam->Activation();
                     mainCam->SetTarget(ball->GetTransform());  // カメラのターゲットを車に設定
                     m_cameras["car"] = mainCam->FindComponent<Component::Camera>();
@@ -145,7 +137,6 @@ namespace Game
                     m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
                 if (uiCam)
                 {
-                    uiCam->Initialize();
                     uiCam->Activation();
                     m_cameras["ui"] = uiCam->FindComponent<Component::Camera>();
                 }
@@ -159,7 +150,6 @@ namespace Game
                     std::string pole = oss.str();
 
                     auto polePtr = m_container.AddGameObject<Object::Pole>(pole);
-                    polePtr->Initialize();
                 }
             }*/
 

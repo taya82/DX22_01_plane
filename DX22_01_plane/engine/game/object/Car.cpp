@@ -97,9 +97,9 @@ namespace Game
         /// <summary>
         /// コンポーネントの追加と初期化
         /// </summary>
-        void Car::Initialize()
+        void Car::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             const auto meshRenderer = AddComponent<Component::MeshRenderer>();
 
@@ -160,12 +160,13 @@ namespace Game
         /// <summary>
         /// 車体に所有させたコンポーネントを終了する。
         /// </summary>
-        void Car::Finalize()
+        void Car::OnDestroy()
         {
-            GameObject::Finalize();
+            Deactivation();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
+            GameObject::OnDestroy();
         }
 
         /// <summary>
@@ -174,7 +175,6 @@ namespace Game
         void Car::OnDisable()
         {
             ResetControls();
-            GameObject::OnDisable();
         }
 
         /// <summary>

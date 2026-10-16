@@ -26,16 +26,16 @@ namespace Game
         /// <summary>
         /// 必要なコンポーネントの追加とジオメトリの生成
         /// </summary>
-        void SphereCollider::Initialize()
+        void SphereCollider::OnAwake()
         {
-            Collider::Initialize();
+            Collider::OnAwake();
 
             if (!m_pRigidbody || !m_pMaterial)
             {
                 return;
             }
 
-            // PhysXのSphereGeometry作成（マテリアルはCollider::Initialize()で生成済み）
+            // PhysXのSphereGeometry作成（マテリアルはCollider::OnAwake()で生成済み）
             physx::PxSphereGeometry geometry(m_radius);
             auto physics = API::Physics().GetPhysics();
             m_pShape.reset(physics ? physics->createShape(geometry, *m_pMaterial, true) : nullptr);

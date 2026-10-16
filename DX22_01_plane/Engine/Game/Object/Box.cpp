@@ -37,9 +37,9 @@ namespace Game
         /// <summary>
         /// ボックスの描画に必要なコンポーネントを初期化する
         /// </summary>
-        void Box::Initialize()
+        void Box::OnAwake()
         {
-            GameObject::Initialize();
+            GameObject::OnAwake();
 
             m_pTransform->SetPosition(m_position);
             m_pTransform->SetScale(m_size);
@@ -87,12 +87,13 @@ namespace Game
         /// <summary>
         /// 終了処理
         /// </summary>
-        void Box::Finalize()
+        void Box::OnDestroy()
         {
+            Deactivation();
             m_pBoxCollider.reset();
             m_pMeshRenderer.reset();
             m_pRigidbody.reset();
-            GameObject::Finalize();
+            GameObject::OnDestroy();
         }
 
         /// <summary>

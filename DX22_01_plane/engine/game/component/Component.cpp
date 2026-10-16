@@ -9,22 +9,60 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// メンバ変数の初期化
+        /// メンバ変数の初期化と所有者のコンポーネント一覧への登録を行う
         /// </summary>
         Component::Component(Game::Object::GameObject& owner) :
-            Core::Behaviour(owner.GetScene()),
+            System::Object::Behaviour(owner.GetScene()),
             m_owner(&owner),
             m_activeInHierarchy(false)
-        {}
+        {
+            m_owner->RegisterComponent(GetId());
+        }
+
+        /// <summary>
+        /// 所有者の一覧から外す
+        /// </summary>
+        Component::~Component()
+        {
+            m_owner->DestroyComponent(GetId());
+        }
 
         /// <summary>
         /// コンポーネントが破棄されるときに呼び出される関数
         /// </summary>
         void Component::OnDestroy()
         {
-            Core::Behaviour::OnDestroy();
+            Deactivation();
 
             m_owner->DestroyComponent(GetId());
+        }
+
+        /// <summary>
+        /// 自身を有効にし、所有者を含めた実行可能状態を再計算する
+        /// </summary>
+        void Component::Activation()
+        {
+            if (m_isActive)
+            {
+                return;
+            }
+
+            m_isActive = true;
+            RefreshActiveInHierarchy();
+        }
+
+        /// <summary>
+        /// 自身を無効にし、実行可能状態を再計算する
+        /// </summary>
+        void Component::Deactivation()
+        {
+            if (!m_isActive)
+            {
+                return;
+            }
+
+            m_isActive = false;
+            RefreshActiveInHierarchy();
         }
 
         /// <summary>
@@ -49,14 +87,6 @@ namespace Game
             {
                 OnDisable();
             }
-        }
-
-        /// <summary>
-        /// コンポーネントの有効状態が変更されたときに呼び出される内部関数
-        /// </summary>
-        void Component::ActiveChanged()
-        {
-            RefreshActiveInHierarchy();
         }
     }  // namespace Component
 }  // namespace Game

@@ -40,7 +40,7 @@ namespace Game
         /// <summary>
         /// コンポーネントの初期化
         /// </summary>
-        void Suspension::Initialize()
+        void Suspension::OnAwake()
         {
             if (!m_owner)
             {
@@ -66,8 +66,9 @@ namespace Game
         /// <summary>
         /// コンポーネントの終了処理
         /// </summary>
-        void Suspension::Finalize()
+        void Suspension::OnDestroy()
         {
+            Deactivation();
 #ifdef _DEBUG
             if (!m_debugFunctionName.empty())
             {
@@ -79,6 +80,7 @@ namespace Game
             m_rigidbody.reset();
             m_transform.reset();
             m_state = {};
+            Component::OnDestroy();
         }
 
         /// <summary>

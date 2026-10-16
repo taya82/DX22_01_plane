@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
@@ -45,9 +45,6 @@ namespace Game
             {}
 
             ~Renderer() override = default;
-
-            void Initialize() override;
-            void Finalize() override;
 
             [[nodiscard]] bool IsRenderEnabled() const override;
 
@@ -104,6 +101,10 @@ namespace Game
 
             // 所有するゲームオブジェクトのレイヤー
             Core::Layer m_ownerLayer;
+
+        protected:
+            void OnAwake() override;
+            void OnDestroy() override;
 
         private:
             Game::Math::Bounds CalculateWorldBounds() const;

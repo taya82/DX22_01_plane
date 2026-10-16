@@ -19,7 +19,6 @@ namespace Game
         public:
             SphereCollider(Game::Object::GameObject& owner);
 
-            void Initialize() override;
 
         public:
             // --- ゲッター ---
@@ -38,6 +37,9 @@ namespace Game
                     CalulateShapeGeometry();
                 }
             }
+
+        protected:
+            void OnAwake() override;
 
         private:
             float m_radius;  // 半径
