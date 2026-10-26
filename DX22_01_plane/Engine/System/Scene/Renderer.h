@@ -15,5 +15,8 @@ namespace System
 
         // シーンの描画
         void Render();
+
+        // 描画用リソースの解放。ShaderManagerとDirectXの終了前に呼ぶ。
+        void FinalizeRenderer();
     }  // namespace Scene
 }  // namespace System

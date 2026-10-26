@@ -1,10 +1,7 @@
 //インクルード=================================================
 #include "DirectionalLight.h"
 
-#include <algorithm>
-#include <array>
-
-#include "engine/BufferWriter.h"
+#include "engine/game/object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -13,7 +10,7 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// 点光源の初期化
+        /// 平行光源の初期化
         /// </summary>
         void DirectionalLight::OnAwake()
         {
@@ -24,12 +21,12 @@ namespace Game
         }
 
         /// <summary>
-        /// 点光源の位置を更新して、存在している点光源を定数バッファに書き込む
+        /// 所属シーンで描画に使用できるか判定する
         /// </summary>
-        void DirectionalLight::Update()
+        bool DirectionalLight::IsRenderEnabled() const
         {
-            using BufferWriter = Graphics::Resources::BufferWriter;
-            BufferWriter::WriteBuffer("DirectionalLightBuffer", m_data);
+            return m_data.enable && IsExistence() && IsActiveInHierarchy()
+                && m_owner && m_owner->IsExistence() && m_owner->IsInScene();
         }
     }  // namespace Component
 }  // namespace Game

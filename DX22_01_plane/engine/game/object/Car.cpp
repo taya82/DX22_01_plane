@@ -121,6 +121,7 @@ namespace Game
             meshRenderer->SetShader(
                 API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             meshRenderer->SetMesh(std::move(mesh));
+            meshRenderer->SetReceiveShadow(false);
 
             // Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();

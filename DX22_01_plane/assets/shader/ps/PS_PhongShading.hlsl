@@ -1,4 +1,5 @@
-#include "../common.hlsl"
+#include "../Common.hlsl"
+#include "../ShadowCommon.hlsl"
 
 struct PS_IN
 {
@@ -133,6 +134,8 @@ float4 main(in PS_IN input) :
 
     finalColor.rgb = (ambient + totalDiffuse) * baseColor.rgb + totalSpecular + material.emission.rgb;
     finalColor.a = baseColor.a * material.diffuse.a;
+    // Independent downward marker: retain emission while darkening the lit surface.
+    finalColor.rgb = (finalColor.rgb - material.emission.rgb) * ProxyVisibility(input.worldPos.xyz) + material.emission.rgb;
 
     return finalColor;
 }

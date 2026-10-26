@@ -4,14 +4,18 @@
 #include <algorithm>
 #include <map>
 #include <mutex>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "ISceneRender.h"
 #include "RenderCamera.h"
+#include "RenderLight.h"
 #include "Renderable.h"
 #include "Scene.h"
+#include "engine/BufferWriter.h"
+#include "engine/system/render/ShadowMap.h"
 
 // API
 #include "engine/api/SceneManagerAPI.h"
@@ -22,8 +26,9 @@ namespace System
     {
         namespace
         {
-            using RenderEntries =
-                std::pair<std::vector<my::observer_ptr<RenderCamera>>, std::vector<my::observer_ptr<Renderable>>>;
+            using RenderEntries = std::tuple<std::vector<my::observer_ptr<RenderCamera>>,
+                                             std::vector<my::observer_ptr<Renderable>>,
+                                             std::vector<my::observer_ptr<RenderLight>>>;
 
             /// <summary>
             /// レイヤー内のオブジェクトをまとめた構造体
@@ -118,7 +123,8 @@ namespace System
                     return;
                 }
                 std::erase(std::get<std::vector<my::observer_ptr<T>>>(it->second), &target);
-                if (it->second.first.empty() && it->second.second.empty())
+                if (std::get<0>(it->second).empty() && std::get<1>(it->second).empty()
+                    && std::get<2>(it->second).empty())
                 {
                     registrations.erase(it);
                 }
@@ -186,7 +192,6 @@ namespace System
             {
                 for (auto object : layer.objects)
                 {
-                    // カメラの視錐台に入っているオブジェクトのみ描画する
                     if (object->IsRenderEnabled() && camera.Intersects(object->GetRenderBounds()))
                     {
                         object->Draw();
@@ -201,7 +206,19 @@ namespace System
             void RenderObjects(const Scene& scene)
             {
                 // 描画中の追加は次回から反映する。型判定や全Object走査は不要。
-                const auto [cameras, renderables] = GetRenderEntries(scene);
+                const auto [cameras, renderables, lights] = GetRenderEntries(scene);
+                System::Render::DisableShadowMap();
+
+                DirectionalLightData lightData {};
+                for (auto light : lights)
+                {
+                    if (light->IsRenderEnabled())
+                    {
+                        lightData = light->GetLightData();
+                        break;
+                    }
+                }
+                Graphics::Resources::BufferWriter::WriteBuffer("DirectionalLightBuffer", lightData);
 
                 my::observer_ptr<RenderCamera> currentCamera;
                 for (const auto& layer : CollectLayers(renderables))
@@ -213,6 +230,25 @@ namespace System
                     }
                     if (currentCamera != camera)
                     {
+                        System::Render::DisableShadowMap();
+                        const auto castsForCamera = [&](auto object)
+                        {
+                            return object->IsRenderEnabled() && object->IsCastsShadows()
+                                   && camera->IsTargetsRenderLayer(object->GetRenderLayer().id);
+                        };
+                        if (std::any_of(renderables.begin(), renderables.end(), castsForCamera)
+                            && System::Render::BeginShadowMap(camera->GetShadowFocus()))
+                        {
+                            // Include offscreen casters; hardware clips the proxy against the light volume.
+                            for (auto object : renderables)
+                            {
+                                if (castsForCamera(object))
+                                {
+                                    System::Render::DrawShadowBox(object->GetShadowProxyMatrix());
+                                }
+                            }
+                            System::Render::EndShadowMap();
+                        }
                         camera->Adapt();
                         currentCamera = camera;
                     }
@@ -241,6 +277,9 @@ namespace System
                 case RenderType::Renderable:
                     RegisterEntry(scene, static_cast<Renderable&>(target));
                     break;
+                case RenderType::Light:
+                    RegisterEntry(scene, static_cast<RenderLight&>(target));
+                    break;
             }
         }
 
@@ -264,6 +303,9 @@ namespace System
                 case RenderType::Renderable:
                     UnregisterEntry(scene, static_cast<Renderable&>(target));
                     break;
+                case RenderType::Light:
+                    UnregisterEntry(scene, static_cast<RenderLight&>(target));
+                    break;
             }
         }
 
@@ -277,6 +319,15 @@ namespace System
                 {
                     RenderObjects(scene);
                 });
+        }
+
+        /// <summary>
+        /// シーン描画で使用するリソースを解放する
+        /// </summary>
+        void FinalizeRenderer()
+        {
+            // ShaderManagerとThreadPoolが有効な間に影用シェーダーの参照を解放する。
+            System::Render::FinalizeShadowMap();
         }
     }  // namespace Scene
 }  // namespace System

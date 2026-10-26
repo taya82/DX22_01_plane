@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <cstddef>
@@ -31,10 +31,19 @@ namespace Game
             TYPE_INFO(MeshRenderer, &Renderer::s_typeInfo);
 
         public:
-            explicit MeshRenderer(Game::Object::GameObject& owner) : Renderer(owner) {}
-
+            explicit MeshRenderer(Game::Object::GameObject& owner);
 
             void Draw() override;
+
+            [[nodiscard]] bool IsRenderEnabled() const override
+            {
+                return m_pMesh && Renderer::IsRenderEnabled();
+            }
+
+            [[nodiscard]] bool IsCastsShadows() const override
+            {
+                return m_castShadow;
+            }
 
             [[nodiscard]] std::optional<std::size_t> FindNodeIndex(std::string_view nodeName) const;
             [[nodiscard]] std::vector<std::size_t> FindNodeIndices(std::string_view nodeName) const;
@@ -53,6 +62,11 @@ namespace Game
             [[nodiscard]] std::optional<Game::Math::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
             {
                 return ReadNodeLocalBounds(nodeIndex);
+            }
+
+            [[nodiscard]] DirectX::SimpleMath::Matrix GetShadowProxyMatrix() const override
+            {
+                return CalculateShadowProxyMatrix();
             }
 
             // --- セッター ---
@@ -85,10 +99,23 @@ namespace Game
                 m_boneMatrices = matrices;
             }
 
+            void SetCastShadow(bool enabled)
+            {
+                m_castShadow = enabled;
+            }
+
+            void SetReceiveShadow(bool enabled)
+            {
+                m_receiveShadow = enabled;
+            }
+
         protected:
             void OnAwake() override;
 
         private:
+            bool m_castShadow;
+            bool m_receiveShadow;
+
             // メッシュ情報
             std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
 
@@ -111,6 +138,8 @@ namespace Game
             [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(
                 std::size_t nodeIndex) const;
             [[nodiscard]] std::optional<Game::Math::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
+
+            [[nodiscard]] DirectX::SimpleMath::Matrix CalculateShadowProxyMatrix() const;
 
             // 指定したワールド行列を定数バッファへ書き込む
             void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;

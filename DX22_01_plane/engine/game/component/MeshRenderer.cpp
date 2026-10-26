@@ -1,8 +1,10 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "MeshRenderer.h"
 #include <d3d11.h>
 
 #include <algorithm>
+#include <cmath>
+#include "engine/game/object/GameObject.h"
 
 #include "Transform.h"
 #include "engine/BufferWriter.h"
@@ -23,6 +25,16 @@ namespace Game
     namespace Component
     {
         /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        /// <param name="owner">所属するゲームオブジェクト</param>
+        MeshRenderer::MeshRenderer(Game::Object::GameObject& owner) :
+            Renderer(owner),
+            m_castShadow(true),
+            m_receiveShadow(true)
+        {}
+
+        /// <summary>
         /// 初期化
         /// </summary>
         void MeshRenderer::OnAwake()
@@ -35,6 +47,8 @@ namespace Game
         /// </summary>
         void MeshRenderer::Draw()
         {
+            const DSMath::Vector4 settings(m_receiveShadow ? 1.0f : 0.0f, 0, 0, 0);
+            Graphics::Resources::BufferWriter::WriteBuffer("ShadowObjectBuffer", settings);
             // メッシュがなければ描画できない
             if (!m_pMesh || !m_pTransform)
             {
@@ -283,6 +297,16 @@ namespace Game
             }
 
             return nodes[nodeIndex].localBounds;
+        }
+
+        /// <summary>
+        /// シャドウプロキシ行列を計算する
+        /// </summary>
+        /// <returns>計算結果のシャドウプロキシ行列</returns>
+        DSMath::Matrix MeshRenderer::CalculateShadowProxyMatrix() const
+        {
+            return DSMath::Matrix::CreateScale(m_localBounds.extents * 2.0f)
+                   * DSMath::Matrix::CreateTranslation(m_localBounds.center) * m_pTransform->GetWorldMatrix(false);
         }
 
         /// <summary>

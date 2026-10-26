@@ -18,6 +18,16 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\Shader\ShadowCommon.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </None>
+    <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -246,12 +256,14 @@
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
+    <ClCompile Include="Engine\System\Render\ShadowMap.cpp" />
     <ClCompile Include="engine\system\render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
     <ClCompile Include="Engine\System\Scene\RenderCamera.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderable.cpp" />
     <ClCompile Include="Engine\System\Object\Object.cpp" />
     <ClCompile Include="Engine\System\Object\ObjectStorage.cpp" />
+    <ClCompile Include="Engine\System\Scene\RenderLight.cpp" />
     <ClCompile Include="Engine\System\Scene\Scene.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
@@ -387,6 +399,8 @@
     <ClInclude Include="Engine\System\Physics\PhysicsManager.h" />
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
     <ClInclude Include="engine\system\render\Pipeline.h" />
+    <ClInclude Include="Engine\System\Render\ShadowMap.h" />
+    <ClInclude Include="Engine\System\Scene\RenderLight.h" />
     <ClInclude Include="engine\system\render\Device.h" />
     <ClInclude Include="Engine\System\Scene\Renderer.h" />
     <ClInclude Include="Engine\System\Scene\RenderLayer.h" />
@@ -416,7 +430,7 @@
     <ClInclude Include="PxUniquePtr.h" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="assets\shader\common.hlsl">
+    <FxCompile Include="assets\shader\Common.hlsl">
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>

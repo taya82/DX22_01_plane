@@ -307,6 +307,9 @@
     <Filter Include="ソース ファイル\03_System\Object">
       <UniqueIdentifier>{de8e5c6d-3718-4573-8d37-a1f3e1c9820d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="リソース ファイル\Shader\Common">
+      <UniqueIdentifier>{9753b697-2061-4b12-ac80-d2c6256dea69}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\api\AudioManagerAPI.cpp">
@@ -620,6 +623,12 @@
     </ClCompile>
     <ClCompile Include="Engine\System\Object\Behaviour.cpp">
       <Filter>ソース ファイル\03_System\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Render\ShadowMap.cpp">
+      <Filter>ソース ファイル\03_System\Render</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\System\Scene\RenderLight.cpp">
+      <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1034,11 +1043,14 @@
     <ClInclude Include="Engine\System\Object\Object.h">
       <Filter>ヘッダー ファイル\03_System\Object</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\System\Render\ShadowMap.h">
+      <Filter>ヘッダー ファイル\03_System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Scene\RenderLight.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="assets\shader\common.hlsl">
-      <Filter>リソース ファイル\Shader</Filter>
-    </FxCompile>
     <FxCompile Include="assets\shader\vs\VS_Default.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
@@ -1072,5 +1084,16 @@
     <FxCompile Include="assets\shader\ps\PS_UnlitTexture.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">
+      <Filter>リソース ファイル\Shader\VertexShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\Common.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\Shader\ShadowCommon.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </None>
   </ItemGroup>
 </Project>

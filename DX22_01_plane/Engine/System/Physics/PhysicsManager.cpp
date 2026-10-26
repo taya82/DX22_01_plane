@@ -46,8 +46,8 @@ namespace System
                 {
                     if (m_supportUp.magnitudeSquared() > 0.0f)
                     {
-                        const auto& sweepHit = static_cast<const physx::PxSweepHit&>(hit);
-                        if (sweepHit.normal.dot(m_supportUp) <= 0.1f)
+                        const auto& locationHit = static_cast<const physx::PxLocationHit&>(hit);
+                        if (locationHit.normal.dot(m_supportUp) <= 0.1f)
                         {
                             return physx::PxQueryHitType::eNONE;
                         }
@@ -278,14 +278,14 @@ namespace System
         }
 
         /// <summary>
-        /// 支持面の位置・法線・移動速度を取得する。初期重なりにはMTDの接触情報を使う。
+        /// 形状を指定方向へ移動させ、最も近い支持面の位置・法線・接触点の速度を取得する
         /// </summary>
-        /// <param name="geometry">スイープする形状</param>
-        /// <param name="pose">形状の初期位置と回転</param>
-        /// <param name="direction">スイープの方向</param>
-        /// <param name="maxDistance">スイープの最大距離</param>
-        /// <param name="ignoredActor">無視するアクター</param>
-        /// <returns>スイープのヒット情報</returns>
+        /// <param name="geometry">判定に使用する形状</param>
+        /// <param name="pose">判定開始時の形状の位置と回転（ワールド座標）</param>
+        /// <param name="direction">形状を移動させる方向（ワールド座標）。関数内で正規化する</param>
+        /// <param name="maxDistance">形状を移動させる最大距離。0以上の有限値を指定する</param>
+        /// <param name="ignoredActor">判定から除外するアクター。自身への接触を避けるために指定する</param>
+        /// <returns>支持面のヒット情報。入力が不正、支持面がない、または接触位置・法線が不正な場合はstd::nullopt</returns>
         std::optional<SweepHit> PhysicsManager::Sweep(const physx::PxGeometry& geometry,
                                                       const physx::PxTransform& pose,
                                                       const DirectX::SimpleMath::Vector3& direction,
@@ -293,41 +293,58 @@ namespace System
                                                       PhysicsActorHandle ignoredActor) const
         {
             std::lock_guard<std::recursive_mutex> lock(m_mtx);
+
+            // シーンと入力値を確認する。長さがほぼ0の方向は正規化できないため除外する。
             auto unitDirection = ToPxVec3(direction);
             if (!m_pScene || !pose.isValid() || !unitDirection.isFinite()
-                || unitDirection.magnitudeSquared() < 0.000001f || !std::isfinite(maxDistance) || maxDistance < 0.0f)
+                || unitDirection.magnitudeSquared() < 0.000001f
+                || !std::isfinite(maxDistance) || maxDistance < 0.0f)
             {
                 return std::nullopt;
             }
+
+            // PhysXへ渡す方向を単位ベクトルにし、移動距離はmaxDistanceで指定する。
             unitDirection.normalize();
 
+            // 事前フィルターで自身・トリガー・シミュレーションに使わない形状を除外する。
+            // 事後フィルターでは、移動方向の逆側を向く法線を持つ面だけを支持面として残す。
+            // 下向きのSweepなら、壁や下面ではなく上向きの面を探すことになる。
             SceneQueryFilter filter(ignoredActor.GetActor(), -unitDirection);
-            physx::PxQueryFilterData data;
-            data.flags |= physx::PxQueryFlag::ePREFILTER | physx::PxQueryFlag::ePOSTFILTER;
+            physx::PxQueryFilterData queryData;
+            queryData.flags |= physx::PxQueryFlag::ePREFILTER | physx::PxQueryFlag::ePOSTFILTER;
+
+            // 接触位置・法線に加え、開始時に形状が重なっていた場合の押し出し情報も要求する。
+            const auto hitFlags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL | physx::PxHitFlag::eMTD;
             physx::PxSweepBuffer buffer;
-            const auto flags = physx::PxHitFlag::ePOSITION | physx::PxHitFlag::eNORMAL | physx::PxHitFlag::eMTD;
-            if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, flags, data, &filter)
+
+            // フィルターを通過した最も近いヒットを取得する。支持面がなければ結果を返さない。
+            if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, hitFlags, queryData, &filter)
                 || !buffer.hasBlock)
             {
                 return std::nullopt;
             }
 
+            // 不正な接触情報を、接地処理などの呼び出し元へ渡さない。
             const auto& hit = buffer.block;
             if (!hit.position.isFinite() || !hit.normal.isFinite())
             {
                 return std::nullopt;
             }
+            // PhysXの型をエンジン側のヒット情報に変換する。
             SweepHit result;
             result.position = ToVector3(hit.position);
             result.normal   = ToVector3(hit.normal);
             result.distance = hit.distance;
             result.actor    = PhysicsActorHandle(hit.actor);
+
+            // 動く支持面では、並進だけでなく回転による接触点の速度も取得する。
+            // 静的アクターの場合はSweepHitの初期値（速度0）のままにする。
             if (const auto body = hit.actor->is<physx::PxRigidBody>())
             {
                 result.velocity = ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(*body, hit.position));
             }
+
             return result;
         }
-
     }  // namespace Physics
 }  // namespace System

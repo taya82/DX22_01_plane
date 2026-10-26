@@ -1,5 +1,6 @@
 //インクルード=================================================
 #include "Camera.h"
+#include "Transform.h"
 
 #include <cassert>
 
@@ -11,6 +12,15 @@ namespace Game
 {
     namespace Component
     {
+        DSMath::Vector3 Camera::GetShadowFocus() const
+        {
+            if (!m_pTransform) return m_lookAt;
+            const auto position = m_pTransform->GetPosition();
+            auto offset = m_lookAt - position;
+            if (offset.LengthSquared() > 400.0f) { offset.Normalize(); offset *= 20.0f; }
+            return position + offset;
+        }
+
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>

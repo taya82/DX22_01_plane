@@ -39,6 +39,7 @@ namespace Game
             static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
 
             void Adapt() override = 0;
+            [[nodiscard]] DirectX::SimpleMath::Vector3 GetShadowFocus() const override;
 
             [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override = 0;
 

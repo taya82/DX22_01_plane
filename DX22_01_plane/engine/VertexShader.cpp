@@ -230,6 +230,11 @@ namespace Graphics
             }
 
             // InputLayout生成
+            if (inputElements.empty())
+            {
+                m_pInputLayout.Reset();
+                return true; // Procedural geometry using only SV_VertexID.
+            }
             hr = pDevice->CreateInputLayout(inputElements.data(),
                                             static_cast<UINT>(inputElements.size()),
                                             m_pBlob->GetBufferPointer(),

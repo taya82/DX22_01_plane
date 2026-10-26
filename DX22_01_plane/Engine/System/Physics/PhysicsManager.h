@@ -42,7 +42,7 @@ namespace System
             void OnDispose();
 
             void Step();
-
+            
             // アクターの追加と削除
             [[nodiscard]] bool AddActor(physx::PxActor& actor);
             [[nodiscard]] bool RemoveActor(physx::PxActor& actor);

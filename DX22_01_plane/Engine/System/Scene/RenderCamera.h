@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <DirectXCollision.h>
+#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
 #include "RenderLayer.h"
@@ -29,7 +30,9 @@ namespace System
             [[nodiscard]] virtual bool IsTargetsRenderLayer(RenderLayerId layer) const = 0;
 
             virtual void Adapt() = 0;
+            [[nodiscard]] virtual DirectX::SimpleMath::Vector3 GetShadowFocus() const = 0;
             [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
+
         private:
             // 登録先は生存中に変えない。Sceneより先に破棄する。
             my::observer_ptr<const Scene> m_registeredScene;

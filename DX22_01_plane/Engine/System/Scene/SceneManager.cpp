@@ -6,6 +6,7 @@
 
 #include "Scene.h"
 #include "SceneFactory.h"
+#include "Renderer.h"
 #include "engine/System/Debug/Logger.h"
 
 // API
@@ -39,6 +40,7 @@ namespace System
             }
 
             m_sceneStack.Dispose();
+            FinalizeRenderer();
         }
 
         /// <summary>

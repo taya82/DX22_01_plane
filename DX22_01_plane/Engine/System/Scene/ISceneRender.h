@@ -13,6 +13,7 @@ namespace System
         {
             Camera,
             Renderable,
+            Light,
         };
 
         /// <summary>

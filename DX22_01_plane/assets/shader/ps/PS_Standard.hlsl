@@ -1,4 +1,5 @@
-#include "../common.hlsl"
+#include "../Common.hlsl"
+#include "../ShadowCommon.hlsl"
 
 struct PS_IN
 {
@@ -99,6 +100,7 @@ float4 main(in PS_IN input) : SV_Target
     float4 finalColor;
     finalColor.rgb = (ambient + totalDiffuse) * baseColor.rgb + material.emission.rgb;
     finalColor.a = baseColor.a * material.diffuse.a;
+    finalColor.rgb = (finalColor.rgb - material.emission.rgb) * ProxyVisibility(input.worldPos.xyz) + material.emission.rgb;
 
     return finalColor;
 }

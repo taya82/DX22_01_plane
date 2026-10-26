@@ -1,14 +1,9 @@
 #pragma once
 
 #include <SimpleMath.h>
-#include <array>
-#include <cstddef>
-#include <mutex>
-#include <my/observer_ptr.h>
-#include <vector>
-#include <wrl/client.h>
 
 #include "Component.h"
+#include "engine/system/scene/RenderLight.h"
 #include "engine/common/TypeInfoMacro.h"
 
 namespace Game
@@ -16,30 +11,25 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// 点光源を表すコンポーネント
+        /// シーン単位の平行光源
         /// </summary>
-        class DirectionalLight : public Component
+        class DirectionalLight : public Component, public System::Scene::RenderLight
         {
             TYPE_INFO(DirectionalLight, &Component::s_typeInfo);
 
         public:
-            explicit DirectionalLight(Game::Object::GameObject& owner) : Component(owner) {}
+            explicit DirectionalLight(Game::Object::GameObject& owner) :
+                Component(owner), System::Scene::RenderLight(Component::GetScene()) {}
 
             /*
-            * 概要：定数バッファに送る点光源のデータ構造
+            * 概要：定数バッファに送る平行光源のデータ構造
             */
-            struct Data
-            {
-                BOOL enable = FALSE;                     // 光を使うか否かのフラグ
-                BOOL dummy[3];                           // 16バイトアライメント調整用
-                DirectX::SimpleMath::Vector4 direction;  // 平行光源の方向
-                DirectX::SimpleMath::Color diffuse;      // 平行光源の強さ
-                DirectX::SimpleMath::Color ambient;      // 環境光の強さと色
-            };
+            using Data = System::Scene::DirectionalLightData;
 
         public:
 
-            void Update() override;
+            bool IsRenderEnabled() const override;
+            Data GetLightData() const override { return m_data; }
 
         public:
             // ---- セッター ----
