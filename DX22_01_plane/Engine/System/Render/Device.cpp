@@ -19,15 +19,29 @@ namespace System
     {
         namespace
         {
-            // Direct3Dのバージョン
-            D3D_FEATURE_LEVEL g_featureLevel = D3D_FEATURE_LEVEL_11_0;
+            /// <summary>
+            /// デバイスリソースをまとめた構造体
+            /// </summary>
+            struct DeviceResources
+            {
+                // Direct3Dのバージョン
+                D3D_FEATURE_LEVEL featureLevel = D3D_FEATURE_LEVEL_11_0;
 
-            // --- デバイス・コンテキスト・スワップチェイン ---
-            ComPtr<ID3D11Device> g_pDevice;
-            ComPtr<ID3D11DeviceContext> g_pDeviceContext;
-            ComPtr<IDXGISwapChain> g_pSwapChain;
+                // --- デバイス・コンテキスト・スワップチェイン ---
+                ComPtr<ID3D11Device> pDevice;
+                ComPtr<ID3D11DeviceContext> pDeviceContext;
+                ComPtr<IDXGISwapChain> pSwapChain;
+            } g;
 
-            std::recursive_mutex g_mtx;
+            /// <summary>
+            /// デバイスリソースを排他制御するためのミューテックスを取得する
+            /// </summary>
+            /// <returns>デバイスリソースを排他制御するためのミューテックス</returns>
+            std::recursive_mutex& GetResourcesMutex()
+            {
+                static std::recursive_mutex mutex;
+                return mutex;
+            }
         }  // namespace
 
         /// <summary>
@@ -61,14 +75,14 @@ namespace System
                                                0,
                                                D3D11_SDK_VERSION,
                                                &swapChainDesc,
-                                               g_pSwapChain.GetAddressOf(),
-                                               g_pDevice.GetAddressOf(),
-                                               &g_featureLevel,
-                                               g_pDeviceContext.GetAddressOf());
+                                               g.pSwapChain.GetAddressOf(),
+                                               g.pDevice.GetAddressOf(),
+                                               &g.featureLevel,
+                                               g.pDeviceContext.GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: "
-                                                              + std::to_string(hr));
+                                                         + std::to_string(hr));
                 return false;
             }
 
@@ -80,9 +94,9 @@ namespace System
         /// </summary>
         void ShutdownDirectX()
         {
-            if (g_pDeviceContext)
+            if (g.pDeviceContext)
             {
-                g_pDeviceContext->ClearState();
+                g.pDeviceContext->ClearState();
             }
         }
 
@@ -91,11 +105,11 @@ namespace System
         /// </summary>
         void Present()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
-            if (g_pSwapChain)
+            if (g.pSwapChain)
             {
-                g_pSwapChain->Present(1, 0);
+                g.pSwapChain->Present(1, 0);
             }
         }
 
@@ -107,14 +121,14 @@ namespace System
         /// <returns>変更できたかどうか</returns>
         HRESULT ResizeSwapChain(int width, int height)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
-            if (!g_pSwapChain)
+            if (!g.pSwapChain)
             {
                 return S_FALSE;
             }
 
-            return g_pSwapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0);
+            return g.pSwapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0);
         }
 
         /// <summary>
@@ -123,8 +137,8 @@ namespace System
         /// <returns>デバイスのポインタ</returns>
         my::observer_ptr<ID3D11Device> GetDevice()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
-            return g_pDevice.Get();
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
+            return g.pDevice.Get();
         }
 
         /// <summary>
@@ -133,8 +147,8 @@ namespace System
         /// <returns>デバイスコンテキストのポインタ</returns>
         my::observer_ptr<ID3D11DeviceContext> GetDeviceContext()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
-            return g_pDeviceContext.Get();
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
+            return g.pDeviceContext.Get();
         }
 
         /// <summary>
@@ -143,8 +157,8 @@ namespace System
         /// <returns>スワップチェインのポインタ</returns>
         my::observer_ptr<IDXGISwapChain> GetSwapChain()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
-            return g_pSwapChain.Get();
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
+            return g.pSwapChain.Get();
         }
     }  // namespace Render
 }  // namespace System

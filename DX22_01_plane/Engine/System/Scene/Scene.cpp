@@ -73,7 +73,9 @@ namespace System
                 Debug::Logger::Error("Cannot register an object in a closing scene");
                 return false;
             }
+
             m_objectsByID.emplace(target.GetId(), &target);
+
             return true;
         }
 
@@ -95,12 +97,15 @@ namespace System
             {
                 return;
             }
+
             m_isClosing = true;
+
             // 一覧は破棄に伴い更新されるため、先に全対象の破棄を予約する。
             for (const auto& [id, object] : m_objectsByID)
             {
                 Object::Object::Destroy(object);
             }
+
             ProcessPendingDestroy();
             m_pendingDestroy.clear();
         }
@@ -122,6 +127,7 @@ namespace System
             // 終了処理中の追加予約は次回へ回す。終了処理は例外を投げない前提。
             std::vector<Object::Object::ID> ids(m_pendingDestroy.begin(), m_pendingDestroy.end());
             m_pendingDestroy.clear();
+
             // 生成順に処理し、同じバッチの所有者をComponentより先に破棄する。
             std::sort(ids.begin(), ids.end());
             for (auto id : ids)
@@ -131,6 +137,7 @@ namespace System
                 {
                     continue;
                 }
+
                 Object::Object::DestroyNow(object);
             }
         }

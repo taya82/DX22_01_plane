@@ -30,6 +30,8 @@ namespace System
                                              std::vector<my::observer_ptr<Renderable>>,
                                              std::vector<my::observer_ptr<RenderLight>>>;
 
+            using EntriesContainer = std::unordered_map<my::observer_ptr<const Scene>, RenderEntries>;
+
             /// <summary>
             /// レイヤー内のオブジェクトをまとめた構造体
             /// </summary>
@@ -43,9 +45,9 @@ namespace System
             /// シーンごとの描画対象の登録情報を取得する
             /// </summary>
             /// <returns>シーンごとの描画対象の登録情報</returns>
-            auto& GetRegistrations()
+            EntriesContainer& GetRegistrations()
             {
-                static std::unordered_map<my::observer_ptr<const Scene>, RenderEntries> entries;
+                static EntriesContainer entries;
                 return entries;
             }
 
@@ -67,8 +69,10 @@ namespace System
             RenderEntries GetRenderEntries(const Scene& scene)
             {
                 std::lock_guard lock(GetRegistrationMutex());
+
                 const auto& registrations = GetRegistrations();
                 const auto it             = registrations.find(my::observer_ptr<const Scene>(&scene));
+
                 return it == registrations.end() ? RenderEntries {} : it->second;
             }
 
@@ -85,7 +89,9 @@ namespace System
                 {
                     return;
                 }
+
                 std::lock_guard lock(GetRegistrationMutex());
+
                 auto& registrations = GetRegistrations();
                 auto [it, inserted] = registrations.try_emplace(scene);
                 try
@@ -111,20 +117,34 @@ namespace System
             template<class T>
             void UnregisterEntry(my::observer_ptr<const Scene> scene, T& target)
             {
+                // シーンが指定されていない場合は何もしない。
                 if (!scene)
                 {
                     return;
                 }
+
                 std::lock_guard lock(GetRegistrationMutex());
+
                 auto& registrations = GetRegistrations();
-                const auto it       = registrations.find(scene);
+
+                // 対象シーンの登録情報を取得する。
+                const auto it = registrations.find(scene);
                 if (it == registrations.end())
                 {
                     return;
                 }
-                std::erase(std::get<std::vector<my::observer_ptr<T>>>(it->second), &target);
-                if (std::get<0>(it->second).empty() && std::get<1>(it->second).empty()
-                    && std::get<2>(it->second).empty())
+
+                auto& sceneRegistrations = it->second;
+                auto& targets            = std::get<std::vector<my::observer_ptr<T>>>(sceneRegistrations);
+
+                // 指定された対象を、該当する型の登録一覧から削除する。
+                std::erase(targets, &target);
+
+                // すべての登録一覧が空になった場合は、シーンの登録情報も削除する。
+                const bool isEmpty = std::get<0>(sceneRegistrations).empty() && std::get<1>(sceneRegistrations).empty()
+                                     && std::get<2>(sceneRegistrations).empty();
+
+                if (isEmpty)
                 {
                     registrations.erase(it);
                 }
@@ -141,6 +161,7 @@ namespace System
                 std::map<RenderLayerId, LayerObjects> groups;
                 for (auto object : renderables)
                 {
+                    // 描画対象が有効であれば、レイヤーIDごとにグループ化する
                     if (object->IsRenderEnabled())
                     {
                         const auto layer    = object->GetRenderLayer();
@@ -155,12 +176,14 @@ namespace System
                 {
                     layers.emplace_back(std::move(group));
                 }
+
                 std::stable_sort(layers.begin(),
                                  layers.end(),
                                  [](const auto& a, const auto& b)
                                  {
                                      return a.layer.order < b.layer.order;
                                  });
+
                 return layers;
             }
 
@@ -180,6 +203,7 @@ namespace System
                         return camera;
                     }
                 }
+
                 return nullptr;
             }
 
@@ -209,6 +233,7 @@ namespace System
                 const auto [cameras, renderables, lights] = GetRenderEntries(scene);
                 System::Render::DisableShadowMap();
 
+                // DirectionalLightBufferに最初に見つかった有効なライトの情報を書き込む
                 DirectionalLightData lightData {};
                 for (auto light : lights)
                 {
@@ -221,37 +246,55 @@ namespace System
                 Graphics::Resources::BufferWriter::WriteBuffer("DirectionalLightBuffer", lightData);
 
                 my::observer_ptr<RenderCamera> currentCamera;
+
                 for (const auto& layer : CollectLayers(renderables))
                 {
+                    // このレイヤーの描画に使用するカメラを取得する。
                     auto camera = SelectCamera(cameras, layer.layer.id);
                     if (!camera)
                     {
                         continue;
                     }
+
+                    // カメラが切り替わった場合のみ、シャドウマップと描画設定を更新する。
                     if (currentCamera != camera)
                     {
+                        // 前のカメラで使用していたシャドウマップを無効にする。
                         System::Render::DisableShadowMap();
+
+                        // 描画が有効で、影を落とし、カメラの描画対象レイヤーに属するか判定する。
                         const auto castsForCamera = [&](auto object)
                         {
                             return object->IsRenderEnabled() && object->IsCastsShadows()
                                    && camera->IsTargetsRenderLayer(object->GetRenderLayer().id);
                         };
-                        if (std::any_of(renderables.begin(), renderables.end(), castsForCamera)
-                            && System::Render::BeginShadowMap(camera->GetShadowFocus()))
+
+                        const bool hasShadowCasters =
+                            std::any_of(renderables.begin(), renderables.end(), castsForCamera);
+
+                        // 対象が存在し、シャドウマップへの描画を開始できた場合に影を更新する。
+                        if (hasShadowCasters && System::Render::BeginShadowMap(camera->GetShadowFocus()))
                         {
-                            // Include offscreen casters; hardware clips the proxy against the light volume.
                             for (auto object : renderables)
                             {
-                                if (castsForCamera(object))
+                                if (!castsForCamera(object))
                                 {
-                                    System::Render::DrawShadowBox(object->GetShadowProxyMatrix());
+                                    continue;
                                 }
+
+                                // 影用の簡易形状をシャドウマップに描画する。
+                                System::Render::DrawShadowBox(object->GetShadowProxyMatrix());
                             }
+
                             System::Render::EndShadowMap();
                         }
+
+                        // 通常描画に使用するカメラ設定を反映する。
                         camera->Adapt();
                         currentCamera = camera;
                     }
+
+                    // 選択したカメラで、このレイヤーを描画する。
                     DrawLayer(layer, *camera);
                 }
             }
@@ -269,6 +312,7 @@ namespace System
                 return;
             }
 
+            // 型を判定して、適切な登録関数を呼び出す
             switch (target.GetRenderType())
             {
                 case RenderType::Camera:
@@ -295,6 +339,7 @@ namespace System
                 return;
             }
 
+            // 型を判定して、適切な登録解除関数を呼び出す
             switch (target.GetRenderType())
             {
                 case RenderType::Camera:
@@ -314,6 +359,7 @@ namespace System
         /// </summary>
         void Render()
         {
+            // シーンごとに描画対象を取得し、レイヤー順に描画する
             API::Scene().ForEachScene(
                 [](const Scene& scene)
                 {

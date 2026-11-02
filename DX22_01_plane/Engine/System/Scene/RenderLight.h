@@ -11,6 +11,9 @@ namespace System
     {
         class Scene;
 
+        /// <summary>
+        /// 平行光源のデータ
+        /// </summary>
         struct DirectionalLightData
         {
             int enable = 0;
@@ -20,6 +23,9 @@ namespace System
             DirectX::SimpleMath::Color ambient {0.2f, 0.15f, 0.25f, 1.0f};
         };
 
+        /// <summary>
+        /// ライト機能を持つオブジェクトの登録を管理する基底クラス
+        /// </summary>
         class RenderLight : public ISceneRender
         {
         public:
@@ -34,6 +40,7 @@ namespace System
             virtual DirectionalLightData GetLightData() const = 0;
 
         private:
+            // 登録先は生存中に変えない。Sceneより先に破棄する。
             my::observer_ptr<const Scene> m_registeredScene;
         };
     }  // namespace Scene

@@ -1,8 +1,8 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "ShadowMap.h"
+#include <d3d11.h>
 
 #include <cmath>
-#include <d3d11.h>
 #include <memory>
 #include <wrl/client.h>
 
@@ -24,7 +24,7 @@ namespace System
             using Microsoft::WRL::ComPtr;
             namespace Math = DirectX::SimpleMath;
 
-            constexpr UINT Resolution = 1024;  // 深度テクスチャの一辺のピクセル数
+            constexpr UINT Resolution = 1024;    // 深度テクスチャの一辺のピクセル数
             constexpr float Coverage  = 100.0f;  // 影を描画する範囲の幅・奥行き（ワールド座標）
 
             /// <summary>
@@ -32,7 +32,6 @@ namespace System
             /// </summary>
             struct ShadowData
             {
-                // ShadowCommon.hlslのShadowBufferと同じ並び。行列は転置して渡す。
                 Math::Matrix matrix;
                 // x: 影の有効フラグ、y: 深度比較のバイアス、z: 影の濃さ、w: 未使用
                 Math::Vector4 parameters {0, 0.0002f, 0.60f, 0};
@@ -73,7 +72,6 @@ namespace System
                 ComPtr<ID3D11RasterizerState> rasterizer;
                 ComPtr<ID3D11DepthStencilState> depthState;
 
-                // シェーダーとその定数バッファの生成・管理はShaderManagerに任せる。
                 std::shared_ptr<const Graphics::Assets::ShaderAsset> vs;
 
                 Math::Matrix lightViewProjection;
@@ -118,8 +116,8 @@ namespace System
 
                 // 通常描画のピクセルシェーダーから、記録した深度を参照するためのビュー。
                 D3D11_SHADER_RESOURCE_VIEW_DESC view {};
-                view.Format             = DXGI_FORMAT_R32_FLOAT;
-                view.ViewDimension      = D3D11_SRV_DIMENSION_TEXTURE2D;
+                view.Format              = DXGI_FORMAT_R32_FLOAT;
+                view.ViewDimension       = D3D11_SRV_DIMENSION_TEXTURE2D;
                 view.Texture2D.MipLevels = 1;
                 if (FAILED(device->CreateShaderResourceView(g.texture.Get(), &view, g.view.GetAddressOf())))
                 {
@@ -164,9 +162,8 @@ namespace System
                     return false;
                 }
 
-                // SV_VertexIDから単位箱を生成するVS。ProxyBufferも読み込み時に生成される。
-                g.vs = API::Shader().Load(Graphics::Assets::ShaderType::Vertex,
-                                         "assets/shader/vs/VS_ShadowProxy.hlsl");
+                g.vs = API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_ShadowProxy.hlsl");
+
                 return g.vs != nullptr;
             }
         }  // namespace
@@ -258,22 +255,8 @@ namespace System
             API::Shader().Bind(g.vs);
             context->PSSetShader(nullptr, nullptr, 0);
             context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
             return true;
-        }
-
-        /// <summary>
-        /// シャドウボックスを描画する
-        /// </summary>
-        /// <param name="world">単位箱をメッシュのBoundsに合わせて配置するワールド行列</param>
-        void DrawShadowBox(const Math::Matrix& world)
-        {
-            // 単位箱から影用のクリップ座標までの変換を、HLSL用に転置して渡す。
-            const auto matrix = (world * g.lightViewProjection).Transpose();
-            Graphics::Resources::BufferWriter::WriteBuffer("ProxyBuffer", matrix);
-
-            // 6面 × 2三角形 × 3頂点。詳細モデルやタイヤの変形は描画しない。
-            auto context = GetDeviceContext();
-            context->Draw(36, 0);
         }
 
         /// <summary>
@@ -307,7 +290,22 @@ namespace System
         }
 
         /// <summary>
-        /// シャドウマップのリソースを解放する（ShaderManagerとDirectXの終了前に呼ぶ）
+        /// シャドウボックスを描画する
+        /// </summary>
+        /// <param name="world">単位箱をメッシュのBoundsに合わせて配置するワールド行列</param>
+        void DrawShadowBox(const Math::Matrix& world)
+        {
+            // 単位箱から影用のクリップ座標までの変換を、HLSL用に転置して渡す。
+            const auto matrix = (world * g.lightViewProjection).Transpose();
+            Graphics::Resources::BufferWriter::WriteBuffer("ProxyBuffer", matrix);
+
+            // 6面 × 2三角形 × 3頂点
+            auto context = GetDeviceContext();
+            context->Draw(36, 0);
+        }
+
+        /// <summary>
+        /// シャドウマップのリソースを解放する
         /// </summary>
         void FinalizeShadowMap()
         {

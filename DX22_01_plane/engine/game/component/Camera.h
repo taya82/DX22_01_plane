@@ -38,9 +38,7 @@ namespace Game
             // シーンではなく、Game側のカメラ操作から呼ぶ切り替え処理。
             static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
 
-            void Adapt() override = 0;
-            [[nodiscard]] DirectX::SimpleMath::Vector3 GetShadowFocus() const override;
-
+            void Adapt() override                                                            = 0;
             [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override = 0;
 
         public:
@@ -49,6 +47,11 @@ namespace Game
             [[nodiscard]] auto GetLookAt() const -> const DirectX::SimpleMath::Vector3&
             {
                 return m_lookAt;
+            }
+
+            [[nodiscard]] DirectX::SimpleMath::Vector3 GetShadowFocus() const override
+            {
+                return CalculateShadowFocus();
             }
 
             // --- セッター ---
@@ -74,6 +77,9 @@ namespace Game
 
         private:
             std::bitset<static_cast<size_t>(Core::Layer::LAYER_MAX)> m_targetLayers;
+
+        private:
+            [[nodiscard]] DirectX::SimpleMath::Vector3 CalculateShadowFocus() const;
         };
     }  // namespace Component
 }  // namespace Game

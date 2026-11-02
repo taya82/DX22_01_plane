@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Camera.h"
 #include "Transform.h"
 
@@ -12,15 +12,6 @@ namespace Game
 {
     namespace Component
     {
-        DSMath::Vector3 Camera::GetShadowFocus() const
-        {
-            if (!m_pTransform) return m_lookAt;
-            const auto position = m_pTransform->GetPosition();
-            auto offset = m_lookAt - position;
-            if (offset.LengthSquared() > 400.0f) { offset.Normalize(); offset *= 20.0f; }
-            return position + offset;
-        }
-
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -113,17 +104,45 @@ namespace Game
             {
                 return false;
             }
+
             const auto owner = nextCamera->GetOwner();
             if (!owner || !owner->IsExistence() || !owner->IsActive())
             {
                 return false;
             }
+
             if (currentCamera && currentCamera.get() != nextCamera.get())
             {
                 currentCamera->Deactivation();
             }
+
             nextCamera->Activation();
+
             return true;
+        }
+
+        /// <summary>
+        /// シャドウフォーカスの計算
+        /// </summary>
+        /// <returns>計算されたシャドウフォーカスの位置</returns>
+        DSMath::Vector3 Camera::CalculateShadowFocus() const
+        {
+            if (!m_pTransform)
+            {
+                return m_lookAt;
+            }
+
+            const auto position = m_pTransform->GetPosition();
+            auto offset         = m_lookAt - position;
+
+            // シャドウフォーカスの位置がカメラから遠すぎる場合は、最大距離を制限する
+            if (offset.LengthSquared() > 400.0f)
+            {
+                offset.Normalize();
+                offset *= 20.0f;
+            }
+
+            return position + offset;
         }
     }  // namespace Component
 }  // namespace Game

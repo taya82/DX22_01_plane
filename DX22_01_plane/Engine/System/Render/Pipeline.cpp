@@ -21,23 +21,40 @@ namespace System
             using BlendStateArray =
                 std::array<ComPtr<ID3D11BlendState>, static_cast<size_t>(BlendState::MAX_BLENDSTATE)>;
 
-            // レンダーターゲット・デプスステンシル
-            ComPtr<ID3D11RenderTargetView> g_pRenderTargetView;
-            ComPtr<ID3D11DepthStencilView> g_pDepthStencilView;
+            /// <summary>
+            /// レンダリングに必要なリソースをまとめた構造体
+            /// </summary>
+            struct RenderResources
+            {
+                // レンダーターゲット・デプスステンシル
+                ComPtr<ID3D11RenderTargetView> pRenderTargetView;
+                ComPtr<ID3D11DepthStencilView> pDepthStencilView;
 
-            // デプスステンシルステート
-            ComPtr<ID3D11DepthStencilState> g_pDepthStateEnable;
-            ComPtr<ID3D11DepthStencilState> g_pDepthStateDisable;
+                // デプスステンシルステート
+                ComPtr<ID3D11DepthStencilState> pDepthStateEnable;
+                ComPtr<ID3D11DepthStencilState> pDepthStateDisable;
 
-            // ブレンドステート配列
-            BlendStateArray g_pBlendStates;
-            // ATC 用ブレンドステート
-            ComPtr<ID3D11BlendState> g_pBlendStateATC;
+                // ブレンドステート配列
+                BlendStateArray pBlendStates;
+                // ATC 用ブレンドステート
+                ComPtr<ID3D11BlendState> pBlendStateATC;
 
-            D3D11_VIEWPORT g_viewport {};
-            float g_targetAspect = 0.0f;
+                // ビューポート
+                D3D11_VIEWPORT viewport {};
 
-            std::recursive_mutex g_mtx;
+                // 基準アスペクト比
+                float targetAspect = 0.0f;
+            } g;
+
+            /// <summary>
+            /// レンダリングリソースを排他制御するためのミューテックスを取得する
+            /// </summary>
+            /// <returns>レンダリングリソースを排他制御するためのミューテックス</returns>
+            std::recursive_mutex& GetResourcesMutex()
+            {
+                static std::recursive_mutex mutex;
+                return mutex;
+            }
 
             /// <summary>
             /// RTV・DSV を生成する
@@ -58,7 +75,7 @@ namespace System
 
                 hr = pDevice->CreateRenderTargetView(pBackBuffer.Get(),
                                                      nullptr,
-                                                     g_pRenderTargetView.ReleaseAndGetAddressOf());
+                                                     g.pRenderTargetView.ReleaseAndGetAddressOf());
                 if (FAILED(hr))
                 {
                     return hr;
@@ -93,7 +110,7 @@ namespace System
 
                 hr = pDevice->CreateDepthStencilView(pDepthTexture.Get(),
                                                      &dsvDesc,
-                                                     g_pDepthStencilView.ReleaseAndGetAddressOf());
+                                                     g.pDepthStencilView.ReleaseAndGetAddressOf());
                 return hr;
             }
 
@@ -106,7 +123,7 @@ namespace System
             {
                 D3D11_VIEWPORT viewport {};
 
-                if (width <= 0 || height <= 0 || g_targetAspect <= 0.0f)
+                if (width <= 0 || height <= 0 || g.targetAspect <= 0.0f)
                 {
                     return viewport;
                 }
@@ -114,16 +131,16 @@ namespace System
                 const float w = static_cast<float>(width);
                 const float h = static_cast<float>(height);
 
-                if (w / h > g_targetAspect)
+                if (w / h > g.targetAspect)
                 {
                     viewport.Height   = h;
-                    viewport.Width    = h * g_targetAspect;
+                    viewport.Width    = h * g.targetAspect;
                     viewport.TopLeftX = (w - viewport.Width) * 0.5f;
                 }
                 else
                 {
                     viewport.Width    = w;
-                    viewport.Height   = w / g_targetAspect;
+                    viewport.Height   = w / g.targetAspect;
                     viewport.TopLeftY = (h - viewport.Height) * 0.5f;
                 }
 
@@ -148,7 +165,7 @@ namespace System
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create render and depth resources: "
-                                                              + std::to_string(hr));
+                                                         + std::to_string(hr));
                 return false;
             }
 
@@ -162,10 +179,10 @@ namespace System
             }
 
             // 初期サイズの比率を保存し、リサイズ時も維持する。
-            g_targetAspect = static_cast<float>(width) / static_cast<float>(height);
+            g.targetAspect = static_cast<float>(width) / static_cast<float>(height);
 
-            g_viewport = CalculateViewport(width, height);
-            pContext->RSSetViewports(1, &g_viewport);
+            g.viewport = CalculateViewport(width, height);
+            pContext->RSSetViewports(1, &g.viewport);
 
             // ラスタライザーステート
             D3D11_RASTERIZER_DESC rasterizerDesc {};
@@ -191,7 +208,7 @@ namespace System
             blendDesc.RenderTarget[0].BlendOpAlpha          = D3D11_BLEND_OP_ADD;
             blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
-            hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[0].GetAddressOf());
+            hr = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[0].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -200,7 +217,7 @@ namespace System
 
             // BS_ALPHABLEND
             blendDesc.RenderTarget[0].BlendEnable = TRUE;
-            hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[1].GetAddressOf());
+            hr = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[1].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -209,7 +226,7 @@ namespace System
 
             // BS_ADDITIVE
             blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
-            hr = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[2].GetAddressOf());
+            hr = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[2].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -218,7 +235,7 @@ namespace System
 
             // BS_SUBTRACTION
             blendDesc.RenderTarget[0].BlendOp = D3D11_BLEND_OP_REV_SUBTRACT;
-            hr                                = pDevice->CreateBlendState(&blendDesc, g_pBlendStates[3].GetAddressOf());
+            hr                                = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[3].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -240,12 +257,12 @@ namespace System
             rt.BlendOpAlpha          = D3D11_BLEND_OP_ADD;
             rt.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
-            hr = pDevice->CreateBlendState(&atcDesc, g_pBlendStateATC.ReleaseAndGetAddressOf());
+            hr = pDevice->CreateBlendState(&atcDesc, g.pBlendStateATC.ReleaseAndGetAddressOf());
 
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create alpha-to-coverage blend state: "
-                                                              + std::to_string(hr));
+                                                         + std::to_string(hr));
                 return false;
             }
 
@@ -258,26 +275,24 @@ namespace System
             depthStencilDesc.DepthFunc      = D3D11_COMPARISON_LESS_EQUAL;
             depthStencilDesc.StencilEnable  = FALSE;
 
-            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g_pDepthStateEnable.GetAddressOf());
+            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateEnable.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: "
-                                                              + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: " + std::to_string(hr));
                 return false;
             }
 
             // デプスステンシルステート（深度無効）
             depthStencilDesc.DepthEnable    = FALSE;
             depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g_pDepthStateDisable.GetAddressOf());
+            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateDisable.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: "
-                                                              + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: " + std::to_string(hr));
                 return false;
             }
 
-            pContext->OMSetDepthStencilState(g_pDepthStateEnable.Get(), 0);
+            pContext->OMSetDepthStencilState(g.pDepthStateEnable.Get(), 0);
 
             // サンプラーステート
             D3D11_SAMPLER_DESC smpDesc {};
@@ -307,7 +322,7 @@ namespace System
                     if (FAILED(hr))
                     {
                         System::Debug::Logger::ErrorToMessageBox("Failed to resize render resources: "
-                                                                      + std::to_string(hr));
+                                                                 + std::to_string(hr));
                     }
                 });
 
@@ -321,20 +336,20 @@ namespace System
         {
             Window::SetResizeCallback({});
 
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
-            g_pRenderTargetView.Reset();
-            g_pDepthStencilView.Reset();
-            g_pDepthStateEnable.Reset();
-            g_pDepthStateDisable.Reset();
-            for (auto& blendState : g_pBlendStates)
+            g.pRenderTargetView.Reset();
+            g.pDepthStencilView.Reset();
+            g.pDepthStateEnable.Reset();
+            g.pDepthStateDisable.Reset();
+            for (auto& blendState : g.pBlendStates)
             {
                 blendState.Reset();
             }
-            g_pBlendStateATC.Reset();
+            g.pBlendStateATC.Reset();
 
-            g_viewport     = {};
-            g_targetAspect = 0.0f;
+            g.viewport     = {};
+            g.targetAspect = 0.0f;
         }
 
         /// <summary>
@@ -342,15 +357,15 @@ namespace System
         /// </summary>
         void Begin()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
             my::observer_ptr<ID3D11DeviceContext> pContext = GetDeviceContext();
 
             float clearColor[4] = {0.10f, 0.18f, 0.55f, 1.0f};
 
             ResetRenderTarget();
-            pContext->ClearRenderTargetView(g_pRenderTargetView.Get(), clearColor);
-            pContext->ClearDepthStencilView(g_pDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+            pContext->ClearRenderTargetView(g.pRenderTargetView.Get(), clearColor);
+            pContext->ClearDepthStencilView(g.pDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
         }
 
         /// <summary>
@@ -369,7 +384,7 @@ namespace System
         /// <returns>更新に成功したかどうか</returns>
         HRESULT Resize(int width, int height)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
             if (width <= 0 || height <= 0)
             {
@@ -381,7 +396,7 @@ namespace System
             const auto pSwapChain = GetSwapChain();
 
             // ウィンドウ生成中など、描画側の初期化前は処理しない。
-            if (!pDevice || !pContext || !pSwapChain || g_targetAspect <= 0.0f)
+            if (!pDevice || !pContext || !pSwapChain || g.targetAspect <= 0.0f)
             {
                 return S_FALSE;
             }
@@ -389,8 +404,8 @@ namespace System
             // コンテキストが保持する描画先の参照も解除する。
             pContext->OMSetRenderTargets(0, nullptr, nullptr);
 
-            g_pRenderTargetView.Reset();
-            g_pDepthStencilView.Reset();
+            g.pRenderTargetView.Reset();
+            g.pDepthStencilView.Reset();
 
             HRESULT hr = ResizeSwapChain(width, height);
             if (FAILED(hr))
@@ -404,8 +419,8 @@ namespace System
                 return hr;
             }
 
-            g_viewport = CalculateViewport(width, height);
-            pContext->RSSetViewports(1, &g_viewport);
+            g.viewport = CalculateViewport(width, height);
+            pContext->RSSetViewports(1, &g.viewport);
 
             ResetRenderTarget();
 
@@ -418,8 +433,8 @@ namespace System
         /// <returns>現在のビューポート</returns>
         D3D11_VIEWPORT GetViewport()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
-            return g_viewport;
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
+            return g.viewport;
         }
 
         /// <summary>
@@ -428,9 +443,9 @@ namespace System
         /// <param name="enable">有効にするかどうか</param>
         void SetDepthEnable(bool enable)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
-            ID3D11DepthStencilState* pState = enable ? g_pDepthStateEnable.Get() : g_pDepthStateDisable.Get();
+            ID3D11DepthStencilState* pState = enable ? g.pDepthStateEnable.Get() : g.pDepthStateDisable.Get();
             GetDeviceContext()->OMSetDepthStencilState(pState, 0);
         }
 
@@ -440,12 +455,12 @@ namespace System
         /// <param name="enable">有効にするかどうか</param>
         void SetATCEnable(bool enable)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
             const my::observer_ptr<float> pBlendFactor = nullptr;
             UINT sampleMask                            = 0xffffffff;
 
-            ID3D11BlendState* pState = enable ? g_pBlendStateATC.Get() : g_pBlendStates[0].Get();
+            ID3D11BlendState* pState = enable ? g.pBlendStateATC.Get() : g.pBlendStates[0].Get();
             GetDeviceContext()->OMSetBlendState(pState, pBlendFactor.get(), sampleMask);
         }
 
@@ -455,12 +470,12 @@ namespace System
         /// <param name="state">設定するブレンドステート</param>
         void SetBlendState(BlendState state)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
             if (state >= BlendState::BS_NONE && state < BlendState::MAX_BLENDSTATE)
             {
                 size_t index = static_cast<size_t>(state);
-                GetDeviceContext()->OMSetBlendState(g_pBlendStates[index].Get(), nullptr, 0xffffffff);
+                GetDeviceContext()->OMSetBlendState(g.pBlendStates[index].Get(), nullptr, 0xffffffff);
             }
         }
 
@@ -516,7 +531,7 @@ namespace System
         void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV,
                              my::observer_ptr<ID3D11DepthStencilView> pDSV)
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
             ID3D11RenderTargetView* rtv = pRTV.get();
             GetDeviceContext()->OMSetRenderTargets(1, &rtv, pDSV.get());
@@ -527,9 +542,9 @@ namespace System
         /// </summary>
         void ResetRenderTarget()
         {
-            std::lock_guard<std::recursive_mutex> lock(g_mtx);
+            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
 
-            GetDeviceContext()->OMSetRenderTargets(1, g_pRenderTargetView.GetAddressOf(), g_pDepthStencilView.Get());
+            GetDeviceContext()->OMSetRenderTargets(1, g.pRenderTargetView.GetAddressOf(), g.pDepthStencilView.Get());
         }
     }  // namespace Render
 }  // namespace System
