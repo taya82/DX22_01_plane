@@ -34,10 +34,10 @@ namespace Utility
 
 #ifdef _DEBUG
         System::UI::RegisterPanel("FPS Monitoring",
-                                                      [this]()
-                                                      {
-                                                          DebugFPS();
-                                                      });
+                                  [this]()
+                                  {
+                                      DebugFPS();
+                                  });
 #endif
     }
 
@@ -46,8 +46,6 @@ namespace Utility
     /// </summary>
     void Timer::BeginFrame()
     {
-        std::unique_lock<std::shared_mutex> lock(m_mtx);
-
         auto currentTime = Clock::now();
 
         std::chrono::duration<float> elapsed = currentTime - m_previousTime;
@@ -73,12 +71,9 @@ namespace Utility
     void Timer::EndFrame()
     {
         // フレーム開始時刻と目標フレーム時間をロック内で取得
-        Clock::time_point frameEnd;
-        {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-            frameEnd =
-                m_previousTime + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_frameTime));
-        }
+        Clock::time_point frameEnd =
+            m_previousTime + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_frameTime));
+
         float sleepSec = std::chrono::duration<float>(frameEnd - Clock::now()).count();
 
         // sleep_for はOS精度の都合で数ms遅れて起きることがある
@@ -110,7 +105,6 @@ namespace Utility
         ImGui::Text("FPS       : %.1f", fps);
 
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
             float displayMin = (m_minFps < std::numeric_limits<float>::max()) ? m_minFps : 0.0f;
             ImGui::Text("Min FPS   : %.1f", displayMin);
             ImGui::Text("Max FPS   : %.1f", m_maxFps);
@@ -118,7 +112,6 @@ namespace Utility
 
         if (ImGui::Button("Reset Min/Max"))
         {
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
             m_minFps = std::numeric_limits<float>::max();
             m_maxFps = 0.0f;
         }

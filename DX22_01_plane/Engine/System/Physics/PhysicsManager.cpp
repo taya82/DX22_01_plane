@@ -178,8 +178,6 @@ namespace System
         /// </summary>
         void PhysicsManager::Step()
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             if (m_pScene)
             {
                 // シミュレーションを進める
@@ -207,8 +205,6 @@ namespace System
         /// <returns>追加に成功したかどうか</returns>
         bool PhysicsManager::AddActor(physx::PxActor& actor)
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             if (!m_pScene)
             {
                 return false;
@@ -236,8 +232,6 @@ namespace System
         /// <returns>削除に成功したかどうか</returns>
         bool PhysicsManager::RemoveActor(physx::PxActor& actor)
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             if (!m_pScene || actor.getScene() != m_pScene.get())
             {
                 return false;
@@ -258,7 +252,6 @@ namespace System
                 return;
             }
 
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
             m_resultReceivers.emplace(receiver);
         }
 
@@ -273,7 +266,6 @@ namespace System
                 return;
             }
 
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
             m_resultReceivers.erase(receiver);
         }
 
@@ -292,8 +284,6 @@ namespace System
                                                       float maxDistance,
                                                       PhysicsActorHandle ignoredActor) const
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             // シーンと入力値を確認する。長さがほぼ0の方向は正規化できないため除外する。
             auto unitDirection = ToPxVec3(direction);
             if (!m_pScene || !pose.isValid() || !unitDirection.isFinite()

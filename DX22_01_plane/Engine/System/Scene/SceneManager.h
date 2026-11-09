@@ -1,8 +1,7 @@
-#pragma once
+﻿#pragma once
 
 #include <functional>
 #include <memory>
-#include <mutex>
 #include <my/observer_ptr.h>
 #include <string_view>
 
@@ -69,7 +68,6 @@ namespace System
             /// <returns>ロード中であれば true を返す</returns>
             [[nodiscard]] bool IsLoading() const
             {
-                std::lock_guard<std::recursive_mutex> lock(m_mtx);
                 return m_isLoading;
             }
 
@@ -83,8 +81,6 @@ namespace System
             bool m_isLoading;
             SceneTask m_task;
             std::function<void(std::unique_ptr<Scene>)> m_onLoadComplete;  // タスク完了時の動作を差し替え
-
-            mutable std::recursive_mutex m_mtx;
 
         private:
             SceneManager();

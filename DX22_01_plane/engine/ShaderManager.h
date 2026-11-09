@@ -81,6 +81,13 @@ namespace Graphics
                     }
                 }
 
+                // シェーダーの生成
+                std::unique_ptr<T> shader = std::make_unique<T>(typename T::PassKey());
+                if (const bool result = shader->Create(filePath, entryPoint); result == false)
+                {
+                    return nullptr;
+                }
+
                 std::unique_lock lock(m_mtx);
 
                 // ダブルチェック
@@ -93,13 +100,6 @@ namespace Graphics
 
                     // 期限切れを即時クリーンアップ
                     m_shaderAssets.erase(it);
-                }
-
-                // シェーダーの生成
-                std::unique_ptr<T> shader = std::make_unique<T>(typename T::PassKey());
-                if (const bool result = shader->Create(filePath, entryPoint); result == false)
-                {
-                    return nullptr;
                 }
 
                 m_id++;  // 新しいIDを発行

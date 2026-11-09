@@ -206,8 +206,6 @@ namespace System
         /// <param name="dt">デルタタイム（秒）</param>
         void AudioManager::Update(float dt)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             // マスターフェード
             if (m_masterFade.isFading)
             {
@@ -215,13 +213,13 @@ namespace System
 
                 if (m_masterFade.timer >= m_masterFade.duration)
                 {
-                    SetMasterVolumeInternal(0.0f);
+                    SetMasterVolume(0.0f);
                     m_masterFade.isFading = false;
                 }
                 else
                 {
                     float rate = 1.0f - (m_masterFade.timer / m_masterFade.duration);
-                    SetMasterVolumeInternal(m_masterFade.startVolume * rate);
+                    SetMasterVolume(m_masterFade.startVolume * rate);
                 }
             }
 
@@ -325,9 +323,6 @@ namespace System
             newData.xaBuffer.Flags      = XAUDIO2_END_OF_STREAM;
             newData.xaBuffer.LoopCount  = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
 
-            // Mapに登録（排他制御）
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             // キーがあれば何もしない、なければ挿入
             auto [it, success] = m_soundMap.try_emplace(key, std::move(newData));
 
@@ -335,6 +330,12 @@ namespace System
             {
                 // マップ内の実体に対してポインタをセット
                 it->second.xaBuffer.pAudioData = it->second.dsBuffer.data();
+            }
+            else
+            {
+                // 失敗したら、作成したソースボイスを破棄して終了
+                newData.pSourceVoice->DestroyVoice();
+                newData.pSourceVoice = nullptr;
             }
         }
 
@@ -344,8 +345,6 @@ namespace System
         /// <param name="key">再生したいサウンドのキー</param>
         void AudioManager::Play(const std::string& key)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             // キー検索
             auto it = m_soundMap.find(key);
 
@@ -385,8 +384,6 @@ namespace System
         /// <param name="key">停止したいサウンドのキー</param>
         void AudioManager::Stop(const std::string& key)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end())
@@ -400,8 +397,6 @@ namespace System
         /// </summary>
         void AudioManager::StopAll()
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             for (auto& pair : m_soundMap)
             {
                 StopInternal(pair.second);
@@ -414,8 +409,6 @@ namespace System
         /// <param name="key">再開したいサウンドのキー</param>
         void AudioManager::Resume(const std::string& key)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end() && it->second.pSourceVoice)
@@ -430,9 +423,12 @@ namespace System
         /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
         void AudioManager::SetMasterVolume(float volume)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
+            m_masterVolume = (std::max)(0.0f, (std::min)(volume, 1.0f));
 
-            SetMasterVolumeInternal(volume);
+            if (m_pMasteringVoice)
+            {
+                m_pMasteringVoice->SetVolume(m_masterVolume);
+            }
         }
 
         /// <summary>
@@ -442,8 +438,6 @@ namespace System
         /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
         void AudioManager::SetVolume(const std::string& key, float volume)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end())
@@ -459,11 +453,9 @@ namespace System
         /// <param name="time">フェードアウトにかける時間</param>
         void AudioManager::FadeOutMaster(float time)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             if (time <= 0.0f)
             {
-                SetMasterVolumeInternal(0.0f);
+                SetMasterVolume(0.0f);
                 return;
             }
 
@@ -477,8 +469,6 @@ namespace System
         /// <param name="time">フェードアウトにかける時間</param>
         void AudioManager::FadeOut(const std::string& key, float time)
         {
-            std::lock_guard<std::mutex> lock(m_mtx);
-
             auto it = m_soundMap.find(key);
 
             if (it == m_soundMap.end())
@@ -501,21 +491,7 @@ namespace System
         }
 
         /// <summary>
-        /// ロックをかけないマスター音量設定の内部関数
-        /// </summary>
-        /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
-        void AudioManager::SetMasterVolumeInternal(float volume)
-        {
-            m_masterVolume = (std::max)(0.0f, (std::min)(volume, 1.0f));
-
-            if (m_pMasteringVoice)
-            {
-                m_pMasteringVoice->SetVolume(m_masterVolume);
-            }
-        }
-
-        /// <summary>
-        /// ロックをかけない個別音量設定の内部関数
+        /// 個別音量設定の内部関数
         /// </summary>
         /// <param name="data">設定したいサウンドの SoundData</param>
         /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
@@ -528,7 +504,7 @@ namespace System
         }
 
         /// <summary>
-        /// ロックをかけない停止処理の内部関数
+        /// 停止処理の内部関数
         /// </summary>
         /// <param name="data">停止したいサウンドの SoundData</param>
         void AudioManager::StopInternal(SoundData& data)

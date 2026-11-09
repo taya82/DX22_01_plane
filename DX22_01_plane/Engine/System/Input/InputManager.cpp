@@ -30,8 +30,6 @@ namespace System
         /// </summary>
         void InputManager::Update()
         {
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
-
             //1フレーム前の入力を記録しておく
             for (int i = 0; i < 256; i++)
             {
@@ -66,7 +64,6 @@ namespace System
         /// <returns>無効化されているかどうか</returns>
         bool InputManager::IsGameplayInputBlocked() const
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
             return m_gameplayInputBlocked;
         }
 
@@ -77,12 +74,11 @@ namespace System
         /// <returns>キーが押されているかどうか</returns>
         bool InputManager::IsKeyPress(int key)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return keyState[key] & 0x80;
         }
 
@@ -93,12 +89,11 @@ namespace System
         /// <returns>キーが押し始めたかどうか</returns>
         bool InputManager::IsKeyTrigger(int key)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return (keyState[key] & 0x80) && !(keyState_old[key] & 0x80);
         }
 
@@ -109,12 +104,11 @@ namespace System
         /// <returns>キーが押し終わったかどうか</returns>
         bool InputManager::IsKeyRelease(int key)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return !(keyState[key] & 0x80) && (keyState_old[key] & 0x80);
         }
 
@@ -125,12 +119,11 @@ namespace System
         /// <returns>ボタンが押されているかどうか</returns>
         bool InputManager::IsButtonPress(WORD btn)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return (controllerState.Gamepad.wButtons & btn) != 0;
         }
 
@@ -141,12 +134,11 @@ namespace System
         /// <returns>ボタンが押し始めたかどうか</returns>
         bool InputManager::IsButtonTrigger(WORD btn)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return (controllerState.Gamepad.wButtons & btn) != 0 && (controllerState_old.Gamepad.wButtons & btn) == 0;
         }
 
@@ -157,12 +149,11 @@ namespace System
         /// <returns>ボタンが押し終わったかどうか</returns>
         bool InputManager::IsButtonRelease(WORD btn)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return false;
             }
+
             return (controllerState.Gamepad.wButtons & btn) == 0 && (controllerState_old.Gamepad.wButtons & btn) != 0;
         }
 
@@ -172,8 +163,6 @@ namespace System
         /// <returns>左アナログスティックの入力値</returns>
         DirectX::XMFLOAT2 InputManager::IsLeftAnalogStick(void)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return {};
@@ -184,6 +173,7 @@ namespace System
             DirectX::XMFLOAT2 res {};
             res.x = x / 32767.0f;  //-1～1
             res.y = y / 32767.0f;  //-1～1
+
             return res;
         }
 
@@ -193,8 +183,6 @@ namespace System
         /// <returns>右アナログスティックの入力値</returns>
         DirectX::XMFLOAT2 InputManager::IsRightAnalogStick(void)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return {};
@@ -205,6 +193,7 @@ namespace System
             DirectX::XMFLOAT2 res {};
             res.x = x / 32767.0f;  //-1～1
             res.y = y / 32767.0f;  //-1～1
+
             return res;
         }
 
@@ -214,13 +203,12 @@ namespace System
         /// <returns>左トリガーの入力値</returns>
         float InputManager::IsLeftTrigger(void)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return 0.0f;
             }
             BYTE t = controllerState.Gamepad.bLeftTrigger;  // 0～255
+
             return t / 255.0f;
         }
 
@@ -230,13 +218,12 @@ namespace System
         /// <returns>右トリガーの入力値</returns>
         float InputManager::IsRightTrigger(void)
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
-
             if (m_gameplayInputBlocked)
             {
                 return 0.0f;
             }
             BYTE t = controllerState.Gamepad.bRightTrigger;  // 0～255
+
             return t / 255.0f;
         }
 
@@ -246,7 +233,6 @@ namespace System
         /// <param name="blocked">無効化するかどうか</param>
         void InputManager::SetGameplayInputBlocked(bool blocked)
         {
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
             m_gameplayInputBlocked = blocked;
         }
 
@@ -257,8 +243,6 @@ namespace System
         /// <param name="powor">振動の強さ（0.0～1.0）</param>
         void InputManager::SetVibration(int frame, float powor)
         {
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
-
             // XINPUT_VIBRATION構造体のインスタンスを作成
             XINPUT_VIBRATION vibration;
             ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));

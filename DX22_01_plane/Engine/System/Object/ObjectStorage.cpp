@@ -15,10 +15,6 @@ namespace System
         /// <returns>生成されたオブジェクトのポインタ。生成に失敗した場合はnullptr。</returns>
         my::observer_ptr<Object> ObjectStorage::Create(const std::function<std::unique_ptr<Object>()>& factory)
         {
-            auto& state = GetState();
-
-            std::lock_guard lock(state.mutex);
-
             auto object = factory();
             if (!object)
             {
@@ -37,7 +33,7 @@ namespace System
 
             my::observer_ptr<Object> result(object);
 
-            state.objects.emplace(id, Entry {std::move(object), false});
+            s_objects.emplace(id, Entry {std::move(object), false});
 
             result->Initialize();
 
@@ -50,12 +46,8 @@ namespace System
         /// <param name="id">破棄するオブジェクトのID</param>
         void ObjectStorage::Destroy(Object::ID id)
         {
-            auto& state = GetState();
-
-            std::lock_guard lock(state.mutex);
-
-            auto it = state.objects.find(id);
-            if (it == state.objects.end() || it->second.destroying)
+            auto it = s_objects.find(id);
+            if (it == s_objects.end() || it->second.destroying)
             {
                 return;
             }
@@ -65,8 +57,8 @@ namespace System
             object->Finalize();
 
             // デストラクタからStorageを参照しても、不完全なEntryを見せない。
-            auto owned = std::move(state.objects.at(id).object);
-            state.objects.erase(id);
+            auto owned = std::move(s_objects.at(id).object);
+            s_objects.erase(id);
             owned.reset();
         }
 
@@ -77,12 +69,8 @@ namespace System
         /// <returns>オブジェクトのポインタ。見つからなかった場合はnullptr。</returns>
         my::observer_ptr<Object> ObjectStorage::Find(Object::ID id)
         {
-            auto& state = GetState();
-
-            std::lock_guard lock(state.mutex);
-
-            const auto it = state.objects.find(id);
-            return it == state.objects.end() ? nullptr : it->second.object.get();
+            const auto it = s_objects.find(id);
+            return it == s_objects.end() ? nullptr : it->second.object.get();
         }
     }  // namespace Object
 }  // namespace System

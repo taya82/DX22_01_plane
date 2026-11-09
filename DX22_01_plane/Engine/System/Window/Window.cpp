@@ -2,7 +2,6 @@
 #include "Window.h"
 
 #include <external/ImGui/imgui.h>
-#include <shared_mutex>
 #include <utility>
 
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
@@ -18,19 +17,23 @@ namespace System
     {
         namespace
         {
-            HINSTANCE g_hInst = nullptr;  // インスタンスハンドル
-            HWND g_hWnd       = nullptr;  // ウィンドウハンドル
+            /// <summary>
+            /// ウィンドウのリソースをまとめた構造体
+            /// </summary>
+            struct WindowResources
+            {
+                HINSTANCE hInst = nullptr;  // インスタンスハンドル
+                HWND hWnd       = nullptr;  // ウィンドウハンドル
 
-            uint32_t g_width  = 0;
-            uint32_t g_height = 0;
+                uint32_t width  = 0;
+                uint32_t height = 0;
 
-            // フルスクリーン制御用
-            bool g_isFullscreen        = false;                      // 現在フルスクリーンかどうか
-            WINDOWPLACEMENT g_wndPlace = {sizeof(WINDOWPLACEMENT)};  // ウィンドウモード時の位置保存用
+                // フルスクリーン制御用
+                bool isFullscreen        = false;                      // 現在フルスクリーンかどうか
+                WINDOWPLACEMENT wndPlace = {sizeof(WINDOWPLACEMENT)};  // ウィンドウモード時の位置保存用
 
-            ResizeCallback g_resizeCallback;
-
-            std::shared_mutex g_mtx;
+                ResizeCallback resizeCallback;
+            } g;
 
             /// <summary>
             /// ウィンドウプロシージャ
@@ -265,14 +268,11 @@ namespace System
             }
 
             // ハンドルを保存
-            {
-                std::unique_lock lock(g_mtx);
-                g_hInst = hInst;
-                g_hWnd  = hWnd;
+            g.hInst = hInst;
+            g.hWnd  = hWnd;
 
-                g_width  = width;
-                g_height = height;
-            }
+            g.width  = width;
+            g.height = height;
 
             // ウィンドウを表示
             ShowWindow(hWnd, SW_SHOWNORMAL);
@@ -288,22 +288,16 @@ namespace System
         void Window::FinalizeWnd()
         {
             // ウィンドウの登録を解除
-            HINSTANCE hInst;
-            {
-                std::shared_lock lock(g_mtx);
-                hInst = g_hInst;
-            }
+            HINSTANCE hInst = g.hInst;
+            
             if (hInst != nullptr)
             {
                 UnregisterClassW(ClassName, hInst);
             }
 
-            {
-                std::unique_lock lock(g_mtx);
-                g_hInst = nullptr;
-                g_hWnd  = nullptr;
-                g_resizeCallback = {};
-            }
+            g.hInst          = nullptr;
+            g.hWnd           = nullptr;
+            g.resizeCallback = {};
         }
 
         /// <summary>
@@ -318,13 +312,8 @@ namespace System
                 return;
             }
 
-            ResizeCallback callback;
-            {
-                std::shared_lock lock(g_mtx);
-                callback = g_resizeCallback;
-            }
+            ResizeCallback callback = g.resizeCallback;
 
-            // Window のロックを解除してから外部の処理を呼ぶ。
             if (callback)
             {
                 callback(windowWidth, windowHeight);
@@ -341,11 +330,7 @@ namespace System
             constexpr DWORD DW_STYLE_WINDOWED   = WS_OVERLAPPEDWINDOW;
             constexpr DWORD DW_STYLE_FULLSCREEN = WS_POPUP;
 
-            bool currentIsFullscreen;
-            {
-                std::shared_lock lock(g_mtx);
-                currentIsFullscreen = g_isFullscreen;
-            }
+            bool currentIsFullscreen = g.isFullscreen;
 
             if (!currentIsFullscreen)
             {
@@ -370,21 +355,14 @@ namespace System
                              mi.rcMonitor.bottom - mi.rcMonitor.top,
                              SWP_FRAMECHANGED | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
 
-                {
-                    std::unique_lock lock(g_mtx);
-                    g_wndPlace     = tempPlace;  // 復帰用を保存
-                    g_isFullscreen = true;
-                }
+                g.wndPlace     = tempPlace;  // 復帰用を保存
+                g.isFullscreen = true;
             }
             else
             {
                 // --- ウィンドウモードへ復帰 ---
 
-                WINDOWPLACEMENT tempPlace;
-                {
-                    std::shared_lock lock(g_mtx);
-                    tempPlace = g_wndPlace;
-                }
+                WINDOWPLACEMENT tempPlace = g.wndPlace;
 
                 // ウィンドウスタイルを元に戻す
                 SetWindowLongPtr(hWnd, GWL_STYLE, DW_STYLE_WINDOWED);
@@ -401,10 +379,7 @@ namespace System
                     0,
                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 
-                {
-                    std::unique_lock lock(g_mtx);
-                    g_isFullscreen = false;
-                }
+                g.isFullscreen = false;
             }
         }
 
@@ -414,8 +389,7 @@ namespace System
         /// <returns>フルスクリーンかどうか</returns>
         bool IsFullscreen()
         {
-            std::shared_lock lock(g_mtx);
-            return g_isFullscreen;
+            return g.isFullscreen;
         }
 
         /// <summary>
@@ -424,8 +398,7 @@ namespace System
         /// <returns>ウィンドウの幅</returns>
         uint32_t GetWidth()
         {
-            std::shared_lock lock(g_mtx);
-            return g_width;
+            return g.width;
         }
 
         /// <summary>
@@ -434,8 +407,7 @@ namespace System
         /// <returns>ウィンドウの高さ</returns>
         uint32_t GetHeight()
         {
-            std::shared_lock lock(g_mtx);
-            return g_height;
+            return g.height;
         }
 
         /// <summary>
@@ -444,8 +416,7 @@ namespace System
         /// <returns>ウィンドウのハンドル</returns>
         HWND GetWindow()
         {
-            std::shared_lock lock(g_mtx);
-            return g_hWnd;
+            return g.hWnd;
         }
 
         /// <summary>
@@ -454,8 +425,7 @@ namespace System
         /// <param name="callback">リサイズ時に呼び出されるコールバック関数</param>
         void SetResizeCallback(ResizeCallback callback)
         {
-            std::unique_lock lock(g_mtx);
-            g_resizeCallback = std::move(callback);
+            g.resizeCallback = std::move(callback);
         }
     }  // namespace Window
 }  // namespace System

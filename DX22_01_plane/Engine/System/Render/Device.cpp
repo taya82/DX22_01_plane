@@ -2,7 +2,6 @@
 #include "Device.h"
 #include <d3d11.h>
 
-#include <mutex>
 #include <wrl/client.h>
 
 #include "engine/system/debug/Logger.h"
@@ -32,16 +31,6 @@ namespace System
                 ComPtr<ID3D11DeviceContext> pDeviceContext;
                 ComPtr<IDXGISwapChain> pSwapChain;
             } g;
-
-            /// <summary>
-            /// デバイスリソースを排他制御するためのミューテックスを取得する
-            /// </summary>
-            /// <returns>デバイスリソースを排他制御するためのミューテックス</returns>
-            std::recursive_mutex& GetResourcesMutex()
-            {
-                static std::recursive_mutex mutex;
-                return mutex;
-            }
         }  // namespace
 
         /// <summary>
@@ -105,8 +94,6 @@ namespace System
         /// </summary>
         void Present()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             if (g.pSwapChain)
             {
                 g.pSwapChain->Present(1, 0);
@@ -121,8 +108,6 @@ namespace System
         /// <returns>変更できたかどうか</returns>
         HRESULT ResizeSwapChain(int width, int height)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             if (!g.pSwapChain)
             {
                 return S_FALSE;
@@ -137,7 +122,6 @@ namespace System
         /// <returns>デバイスのポインタ</returns>
         my::observer_ptr<ID3D11Device> GetDevice()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
             return g.pDevice.Get();
         }
 
@@ -147,7 +131,6 @@ namespace System
         /// <returns>デバイスコンテキストのポインタ</returns>
         my::observer_ptr<ID3D11DeviceContext> GetDeviceContext()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
             return g.pDeviceContext.Get();
         }
 
@@ -157,7 +140,6 @@ namespace System
         /// <returns>スワップチェインのポインタ</returns>
         my::observer_ptr<IDXGISwapChain> GetSwapChain()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
             return g.pSwapChain.Get();
         }
     }  // namespace Render

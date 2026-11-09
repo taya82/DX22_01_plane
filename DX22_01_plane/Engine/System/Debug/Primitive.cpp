@@ -62,8 +62,6 @@ namespace System
         /// </summary>
         void Primitive::DrawLines()
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
@@ -83,8 +81,6 @@ namespace System
         /// </summary>
         void Primitive::DrawBox()
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
@@ -101,8 +97,6 @@ namespace System
         /// </summary>
         void Primitive::DrawSphere()
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
@@ -119,8 +113,6 @@ namespace System
         /// </summary>
         void Primitive::DrawWireBox(bool depthEnable)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
@@ -145,8 +137,6 @@ namespace System
         /// </summary>
         void Primitive::DrawWireSphere(bool depthEnable)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
@@ -171,8 +161,6 @@ namespace System
         /// </summary>
         void Primitive::DrawWireWheel(bool depthEnable)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             System::Render::SetDepthEnable(depthEnable);
 
             DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
@@ -198,8 +186,6 @@ namespace System
         /// <param name="vs">頂点シェーダーのアセット</param>
         void Primitive::SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             s_data.pVS = std::move(vs);
         }
 
@@ -209,8 +195,6 @@ namespace System
         /// <param name="ps">ピクセルシェーダーのアセット</param>
         void Primitive::SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             s_data.pPS = std::move(ps);
         }
 
@@ -220,8 +204,6 @@ namespace System
         /// <param name="color">設定する色</param>
         void Primitive::SetColor(const DSMath::Color& color)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             s_data.pMtrl->SetDiffuse(color);
             s_data.color = color;
         }
@@ -232,7 +214,6 @@ namespace System
         /// <param name="world">設定するワールド行列</param>
         void Primitive::SetWorldMatrix(const DSMath::Matrix& world)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
             s_data.world = world;
         }
 
@@ -243,8 +224,6 @@ namespace System
         /// <param name="end">線の終点</param>
         void Primitive::AddLine(const DSMath::Vector3& start, const DSMath::Vector3& end)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             if (s_data.lineIndex + 1 < Data::LineNum)
             {
                 s_data.lineVtx[s_data.lineIndex].position = start;
@@ -268,8 +247,6 @@ namespace System
                                      const DSMath::Vector3& endPos,
                                      const DSMath::Color& endColor)
         {
-            std::lock_guard<std::mutex> lock(s_mutex);
-
             if (s_data.lineIndex + 1 < Data::LineNum)
             {
                 s_data.lineVtx[s_data.lineIndex].position = startPos;

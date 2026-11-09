@@ -74,20 +74,6 @@ namespace Graphics
                 }
             }
 
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
-
-            // ダブルチェック
-            if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
-            {
-                if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
-                {
-                    return asset;
-                }
-
-                // 期限切れを即時クリーンアップ
-                m_meshAssets.erase(it);
-            }
-
             // メッシュアセット用のデータを格納する変数
             std::vector<Graphics::Data::ModelNode> nodes;
             std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
@@ -102,6 +88,20 @@ namespace Graphics
                 result == false)
             {
                 return nullptr;
+            }
+
+            std::unique_lock<std::shared_mutex> lock(m_mtx);
+
+            // ダブルチェック
+            if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
+            {
+                if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
+                {
+                    return asset;
+                }
+
+                // 期限切れを即時クリーンアップ
+                m_meshAssets.erase(it);
             }
 
             m_id++;  // 新しいIDを発行
@@ -149,6 +149,18 @@ namespace Graphics
                 }
             }
 
+            std::vector<Graphics::Data::ModelNode> nodes;
+            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
+            std::vector<Graphics::Data::Subset> subsets;
+            std::vector<std::shared_ptr<const Assets::Material>> materials;
+            Game::Math::Bounds bounds;
+
+            std::unique_ptr<BoxMesh> mesh = std::make_unique<BoxMesh>(BoxMesh::PassKey());
+            if (const bool result = mesh->Create(nodes, rootNodeIndex, subsets, materials, bounds); result == false)
+            {
+                return nullptr;
+            }
+
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
@@ -160,18 +172,6 @@ namespace Graphics
                 }
 
                 m_meshAssets.erase(it);
-            }
-
-            std::vector<Graphics::Data::ModelNode> nodes;
-            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> materials;
-            Game::Math::Bounds bounds;
-
-            std::unique_ptr<BoxMesh> mesh = std::make_unique<BoxMesh>(BoxMesh::PassKey());
-            if (const bool result = mesh->Create(nodes, rootNodeIndex, subsets, materials, bounds); result == false)
-            {
-                return nullptr;
             }
 
             m_id++;

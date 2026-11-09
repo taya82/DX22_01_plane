@@ -38,21 +38,8 @@ namespace System
                 bool destroying;
             };
 
-            /// <summary>
-            /// 内部で使う変数をまとめた構造体
-            /// </summary>
-            struct State
-            {
-                std::recursive_mutex mutex;
-                std::unordered_map<Object::ID, Entry> objects;
-            };
-
         private:
-            static State& GetState()
-            {
-                static State state;
-                return state;
-            }
+            static inline std::unordered_map<Object::ID, Entry> s_objects;
         };
     }  // namespace Object
 }  // namespace System

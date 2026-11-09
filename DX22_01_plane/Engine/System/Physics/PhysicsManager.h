@@ -2,7 +2,6 @@
 
 #include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
-#include <mutex>
 #include <my/observer_ptr.h>
 #include <optional>
 #include <unordered_set>
@@ -75,8 +74,6 @@ namespace System
             PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
             std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
-
-            mutable std::recursive_mutex m_mtx;
 
         private:
             PhysicsManager()  = default;

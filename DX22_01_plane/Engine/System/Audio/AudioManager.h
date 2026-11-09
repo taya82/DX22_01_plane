@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include <mutex>
+#include <string>
 #include <unordered_map>
 #include <vector>
 #include <wrl/client.h>
@@ -86,14 +86,11 @@ namespace System
             float m_masterVolume;
             MasterFadeState m_masterFade {};
 
-            mutable std::mutex m_mtx;
-
         private:
             AudioManager();
             ~AudioManager() = default;
 
             // 内部ヘルパー関数
-            void SetMasterVolumeInternal(float volume);
             void SetVolumeInternal(SoundData& data, float volume);
             void StopInternal(SoundData& data);
         };

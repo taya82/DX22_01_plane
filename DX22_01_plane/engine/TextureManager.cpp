@@ -62,6 +62,17 @@ namespace Graphics
                 }
             }
 
+            // テクスチャのサイズ（テクスチャアセット用）
+            int width  = 0;
+            int height = 0;
+
+            // テクスチャのロード
+            std::unique_ptr<Texture> texture = std::make_unique<Texture>(Texture::PassKey());
+            if (const bool result = texture->Load(fileName, width, height); result == false)
+            {
+                return nullptr;
+            }
+
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
@@ -74,17 +85,6 @@ namespace Graphics
 
                 // 期限切れを即時クリーンアップ
                 m_textureAssets.erase(it);
-            }
-
-            // テクスチャのサイズ（テクスチャアセット用）
-            int width  = 0;
-            int height = 0;
-
-            // テクスチャのロード
-            std::unique_ptr<Texture> texture = std::make_unique<Texture>(Texture::PassKey());
-            if (const bool result = texture->Load(fileName, width, height); result == false)
-            {
-                return nullptr;
             }
 
             m_id++;  // 新しいIDを発行
@@ -127,6 +127,17 @@ namespace Graphics
                 }
             }
 
+            // テクスチャのサイズ（テクスチャアセット用）
+            int width  = 0;
+            int height = 0;
+
+            // テクスチャのロード
+            std::unique_ptr<Texture> texture(new Graphics::Resources::Texture(Texture::PassKey()));
+            if (const bool result = texture->LoadFromMemory(pData, len, width, height); result == false)
+            {
+                return nullptr;
+            }
+
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
@@ -139,17 +150,6 @@ namespace Graphics
 
                 // 期限切れを即時クリーンアップ
                 m_textureAssets.erase(it);
-            }
-
-            // テクスチャのサイズ（テクスチャアセット用）
-            int width  = 0;
-            int height = 0;
-
-            // テクスチャのロード
-            std::unique_ptr<Texture> texture(new Graphics::Resources::Texture(Texture::PassKey()));
-            if (const bool result = texture->LoadFromMemory(pData, len, width, height); result == false)
-            {
-                return nullptr;
             }
 
             m_id++;  // 新しいIDを発行

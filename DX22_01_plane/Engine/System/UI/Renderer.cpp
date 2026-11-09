@@ -17,7 +17,6 @@ namespace System
             using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
 
             PanelMap g_panels;
-            std::mutex g_mutex;
             bool g_initialized = false;
         }  // namespace
 
@@ -36,10 +35,7 @@ namespace System
                 return;
             }
 
-            {
-                std::lock_guard<std::mutex> lock(g_mutex);
-                g_panels.reserve(20);
-            }
+            g_panels.reserve(20);
 
             IMGUI_CHECKVERSION();
             ImGui::CreateContext();
@@ -101,10 +97,7 @@ namespace System
         /// </summary>
         void Shutdown()
         {
-            {
-                std::lock_guard<std::mutex> lock(g_mutex);
-                g_panels.clear();
-            }
+            g_panels.clear();
 
             if (!g_initialized)
             {
@@ -137,7 +130,6 @@ namespace System
             // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
             std::vector<PanelDrawFunction> snapshot;
             {
-                std::lock_guard<std::mutex> lock(g_mutex);
                 snapshot.reserve(g_panels.size());
                 for (const auto& [name, drawFunction] : g_panels)
                 {
@@ -176,7 +168,6 @@ namespace System
                 return;
             }
 
-            std::lock_guard<std::mutex> lock(g_mutex);
             g_panels.insert_or_assign(std::move(name), std::move(drawFunction));
         }
 
@@ -186,7 +177,6 @@ namespace System
         /// <param name="name">登録解除するパネルの名前</param>
         void UnregisterPanel(const PanelName& name)
         {
-            std::lock_guard<std::mutex> lock(g_mutex);
             g_panels.erase(name);
         }
     }  // namespace UI

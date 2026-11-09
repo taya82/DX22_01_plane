@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <shared_mutex>
 
 #include "engine/common/Singleton.h"
 
@@ -30,13 +29,11 @@ namespace Utility
 
         [[nodiscard]] float GetDeltaTime() const
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
             return m_deltaTime;
         }
 
         [[nodiscard]] double GetTotalTime() const
         {
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
             return m_totalTime;
         }
 
@@ -44,7 +41,6 @@ namespace Utility
 
         void SetTargetFPS(float fps)
         {
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
             m_targetFps = std::max(fps, 1.0f);
             m_frameTime = 1.0f / m_targetFps;
         }
@@ -60,8 +56,6 @@ namespace Utility
 
         float m_minFps;
         float m_maxFps;
-
-        mutable std::shared_mutex m_mtx;
 
     private:
         Timer();

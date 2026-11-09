@@ -4,7 +4,6 @@
 
 #include <SimpleMath.h>
 #include <memory>
-#include <mutex>
 
 #include "engine/DefaultVertex.h"
 
@@ -82,8 +81,6 @@ namespace System
 
         private:
             static inline Data s_data;
-
-            static inline std::mutex s_mutex;
 
         private:
             static void MakeLine();

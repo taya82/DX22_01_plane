@@ -50,8 +50,6 @@ namespace System
         /// <param name="mode">シーンの更新モード</param>
         void SceneManager::AddScene(std::string_view sceneName, SceneMode mode)
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             if (m_isLoading)
             {
                 return;
@@ -86,8 +84,6 @@ namespace System
         /// </summary>
         void SceneManager::RemoveScene()
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             m_sceneStack.Pop();
         }
 
@@ -98,8 +94,6 @@ namespace System
         /// <param name="transition">シーン遷移の設定</param>
         void SceneManager::ChangeScene(std::string_view sceneName, const SceneTransition& transition)
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             if (m_isLoading)
             {
                 return;
@@ -144,8 +138,6 @@ namespace System
         /// </summary>
         void SceneManager::Update(int fixedUpdateCount)
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             ProcessLoadCompletion();
 
             m_sceneStack.BeginUpdateCycle();
@@ -174,8 +166,6 @@ namespace System
         /// <param name="visitor">各シーンに対して実行される関数オブジェクト</param>
         void SceneManager::ForEachScene(const std::function<void(const Scene&)>& visitor) const
         {
-            std::lock_guard<std::recursive_mutex> lock(m_mtx);
-
             m_sceneStack.ForEachScene(visitor);
         }
 

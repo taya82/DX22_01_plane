@@ -52,24 +52,12 @@ namespace System
             }
 
             /// <summary>
-            /// シーンごとの描画対象の登録情報にアクセスするためのミューテックスを取得する
-            /// </summary>
-            /// <returns>シーンごとの描画対象の登録情報にアクセスするためのミューテックス</returns>
-            std::mutex& GetRegistrationMutex()
-            {
-                static std::mutex mutex;
-                return mutex;
-            }
-
-            /// <summary>
             /// シーンに登録された描画対象の情報を取得する
             /// </summary>
             /// <param name="scene">対象のシーン</param>
             /// <returns>シーンに登録された描画対象の情報</returns>
             RenderEntries GetRenderEntries(const Scene& scene)
             {
-                std::lock_guard lock(GetRegistrationMutex());
-
                 const auto& registrations = GetRegistrations();
                 const auto it             = registrations.find(my::observer_ptr<const Scene>(&scene));
 
@@ -89,8 +77,6 @@ namespace System
                 {
                     return;
                 }
-
-                std::lock_guard lock(GetRegistrationMutex());
 
                 auto& registrations = GetRegistrations();
                 auto [it, inserted] = registrations.try_emplace(scene);
@@ -122,8 +108,6 @@ namespace System
                 {
                     return;
                 }
-
-                std::lock_guard lock(GetRegistrationMutex());
 
                 auto& registrations = GetRegistrations();
 

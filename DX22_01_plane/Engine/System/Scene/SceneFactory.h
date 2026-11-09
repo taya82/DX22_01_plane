@@ -2,7 +2,6 @@
 
 #include <functional>
 #include <memory>
-#include <shared_mutex>
 #include <string>
 
 #include "engine/common/NonCopyable.h"
@@ -31,8 +30,6 @@ namespace System
             /// <param name="creator">シーンを生成する関数</param>
             static void Register(std::string_view name, Creator creator)
             {
-                std::unique_lock lock(s_mutex);
-
                 GetRegistry()[std::string(name)] = std::move(creator);
             }
 
@@ -46,8 +43,6 @@ namespace System
             /// </returns>
             [[nodiscard]] static std::unique_ptr<Scene> Create(std::string_view sceneName)
             {
-                std::shared_lock lock(s_mutex);
-
                 const std::string name(sceneName);
                 auto& reg = GetRegistry();
 
@@ -70,8 +65,6 @@ namespace System
                 static std::unordered_map<std::string, Creator> s_registry;
                 return s_registry;
             }
-
-            static inline std::shared_mutex s_mutex;
         };
 
         /// <summary>

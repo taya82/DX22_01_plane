@@ -4,7 +4,6 @@
 
 #include <DirectXMath.h>  // DirextXの数学関連のヘッダーファイル
 #include <Xinput.h>       //XInputを使うためのヘッダーファイル
-#include <shared_mutex>
 
 #include "engine/common/Singleton.h"
 
@@ -117,8 +116,6 @@ namespace System
 
             int VibrationTime;  //振動継続時間をカウントする変数
             bool m_gameplayInputBlocked = false;
-
-            mutable std::shared_mutex m_mtx;
 
         private:
             InputManager();   //コンストラクタ

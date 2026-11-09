@@ -3,7 +3,6 @@
 #include <d3d11.h>
 
 #include <array>
-#include <mutex>
 #include <wrl/client.h>
 
 #include "Device.h"
@@ -45,16 +44,6 @@ namespace System
                 // 基準アスペクト比
                 float targetAspect = 0.0f;
             } g;
-
-            /// <summary>
-            /// レンダリングリソースを排他制御するためのミューテックスを取得する
-            /// </summary>
-            /// <returns>レンダリングリソースを排他制御するためのミューテックス</returns>
-            std::recursive_mutex& GetResourcesMutex()
-            {
-                static std::recursive_mutex mutex;
-                return mutex;
-            }
 
             /// <summary>
             /// RTV・DSV を生成する
@@ -336,8 +325,6 @@ namespace System
         {
             Window::SetResizeCallback({});
 
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             g.pRenderTargetView.Reset();
             g.pDepthStencilView.Reset();
             g.pDepthStateEnable.Reset();
@@ -357,8 +344,6 @@ namespace System
         /// </summary>
         void Begin()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             my::observer_ptr<ID3D11DeviceContext> pContext = GetDeviceContext();
 
             float clearColor[4] = {0.10f, 0.18f, 0.55f, 1.0f};
@@ -384,8 +369,6 @@ namespace System
         /// <returns>更新に成功したかどうか</returns>
         HRESULT Resize(int width, int height)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             if (width <= 0 || height <= 0)
             {
                 return S_FALSE;
@@ -433,7 +416,6 @@ namespace System
         /// <returns>現在のビューポート</returns>
         D3D11_VIEWPORT GetViewport()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
             return g.viewport;
         }
 
@@ -443,8 +425,6 @@ namespace System
         /// <param name="enable">有効にするかどうか</param>
         void SetDepthEnable(bool enable)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             ID3D11DepthStencilState* pState = enable ? g.pDepthStateEnable.Get() : g.pDepthStateDisable.Get();
             GetDeviceContext()->OMSetDepthStencilState(pState, 0);
         }
@@ -455,8 +435,6 @@ namespace System
         /// <param name="enable">有効にするかどうか</param>
         void SetATCEnable(bool enable)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             const my::observer_ptr<float> pBlendFactor = nullptr;
             UINT sampleMask                            = 0xffffffff;
 
@@ -470,8 +448,6 @@ namespace System
         /// <param name="state">設定するブレンドステート</param>
         void SetBlendState(BlendState state)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             if (state >= BlendState::BS_NONE && state < BlendState::MAX_BLENDSTATE)
             {
                 size_t index = static_cast<size_t>(state);
@@ -531,8 +507,6 @@ namespace System
         void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV,
                              my::observer_ptr<ID3D11DepthStencilView> pDSV)
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             ID3D11RenderTargetView* rtv = pRTV.get();
             GetDeviceContext()->OMSetRenderTargets(1, &rtv, pDSV.get());
         }
@@ -542,8 +516,6 @@ namespace System
         /// </summary>
         void ResetRenderTarget()
         {
-            std::lock_guard<std::recursive_mutex> lock(GetResourcesMutex());
-
             GetDeviceContext()->OMSetRenderTargets(1, g.pRenderTargetView.GetAddressOf(), g.pDepthStencilView.Get());
         }
     }  // namespace Render
