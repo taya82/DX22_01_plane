@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="ソース ファイル">
@@ -552,6 +552,9 @@
     <ClCompile Include="engine\game\object\UIObject.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\data\CameraSettingsIO.cpp">
+      <Filter>ソース ファイル\04_Game\Data</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
@@ -919,6 +922,12 @@
     </ClInclude>
     <ClInclude Include="engine\game\component\Wheel.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\data\CameraSettings.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\data\CameraSettingsIO.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>

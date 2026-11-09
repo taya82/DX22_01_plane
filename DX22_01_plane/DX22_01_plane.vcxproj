@@ -205,6 +205,7 @@
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
+    <ClCompile Include="engine\game\data\CameraSettingsIO.cpp" />
     <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="engine\game\Game.cpp" />
     <ClCompile Include="engine\game\math\Collision.cpp" />
@@ -329,6 +330,8 @@
     <ClInclude Include="engine\system\object\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
+    <ClInclude Include="engine\game\data\CameraSettings.h" />
+    <ClInclude Include="engine\game\data\CameraSettingsIO.h" />
     <ClInclude Include="engine\game\data\SuspensionSettingsIO.h" />
     <ClInclude Include="engine\game\data\SuspensionTuningProfile.h" />
     <ClInclude Include="engine\game\Game.h" />
