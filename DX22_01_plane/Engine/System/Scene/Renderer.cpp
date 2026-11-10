@@ -79,19 +79,18 @@ namespace System
                 }
 
                 auto& registrations = GetRegistrations();
-                auto [it, inserted] = registrations.try_emplace(scene);
-                try
+                const auto it      = registrations.find(scene);
+
+                if (it != registrations.end())
                 {
                     std::get<std::vector<my::observer_ptr<T>>>(it->second).emplace_back(&target);
+                    return;
                 }
-                catch (...)
-                {
-                    if (inserted)
-                    {
-                        registrations.erase(it);
-                    }
-                    throw;
-                }
+
+                // 登録内容を完成させてから追加し、例外時に空の登録が残るのを防ぐ。
+                RenderEntries entries;
+                std::get<std::vector<my::observer_ptr<T>>>(entries).emplace_back(&target);
+                registrations.try_emplace(scene, std::move(entries));
             }
 
             /// <summary>
