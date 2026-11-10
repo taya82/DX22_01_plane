@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Wheel.h"
 
 #include <PxPhysicsAPI.h>
@@ -26,7 +26,7 @@ namespace Game
     {
         namespace
         {
-            constexpr float WHEEL_RADIUS = 0.9f;  // ホイール半径（ローカルYZ平面）
+            constexpr float WHEEL_RADIUS = 0.75f;  // ホイール半径（ローカルYZ平面）
             constexpr float WHEEL_WIDTH  = 0.9f;  // ホイール幅（ローカルX軸方向）
 
             /// <summary>

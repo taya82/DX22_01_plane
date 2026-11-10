@@ -31,19 +31,19 @@ namespace Game
         {
             // コライダーと回転状態に同期するモデル内の車輪ノード（前右、後右、前左、後左）
             const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
-                "Monster Truck wheel front right",
-                "Monster Truck wheel rear right",
-                "Monster Truck wheel front left",
-                "Monster Truck wheel rear left",
+                "obj_103",
+                "obj_2",
+                "obj_104",
+                "obj_0",
             };
 
-            constexpr float MODEL_SCALE = 0.01f;  // モデルのスケール
+            constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
             constexpr float RIGHT_AXLE  = 1.8f;   // 車体のローカルX座標で右側の車軸位置
-            constexpr float LEFT_AXLE   = -1.8f;  // 車体のローカルX座標で左側の車軸位置
-            constexpr float FRONT_AXLE  = 1.7f;   // 前輪のローカルZ座標
-            constexpr float REAR_AXLE   = -1.4f;  // 後輪のローカルZ座標
-            constexpr float HEIGHT_AXLE = 1.6f;   // 車体のローカルY座標で車軸の高さ
+            constexpr float LEFT_AXLE   = -1.72f;  // 車体のローカルX座標で左側の車軸位置
+            constexpr float FRONT_AXLE  = 3.1f;   // 前輪のローカルZ座標
+            constexpr float REAR_AXLE   = -2.2f;  // 後輪のローカルZ座標
+            constexpr float HEIGHT_AXLE = 1.3f;   // 車体のローカルY座標で車軸の高さ
 
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
             constexpr float LOW_SPEED_STEERING_DEGREES  = 35.0f;
@@ -107,7 +107,7 @@ namespace Game
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             //3Dモデルデータ
-            std::u8string modelFile = u8"assets/model/car/MonsterTruck.fbx";
+            std::u8string modelFile = u8"assets/model/car/tinker.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/car";
@@ -133,8 +133,8 @@ namespace Game
 
             // Collider (当たり判定形状) 追加
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
-            mainCollider->SetSize({3.0f, 2.0f, 5.5f});
-            mainCollider->SetCenterOffset({0.0f, 2.3f, 0.0f});
+            mainCollider->SetSize({4.0f, 2.1f, 8.5f});
+            mainCollider->SetCenterOffset({0.0f, 1.9f, 0.0f});
             // 車体の重心と慣性を確定する。検索専用のタイヤ形状は計算対象に含めない。
             m_pRigidbody->RefreshMassAndInertia();
 
