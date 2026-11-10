@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <array>
@@ -30,7 +30,11 @@ namespace Game
 
         public:
             // 車輪とノード名は同じ順序で渡す
-            WheelVisual(Game::Object::GameObject& owner, const WheelArray& wheels, const NodeNames& nodeNames, float modelScale);
+            WheelVisual(Game::Object::GameObject& owner,
+                        const WheelArray& wheels,
+                        float modelScale,
+                        const NodeNames& nodeNames,
+                        const NodeNames& armNodeNames = NodeNames {});
 
             void LateUpdate() override;
 
@@ -41,11 +45,18 @@ namespace Game
         private:
             static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
 
+        private:
             WheelArray m_wheels;    // 車輪の参照
             NodeNames m_nodeNames;  // 車輪のノード名
 
             std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;                 // MeshRendererのノードインデックス
             std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
+
+            NodeNames m_armNodeNames;  // 各車輪に対応するアームのノード名（省略可能）
+            std::array<std::size_t, WHEEL_COUNT> m_armNodeIndices;
+            std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_armMeshToBody;
+            std::array<DirectX::SimpleMath::Vector3, WHEEL_COUNT> m_armPivots;
+            std::array<float, WHEEL_COUNT> m_armInitialAngles {};
 
             float m_modelScale;
 
@@ -53,6 +64,10 @@ namespace Game
 
         private:
             void InitializeWheelNodes();
+            void InitializeArmNodes();
+            void UpdateArmVisual(std::size_t index,
+                                 const DirectX::SimpleMath::Vector3& wheelCenter,
+                                 const DirectX::SimpleMath::Matrix& bodyMatrix);
         };
     }  // namespace Component
 }  // namespace Game

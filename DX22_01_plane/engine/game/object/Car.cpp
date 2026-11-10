@@ -37,13 +37,21 @@ namespace Game
                 "obj_0",
             };
 
+            // アームの根元に原点を設定したノード（前右、後右、前左、後左）
+            const Component::WheelVisual::NodeNames ARM_NODE_NAMES = {
+                "obj_5",
+                "obj_3",
+                "obj_4",
+                "obj_1",
+            };
+
             constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
-            constexpr float RIGHT_AXLE  = 1.8f;   // 車体のローカルX座標で右側の車軸位置
+            constexpr float RIGHT_AXLE  = 1.8f;    // 車体のローカルX座標で右側の車軸位置
             constexpr float LEFT_AXLE   = -1.72f;  // 車体のローカルX座標で左側の車軸位置
-            constexpr float FRONT_AXLE  = 3.1f;   // 前輪のローカルZ座標
-            constexpr float REAR_AXLE   = -2.2f;  // 後輪のローカルZ座標
-            constexpr float HEIGHT_AXLE = 1.3f;   // 車体のローカルY座標で車軸の高さ
+            constexpr float FRONT_AXLE  = 3.1f;    // 前輪のローカルZ座標
+            constexpr float REAR_AXLE   = -2.2f;   // 後輪のローカルZ座標
+            constexpr float HEIGHT_AXLE = 1.3f;    // 車体のローカルY座標で車軸の高さ
 
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
             constexpr float LOW_SPEED_STEERING_DEGREES  = 35.0f;
@@ -155,7 +163,7 @@ namespace Game
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
             }
 
-            AddComponent<Component::WheelVisual>(m_wheels, WHEEL_NODE_NAMES, MODEL_SCALE);
+            AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
         }
 
         /// <summary>
@@ -615,7 +623,7 @@ namespace Game
             // トリガーはW/S相当の入力として扱う（押し込み量による駆動力調整はしない）。
             constexpr float TRIGGER_THRESHOLD = 0.12f;
             constexpr float STICK_DEAD_ZONE   = 0.2f;
-            auto& input = API::Input();
+            auto& input                       = API::Input();
 
             const bool forward = input.IsKeyPress(VK_W) || input.IsRightTrigger() > TRIGGER_THRESHOLD;
             const bool reverse = input.IsKeyPress(VK_S) || input.IsLeftTrigger() > TRIGGER_THRESHOLD;
@@ -641,7 +649,7 @@ namespace Game
             }
             else
             {
-                const float stickX = std::clamp(input.IsLeftAnalogStick().x, -1.0f, 1.0f);
+                const float stickX    = std::clamp(input.IsLeftAnalogStick().x, -1.0f, 1.0f);
                 const float magnitude = std::abs(stickX);
                 if (magnitude > STICK_DEAD_ZONE)
                 {
