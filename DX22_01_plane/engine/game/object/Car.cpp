@@ -612,23 +612,43 @@ namespace Game
                 return;
             }
 
-            // 同時押し時の優先順位は従来どおりWとDを優先する。
-            if (API::Input().IsKeyPress(VK_W))
+            // トリガーはW/S相当の入力として扱う（押し込み量による駆動力調整はしない）。
+            constexpr float TRIGGER_THRESHOLD = 0.12f;
+            constexpr float STICK_DEAD_ZONE   = 0.2f;
+            auto& input = API::Input();
+
+            const bool forward = input.IsKeyPress(VK_W) || input.IsRightTrigger() > TRIGGER_THRESHOLD;
+            const bool reverse = input.IsKeyPress(VK_S) || input.IsLeftTrigger() > TRIGGER_THRESHOLD;
+
+            // 前進と後退の同時入力では、従来のW/Sと同じく前進を優先する。
+            if (forward)
             {
                 m_controlInput.drive = State::CarDriveState::Input::Forward;
             }
-            else if (API::Input().IsKeyPress(VK_S))
+            else if (reverse)
             {
                 m_controlInput.drive = State::CarDriveState::Input::Reverse;
             }
 
-            if (API::Input().IsKeyPress(VK_D))
+            // キーボード操作を優先し、D/Aが押されていないときは左スティックを使う。
+            if (input.IsKeyPress(VK_D))
             {
                 m_controlInput.steering = 1.0f;
             }
-            else if (API::Input().IsKeyPress(VK_A))
+            else if (input.IsKeyPress(VK_A))
             {
                 m_controlInput.steering = -1.0f;
+            }
+            else
+            {
+                const float stickX = std::clamp(input.IsLeftAnalogStick().x, -1.0f, 1.0f);
+                const float magnitude = std::abs(stickX);
+                if (magnitude > STICK_DEAD_ZONE)
+                {
+                    // デッドゾーンの境界を0、最大入力を1として連続的に変換する。
+                    m_controlInput.steering =
+                        std::copysign((magnitude - STICK_DEAD_ZONE) / (1.0f - STICK_DEAD_ZONE), stickX);
+                }
             }
         }
 
