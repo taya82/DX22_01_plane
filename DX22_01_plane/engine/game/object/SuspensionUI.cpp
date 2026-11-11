@@ -269,6 +269,9 @@ namespace Game
             m_focusDrawerOnNextFrame(false),
             m_drawerOpenAmount(0.0f),
             m_selectedHelpItem(TuningHelpItem::NONE),
+            m_helpButtonCenterX(0.0f),
+            m_helpButtonTopY(0.0f),
+            m_tuningPanelScrollY(0.0f),
             m_selectedSection(TuningSection::FRONT)
         {}
 

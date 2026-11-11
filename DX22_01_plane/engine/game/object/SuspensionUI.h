@@ -68,9 +68,9 @@ namespace Game
             float m_drawerOpenAmount;
 
             TuningHelpItem m_selectedHelpItem;
-            float m_helpButtonCenterX = 0.0f;
-            float m_helpButtonTopY = 0.0f;
-            float m_tuningPanelScrollY = 0.0f;
+            float m_helpButtonCenterX;
+            float m_helpButtonTopY;
+            float m_tuningPanelScrollY;
             TuningSection m_selectedSection;
 
             std::string m_statusMessage;
