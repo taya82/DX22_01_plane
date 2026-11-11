@@ -204,7 +204,7 @@ namespace System
             // 画面端へのドッキングを受け付け、中央のゲーム描画とマウス操作は透過する。
             ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
 
-            // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
+            // 登録・解除・描画はメインスレッド専用。コールバック内の一覧変更に備えてコピーする。
             std::vector<PanelDrawFunction> snapshot;
             {
                 snapshot.reserve(g.panels.size());

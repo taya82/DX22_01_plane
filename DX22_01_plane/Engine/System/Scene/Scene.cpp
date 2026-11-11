@@ -21,12 +21,28 @@ namespace System
     namespace Scene
     {
         /// <summary>
-        /// デバック関数の登録を行うコンストラクタ
+        /// メンバ変数の初期化
         /// </summary>
         /// <param name="name">シーンの名前</param>
         Scene::Scene(std::string_view name) :
             m_name(name),
             m_isClosing(false)
+        {}
+
+        /// <summary>
+        /// オブジェクトの確認とデバック関数の登録解除
+        /// </summary>
+        Scene::~Scene()
+        {
+            Close();
+            // 所属ObjectはSceneより先に破棄、または登録解除する。
+            assert(m_objectsByID.empty() && "Objects must be detached before their scene is destroyed");
+        }
+
+        /// <summary>
+        /// メインスレッドで共通パネルを登録する
+        /// </summary>
+        void Scene::Initialize()
         {
 #ifdef _DEBUG
             // 登録キーはインスタンスごとに分け、表示先のウィンドウ名とは独立させる。
@@ -35,7 +51,7 @@ namespace System
             System::UI::RegisterPanel(m_debugObjectsName,
                                       [this]()
                                       {
-                                          // 非同期で構築中のSceneは表示しない。巡回中は寿命も保護される。
+                                          // スタックに追加済みのシーンだけを表示する。
                                           API::Scene().ForEachScene(
                                               [this](const Scene& scene)
                                               {
@@ -49,16 +65,13 @@ namespace System
         }
 
         /// <summary>
-        /// オブジェクトの確認とデバック関数の登録解除
+        /// メインスレッドで共通パネルを解除する
         /// </summary>
-        Scene::~Scene()
+        void Scene::Finalize()
         {
 #ifdef _DEBUG
-            System::UI::UnregisterPanel(m_debugObjectsName);
+            UnregisterDebugPanel();
 #endif
-            Close();
-            // 所属ObjectはSceneより先に破棄、または登録解除する。
-            assert(m_objectsByID.empty() && "Objects must be detached before their scene is destroyed");
         }
 
         /// <summary>
@@ -93,6 +106,10 @@ namespace System
         /// </summary>
         void Scene::Close()
         {
+#ifdef _DEBUG
+            // 未初期化のシーンの破棄ではUIの共有状態に触れない。
+            UnregisterDebugPanel();
+#endif
             if (m_isClosing)
             {
                 return;
@@ -143,6 +160,18 @@ namespace System
         }
 
 #ifdef _DEBUG
+        /// <summary>
+        /// デバッグパネルを登録解除する
+        /// </summary>
+        void Scene::UnregisterDebugPanel()
+        {
+            if (!m_debugObjectsName.empty())
+            {
+                System::UI::UnregisterPanel(m_debugObjectsName);
+                m_debugObjectsName.clear();
+            }
+        }
+
         /// <summary>
         /// Sceneに登録されたObjectの共通情報を表示する。
         /// </summary>
