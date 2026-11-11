@@ -41,6 +41,7 @@ namespace Game
         public:
             explicit Renderer(Game::Object::GameObject& owner) :
                 Component(owner),
+                m_ownerLayer(Core::Layer::DEFAULT),
                 System::Scene::Renderable(Component::GetScene())
             {}
 
