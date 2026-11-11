@@ -105,7 +105,6 @@ namespace Game
 
             void ApplyLaunchAssist(float deltaTime, float maxSpeed);
             void ApplyTurnAssist(float deltaTime);
-            void ApplyLateralGrip();
 
             void ReadControlInput();
             void ResetControls();

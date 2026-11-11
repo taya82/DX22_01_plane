@@ -12,7 +12,6 @@
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/component/Wheel.h"
-#include "engine/game/component/WheelCollider.h"
 #include "engine/game/component/WheelVisual.h"
 
 // API
@@ -60,6 +59,11 @@ namespace Game
             constexpr float STEERING_FADE_END_SPEED     = 30.0f;
             constexpr float STEERING_SPEED_DEGREES      = 240.0f;
             constexpr float STEERING_RETURN_DEGREES     = 300.0f;
+
+            // 開発側の横速度補正 [0, 1]。0=補正なし、1=全除去。
+            // 接地輪の値を荷重で平均して車体に1回適用する。中間値は60Hzでの除去割合。
+            constexpr float FRONT_LATERAL_CORRECTION = 0.3f;
+            constexpr float REAR_LATERAL_CORRECTION  = 0.3f;
 
             // 発進補助。徐々に立ち上げ、速度の上昇に合わせて弱める。
             constexpr float LAUNCH_START_SPEED  = 10.0f;    // 補助を開始できる速度 (m/s)
@@ -158,6 +162,7 @@ namespace Game
 
                 // 車輪コンポーネントを追加と初期化
                 m_wheels[i] = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
+                m_wheels[i]->SetLateralCorrection(isFront ? FRONT_LATERAL_CORRECTION : REAR_LATERAL_CORRECTION);
 
                 // サスペンションコンポーネントを保存
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
@@ -247,7 +252,7 @@ namespace Game
             UpdateWheelSteering(input.steering, dt);
 
             // 駆動・発進補助の上限速度 [m/s]。前進・バックを個別に調整する（正の値）。
-            constexpr float FORWARD_MAX_SPEED = 25.0f;
+            constexpr float FORWARD_MAX_SPEED = 80.0f;
             constexpr float REVERSE_MAX_SPEED = 10.0f;
             constexpr float BRAKE_FORCE       = 3000.0f;
 
@@ -277,18 +282,18 @@ namespace Game
             m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
             m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
 
-            // 第3段階: 確定した支持力を使い、各Wheelが力と回転を更新する。
+            // 第3段階: Wheel側で横速度を補正してから、全輪の力と回転を更新する。
+            Component::Wheel::SimulateVehicle(*this, dt);
+
+#ifdef _DEBUG
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                m_wheels[i]->Simulate(dt);
-#ifdef _DEBUG
                 m_suspensions[i]->RecordTelemetry();
-#endif
             }
+#endif
 
             ApplyLaunchAssist(dt, speedLimit);
             ApplyTurnAssist(dt);
-            ApplyLateralGrip();
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (CountGroundedWheels() == 0)
@@ -583,30 +588,6 @@ namespace Game
 
             // ACCELERATIONには角加速度（rad/s^2）を渡す。車体の上下軸まわりにだけ作用させる。
             m_pRigidbody->AddTorque(bodyUp * assistedAngularAcceleration, Component::ForceMode::ACCELERATION);
-        }
-
-        /// <summary>
-        /// 車体の横滑りを力で抑える内部関数
-        /// </summary>
-        void Car::ApplyLateralGrip()
-        {
-            if (CountGroundedWheels() == 0)
-            {
-                return;
-            }
-
-            DSMath::Vector3 velocity = m_pRigidbody->GetVelocity();
-            DSMath::Vector3 right    = m_pTransform->GetRight();
-
-            // 内積を使って「横方向の速度成分」だけを取り出す
-            float driftSpeed = velocity.Dot(right);
-
-            // 横滑りを打ち消す力を加える
-            // 横に滑っている速度の逆方向に力を加えることでグリップさせる
-            constexpr float GRIP_FACTOR = 5000.0f;  // グリップ力の調整用定数
-
-            DSMath::Vector3 frictionForce = -right * driftSpeed * GRIP_FACTOR;
-            m_pRigidbody->AddForce(frictionForce);
         }
 
         /// <summary>

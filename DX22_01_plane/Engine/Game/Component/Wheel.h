@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <string>
@@ -25,6 +25,7 @@ namespace Game
             float tireInertia           = 3.24f;     // 回転慣性 [kg m^2]。車体質量には加算しない
             float longitudinalStiffness = 1800.0f;   // 前後の滑りに対する摩擦力 [N s/m]
             float lateralStiffness      = 1800.0f;   // 横滑りに対する摩擦力 [N s/m]
+            float lateralCorrection    = 1.0f;      // 横速度の補正量 [0, 1]。0=補正なし、1=全除去
         };
 
         /// <summary>
@@ -50,8 +51,9 @@ namespace Game
             Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings);
 
 
-            // 全輪の接地計算とアンチロールの後にCarから1回呼ぶ。FixedUpdateでは力を加えない。
-            void Simulate(float deltaTime);
+            // 全輪の接地・アンチロール確定後に車体につき1回呼ぶ。
+            // 横速度を1回補正してから、同じ車体に属する全Wheelの力と回転を更新する。
+            static void SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime);
 
             void ApplySettings(const WheelSettings& settings);
 
@@ -76,6 +78,15 @@ namespace Game
 
             void SetSteeringAngle(float radians);
 
+            // 前後方向の剛性 [N s/m]。0で前後の摩擦なし。
+            void SetLongitudinalStiffness(float stiffness);
+
+            // 横剛性 [N s/m]。0で横摩擦なし。速度補正量とは独立した設定。
+            void SetLateralStiffness(float stiffness);
+
+            // 開発用の補正量 [0, 1]。中間値は60Hzで1ステップに除去する横速度の割合。
+            void SetLateralCorrection(float amount);
+
         protected:
             void OnAwake() override;
             void OnDestroy() override;
@@ -98,6 +109,9 @@ namespace Game
             const bool m_isFront;
 
         private:
+            void Simulate(float deltaTime);
+            void ApplyVehicleLateralCorrection(float deltaTime);
+
             bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward,
                                           DirectX::SimpleMath::Vector3& right) const;
             DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(

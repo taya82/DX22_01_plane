@@ -198,6 +198,32 @@ namespace Game
         }
 
         /// <summary>
+        /// 車体の横速度補正と全輪のシミュレーションを順に実行する。
+        /// </summary>
+        /// <param name="vehicle">接地・アンチロール計算済みの車体</param>
+        /// <param name="deltaTime">固定更新間隔 [秒]</param>
+        void Wheel::SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime)
+        {
+            const auto wheels = vehicle.FindComponents<Wheel>();
+
+            // 代表の1輪から全接地輪の設定を集約する。先頭の車輪が未準備でも他輪を使える。
+            for (const auto wheel : wheels)
+            {
+                if (wheel->IsReady())
+                {
+                    wheel->ApplyVehicleLateralCorrection(deltaTime);
+                    break;
+                }
+            }
+
+            // 全輪が同じ補正後の速度を参照するよう、補正と各輪の更新を分離する。
+            for (const auto wheel : wheels)
+            {
+                wheel->Simulate(deltaTime);
+            }
+        }
+
+        /// <summary>
         /// サスペンションが計算した支持力と、このタイヤの摩擦力を適用する。
         /// </summary>
         /// <param name="deltaTime">デルタタイム [秒]</param>
@@ -241,6 +267,62 @@ namespace Game
         }
 
         /// <summary>
+        /// 接地輪の補正量を荷重で平均し、路面に対する車体の横速度を補正する。
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔 [秒]</param>
+        void Wheel::ApplyVehicleLateralCorrection(float deltaTime)
+        {
+            if (!IsReady() || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
+            {
+                return;
+            }
+
+            float totalLoad = 0.0f;
+            float weightedAmount = 0.0f;
+            DSMath::Vector3 normal = DSMath::Vector3::Zero;
+            DSMath::Vector3 groundVelocity = DSMath::Vector3::Zero;
+            for (const auto wheel : m_owner->FindComponents<Wheel>())
+            {
+                DSMath::Vector3 forward, right;
+                if (!wheel->TryGetFrictionDirections(forward, right))
+                {
+                    continue;
+                }
+                const auto& contact = wheel->m_suspension->GetState();
+                totalLoad += contact.normalLoad;
+                weightedAmount += wheel->m_settings.lateralCorrection * contact.normalLoad;
+                normal += contact.hitNormal * contact.normalLoad;
+                groundVelocity += contact.groundVelocity * contact.normalLoad;
+            }
+            // 非接地・無効・キネマティックな車体には適用しない。
+            if (totalLoad <= 0.0f || weightedAmount <= 0.0f || normal.LengthSquared() <= 0.000001f)
+            {
+                return;
+            }
+
+            normal.Normalize();
+            auto forward = m_transform->GetForward();
+            forward -= normal * forward.Dot(normal);
+            if (forward.LengthSquared() <= 0.000001f)
+            {
+                return;
+            }
+            forward.Normalize();
+            auto right = normal.Cross(forward);
+            right.Normalize();
+            groundVelocity /= totalLoad;
+
+            // 60Hzでamountの割合だけ除去する減衰。1は全除去、0は上で戻る。
+            // 車輪ごとに繰り返さず1回だけ適用し、物理更新の刻みが変わっても効き方を保つ。
+            const float amount = std::clamp(weightedAmount / totalLoad, 0.0f, 1.0f);
+            const float correction = 1.0f - std::pow(1.0f - amount, deltaTime * 60.0f);
+            const auto velocity = m_rigidbody->GetVelocity();
+            const float lateralSpeed = (velocity - groundVelocity).Dot(right);
+            // 摩擦力ではなく速度補正。前後・路面法線方向の速度と角速度は維持する。
+            m_rigidbody->SetVelocity(velocity - right * (lateralSpeed * correction));
+        }
+
+        /// <summary>
         /// ホイールの設定を適用する
         /// </summary>
         /// <param name="settings">適用する設定</param>
@@ -262,9 +344,10 @@ namespace Game
             // タイヤの慣性モーメント: 0以下は物理的に不正なため下限を設ける
             m_settings.tireInertia = sanitizeMin(settings.tireInertia, 0.001f, 3.24f);
 
-            // 前後方向・横方向の剛性: 負値は不正なので下限0でクランプ
-            m_settings.longitudinalStiffness = sanitizeMin(settings.longitudinalStiffness, 0.0f, 1800.0f);
-            m_settings.lateralStiffness      = sanitizeMin(settings.lateralStiffness, 0.0f, 1800.0f);
+            // 前後・横方向の剛性は下限0、横方向の補正量は[0, 1]でクランプ
+            SetLongitudinalStiffness(settings.longitudinalStiffness);
+            SetLateralStiffness(settings.lateralStiffness);
+            SetLateralCorrection(settings.lateralCorrection);
 
             // サスペンションが生成済みなら、取付位置を反映する
             if (m_suspension)
@@ -362,6 +445,33 @@ namespace Game
         }
 
         /// <summary>
+        /// 前後方向の剛性を設定する。負値は0、非有限値は既定値へ戻す。
+        /// </summary>
+        /// <param name="stiffness">前後の滑りに対する摩擦力の係数 [N s/m]</param>
+        void Wheel::SetLongitudinalStiffness(float stiffness)
+        {
+            m_settings.longitudinalStiffness = std::isfinite(stiffness) ? (std::max)(stiffness, 0.0f) : 1800.0f;
+        }
+
+        /// <summary>
+        /// 横剛性を設定する。負値は0、非有限値は既定値へ戻す。
+        /// </summary>
+        /// <param name="stiffness">横滑りに対する摩擦力の係数 [N s/m]</param>
+        void Wheel::SetLateralStiffness(float stiffness)
+        {
+            m_settings.lateralStiffness = std::isfinite(stiffness) ? (std::max)(stiffness, 0.0f) : 1800.0f;
+        }
+
+        /// <summary>
+        /// 横速度の補正量を設定する。非有限値は既定値へ戻す。
+        /// </summary>
+        /// <param name="amount">補正量 [0, 1]。0=補正なし、1=補正時に横速度を全除去。</param>
+        void Wheel::SetLateralCorrection(float amount)
+        {
+            m_settings.lateralCorrection = std::isfinite(amount) ? std::clamp(amount, 0.0f, 1.0f) : 1.0f;
+        }
+
+        /// <summary>
         /// 車体の接地点へ力を加え、動く路面にも同じ位置へ反作用を返す内部関数
         /// </summary>
         /// <param name="force">加える力 [N]</param>
@@ -417,15 +527,13 @@ namespace Game
                 return stiffness * slipVelocity / (1.0f + stiffness * deltaTime * inverseMassBound);
             };
             float longitudinal = solveFriction(m_settings.longitudinalStiffness, slip, responseBounds.x);
-            float lateral      = solveFriction(m_settings.lateralStiffness, -velocity.Dot(right), responseBounds.y);
+            float lateral = solveFriction(m_settings.lateralStiffness, -velocity.Dot(right), responseBounds.y);
 
-            // --- 摩擦円によるクランプ ---
-            // 前後力と横力は、サスペンション荷重から求めた摩擦限界を分け合う
+            // 前後力と横力は、サスペンション荷重から求めた摩擦限界を分け合う。
             const float frictionLimit = GetCollider()->GetDynamicfriction() * contact.normalLoad;
-            const float magnitude     = std::hypot(longitudinal, lateral);
+            const float magnitude = std::hypot(longitudinal, lateral);
             if (magnitude > frictionLimit && magnitude > 0.0f)
             {
-                // 向きを保ったまま、合成力が限界に収まるよう同じ比率で縮小する
                 const float scale = frictionLimit / magnitude;
                 longitudinal *= scale;
                 lateral *= scale;
@@ -527,7 +635,7 @@ namespace Game
                     accumulateResponse(otherRight);
                 }
             }
-            // 前後・左右の連成も含む上限。摩擦円による制限は、この計算の後に行う。
+            // 前後・左右の連成も含む上限。横速度の補正はこの計算の前に完了している。
             return {longitudinalResponse, lateralResponse};
         }
 
@@ -567,12 +675,13 @@ namespace Game
         {
             if (ImGui::Begin("Wheel Debug"))
             {
-                ImGui::Text("%s | Spin %.2f rad/s | Slip %.2f m/s | Fx %.1f N | Fy %.1f N",
+                ImGui::Text("%s | Spin %.2f rad/s | Slip %.2f m/s | Fx %.1f N | Fy %.1f N | Lateral correction %.2f",
                             GetName().c_str(),
                             m_state.angularVelocity,
                             m_state.longitudinalSlip,
                             m_state.longitudinalForce,
-                            m_state.lateralForce);
+                            m_state.lateralForce,
+                            m_settings.lateralCorrection);
             }
             ImGui::End();
         }
