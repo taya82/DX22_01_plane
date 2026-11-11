@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <array>
 #include <cstddef>
@@ -32,8 +32,8 @@ namespace Game
         /// </summary>
         struct SuspensionAntiRollTuning
         {
-            float frontStiffness = 700.0f;
-            float rearStiffness  = 600.0f;
+            float frontStiffness = 600.0f;
+            float rearStiffness  = 1000.0f;
             float maxForce       = 500.0f;
         };
 
@@ -42,7 +42,7 @@ namespace Game
         /// </summary>
         struct SuspensionTuningProfile
         {
-            static constexpr int CURRENT_VERSION = 2;
+            static constexpr int CURRENT_VERSION = 4;
 
             int version = CURRENT_VERSION;
             SuspensionAxleTuning front {
@@ -81,7 +81,7 @@ namespace Game
         /// </summary>
         struct SuspensionPresetCollection
         {
-            static constexpr int CURRENT_VERSION      = 2;
+            static constexpr int CURRENT_VERSION      = 4;
             static constexpr std::size_t PRESET_COUNT = 3;
 
             int version                   = CURRENT_VERSION;

@@ -38,6 +38,7 @@ namespace Game
             float longitudinalSlip  = 0.0f;
             float longitudinalForce = 0.0f;
             float lateralForce      = 0.0f;
+            float antiRollGripScale = 1.0f;  // スタビライザによる横グリップ倍率
         };
 
         /// <summary>
@@ -117,6 +118,8 @@ namespace Game
             DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(
                 const DirectX::SimpleMath::Vector3& forward,
                 const DirectX::SimpleMath::Vector3& right) const;
+
+            [[nodiscard]] float CalculateAntiRollGripScale() const;
 
         public:
 

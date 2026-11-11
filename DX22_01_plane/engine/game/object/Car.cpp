@@ -71,14 +71,6 @@ namespace Game
             constexpr float LAUNCH_ACCELERATION = 2400.0f;  // 車体へ加える最大の加速度 (m/s^2)
             constexpr float LAUNCH_RAMP_TIME    = 2.8f;     // 補助の立ち上がり時間 (秒)
 
-            // 旋回補助。上下軸まわりの角加速度で、目標の旋回速度へ近づける。
-            constexpr float TURN_ASSIST_START_SPEED         = 0.5f;    // 補助を開始する前後速度 (m/s)
-            constexpr float TURN_ASSIST_FULL_SPEED          = 3.0f;    // 補助が十分に効く前後速度 (m/s)
-            constexpr float TURN_ASSIST_LOW_SPEED_YAW_RATE  = 100.0f;  // 低速時の目標旋回速度の上限 (度/秒)
-            constexpr float TURN_ASSIST_HIGH_SPEED_YAW_RATE = 45.0f;   // 高速時の目標旋回速度の上限 (度/秒)
-            constexpr float TURN_ASSIST_RESPONSE            = 6.0f;    // 目標旋回速度への追従の強さ (1/秒)
-            constexpr float TURN_ASSIST_MAX_ACCELERATION    = 360.0f;  // 補助の角加速度の上限 (度/秒^2)
-
             // 車輪の位置と名前を定義
             constexpr std::array<DSMath::Vector3, Car::WHEEL_COUNT> WHEEL_POSITIONS = {
                 DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
@@ -274,15 +266,15 @@ namespace Game
                 m_wheels[i]->SetSteeringAngle((i == 0 || i == 2) ? m_wheelSteeringAngle : 0.0f);
             }
 
-            // 第1段階: 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
+            // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
             // Wheelはここでは力を加えないため、コンポーネントの追加順に依存しない。
             GameObject::FixedUpdate();
 
-            // 第2段階: 車軸ごとに1回、Suspension内で左右の支持力を補正する。
+            // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
             m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
             m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
 
-            // 第3段階: Wheel側で横速度を補正してから、全輪の力と回転を更新する。
+            // Wheel側で横速度を補正してから、全輪の力と回転を更新する。
             Component::Wheel::SimulateVehicle(*this, dt);
 
 #ifdef _DEBUG
@@ -293,7 +285,6 @@ namespace Game
 #endif
 
             ApplyLaunchAssist(dt, speedLimit);
-            ApplyTurnAssist(dt);
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (CountGroundedWheels() == 0)
@@ -506,88 +497,6 @@ namespace Game
 
             // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。
             m_pRigidbody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
-        }
-
-        /// <summary>
-        /// 接地中、ステアリング角に応じた旋回速度へ車体の回転を補助する内部関数
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void Car::ApplyTurnAssist(float deltaTime)
-        {
-            // 物理計算できない時間間隔、または力で動かない車体には補助を加えない。
-            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f || m_pRigidbody->IsKinematic())
-            {
-                return;
-            }
-
-            if (CountGroundedWheels() != 4)
-            {
-                // 空中ではステアリングによる姿勢変更や回転の抑制を行わない。
-                return;
-            }
-
-            // 車体の上方向に対して十分に上を向く接触法線だけを、車輪を支える接触とみなす。
-            // 全Suspensionの固定更新後に、現在の接地状態を使って補助する。
-            constexpr float MIN_SUPPORT_NORMAL_DOT = 0.5f;
-            const auto bodyUp                      = m_pTransform->GetUp();
-
-            // 前後速度は進行方向の判定に、車体の上下成分を除いた速さは高速時の制限に使う。
-            // ヨー角速度は車体の上下軸まわりだけを取り出し、ロール・ピッチとは分けて扱う。
-            const auto velocity        = m_pRigidbody->GetVelocity();
-            const auto planarVelocity  = velocity - bodyUp * velocity.Dot(bodyUp);
-            const float forwardSpeed   = velocity.Dot(m_pTransform->GetForward());
-            const float planarSpeed    = planarVelocity.Length();
-            const float currentYawRate = m_pRigidbody->GetAngularVelocity().Dot(bodyUp);
-
-            if (!std::isfinite(forwardSpeed) || !std::isfinite(planarSpeed) || !std::isfinite(currentYawRate)
-                || !std::isfinite(m_wheelSteeringAngle))
-            {
-                return;
-            }
-
-            // 停止付近では目標速度と補助量の両方を弱め、その場旋回や前後切り替えの急変を防ぐ。
-            const float lowSpeedRatio = std::clamp(
-                (std::abs(forwardSpeed) - TURN_ASSIST_START_SPEED) / (TURN_ASSIST_FULL_SPEED - TURN_ASSIST_START_SPEED),
-                0.0f,
-                1.0f);
-            const float lowSpeedScale = lowSpeedRatio * lowSpeedRatio * (3.0f - 2.0f * lowSpeedRatio);
-            if (lowSpeedScale == 0.0f)
-            {
-                return;
-            }
-
-            // ステアリングと同じ速度帯で、目標旋回速度の上限を低速用から高速用へ補間する。
-            const float highSpeedRatio = std::clamp(
-                (planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED),
-                0.0f,
-                1.0f);
-            const float maxYawRate = DirectX::XMConvertToRadians(
-                TURN_ASSIST_LOW_SPEED_YAW_RATE
-                + (TURN_ASSIST_HIGH_SPEED_YAW_RATE - TURN_ASSIST_LOW_SPEED_YAW_RATE) * highSpeedRatio);
-
-            // 既に滑らかに変化している操舵角を使用する。低速時の最大舵角を基準に-1～1へ正規化。
-            const float steeringRatio =
-                std::clamp(m_wheelSteeringAngle / DirectX::XMConvertToRadians(LOW_SPEED_STEERING_DEGREES), -1.0f, 1.0f);
-
-            // 駆動入力ではなく実際の移動方向で反転するため、惰性走行・制動中も方向が一致する。
-            const float travelDirection = std::copysign(1.0f, forwardSpeed);
-            const float targetYawRate   = steeringRatio * maxYawRate * lowSpeedScale * travelDirection;
-
-            // 目標との差に比例して加減速する。舵角が0へ戻ると、残っているヨー回転を抑える。
-            // 補助単体で1ステップの間に目標を通り越さないよう、追従係数にも上限を設ける。
-            constexpr float MAX_ACCELERATION = DirectX::XMConvertToRadians(TURN_ASSIST_MAX_ACCELERATION);
-
-            const float yawRateError = targetYawRate - currentYawRate;
-            const float response     = (std::min)(TURN_ASSIST_RESPONSE, 1.0f / deltaTime);
-
-            const float angularAcceleration = std::clamp(yawRateError * response, -MAX_ACCELERATION, MAX_ACCELERATION);
-
-            // 停止付近と一部の車輪しか接地していない状態では、補助の角加速度を弱める。
-            //const float groundScale = static_cast<float>(groundedWheelCount) / static_cast<float>(m_wheels.size());
-            const float assistedAngularAcceleration = angularAcceleration * lowSpeedScale /* * groundScale*/;
-
-            // ACCELERATIONには角加速度（rad/s^2）を渡す。車体の上下軸まわりにだけ作用させる。
-            m_pRigidbody->AddTorque(bodyUp * assistedAngularAcceleration, Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>

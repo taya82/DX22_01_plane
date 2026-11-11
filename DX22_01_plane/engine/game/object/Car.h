@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <array>
 #include <my/observer_ptr.h>
@@ -104,7 +104,6 @@ namespace Game
             void UpdateWheelSteering(float steeringInput, float deltaTime);
 
             void ApplyLaunchAssist(float deltaTime, float maxSpeed);
-            void ApplyTurnAssist(float deltaTime);
 
             void ReadControlInput();
             void ResetControls();

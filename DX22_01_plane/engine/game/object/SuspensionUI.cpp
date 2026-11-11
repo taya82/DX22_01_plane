@@ -895,7 +895,7 @@ namespace Game
 
                     case TuningSection::ANTI_ROLL:
                         ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), "スタビライザー");
-                        ImGui::TextDisabled("前後の効き具合から旋回時の姿勢を調整します");
+                        ImGui::TextDisabled("前を強くするとアンダー寄り、後ろを強くするとオーバー寄り");
                         ImGui::Separator();
                         ImGui::PushID("AntiRoll");
                         if (beginTuningTable())

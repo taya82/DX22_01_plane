@@ -1,93 +1,93 @@
 {
+    "version": 4,
     "activePresetIndex": 0,
     "presets": [
         {
+            "used": true,
             "name": "プリセット 1",
             "settings": {
-                "antiRoll": {
-                    "frontStiffness": 700.0,
-                    "maxForce": 500.0,
-                    "rearStiffness": 600.0
-                },
                 "front": {
-                    "bumpStopMaxForce": 1000.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4000.0,
-                    "reboundDamping": 700.0,
-                    "springStiffness": 3200.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 10,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4000.0
                 },
                 "rear": {
-                    "bumpStopMaxForce": 1200.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4500.0,
-                    "reboundDamping": 750.0,
-                    "springStiffness": 3000.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 11,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 6,
+                    "rearLevel": 10,
+                    "maxForce": 500.0
                 }
-            },
-            "used": true
+            }
         },
         {
+            "used": true,
             "name": "プリセット 2",
             "settings": {
-                "antiRoll": {
-                    "frontStiffness": 700.0,
-                    "maxForce": 500.0,
-                    "rearStiffness": 600.0
-                },
                 "front": {
-                    "bumpStopMaxForce": 1000.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4000.0,
-                    "reboundDamping": 700.0,
-                    "springStiffness": 3200.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 10,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4000.0
                 },
                 "rear": {
-                    "bumpStopMaxForce": 1200.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4500.0,
-                    "reboundDamping": 750.0,
-                    "springStiffness": 3000.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 11,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 6,
+                    "rearLevel": 10,
+                    "maxForce": 500.0
                 }
-            },
-            "used": true
+            }
         },
         {
+            "used": true,
             "name": "プリセット 3",
             "settings": {
-                "antiRoll": {
-                    "frontStiffness": 700.0,
-                    "maxForce": 500.0,
-                    "rearStiffness": 600.0
-                },
                 "front": {
-                    "bumpStopMaxForce": 1000.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4000.0,
-                    "reboundDamping": 700.0,
-                    "springStiffness": 3200.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 10,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4000.0
                 },
                 "rear": {
-                    "bumpStopMaxForce": 1200.0,
-                    "bumpStopStartRatio": 0.75,
-                    "compressionDamping": 400.0,
-                    "maxForce": 4500.0,
-                    "reboundDamping": 750.0,
-                    "springStiffness": 3000.0,
-                    "strokeLength": 0.55
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 9,
+                    "reboundLevel": 11,
+                    "bumpStopClearanceMm": 413,
+                    "bumpRubberLevel": 3,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 6,
+                    "rearLevel": 10,
+                    "maxForce": 500.0
                 }
-            },
-            "used": true
+            }
         }
-    ],
-    "version": 2
+    ]
 }

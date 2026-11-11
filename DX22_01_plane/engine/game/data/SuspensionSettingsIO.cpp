@@ -13,7 +13,8 @@ namespace Game
     {
         namespace
         {
-            using Json = nlohmann::json;
+            // 保存時に初期化子で指定したキー順を維持する。
+            using Json = nlohmann::ordered_json;
 
             /// <summary>
             /// 数値が有限値であるか確認し、指定された範囲内に制限する
@@ -33,24 +34,77 @@ namespace Game
             }
 
             /// <summary>
+            /// 内部値の0～maximumを、保存用の1～20段階へ変換して最も近い整数に丸める
+            /// </summary>
+            /// <param name="value">変換する内部値（有限値かつ0～maximumの範囲に補正済みであること）</param>
+            /// <param name="maximum">レベル20に対応する内部値の最大値（正の有限値）</param>
+            /// <returns>内部値に対応する1～20の整数レベル</returns>
+            int WriteLevel(float value, float maximum)
+            {
+                return 1 + static_cast<int>(std::lround(value / maximum * 19.0f));
+            }
+
+            /// <summary>
+            /// JSONのレベルを1～20に制限して整数に丸め、内部値の0～maximumへ変換する
+            /// </summary>
+            /// <param name="json">レベルを読み込むJSONオブジェクト</param>
+            /// <param name="key">読み込むレベルのキー名（存在する場合は数値型であること）</param>
+            /// <param name="maximum">レベル20に対応する内部値の最大値（正の有限値）</param>
+            /// <param name="fallback">キー欠落時や非有限値の代わりに使う内部値（有限値かつ0～maximumの範囲）</param>
+            /// <returns>レベルに対応する内部値。キー欠落時はfallbackをそのまま返し、非有限値の場合はfallbackを最も近いレベルへ丸めて変換する</returns>
+            float ReadLevel(const Json& json, const char* key, float maximum, float fallback)
+            {
+                if (!json.contains(key))
+                {
+                    return fallback;
+                }
+                const float level = ClampFinite(json.at(key).get<float>(),
+                                                1.0f,
+                                                20.0f,
+                                                static_cast<float>(WriteLevel(fallback, maximum)));
+                return (static_cast<float>(std::lround(level)) - 1.0f) / 19.0f * maximum;
+            }
+
+            /// <summary>
             /// 前輪または後輪のJSONオブジェクトを設定構造体へ読み込む
             /// </summary>
             /// <param name="json">読み込むJSONオブジェクト</param>
             /// <param name="axle">読み込ます設定構造体</param>
-            void ReadAxle(const Json& json, SuspensionAxleTuning& axle)
+            void ReadAxle(const Json& json, SuspensionAxleTuning& axle, int version)
             {
                 if (!json.is_object())
                 {
                     return;
                 }
 
-                axle.springStiffness    = json.value("springStiffness", axle.springStiffness);
-                axle.strokeLength       = json.value("strokeLength", axle.strokeLength);
-                axle.compressionDamping = json.value("compressionDamping", axle.compressionDamping);
-                axle.reboundDamping     = json.value("reboundDamping", axle.reboundDamping);
-                axle.bumpStopStartRatio = json.value("bumpStopStartRatio", axle.bumpStopStartRatio);
-                axle.bumpStopMaxForce   = json.value("bumpStopMaxForce", axle.bumpStopMaxForce);
-                axle.maxForce           = json.value("maxForce", axle.maxForce);
+                axle.strokeLength = version >= 3 ? json.value("strokeLengthMm", axle.strokeLength * 1000.0f) / 1000.0f
+                                                 : json.value("strokeLength", axle.strokeLength);
+                if (version < 4)
+                {
+                    axle.springStiffness    = json.value("springStiffness", axle.springStiffness);
+                    axle.compressionDamping = json.value("compressionDamping", axle.compressionDamping);
+                    axle.reboundDamping     = json.value("reboundDamping", axle.reboundDamping);
+                    axle.bumpStopStartRatio = json.value("bumpStopStartRatio", axle.bumpStopStartRatio);
+                    axle.bumpStopMaxForce   = json.value("bumpStopMaxForce", axle.bumpStopMaxForce);
+                }
+                axle.maxForce = json.value("maxForce", axle.maxForce);
+                if (version >= 4)
+                {
+                    axle.springStiffness    = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
+                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping);
+                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping);
+                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce);
+                    // ストロークを先に制限し、クリアランスの換算と最終的なストロークを一致させる。
+                    axle.strokeLength = ClampFinite(axle.strokeLength,
+                                                    SuspensionAxleTuning::MIN_STROKE_LENGTH,
+                                                    SuspensionAxleTuning::MAX_STROKE_LENGTH,
+                                                    SuspensionAxleTuning {}.strokeLength);
+                    if (json.contains("bumpStopClearanceMm"))
+                    {
+                        axle.bumpStopStartRatio =
+                            json.at("bumpStopClearanceMm").get<float>() / (axle.strokeLength * 1000.0f);
+                    }
+                }
             }
 
             /// <summary>
@@ -58,7 +112,7 @@ namespace Game
             /// </summary>
             /// <param name="json">読み込むJSONオブジェクト</param>
             /// <returns>JSONオブジェクトから読み込んだサスペンション設定</returns>
-            [[nodiscard]] SuspensionTuningProfile ReadProfile(const Json& json)
+            [[nodiscard]] SuspensionTuningProfile ReadProfile(const Json& json, int version)
             {
                 // 項目が欠けているときも走行可能にするため、標準値を上書きしていく。
                 SuspensionTuningProfile profile = SuspensionSettingsIO::GetDefaultProfile();
@@ -69,18 +123,32 @@ namespace Game
 
                 if (const auto front = json.find("front"); front != json.end())
                 {
-                    ReadAxle(*front, profile.front);
+                    ReadAxle(*front, profile.front, version);
                 }
+
                 if (const auto rear = json.find("rear"); rear != json.end())
                 {
-                    ReadAxle(*rear, profile.rear);
+                    ReadAxle(*rear, profile.rear, version);
                 }
+
                 if (const auto antiRoll = json.find("antiRoll"); antiRoll != json.end() && antiRoll->is_object())
                 {
-                    profile.antiRoll.frontStiffness =
-                        antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
-                    profile.antiRoll.rearStiffness = antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
-                    profile.antiRoll.maxForce      = antiRoll->value("maxForce", profile.antiRoll.maxForce);
+                    if (version >= 3)
+                    {
+                        profile.antiRoll.frontStiffness =
+                            ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness);
+                        profile.antiRoll.rearStiffness =
+                            ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness);
+                    }
+                    else
+                    {
+                        profile.antiRoll.frontStiffness =
+                            antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
+                        profile.antiRoll.rearStiffness =
+                            antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
+                    }
+
+                    profile.antiRoll.maxForce = antiRoll->value("maxForce", profile.antiRoll.maxForce);
                 }
 
                 return SuspensionSettingsIO::Sanitize(profile);
@@ -94,12 +162,13 @@ namespace Game
             [[nodiscard]] Json WriteAxle(const SuspensionAxleTuning& axle)
             {
                 return Json {
-                    {"springStiffness", axle.springStiffness},
-                    {"strokeLength", axle.strokeLength},
-                    {"compressionDamping", axle.compressionDamping},
-                    {"reboundDamping", axle.reboundDamping},
-                    {"bumpStopStartRatio", axle.bumpStopStartRatio},
-                    {"bumpStopMaxForce", axle.bumpStopMaxForce},
+                    // doubleで丸め、floatの誤差をJSONへそのまま露出させない。
+                    {"springRateNPerMm", std::round(static_cast<double>(axle.springStiffness) / 100.0) / 10.0},
+                    {"strokeLengthMm", std::lround(axle.strokeLength * 1000.0f)},
+                    {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f)},
+                    {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f)},
+                    {"bumpStopClearanceMm", std::lround(axle.bumpStopStartRatio * axle.strokeLength * 1000.0f)},
+                    {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f)},
                     {"maxForce", axle.maxForce},
                 };
             }
@@ -116,8 +185,8 @@ namespace Game
                     {"rear", WriteAxle(profile.rear)},
                     {"antiRoll",
                      {
-                         {"frontStiffness", profile.antiRoll.frontStiffness},
-                         {"rearStiffness", profile.antiRoll.rearStiffness},
+                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f)},
+                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f)},
                          {"maxForce", profile.antiRoll.maxForce},
                      }},
                 };
@@ -181,16 +250,17 @@ namespace Game
                         slot.name                  = presetJson.value("name", slot.name);
                         if (const auto settings = presetJson.find("settings"); settings != presetJson.end())
                         {
-                            slot.profile = ReadProfile(*settings);
+                            slot.profile = ReadProfile(*settings, version);
                         }
                     }
 
                     result.collection           = Sanitize(loaded);
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
-                    result.message              = result.migratedLegacyFormat
-                                                      ? "旧バージョンのプリセットへ標準ストロークを追加して読み込みました。"
-                                                      : "サスペンションのプリセットを読み込みました。";
+                    result.message =
+                        result.migratedLegacyFormat
+                            ? "旧バージョンのプリセットを読み込みました。保存するとmm・段階表示の新形式へ変換されます。"
+                            : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 
@@ -198,7 +268,7 @@ namespace Game
                 if (root.find("front") != root.end() || root.find("rear") != root.end()
                     || root.find("antiRoll") != root.end())
                 {
-                    result.collection.presets[0].profile = ReadProfile(root);
+                    result.collection.presets[0].profile = ReadProfile(root, version);
                     result.collection.presets[0].used    = true;
                     result.collection.activePresetIndex  = 0;
                     result.collection                    = Sanitize(result.collection);
@@ -304,9 +374,9 @@ namespace Game
             {
                 axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
                 axle.strokeLength    = ClampFinite(axle.strokeLength,
-                                                SuspensionAxleTuning::MIN_STROKE_LENGTH,
-                                                SuspensionAxleTuning::MAX_STROKE_LENGTH,
-                                                fallback.strokeLength);
+                                                   SuspensionAxleTuning::MIN_STROKE_LENGTH,
+                                                   SuspensionAxleTuning::MAX_STROKE_LENGTH,
+                                                   fallback.strokeLength);
                 axle.compressionDamping =
                     ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
                 axle.reboundDamping = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
