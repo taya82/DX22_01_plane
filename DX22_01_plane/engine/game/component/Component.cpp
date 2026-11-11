@@ -16,7 +16,7 @@ namespace Game
             m_owner(&owner),
             m_activeInHierarchy(false)
         {
-            m_owner->RegisterComponent(GetId());
+            m_owner->RegisterComponent(*this);
         }
 
         /// <summary>

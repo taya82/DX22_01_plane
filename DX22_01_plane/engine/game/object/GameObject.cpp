@@ -46,11 +46,12 @@ namespace Game
             m_isInScene = false;
 
             // 追加順の逆に破棄し、最初に追加されたTransformを最後まで残す。
-            while (!m_componentIDs.empty())
+            while (!m_components.empty())
             {
-                const auto id = m_componentIDs.back();
-                DestroyNow(Component::Component::FindByID(id));
-                std::erase(m_componentIDs, id);
+                const auto component = m_components.back();
+                const auto id = component->GetId();
+                DestroyNow(component);
+                DestroyComponent(id);
             }
         }
 
@@ -90,11 +91,10 @@ namespace Game
         void GameObject::Update()
         {
             // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
-            const auto count = m_componentIDs.size();
+            const auto count = m_components.size();
             for (size_t index = 0; index < count; ++index)
             {
-                const auto id = m_componentIDs[index];
-                auto comp     = Component::Component::FindByID<Component::Component>(id);
+                auto comp = m_components[index];
 
                 if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
@@ -109,11 +109,10 @@ namespace Game
         void GameObject::LateUpdate()
         {
             // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
-            const auto count = m_componentIDs.size();
+            const auto count = m_components.size();
             for (size_t index = 0; index < count; ++index)
             {
-                const auto id = m_componentIDs[index];
-                auto comp     = Component::Component::FindByID<Component::Component>(id);
+                auto comp = m_components[index];
 
                 if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
@@ -128,11 +127,10 @@ namespace Game
         void GameObject::FixedUpdate()
         {
             // 追加による再確保に影響されず、今回の走査開始時点のComponentだけを処理する。
-            const auto count = m_componentIDs.size();
+            const auto count = m_components.size();
             for (size_t index = 0; index < count; ++index)
             {
-                const auto id = m_componentIDs[index];
-                auto comp     = Component::Component::FindByID<Component::Component>(id);
+                auto comp = m_components[index];
 
                 if (comp && IsExistence() && comp->IsExistence() && comp->IsActiveInHierarchy())
                 {
@@ -144,10 +142,10 @@ namespace Game
         /// <summary>
         /// 初期化前のコンポーネントを登録する
         /// </summary>
-        /// <param name="id">登録するコンポーネントのID</param>
-        void GameObject::RegisterComponent(Component::Component::ID id)
+        /// <param name="component">登録するコンポーネント</param>
+        void GameObject::RegisterComponent(Component::Component& component)
         {
-            m_componentIDs.emplace_back(id);
+            m_components.emplace_back(&component);
         }
 
         /// <summary>
@@ -156,7 +154,7 @@ namespace Game
         /// <param name="id">削除するコンポーネントのID</param>
         void GameObject::DestroyComponent(Component::Component::ID id)
         {
-            std::erase(m_componentIDs, id);
+            std::erase_if(m_components, [id](auto component) { return component->GetId() == id; });
             if (m_pTransform && m_pTransform->GetId() == id)
             {
                 m_pTransform.reset();
@@ -169,7 +167,15 @@ namespace Game
         void GameObject::RefreshComponentsActiveState()
         {
             // 通知中の追加・削除に影響されないよう、開始時点のIDを保存する。
-            const auto componentIDs = m_componentIDs;
+            std::vector<Component::Component::ID> componentIDs;
+
+            componentIDs.reserve(m_components.size());
+
+            for (auto component : m_components)
+            {
+                componentIDs.emplace_back(component->GetId());
+            }
+
             for (const auto id : componentIDs)
             {
                 if (auto comp = Component::Component::FindByID<Component::Component>(id))

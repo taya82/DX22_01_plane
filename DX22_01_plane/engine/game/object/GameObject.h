@@ -104,15 +104,14 @@ namespace Game
             requires std::is_base_of_v<Component::Component, T>
             [[nodiscard]] my::observer_ptr<T> FindComponent() const
             {
-                for (auto id : m_componentIDs)
+                for (auto comp : m_components)
                 {
-                    auto comp = Component::Component::FindByID<T>(id);
-                    if (!comp || comp->IsPendingDestroy())
+                    if (comp->IsPendingDestroy() || !comp->GetTypeInfo().is_derived_from(T::s_typeInfo))
                     {
                         continue;
                     }
 
-                    return comp;
+                    return static_cast<T*>(comp.get());
                 }
 
                 return nullptr;
@@ -132,22 +131,21 @@ namespace Game
             {
                 std::vector<my::observer_ptr<T>> result;
 
-                for (auto id : m_componentIDs)
+                for (auto comp : m_components)
                 {
-                    auto comp = Component::Component::FindByID<T>(id);
-                    if (!comp || comp->IsPendingDestroy())
+                    if (comp->IsPendingDestroy() || !comp->GetTypeInfo().is_derived_from(T::s_typeInfo))
                     {
                         continue;
                     }
 
-                    result.emplace_back(comp);
+                    result.emplace_back(static_cast<T*>(comp.get()));
                 }
 
                 return result;
             }
 
             // Componentの構築時に登録し、OnAwakeより前に検索・破棄順へ反映する。
-            void RegisterComponent(Component::Component::ID id);
+            void RegisterComponent(Component::Component& component);
 
             // コンポーネントの破棄
             void DestroyComponent(Component::Component::ID id);
@@ -273,11 +271,7 @@ namespace Game
             }
 
         protected:
-            using ComponentContainer = std::vector<Component::Component::ID>;
-
-        protected:
             Core::Layer m_layer;
-            ComponentContainer m_componentIDs;
 
             my::observer_ptr<Game::Component::Transform> m_pTransform;
 
@@ -286,6 +280,10 @@ namespace Game
             void OnDestroy() override;
 
         private:
+            using ComponentContainer = std::vector<my::observer_ptr<Component::Component>>;
+
+        private:
+            ComponentContainer m_components;
             my::observer_ptr<Scene::GameScene> m_pGameScene;
             bool m_isInScene;
 
