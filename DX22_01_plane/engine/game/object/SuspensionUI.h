@@ -25,10 +25,6 @@ namespace Game
             SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car);
             ~SuspensionUI() override;
 
-
-            /// <summary>
-            /// 設定保存後のタイトル復帰要求を1回だけ取得する
-            /// </summary>
             [[nodiscard]] bool ConsumeReturnToTitleRequest();
 
         protected:
@@ -72,6 +68,9 @@ namespace Game
             float m_drawerOpenAmount;
 
             TuningHelpItem m_selectedHelpItem;
+            float m_helpButtonCenterX = 0.0f;
+            float m_helpButtonTopY = 0.0f;
+            float m_tuningPanelScrollY = 0.0f;
             TuningSection m_selectedSection;
 
             std::string m_statusMessage;

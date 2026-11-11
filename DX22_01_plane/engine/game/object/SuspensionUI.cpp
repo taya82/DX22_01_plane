@@ -19,8 +19,9 @@ namespace Game
     {
         namespace
         {
+            constexpr const char* SUSPENSION_FONT_NAME = "SuspensionUI";
             constexpr int SUSPENSION_STYLE_COLOR_COUNT = 25;
-            constexpr int SUSPENSION_STYLE_VAR_COUNT   = 11;
+            constexpr int SUSPENSION_STYLE_VAR_COUNT   = 13;
 
             /// <summary>
             /// SuspensionUIだけに適用するゲーム用の配色と余白を設定する
@@ -28,12 +29,17 @@ namespace Game
             /// <param name="uiScale">UIのスケール</param>
             void PushSuspensionUiStyle(float uiScale)
             {
+                ImGui::PushFont(System::UI::GetFont(SUSPENSION_FONT_NAME), 16.0f);
+
+                // 背景・枠・文字の基本色。
                 ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.24f, 0.25f, 0.27f, 0.98f));
                 ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.30f, 0.31f, 0.33f, 0.98f));
                 ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.27f, 0.28f, 0.30f, 0.99f));
                 ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.62f, 0.42f, 0.25f, 0.90f));
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.94f, 0.94f, 0.95f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_TextDisabled, ImVec4(0.66f, 0.67f, 0.70f, 1.00f));
+
+                // ボタン・スライダー・選択項目の操作状態ごとの色。
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.37f, 0.38f, 0.40f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.59f, 0.25f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.91f, 0.40f, 0.08f, 1.00f));
@@ -45,6 +51,8 @@ namespace Game
                 ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.53f, 0.41f, 0.31f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.96f, 0.58f, 0.22f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.91f, 0.40f, 0.08f, 1.00f));
+
+                // ナビゲーション・一覧・モーダルの補助色。
                 ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(1.00f, 0.43f, 0.05f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(0.48f, 0.49f, 0.51f, 0.90f));
                 ImGui::PushStyleColor(ImGuiCol_TableRowBg, ImVec4(0.27f, 0.28f, 0.30f, 0.78f));
@@ -54,13 +62,21 @@ namespace Game
                 ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.92f, 0.41f, 0.07f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, ImVec4(0.56f, 0.23f, 0.06f, 1.00f));
 
+                // ウィンドウの余白・角丸・枠線。
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.0f * uiScale, 16.0f * uiScale));
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.5f);
+
+                const float borderThickness = 3.5f * uiScale;
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, borderThickness);
+                ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, borderThickness);
+                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, borderThickness);
+
+                // 各コントロールの余白と角丸。
                 ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f * uiScale, 7.0f * uiScale));
                 ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f * uiScale);
                 ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(9.0f * uiScale, 8.0f * uiScale));
                 ImGui::PushStyleVar(ImGuiStyleVar_ItemInnerSpacing, ImVec2(7.0f * uiScale, 5.0f * uiScale));
+                // --- 項目一覧：選択中の調整対象をスクロール領域に表示 ---
                 ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 10.0f * uiScale);
                 ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 12.0f * uiScale);
                 ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 6.0f * uiScale);
@@ -74,6 +90,7 @@ namespace Game
             {
                 ImGui::PopStyleVar(SUSPENSION_STYLE_VAR_COUNT);
                 ImGui::PopStyleColor(SUSPENSION_STYLE_COLOR_COUNT);
+                ImGui::PopFont();
             }
 
             /// <summary>
@@ -134,7 +151,7 @@ namespace Game
                 constexpr int MAXIMUM_LEVEL = 20;
                 const int sanitizedLevel    = std::clamp(level, MINIMUM_LEVEL, MAXIMUM_LEVEL);
                 const float ratio           = static_cast<float>(sanitizedLevel - MINIMUM_LEVEL)
-                                    / static_cast<float>(MAXIMUM_LEVEL - MINIMUM_LEVEL);
+                                              / static_cast<float>(MAXIMUM_LEVEL - MINIMUM_LEVEL);
                 return minimum + (maximum - minimum) * ratio;
             }
 
@@ -147,6 +164,7 @@ namespace Game
             {
                 constexpr float NEWTONS_PER_METER_TO_NEWTONS_PER_MILLIMETER = 1.0f / 1000.0f;
                 float springRate = springStiffness * NEWTONS_PER_METER_TO_NEWTONS_PER_MILLIMETER;
+
                 if (!ImGui::SliderFloat("##Value", &springRate, 0.1f, 5.0f, "%.1f N/mm"))
                 {
                     return false;
@@ -169,6 +187,7 @@ namespace Game
                     static_cast<int>(Game::Data::SuspensionAxleTuning::MAX_STROKE_LENGTH * 1000.0f);
 
                 int strokeMillimeters = static_cast<int>(std::lround(strokeLength * 1000.0f));
+
                 if (!ImGui::SliderInt("##Value",
                                       &strokeMillimeters,
                                       MINIMUM_STROKE_MILLIMETERS,
@@ -192,6 +211,7 @@ namespace Game
             bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum)
             {
                 int level = PhysicsValueToTuningLevel(physicsValue, minimum, maximum);
+
                 if (!ImGui::SliderInt("##Value", &level, 1, 20, "%d / 20"))
                 {
                     return false;
@@ -234,7 +254,7 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         /// <param name="layer">レイヤー</param>
-        /// /// <param name="scene">所属しているシーン</param>
+        /// <param name="scene">所属しているシーン</param>
         /// <param name="car">4輪の調整値を受け取る車への参照</param>
         SuspensionUI::SuspensionUI(Core::Layer layer,
                                    my::observer_ptr<Scene::GameScene> scene,
@@ -260,6 +280,15 @@ namespace Game
         void SuspensionUI::OnAwake()
         {
             GameObject::OnAwake();
+
+            // 字体・英数字の補正倍率は、このUIのデザインとして指定する。
+            System::UI::RegisterFont(SUSPENSION_FONT_NAME,
+                                     {
+                                         {"Assets/font/Teko-SemiBold.otf", 1.75f, {0x0080, 0xFFFF}},
+                                         {"Assets/font/Corporate-Logo-Bold-ver3.otf", 1.0f, {}},
+                                     });
+
+            // 保存済みの設定を復元し、通常のゲーム入力から開始する。
             LoadSettings();
             API::Input().SetGameplayInputBlocked(false);
 
@@ -279,6 +308,7 @@ namespace Game
         void SuspensionUI::OnDestroy()
         {
             Deactivation();
+
             // シーン遷移中も入力禁止状態を残さない。
             API::Input().SetGameplayInputBlocked(false);
 
@@ -294,11 +324,25 @@ namespace Game
         }
 
         /// <summary>
+        /// 設定保存後のタイトル復帰要求を1回だけ取得する
+        /// </summary>
+        /// <returns>タイトル復帰要求がある場合はtrue、そうでない場合はfalse</returns>
+        bool SuspensionUI::ConsumeReturnToTitleRequest()
+        {
+            return std::exchange(m_returnToTitleRequest, false);
+        }
+
+        /// <summary>
         /// ドロワーの開閉状態とゲームプレイ入力の有効状態をまとめて切り替える
         /// </summary>
         void SuspensionUI::SetDrawerOpen(bool open)
         {
             m_isDrawerOpen = open;
+            if (!open)
+            {
+                m_selectedHelpItem = TuningHelpItem::NONE;
+            }
+
             API::Input().SetGameplayInputBlocked(open);
             if (open)
             {
@@ -313,6 +357,7 @@ namespace Game
         void SuspensionUI::ApplySettings()
         {
             m_tuningProfile = Data::SuspensionSettingsIO::Sanitize(m_tuningProfile);
+
             if (m_pCar)
             {
                 m_pCar->ApplyTuningProfile(m_tuningProfile);
@@ -330,6 +375,7 @@ namespace Game
             m_tuningProfile                                 = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges                             = !result.succeeded || result.migratedLegacyFormat;
             m_statusMessage                                 = result.message;
+
             ApplySettings();
         }
 
@@ -345,6 +391,7 @@ namespace Game
                 return false;
             }
 
+            // 選択スロットを車へ適用し、使用中の番号を更新する。
             m_tuningProfile             = slot.profile;
             m_presets.activePresetIndex = m_selectedPresetIndex;
             m_hasUnsavedChanges         = false;
@@ -377,10 +424,11 @@ namespace Game
             ApplySettings();
 
             Data::SuspensionPresetSlot& slot = m_presets.presets[m_selectedPresetIndex];
-            slot.used                        = true;
-            slot.profile                     = m_tuningProfile;
-            m_presets.activePresetIndex      = m_selectedPresetIndex;
-            m_presets                        = Data::SuspensionSettingsIO::Sanitize(m_presets);
+            // 現在の設定を選択スロットへコピーして保存形式を整える。
+            slot.used                   = true;
+            slot.profile                = m_tuningProfile;
+            m_presets.activePresetIndex = m_selectedPresetIndex;
+            m_presets                   = Data::SuspensionSettingsIO::Sanitize(m_presets);
 
             std::string errorMessage;
             if (!Data::SuspensionSettingsIO::Save(m_presets,
@@ -391,6 +439,7 @@ namespace Game
                 return false;
             }
 
+            // 保存成功後に、編集状態を保存内容へ同期する。
             m_tuningProfile     = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges = false;
             m_statusMessage =
@@ -399,102 +448,84 @@ namespace Game
         }
 
         /// <summary>
-        /// 選択された調整項目の役割と、数値を変えたときの影響を表示する
+        /// 選択された調整項目の説明だけを、説明ボタンの少し上に表示する
         /// </summary>
         void SuspensionUI::DrawTuningHelpPopup(float uiScale)
         {
+            // 項目ごとの説明文。表示する項目は下の選択処理で決める。
             struct HelpContent
             {
-                const char* title;
                 const char* description;
-                const char* lowerEffect;
-                const char* higherEffect;
-                const char* caution;
             };
 
             static constexpr HelpContent SPRING_STIFFNESS_HELP {
-                "スプリングレート",
-                "スプリングの硬さをN/mmで設定します。内部ではサスペンションを押し戻す力へ変換されます。",
-                "路面の凹凸を吸収しやすくなりますが、加減速や旋回時に車体が大きく傾きやすくなります。",
-                "車体の姿勢変化が小さくなり、操作への反応が速くなりますが、路面で跳ねやすくなります。",
-                "高すぎるとタイヤが路面へ追従できず、グリップが落ちる場合があります。",
+                "スプリングの硬さを設定します。",
             };
+
             static constexpr HelpContent SUSPENSION_STROKE_HELP {
-                "サスペンションストローク",
-                "サスペンションが最大で縮める距離です。車高やレイの到達距離とは分離して調整できます。",
-                "姿勢変化が小さく反応が速くなりますが、段差や着地で底突きしやすくなります。",
-                "大きな衝撃を吸収しやすくなりますが、加減速や旋回時の車体移動が大きくなります。",
-                "変更するとバンプストップクリアランスの調整範囲もストロークに合わせて変化します。",
+                "サスペンションが最大で縮める距離を設定します。",
             };
+
             static constexpr HelpContent COMPRESSION_DAMPING_HELP {
-                "コンプレッション",
-                "サスペンションが縮む速さへの抵抗を1～20段階で設定します。着地時などに影響します。",
-                "素早く縮むため乗り越えは柔らかくなりますが、底突きや急な姿勢変化が起きやすくなります。",
-                "沈み込みをゆっくりにして姿勢を保ちますが、衝撃が車体へ伝わりやすくなります。",
-                "高すぎるとタイヤが段差を吸収できず、接地が不安定になる場合があります。",
+                "サスペンションが縮む速さへの抵抗を1～20段階で設定します。",
             };
+
             static constexpr HelpContent REBOUND_DAMPING_HELP {
-                "リバウンド",
-                "縮んだサスペンションが戻る速さへの抵抗を1～20段階で設定します。揺れの収まり方に影響します。",
-                "素早く伸びるためタイヤは路面へ戻りやすい一方、車体が何度も上下へ揺れやすくなります。",
-                "揺れがゆっくり収まり姿勢が安定しますが、連続した段差では縮んだ状態が残りやすくなります。",
-                "高すぎるとサスペンションが戻り切らず、走るほど車高が下がる場合があります。",
+                "縮んだサスペンションが戻る速さへの抵抗を1～20段階で設定します。",
             };
+
             static constexpr HelpContent BUMP_START_HELP {
-                "バンプストップクリアランス",
-                "バンプラバーへ接触するまでの余裕をmmで設定します。作動を始めるタイミングに影響します。",
-                "早い段階からバンプラバーが働くため底突きしにくくなりますが、柔らかく使えるストロークが減ります。",
-                "通常のスプリングを長く使えるため滑らかに動きますが、強い着地で底突きしやすくなります。",
-                "小さいほど早く、大きいほど遅く作動します。極端な設定では乗り心地や安定性が悪化します。",
+                "バンプラバーへ接触するまでの余裕を設定します。",
             };
+
             static constexpr HelpContent BUMP_FORCE_HELP {
-                "バンプラバーの硬さ",
                 "ストローク終端付近で働くバンプラバーの硬さを1～20段階で設定します。",
-                "終端付近も柔らかくなりますが、大きな落下や段差で底まで縮み切りやすくなります。",
-                "強い衝撃でも底突きしにくくなりますが、終端で急に押し返される感覚が強くなります。",
-                "開始位置と組み合わせて調整します。開始が遅く最大力が高いと、急激な反発になりやすいです。",
             };
+
             static constexpr HelpContent FRONT_ANTI_ROLL_HELP {
-                "フロントスタビライザー",
-                "フロント側のスタビライザーの効きを1～20段階で設定し、旋回時の車体の傾きを抑えます。",
-                "フロントが独立して動きやすくなり接地性は上がりますが、車体の傾きが大きくなります。",
-                "ハンドルへの反応と姿勢が安定しますが、高すぎるとフロントのグリップが先に失われやすくなります。",
-                "強くしすぎると曲がりにくいアンダーステア傾向になります。",
+                "フロント側のスタビライザーの効きを1～20段階で設定します。",
             };
+
             static constexpr HelpContent REAR_ANTI_ROLL_HELP {
-                "リアスタビライザー",
-                "リア側のスタビライザーの効きを1～20段階で設定し、旋回時のリア側の傾きを抑えます。",
-                "リアが路面へ追従しやすく安定方向になりますが、旋回反応は穏やかになります。",
-                "車が旋回方向へ向きやすくなりますが、高すぎるとリアが滑りやすくなります。",
-                "強くしすぎるとオーバーステアやスピンが起きやすくなります。",
+                "リア側のスタビライザーの効きを1～20段階で設定ます。",
             };
+
+            // 現在選択されている項目の説明を取得する。
             const HelpContent* help = nullptr;
             switch (m_selectedHelpItem)
             {
                 case TuningHelpItem::SPRING_STIFFNESS:
                     help = &SPRING_STIFFNESS_HELP;
                     break;
+
                 case TuningHelpItem::SUSPENSION_STROKE:
                     help = &SUSPENSION_STROKE_HELP;
                     break;
+
                 case TuningHelpItem::COMPRESSION_DAMPING:
                     help = &COMPRESSION_DAMPING_HELP;
                     break;
+
                 case TuningHelpItem::REBOUND_DAMPING:
                     help = &REBOUND_DAMPING_HELP;
                     break;
+
                 case TuningHelpItem::BUMP_STOP_START_RATIO:
                     help = &BUMP_START_HELP;
                     break;
+
                 case TuningHelpItem::BUMP_STOP_MAX_FORCE:
                     help = &BUMP_FORCE_HELP;
                     break;
+
                 case TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS:
                     help = &FRONT_ANTI_ROLL_HELP;
                     break;
+
                 case TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS:
                     help = &REAR_ANTI_ROLL_HELP;
                     break;
+
                 case TuningHelpItem::NONE:
                     break;
             }
@@ -504,46 +535,28 @@ namespace Game
                 return;
             }
 
-            SetNextSuspensionPopupCentered();
             const ImGuiViewport* viewport = ImGui::GetMainViewport();
-            const float popupMargin       = 32.0f * uiScale;
-            const float popupWidth        = std::min(520.0f * uiScale, viewport->WorkSize.x - popupMargin);
-            const float popupHeight       = std::min(430.0f * uiScale, viewport->WorkSize.y - popupMargin);
-            ImGui::SetNextWindowSize(ImVec2(std::max(1.0f, popupWidth), std::max(1.0f, popupHeight)), ImGuiCond_Always);
-            if (!ImGui::BeginPopupModal("調整項目の説明##SuspensionUI",
-                                        nullptr,
-                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize
-                                            | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+            // 左右が画面外へはみ出さないよう、説明の幅と位置を補正する。
+            const float popupMargin = 32.0f * uiScale;
+            const float popupWidth  = std::max(1.0f, std::min(360.0f * uiScale, viewport->WorkSize.x - popupMargin));
+            const float popupX =
+                std::clamp(m_helpButtonCenterX - popupWidth * 0.5f,
+                           viewport->WorkPos.x + popupMargin * 0.5f,
+                           viewport->WorkPos.x
+                               + std::max(popupMargin * 0.5f, viewport->WorkSize.x - popupMargin * 0.5f - popupWidth));
+            ImGui::SetNextWindowPos(ImVec2(popupX, m_helpButtonTopY - 8.0f * uiScale),
+                                    ImGuiCond_Always,
+                                    ImVec2(0.0f, 1.0f));
+            ImGui::SetNextWindowSize(ImVec2(popupWidth, 0.0f), ImGuiCond_Always);
+
+            // ツールチップの描画レイヤーを使い、パネルを操作した後も説明を手前に表示する。
+            // 入力を遮らないため、説明の表示中もスライダーを操作できる。
+            if (ImGui::BeginTooltip())
             {
-                return;
+                ImGui::SetWindowFontScale(uiScale);
+                ImGui::TextWrapped("%s", help->description);
+                ImGui::EndTooltip();
             }
-            ImGui::SetWindowFontScale(uiScale);
-
-            ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), "%s", help->title);
-            ImGui::Separator();
-            ImGui::TextWrapped("%s", help->description);
-
-            ImGui::Spacing();
-            ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.6f, 1.0f), "数値を低くすると");
-            ImGui::TextWrapped("%s", help->lowerEffect);
-
-            ImGui::Spacing();
-            ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), "数値を高くすると");
-            ImGui::TextWrapped("%s", help->higherEffect);
-
-            ImGui::Spacing();
-            ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.5f, 1.0f), "注意点");
-            ImGui::TextWrapped("%s", help->caution);
-
-            ImGui::Separator();
-            const bool closeByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
-            if (ImGui::Button("閉じる", ImVec2(120.0f * uiScale, 0.0f)) || closeByGamepad)
-            {
-                ImGui::CloseCurrentPopup();
-            }
-            ImGui::SameLine();
-            ImGui::TextDisabled("Bボタンでも閉じられます");
-            ImGui::EndPopup();
         }
 
         /// <summary>
@@ -556,18 +569,29 @@ namespace Game
                 return;
             }
 
-            // XboxのView／Backボタンなら、タブにフォーカスがなくても開閉できる。
+            // --- 入力処理：確認ダイアログを優先し、説明とドロワーを閉じる ---
             const bool hasOpenPopup =
                 ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
+            const bool hadHelp = m_selectedHelpItem != TuningHelpItem::NONE;
+            if (!hasOpenPopup && hadHelp
+                && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
+                    || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
+            {
+                m_selectedHelpItem = TuningHelpItem::NONE;
+            }
+
+            // View／Backボタンは、タブにフォーカスがなくても開閉に使える。
             if (!hasOpenPopup && ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false))
             {
                 SetDrawerOpen(!m_isDrawerOpen);
             }
-            if (!hasOpenPopup && m_isDrawerOpen && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false))
+
+            if (!hasOpenPopup && !hadHelp && m_isDrawerOpen && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false))
             {
                 SetDrawerOpen(false);
             }
 
+            // --- レイアウト：画面倍率と開閉アニメーション ---
             constexpr float ANIMATION_SPEED = 5.0f;
 
             ImGuiViewport* viewport      = ImGui::GetMainViewport();
@@ -577,6 +601,7 @@ namespace Game
             const float tabWidth         = 64.0f * uiScale;
             const float tabHeight        = 144.0f * uiScale;
 
+            // フレーム時間に応じて開閉量を更新する。
             const float targetOpenAmount = m_isDrawerOpen ? 1.0f : 0.0f;
             const float animationStep    = ImGui::GetIO().DeltaTime * ANIMATION_SPEED;
             if (m_drawerOpenAmount < targetOpenAmount)
@@ -605,27 +630,31 @@ namespace Game
             ImGui::SetNextWindowSize(ImVec2(tabWidth, tabHeight), ImGuiCond_Always);
             ImGui::SetNextWindowBgAlpha(0.0f);
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+
+            // タブはボタン側だけに枠を描き、異なる角丸の枠が重なるのを防ぐ。
+            const float tabBorderThickness = ImGui::GetStyle().WindowBorderSize;
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
             constexpr ImGuiWindowFlags tabFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove
                                                   | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar
                                                   | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDocking;
             if (ImGui::Begin(m_drawerTabName.c_str(), nullptr, tabFlags))
             {
                 ImGui::SetWindowFontScale(uiScale);
+
                 // チャコールのカードにオレンジのラインを添え、ゲームメニューらしい開閉タブにする。
                 const char* tabLabel = m_isDrawerOpen ? "＞\n\n閉じる\n\nVIEW" : "＜\n\n調整\n\nVIEW";
                 const ImVec2 tabMin  = ImGui::GetCursorScreenPos();
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.21f, 0.23f, 0.98f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.34f, 0.30f, 0.27f, 1.00f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.84f, 0.34f, 0.05f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.72f, 0.73f, 0.75f, 0.75f));
                 ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 14.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, tabBorderThickness);
                 if (ImGui::Button(tabLabel, ImVec2(tabWidth, tabHeight)))
                 {
                     SetDrawerOpen(!m_isDrawerOpen);
                 }
                 ImGui::PopStyleVar(2);
-                ImGui::PopStyleColor(4);
+                ImGui::PopStyleColor(3);
 
                 // 左端の細いラインを常に見せ、閉じているときも調整メニューの位置を伝える。
                 ImGui::GetWindowDrawList()->AddRectFilled(
@@ -635,7 +664,7 @@ namespace Game
                     2.0f * uiScale);
             }
             ImGui::End();
-            ImGui::PopStyleVar();
+            ImGui::PopStyleVar(2);
 
             // 完全に格納された後は、画面外の本体ウィンドウを生成しない。
             if (m_drawerOpenAmount <= 0.0f)
@@ -645,13 +674,16 @@ namespace Game
             }
 
             ImGui::SetNextWindowViewport(viewport->ID);
+            // ドロワー本体は開閉タブと同じアニメーション位置に配置する。
             ImGui::SetNextWindowPos(ImVec2(drawerX, drawerY), ImGuiCond_Always);
             ImGui::SetNextWindowSize(ImVec2(drawerWidth, drawerHeight), ImGuiCond_Always);
+
             const bool focusDrawerThisFrame = std::exchange(m_focusDrawerOnNextFrame, false);
             if (focusDrawerThisFrame)
             {
                 ImGui::SetNextWindowFocus();
             }
+
             constexpr ImGuiWindowFlags drawerFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove
                                                      | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse
                                                      | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse
@@ -672,9 +704,10 @@ namespace Game
             {
                 SetDrawerOpen(false);
             }
-            ImGui::TextDisabled("走行しながら足回りの変化を確認できます");
+            ImGui::TextDisabled("走行しながらサスペンションの変化を確認できます");
             ImGui::Separator();
 
+            // 保存状態と直前の操作結果。
             if (m_hasUnsavedChanges)
             {
                 ImGui::TextColored(ImVec4(1.00f, 0.68f, 0.18f, 1.00f), "● 未保存の変更あり");
@@ -683,12 +716,15 @@ namespace Game
             {
                 ImGui::TextColored(ImVec4(0.30f, 0.92f, 0.52f, 1.00f), "● 保存済み");
             }
+
             if (!m_statusMessage.empty())
             {
                 ImGui::TextWrapped("%s", m_statusMessage.c_str());
             }
 
             ImGui::Spacing();
+
+            // --- プリセット選択：使用中のスロットと操作対象を表示 ---
             ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), "プリセット");
             const float presetSpacing = ImGui::GetStyle().ItemSpacing.x;
             const float presetWidth   = (ImGui::GetContentRegionAvail().x - presetSpacing * 2.0f) / 3.0f;
@@ -697,8 +733,7 @@ namespace Game
                 const Data::SuspensionPresetSlot& slot = m_presets.presets[index];
                 const bool selected                    = index == m_selectedPresetIndex;
                 const bool active                      = index == m_presets.activePresetIndex;
-                const char* stateText                  = !slot.used ? "空き" : (active ? "使用中" : "保存済み");
-                const std::string cardLabel            = slot.name + "\n" + stateText;
+                const std::string cardLabel            = slot.used && active ? slot.name + "\n使用中" : slot.name;
 
                 ImGui::PushID(static_cast<int>(index));
                 if (selected)
@@ -718,17 +753,20 @@ namespace Game
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.40f, 0.41f, 0.43f, 1.00f));
                 }
 
+                ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.5f, 0.5f));
                 if (ImGui::Button(cardLabel.c_str(), ImVec2(presetWidth, 54.0f * uiScale)))
                 {
                     // 選択だけでは設定を変更せず、保存先または読込元を切り替える。
                     m_selectedPresetIndex = index;
                 }
+                ImGui::PopStyleVar();
                 ImGui::PopStyleColor();
                 if (focusDrawerThisFrame && index == m_selectedPresetIndex)
                 {
                     ImGui::SetItemDefaultFocus();
                 }
                 ImGui::PopID();
+
                 if (index + 1 < m_presets.presets.size())
                 {
                     ImGui::SameLine();
@@ -736,6 +774,8 @@ namespace Game
             }
 
             ImGui::Spacing();
+
+            // --- 調整対象：フロント・リア・スタビライザーの切り替え ---
             const float sectionSpacing   = ImGui::GetStyle().ItemSpacing.x;
             const float sectionWidth     = (ImGui::GetContentRegionAvail().x - sectionSpacing * 2.0f) / 3.0f;
             const auto drawSectionButton = [this, sectionWidth, uiScale](const char* label, TuningSection section)
@@ -746,10 +786,13 @@ namespace Game
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.94f, 0.49f, 0.12f, 1.00f));
                     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));
                 }
+
                 if (ImGui::Button(label, ImVec2(sectionWidth, 38.0f * uiScale)))
                 {
-                    m_selectedSection = section;
+                    m_selectedSection  = section;
+                    m_selectedHelpItem = TuningHelpItem::NONE;
                 }
+
                 if (selected)
                 {
                     ImGui::PopStyleColor(2);
@@ -762,24 +805,32 @@ namespace Game
             ImGui::SameLine();
             drawSectionButton("スタビライザー", TuningSection::ANTI_ROLL);
 
-            bool changed                = false;
-            bool openHelpPopupRequested = false;
-            const auto drawTuningRow    = [this, &changed, &openHelpPopupRequested, uiScale](const char* label,
-                                                                                          auto&& drawValue,
-                                                                                          const char* lowLabel,
-                                                                                          const char* highLabel,
-                                                                                          TuningHelpItem helpItem)
+            // --- 調整行：項目名・スライダー・説明ボタンを共通描画 ---
+            bool changed             = false;
+            const auto drawTuningRow = [this, &changed, uiScale](const char* label,
+                                                                 auto&& drawValue,
+                                                                 const char* lowLabel,
+                                                                 const char* highLabel,
+                                                                 TuningHelpItem helpItem)
             {
                 ImGui::TableNextRow(ImGuiTableRowFlags_None, 54.0f * uiScale);
                 ImGui::PushID(label);
 
+                // 左列：調整項目名。
                 ImGui::TableSetColumnIndex(0);
                 ImGui::AlignTextToFramePadding();
                 ImGui::TextWrapped("%s", label);
 
+                // 中央列：値の編集と、低い値・高い値の意味を表示。
                 ImGui::TableSetColumnIndex(1);
                 ImGui::SetNextItemWidth(-1.0f);
-                changed |= drawValue();
+                const bool valueChanged = drawValue();
+                changed |= valueChanged;
+                if (valueChanged || ImGui::IsItemActive())
+                {
+                    m_selectedHelpItem = TuningHelpItem::NONE;
+                }
+
                 const float scaleStartX = ImGui::GetCursorPosX();
                 const float scaleWidth  = ImGui::GetContentRegionAvail().x;
                 ImGui::TextDisabled("%s", lowLabel);
@@ -787,15 +838,50 @@ namespace Game
                 ImGui::SetCursorPosX(scaleStartX + scaleWidth - ImGui::CalcTextSize(highLabel).x);
                 ImGui::TextDisabled("%s", highLabel);
 
+                // 右列：円形の説明ボタン。
                 ImGui::TableSetColumnIndex(2);
-                if (ImGui::Button("説明", ImVec2(56.0f * uiScale, 36.0f * uiScale)))
+                const float diameter   = 36.0f * uiScale;
+                const ImVec2 buttonMin = ImGui::GetCursorScreenPos();
+
+                // 通常のButtonの操作・ナビゲーションを保ち、背景だけを円で描画する。
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0, 0, 0, 0));
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0, 0, 0, 0));
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+                ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, diameter * 0.5f);
+                const bool helpPressed = ImGui::Button("##Help", ImVec2(diameter, diameter));
+                ImGui::PopStyleVar(2);
+                ImGui::PopStyleColor(3);
+
+                const ImVec2 center(buttonMin.x + diameter * 0.5f, buttonMin.y + diameter * 0.5f);
+                const ImGuiCol buttonColor = ImGui::IsItemActive()    ? ImGuiCol_ButtonActive
+                                             : ImGui::IsItemHovered() ? ImGuiCol_ButtonHovered
+                                                                      : ImGuiCol_Button;
+                ImDrawList* drawList       = ImGui::GetWindowDrawList();
+                drawList->AddCircleFilled(center, diameter * 0.5f, ImGui::GetColorU32(buttonColor));
+
+                // 行の余白ではなく、点を含む「i」の字面を円の中心に合わせる。
+                ImFontBaked* fontBaked   = ImGui::GetFontBaked();
+                const ImFontGlyph* glyph = fontBaked->FindGlyph('i');
+                const float glyphScale   = ImGui::GetFontSize() / fontBaked->Size;
+                const ImVec2 textPosition(center.x - (glyph->X0 + glyph->X1) * 0.5f * glyphScale,
+                                          center.y - (glyph->Y0 + glyph->Y1) * 0.5f * glyphScale);
+                drawList->AddText(textPosition, ImGui::GetColorU32(ImGuiCol_Text), "i");
+
+                if (helpPressed)
                 {
-                    m_selectedHelpItem     = helpItem;
-                    openHelpPopupRequested = true;
+                    m_selectedHelpItem = helpItem;
+                }
+
+                if (m_selectedHelpItem == helpItem)
+                {
+                    m_helpButtonCenterX = center.x;
+                    m_helpButtonTopY    = buttonMin.y;
                 }
                 ImGui::PopID();
             };
 
+            // 項目名と説明ボタンの幅を固定し、残りをスライダーに割り当てる。
             const auto beginTuningTable = [uiScale]()
             {
                 const bool began =
@@ -806,14 +892,25 @@ namespace Game
                     ImGui::TableSetupColumn("調整", ImGuiTableColumnFlags_WidthStretch);
                     ImGui::TableSetupColumn("情報", ImGuiTableColumnFlags_WidthFixed, 64.0f * uiScale);
                 }
+
                 return began;
             };
 
+            // --- 項目一覧：選択中の調整対象をスクロール領域に表示 ---
             ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 10.0f * uiScale);
             const bool tuningChildVisible = ImGui::BeginChild("##TuningPanel",
                                                               ImVec2(0.0f, -142.0f * uiScale),
                                                               ImGuiChildFlags_Borders,
                                                               ImGuiWindowFlags_None);
+
+            // スクロールバー・ホイール・ナビゲーションによる一覧の移動時は説明を閉じる。
+            const float tuningPanelScrollY = ImGui::GetScrollY();
+            if (tuningPanelScrollY != m_tuningPanelScrollY)
+            {
+                m_selectedHelpItem = TuningHelpItem::NONE;
+            }
+            m_tuningPanelScrollY = tuningPanelScrollY;
+
             if (tuningChildVisible)
             {
                 // BeginChildは独立したImGuiウィンドウになるため、親と同じ文字倍率を明示的に設定する。
@@ -842,6 +939,7 @@ namespace Game
                                 "ソフト",
                                 "ハード",
                                 TuningHelpItem::SPRING_STIFFNESS);
+
                             drawTuningRow(
                                 "サスペンションストローク",
                                 [&tuning]()
@@ -851,6 +949,7 @@ namespace Game
                                 "短い",
                                 "長い",
                                 TuningHelpItem::SUSPENSION_STROKE);
+
                             drawTuningRow(
                                 "コンプレッション",
                                 [&tuning]()
@@ -860,6 +959,7 @@ namespace Game
                                 "弱い",
                                 "強い",
                                 TuningHelpItem::COMPRESSION_DAMPING);
+
                             drawTuningRow(
                                 "リバウンド",
                                 [&tuning]()
@@ -869,8 +969,9 @@ namespace Game
                                 "弱い",
                                 "強い",
                                 TuningHelpItem::REBOUND_DAMPING);
+
                             drawTuningRow(
-                                "バンプストップクリアランス",
+                                "バンプストップ\nクリアランス",
                                 [&tuning]()
                                 {
                                     return DrawBumpStopClearanceSlider(tuning.bumpStopStartRatio, tuning.strokeLength);
@@ -878,6 +979,7 @@ namespace Game
                                 "早く作動",
                                 "遅く作動",
                                 TuningHelpItem::BUMP_STOP_START_RATIO);
+
                             drawTuningRow(
                                 "バンプラバーの硬さ",
                                 [&tuning]()
@@ -887,6 +989,7 @@ namespace Game
                                 "ソフト",
                                 "ハード",
                                 TuningHelpItem::BUMP_STOP_MAX_FORCE);
+
                             ImGui::EndTable();
                         }
                         ImGui::PopID();
@@ -911,6 +1014,7 @@ namespace Game
                                 "弱い",
                                 "強い",
                                 TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS);
+
                             drawTuningRow(
                                 "リアスタビライザー",
                                 [this]()
@@ -920,6 +1024,7 @@ namespace Game
                                 "弱い",
                                 "強い",
                                 TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS);
+
                             ImGui::EndTable();
                         }
                         ImGui::PopID();
@@ -929,20 +1034,26 @@ namespace Game
             ImGui::EndChild();
             ImGui::PopStyleVar();
 
+            // 操作で変更があったフレームだけ、車へ反映して未保存状態にする。
             if (changed)
             {
                 ApplySettings();
                 m_hasUnsavedChanges = true;
                 m_statusMessage     = "変更した設定を現在の車へ反映しました。";
             }
-            if (openHelpPopupRequested)
-            {
-                ImGui::OpenPopup("調整項目の説明##SuspensionUI");
-            }
 
             ImGui::Separator();
+
+            // --- 設定操作：初期化・保存・読込 ---
             const float actionSpacing = ImGui::GetStyle().ItemSpacing.x;
             const float actionWidth   = (ImGui::GetContentRegionAvail().x - actionSpacing * 2.0f) / 3.0f;
+
+            // 長いラベルに合わせて余白を確保し、3ボタンの文字サイズを揃える。
+            const float presetActionTextWidth = std::max(ImGui::CalcTextSize("選択中プリセットへ保存").x,
+                                                         ImGui::CalcTextSize("選択中プリセットを読込").x);
+            const float presetActionTextScale =
+                std::min(0.875f, std::max(1.0f, actionWidth - 20.0f * uiScale) / presetActionTextWidth);
+            ImGui::PushFont(System::UI::GetFont(SUSPENSION_FONT_NAME), 16.0f * presetActionTextScale);
             if (ImGui::Button("初期設定に戻す", ImVec2(actionWidth, 36.0f * uiScale)))
             {
                 m_tuningProfile     = Data::SuspensionSettingsIO::GetDefaultProfile();
@@ -977,7 +1088,9 @@ namespace Game
                 }
             }
             ImGui::EndDisabled();
+            ImGui::PopFont();
 
+            // 保存が成功したときだけタイトルへ戻る要求を立てる。
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.92f, 0.42f, 0.08f, 1.00f));
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.00f, 0.58f, 0.16f, 1.00f));
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.82f, 0.30f, 0.03f, 1.00f));
@@ -995,8 +1108,9 @@ namespace Game
                 }
             }
             ImGui::PopStyleColor(3);
-            ImGui::TextDisabled("View: 開閉   十字キー: 移動・調整   A: 決定   B: 戻る");
+            ImGui::TextDisabled("View：開閉   十字キー：移動・調整   A：決定   B：戻る");
 
+            // --- 確認ダイアログ：既存プリセットへの上書き ---
             SetNextSuspensionPopupCentered();
             if (ImGui::BeginPopupModal("プリセットの上書き##SuspensionUI",
                                        nullptr,
@@ -1024,6 +1138,7 @@ namespace Game
                 ImGui::EndPopup();
             }
 
+            // --- 確認ダイアログ：読込前の未保存変更の破棄 ---
             SetNextSuspensionPopupCentered();
             if (ImGui::BeginPopupModal("未保存設定の破棄##SuspensionUI",
                                        nullptr,
@@ -1047,15 +1162,11 @@ namespace Game
                 ImGui::EndPopup();
             }
 
+            // 行の描画で更新されたボタン位置を使って説明を表示する。
             DrawTuningHelpPopup(uiScale);
 
             ImGui::End();
             PopSuspensionUiStyle();
-        }
-
-        bool SuspensionUI::ConsumeReturnToTitleRequest()
-        {
-            return std::exchange(m_returnToTitleRequest, false);
         }
     }  // namespace Object
 }  // namespace Game

@@ -2,11 +2,14 @@
 #include "Renderer.h"
 
 #include <array>
+#include <cmath>
 #include <external/ImGui/imgui.h>
 #include <external/ImGui/imgui_impl_dx11.h>
 #include <external/ImGui/imgui_impl_win32.h>
 #include <utility>
 #include <vector>
+
+#include "engine/system/debug/Logger.h"
 
 namespace System
 {
@@ -16,8 +19,79 @@ namespace System
         {
             using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
 
-            PanelMap g_panels;
-            bool g_initialized = false;
+            /// <summary>
+            /// 登録されたフォントを表す構造体
+            /// </summary>
+            struct RegisteredFont
+            {
+                std::vector<FontSource> sources;
+                float baseSize;
+                ImFont* font   = nullptr;
+                bool attempted = false;
+            };
+
+            /// <summary>
+            /// UIリソースをまとめた構造体
+            /// </summary>
+            struct UIResource
+            {
+                PanelMap panels;
+                bool initialized = false;
+                std::unordered_map<std::string, RegisteredFont> fonts;
+            } g;
+
+            /// <summary>
+            /// 保留中のフォントを読み込む
+            /// </summary>
+            void LoadPendingFonts()
+            {
+                for (auto& [name, entry] : g.fonts)
+                {
+                    if (entry.attempted)
+                    {
+                        continue;
+                    }
+
+                    entry.attempted = true;
+                    bool filesExist = true;
+                    for (const auto& source : entry.sources)
+                    {
+                        const DWORD attributes = GetFileAttributesA(source.path.c_str());
+                        filesExist &= attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+                    }
+
+                    if (!filesExist)
+                    {
+                        Debug::Logger::Warn("UI font files missing: ", name);
+                        continue;
+                    }
+
+                    ImFont* mergedFont = nullptr;
+                    for (const auto& source : entry.sources)
+                    {
+                        ImFontConfig config;
+                        config.ExtraSizeScale = source.sizeScale;
+                        config.GlyphExcludeRanges =
+                            source.excludedRanges.empty() ? nullptr : source.excludedRanges.data();
+                        config.MergeMode = mergedFont != nullptr;
+                        config.DstFont   = mergedFont;
+
+                        ImFont* loaded =
+                            ImGui::GetIO().Fonts->AddFontFromFileTTF(source.path.c_str(), entry.baseSize, &config);
+
+                        if (!loaded)
+                        {
+                            mergedFont = nullptr;
+                            Debug::Logger::Warn("UI font load failed: ", name);
+                            break;
+                        }
+
+                        mergedFont = loaded;
+                    }
+
+                    entry.font = mergedFont;
+                }
+            }
         }  // namespace
 
         /// <summary>
@@ -30,12 +104,12 @@ namespace System
                         my::observer_ptr<ID3D11Device> pDevice,
                         my::observer_ptr<ID3D11DeviceContext> pContext)
         {
-            if (g_initialized)
+            if (g.initialized)
             {
                 return;
             }
 
-            g_panels.reserve(20);
+            g.panels.reserve(20);
 
             IMGUI_CHECKVERSION();
             ImGui::CreateContext();
@@ -89,7 +163,7 @@ namespace System
 
             ImGui_ImplWin32_Init(hWnd);
             ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
-            g_initialized = true;
+            g.initialized = true;
         }
 
         /// <summary>
@@ -97,17 +171,19 @@ namespace System
         /// </summary>
         void Shutdown()
         {
-            g_panels.clear();
+            g.panels.clear();
 
-            if (!g_initialized)
+            if (!g.initialized)
             {
+                g.fonts.clear();
                 return;
             }
 
             ImGui_ImplDX11_Shutdown();
             ImGui_ImplWin32_Shutdown();
             ImGui::DestroyContext();
-            g_initialized = false;
+            g.fonts.clear();
+            g.initialized = false;
         }
 
         /// <summary>
@@ -115,11 +191,12 @@ namespace System
         /// </summary>
         void Render()
         {
-            if (!g_initialized)
+            if (!g.initialized)
             {
                 return;
             }
 
+            LoadPendingFonts();
             ImGui_ImplDX11_NewFrame();
             ImGui_ImplWin32_NewFrame();
             ImGui::NewFrame();
@@ -130,8 +207,8 @@ namespace System
             // パネル内から登録解除されても安全なよう、ロック中は描画関数のコピーだけを行う。
             std::vector<PanelDrawFunction> snapshot;
             {
-                snapshot.reserve(g_panels.size());
-                for (const auto& [name, drawFunction] : g_panels)
+                snapshot.reserve(g.panels.size());
+                for (const auto& [name, drawFunction] : g.panels)
                 {
                     snapshot.emplace_back(drawFunction);
                 }
@@ -168,7 +245,7 @@ namespace System
                 return;
             }
 
-            g_panels.insert_or_assign(std::move(name), std::move(drawFunction));
+            g.panels.insert_or_assign(std::move(name), std::move(drawFunction));
         }
 
         /// <summary>
@@ -177,7 +254,58 @@ namespace System
         /// <param name="name">登録解除するパネルの名前</param>
         void UnregisterPanel(const PanelName& name)
         {
-            g_panels.erase(name);
+            g.panels.erase(name);
+        }
+
+        /// <summary>
+        /// フォントを登録する
+        /// </summary>
+        /// <param name="name">フォントの名前</param>
+        /// <param name="sources">フォントのソース</param>
+        /// <param name="baseSize">フォントの基本サイズ</param>
+        void RegisterFont(const std::string& name, std::vector<FontSource> sources, float baseSize)
+        {
+            if (name.empty() || sources.empty() || !std::isfinite(baseSize) || baseSize <= 0.0f
+                || g.fonts.find(name) != g.fonts.end())
+            {
+                return;
+            }
+
+            for (auto& source : sources)
+            {
+                if (source.path.empty() || !std::isfinite(source.sizeScale) || source.sizeScale <= 0.0f
+                    || source.excludedRanges.size() % 2 != 0)
+                {
+                    return;
+                }
+
+                for (std::size_t i = 0; i < source.excludedRanges.size(); i += 2)
+                {
+                    if (source.excludedRanges[i] == 0 || source.excludedRanges[i] > source.excludedRanges[i + 1])
+                    {
+                        return;
+                    }
+
+                }
+
+                if (!source.excludedRanges.empty())
+                {
+                    source.excludedRanges.push_back(0);
+                }
+            }
+
+            g.fonts.emplace(name, RegisteredFont {std::move(sources), baseSize});
+        }
+
+        /// <summary>
+        /// 名前に一致するフォントを取得する
+        /// </summary>
+        /// <param name="name">フォントの名前</param>
+        /// <returns>フォントへのポインタ。見つからない場合はnullptr</returns>
+        ImFont* GetFont(const std::string& name)
+        {
+            const auto found = g.fonts.find(name);
+            return found != g.fonts.end() ? found->second.font : nullptr;
         }
     }  // namespace UI
 }  // namespace System
