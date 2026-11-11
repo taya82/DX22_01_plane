@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "FreeRunScene.h"
 
 #include <array>
@@ -78,71 +78,40 @@ namespace Game
             API::Audio().StopAll();
 
             {
-                auto lightObj =
-                    m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
-                if (lightObj)
-                {
-                    lightObj->Activation();
-                }
+                (void)m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
             }
 
             {
-                auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
-                ground->Activation();
+                (void)m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
             }
 
             {
-                auto jumpRamp = m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT, this);
-                if (jumpRamp)
-                {
-                    jumpRamp->SetSize(JUMP_RAMP_SIZE);
-                    jumpRamp->SetPosition(JUMP_RAMP_POSITION);
-                    jumpRamp->SetRotation(JUMP_RAMP_ROTATION);
-                    jumpRamp->Activation();
-                }
+                (void)m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT, this,
+                                                             JUMP_RAMP_POSITION, JUMP_RAMP_SIZE, JUMP_RAMP_ROTATION);
             }
 
             for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)
             {
-                auto box = m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1),
+                (void)m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1),
                                                                   Core::Layer::WORLD_OBJECT,
-                                                                  this);
-                if (!box)
-                {
-                    continue;
-                }
-
-                box->SetSize(BOX_SIZE);
-                box->SetPosition(BOX_POSITIONS[i]);
-                box->Activation();
+                                                                  this, BOX_POSITIONS[i], BOX_SIZE);
             }
 
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
-            car->Activation();
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
             m_pSuspensionUI =
                 m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);
-            if (m_pSuspensionUI)
-            {
-                m_pSuspensionUI->Activation();
-            }
 
             {
                 my::observer_ptr<Object::MainCamera> mainCam =
                     m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 if (mainCam)
                 {
-                    mainCam->Activation();
                     mainCam->SetTarget(car->GetTransform());
                 }
 
-                my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
-                if (uiCam)
-                {
-                    uiCam->Activation();
-                }
+                (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             }
         }
 

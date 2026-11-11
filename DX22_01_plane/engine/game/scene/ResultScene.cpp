@@ -21,7 +21,6 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::ResultScene);
 
-
 namespace Game
 {
     namespace Scene
@@ -42,23 +41,16 @@ namespace Game
 
             {
                 // UICamera
-                my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
-                if (uiCam)
-                {
-                    uiCam->Activation();
-                }
+                (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             }
 
             {
                 auto bg01 = m_container.AddGameObject<Object::BackGround>("bg02", Core::Layer::UI, this);
-                bg01->Activation();
                 bg01->SetTexture("assets/texture/background2.png");
             }
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("mNumber_1", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(-100.0f, 0.0f, 0.0f);
@@ -68,7 +60,6 @@ namespace Game
             }
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("mNumber_10", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(-195.0f, 0.0f, 0.0f);
@@ -79,7 +70,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("sNumber_1", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(195.0f, 0.0f, 0.0f);
@@ -89,7 +79,6 @@ namespace Game
             }
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("sNumber_10", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/number.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(100.0f, 0.0f, 0.0f);
@@ -100,7 +89,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("coron", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/coron.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(0.0f, 0.0f, 0.0f);
@@ -111,7 +99,6 @@ namespace Game
 
             {
                 auto number = m_container.AddGameObject<Object::UIObject>("time", Core::Layer::UI, this);
-                number->Activation();
                 number->SetTexture("assets/texture/cleartime.png");
                 auto tf = number->GetTransform();
                 tf->SetPosition(0.0f, 120.0f, 0.0f);
@@ -122,7 +109,6 @@ namespace Game
 
             {
                 auto text = m_container.AddGameObject<Object::UIObject>("text3", Core::Layer::UI, this);
-                text->Activation();
                 text->SetTexture("assets/texture/titletext3.png");
                 auto tf = text->GetTransform();
                 tf->SetPosition(0.0f, -100.0f, 0.0f);
@@ -149,7 +135,6 @@ namespace Game
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
             }
         }
-
 
         /// <summary>
         /// スコアをUIに反映させる

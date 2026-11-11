@@ -49,9 +49,7 @@ namespace Game
             while (!m_components.empty())
             {
                 const auto component = m_components.back();
-                const auto id = component->GetId();
                 DestroyNow(component);
-                DestroyComponent(id);
             }
         }
 
@@ -140,22 +138,14 @@ namespace Game
         }
 
         /// <summary>
-        /// 初期化前のコンポーネントを登録する
+        /// 指定されたIDのコンポーネントの参照を取り除く
         /// </summary>
-        /// <param name="component">登録するコンポーネント</param>
-        void GameObject::RegisterComponent(Component::Component& component)
+        /// <param name="component">取り除くコンポーネントのポインタ</param>
+        void GameObject::DetachComponent(my::observer_ptr<Component::Component> component)
         {
-            m_components.emplace_back(&component);
-        }
+            std::erase(m_components, component);
 
-        /// <summary>
-        /// 指定されたIDのコンポーネントを削除する
-        /// </summary>
-        /// <param name="id">削除するコンポーネントのID</param>
-        void GameObject::DestroyComponent(Component::Component::ID id)
-        {
-            std::erase_if(m_components, [id](auto component) { return component->GetId() == id; });
-            if (m_pTransform && m_pTransform->GetId() == id)
+            if (m_pTransform.get() == component)
             {
                 m_pTransform.reset();
             }

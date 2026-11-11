@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <algorithm>
 #include <array>
@@ -48,7 +48,7 @@ namespace Game
 
             /// <summary>
             /// <para>ゲームオブジェクトの登録</para>
-            /// <para>ObjectStorageへの登録時にOnAwakeが自動実行される</para>
+            /// <para>登録後に初期化し、破棄予約されていなければ有効化する</para>
             /// </summary>
             /// <typeparam name="T">登録するゲームオブジェクトの型</typeparam>
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>
@@ -82,7 +82,10 @@ namespace Game
                 }
 
                 auto object = GameObject::Instantiate<T>(layer, scene, std::forward<Args>(args)...);
-                if (!object) return nullptr;
+                if (!object)
+                {
+                    return nullptr;
+                }
 
                 if (!name.empty())
                 {
@@ -102,6 +105,14 @@ namespace Game
                 }
 
                 pending.emplace_back(object->GetId());
+
+                object->Initialize();
+
+                if (!object->IsPendingDestroy())
+                {
+                    object->Activation();
+                }
+
                 return object;
             }
 

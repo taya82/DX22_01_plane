@@ -37,7 +37,7 @@ namespace Game
         public:
             /// <summary>
             /// <para>シーンにゲームオブジェクトを登録</para>
-            /// <para>呼び出し元で必ず明示的に初期化すること（AddGameObject内では呼ばない）</para>
+            /// <para>初期化・有効化まで行う。初期化中に破棄予約された場合は有効化しない。</para>
             /// </summary>
             /// <typeparam name="T">登録するゲームオブジェクトの型</typeparam>
             /// <typeparam name="Args">コンストラクタに渡す引数の型</typeparam>

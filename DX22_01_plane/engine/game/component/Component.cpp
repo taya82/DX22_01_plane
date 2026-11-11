@@ -1,7 +1,6 @@
 ﻿//インクルード=================================================
 #include "Component.h"
 
-
 #include "engine/game/object/GameObject.h"
 
 namespace Game
@@ -9,22 +8,23 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// メンバ変数の初期化と所有者のコンポーネント一覧への登録を行う
+        /// メンバ変数の初期化
         /// </summary>
         Component::Component(Game::Object::GameObject& owner) :
             System::Object::Behaviour(owner.GetScene()),
             m_owner(&owner),
             m_activeInHierarchy(false)
-        {
-            m_owner->RegisterComponent(*this);
-        }
+        {}
 
         /// <summary>
-        /// 所有者の一覧から外す
+        /// 自身の参照を所有者のコンポーネント一覧から取り除く
         /// </summary>
         Component::~Component()
         {
-            m_owner->DestroyComponent(GetId());
+            if (m_owner)
+            {
+                m_owner->DetachComponent(this);
+            }
         }
 
         /// <summary>
@@ -33,8 +33,6 @@ namespace Game
         void Component::OnDestroy()
         {
             Deactivation();
-
-            m_owner->DestroyComponent(GetId());
         }
 
         /// <summary>

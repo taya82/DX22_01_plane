@@ -87,7 +87,14 @@ namespace Game
                     return nullptr;
                 }
 
-                component->Activation();
+                m_components.emplace_back(component);
+
+                component->Initialize();
+
+                if (!IsPendingDestroy() && !component->IsPendingDestroy())
+                {
+                    component->Activation();
+                }
 
                 return component;
             }
@@ -144,11 +151,8 @@ namespace Game
                 return result;
             }
 
-            // Componentの構築時に登録し、OnAwakeより前に検索・破棄順へ反映する。
-            void RegisterComponent(Component::Component& component);
-
-            // コンポーネントの破棄
-            void DestroyComponent(Component::Component::ID id);
+            // コンポーネントの参照を取り除く
+            void DetachComponent(my::observer_ptr<Component::Component> component);
 
         public:
             // -- ゲームオブジェクトに関するメソッド ---

@@ -25,7 +25,10 @@ namespace Game
             TYPE_INFO(Box, &GameObject::s_typeInfo);
 
         public:
-            explicit Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            explicit Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                         const DirectX::SimpleMath::Vector3& position = DirectX::SimpleMath::Vector3::Zero,
+                         const DirectX::SimpleMath::Vector3& size = DirectX::SimpleMath::Vector3::One,
+                         const DirectX::SimpleMath::Vector3& rotation = DirectX::SimpleMath::Vector3::Zero);
             ~Box() override;
 
             void Update() override;

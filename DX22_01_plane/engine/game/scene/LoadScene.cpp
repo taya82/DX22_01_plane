@@ -15,7 +15,6 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::LoadScene);
 
-
 namespace Game
 {
     namespace Scene
@@ -34,16 +33,10 @@ namespace Game
         {
             {
                 // UICamera
-                my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
-                if (uiCam)
-                {
-                    uiCam->Activation();
-                }
+                (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             }
 
-            auto load = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
-            load->Activation();
+            (void)m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
         }
 
         /// <summary>
@@ -55,6 +48,5 @@ namespace Game
         /// ロードシーンの更新処理
         /// </summary>
         void LoadScene::OnUpdate() {}
-
     }  // namespace Scene
 }  // namespace Game

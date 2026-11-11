@@ -31,11 +31,7 @@ namespace System
 
             const auto id = object->GetId();
 
-            my::observer_ptr<Object> result(object);
-
             s_objects.emplace(id, Entry {std::move(object), false});
-
-            result->Initialize();
 
             return Find(id);
         }

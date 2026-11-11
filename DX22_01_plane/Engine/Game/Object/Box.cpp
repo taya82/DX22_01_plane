@@ -25,11 +25,13 @@ namespace Game
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Box::Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+        Box::Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                 const DSMath::Vector3& position, const DSMath::Vector3& size,
+                 const DSMath::Vector3& rotation) :
             GameObject(layer, scene),
-            m_position(DSMath::Vector3::Zero),
-            m_size(DSMath::Vector3::One),
-            m_rotation(DSMath::Vector3::Zero)
+            m_position(position),
+            m_size(size),
+            m_rotation(rotation)
         {}
 
         Box::~Box() = default;
