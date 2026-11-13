@@ -111,7 +111,7 @@ namespace Game
                 tf->SetPosition(0.0f, m_logoPosY, 0.0f);
             }
 
-            if (API::Input().IsKeyTrigger(VK_RETURN))
+            if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
             {
                 API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
             }

@@ -142,7 +142,7 @@ namespace Game
                 return;
             }
 
-            if (API::Input().IsKeyTrigger(VK_RETURN))
+            if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
             {
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
             }
