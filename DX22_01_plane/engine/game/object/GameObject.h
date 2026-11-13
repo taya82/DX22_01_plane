@@ -37,7 +37,7 @@ namespace Game
             TYPE_INFO(GameObject, &System::Object::Behaviour::s_typeInfo);
 
         public:
-            explicit GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            GameObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~GameObject() = 0;
 
             virtual void Update();

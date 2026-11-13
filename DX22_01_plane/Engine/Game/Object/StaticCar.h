@@ -15,7 +15,7 @@ namespace Game
             TYPE_INFO(StaticCar, &Car::s_typeInfo);
 
         public:
-            explicit StaticCar(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            StaticCar(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
         };

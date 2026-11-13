@@ -23,8 +23,6 @@ namespace Game
             m_pSpriteRenderer(nullptr)
         {}
 
-        UIObject::~UIObject() = default;
-
         //=======================================
         //初期化処理
         //=======================================

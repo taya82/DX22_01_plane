@@ -23,7 +23,6 @@ namespace Game
 
         public:
             SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car);
-            ~SuspensionUI() override;
 
             [[nodiscard]] bool ConsumeReturnToTitleRequest();
 

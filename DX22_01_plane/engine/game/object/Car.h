@@ -27,8 +27,7 @@ namespace Game
             static constexpr std::size_t WHEEL_COUNT = 4;
 
         public:
-            explicit Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
-            ~Car();
+            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
             void FixedUpdate() override;

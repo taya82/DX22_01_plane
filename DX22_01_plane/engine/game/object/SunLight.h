@@ -15,7 +15,7 @@ namespace Game
             TYPE_INFO(SunLight, &GameObject::s_typeInfo);
 
         public:
-            explicit SunLight(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            SunLight(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
         protected:
             void OnAwake() override;

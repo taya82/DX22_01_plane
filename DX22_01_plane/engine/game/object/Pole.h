@@ -23,8 +23,7 @@ namespace Game
             TYPE_INFO(Pole, &GameObject::s_typeInfo);
 
         public:
-            explicit Pole(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
-            ~Pole();
+            Pole(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update();
 

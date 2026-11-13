@@ -26,7 +26,7 @@ namespace Game
             TYPE_INFO(MainCamera, &GameObject::s_typeInfo);
 
         public:
-            explicit MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void LateUpdate() override;
 

@@ -262,8 +262,6 @@ namespace Game
             m_selectedSection(TuningSection::FRONT)
         {}
 
-        SuspensionUI::~SuspensionUI() = default;
-
         /// <summary>
         /// 保存済みプリセットを車へ適用し、Release共通のImGuiLayerへパネルを登録する
         /// </summary>

@@ -23,8 +23,6 @@ namespace Game
             GameObject(layer, scene)
         {}
 
-        BackGround::~BackGround() = default;
-
         //=======================================
         //初期化処理
         //=======================================

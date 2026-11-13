@@ -36,8 +36,6 @@ namespace Game
             m_rotation(rotation)
         {}
 
-        Box::~Box() = default;
-
         /// <summary>
         /// ボックスの描画に必要なコンポーネントを初期化する
         /// </summary>

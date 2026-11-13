@@ -24,8 +24,6 @@ namespace Game
             m_fadeInTime(0.0f)
         {}
 
-        LoadSceneObject::~LoadSceneObject() = default;
-
         //=======================================
         //初期化処理
         //=======================================

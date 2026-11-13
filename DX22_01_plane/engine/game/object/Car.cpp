@@ -91,11 +91,6 @@ namespace Game
         {}
 
         /// <summary>
-        /// デフォルトデストラクタ
-        /// </summary>
-        Car::~Car() = default;
-
-        /// <summary>
         /// コンポーネントの追加と初期化
         /// </summary>
         void Car::OnAwake()

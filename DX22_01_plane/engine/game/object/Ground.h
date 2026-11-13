@@ -28,8 +28,7 @@ namespace Game
             TYPE_INFO(Ground, &GameObject::s_typeInfo);
 
         public:
-            explicit Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
-            ~Ground();
+            Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
 
