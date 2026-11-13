@@ -34,7 +34,7 @@ namespace Game
         namespace
         {
             // Groundの上面はY=1。Boxの下半分をGroundへ埋め、上半分だけ見える高さにする。
-            constexpr float BOX_POSITION_Y = -0.5f;
+            constexpr float BOX_POSITION_Y = -0.6f;
             const DSMath::Vector3 BOX_SIZE(8.0f, 4.0f, 8.0f);
 
             // 車の初期進行方向（+Z）に向かって高くなるジャンプ台。
