@@ -1,12 +1,14 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "DefaultCamera.h"
 #include <Windows.h>
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
+#include "engine/system/debug/Logger.h"
 
 // API
 #include "engine/api/InputManagerAPI.h"
@@ -47,6 +49,8 @@ namespace Game
         /// </summary>
         void DefaultCamera::Update()
         {
+#ifdef _DEBUG
+
             if (m_pCamera->IsActiveInHierarchy() && API::Input().IsKeyPress(VK_SHIFT))
             {
                 const float deltaTime = API::Timer().GetDeltaTime();
@@ -58,8 +62,23 @@ namespace Game
                 // 移動後のカメラ位置を基準に注視点を更新
                 m_pCamera->SetLookAt(GetTransform()->GetPosition() + m_forward);
             }
+#endif
 
             GameObject::Update();
+
+            if (m_pCamera->IsActiveInHierarchy() && API::Input().IsKeyTrigger(VK_P))
+            {
+                // 位置と注視点を文字列にして、Visual Studioの出力ウィンドウに表示
+                const auto& position = m_pTransform->GetPosition();
+                const std::string positionText =
+                    "Position: X=" + std::to_string(position.x) + ", Y=" + std::to_string(position.y) + ", Z=" + std::to_string(position.z) + "\n";
+                System::Debug::Logger::Log(positionText.c_str());
+
+                const auto& lookAt = m_pCamera->GetLookAt();
+                const std::string lookAtText =
+                    "LookAt: X=" + std::to_string(lookAt.x) + ", Y=" + std::to_string(lookAt.y) + ", Z=" + std::to_string(lookAt.z) + "\n";
+                System::Debug::Logger::Log(lookAtText.c_str());
+            }
         }
 
         /// <summary>

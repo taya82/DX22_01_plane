@@ -40,6 +40,8 @@ namespace Game
         private:
             std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
             my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
+
+            float m_fadeInTime;
         };
     }  // namespace Object
 }  // namespace Game

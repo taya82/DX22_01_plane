@@ -48,8 +48,8 @@ namespace Game
 
             constexpr float RIGHT_AXLE  = 1.8f;    // 車体のローカルX座標で右側の車軸位置
             constexpr float LEFT_AXLE   = -1.72f;  // 車体のローカルX座標で左側の車軸位置
-            constexpr float FRONT_AXLE  = 3.1f;    // 前輪のローカルZ座標
-            constexpr float REAR_AXLE   = -2.2f;   // 後輪のローカルZ座標
+            constexpr float FRONT_AXLE  =2.9f;    // 前輪のローカルZ座標
+            constexpr float REAR_AXLE   = -2.4f;   // 後輪のローカルZ座標
             constexpr float HEIGHT_AXLE = 1.3f;    // 車体のローカルY座標で車軸の高さ
 
             // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。

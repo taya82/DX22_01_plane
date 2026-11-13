@@ -220,6 +220,7 @@
     <ClCompile Include="engine\game\object\LoadSceneObject.cpp" />
     <ClCompile Include="engine\game\object\MainCamera.cpp" />
     <ClCompile Include="engine\game\object\Pole.cpp" />
+    <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
     <ClCompile Include="engine\game\object\SunLight.cpp" />
     <ClCompile Include="engine\game\object\SuspensionUI.cpp" />
     <ClCompile Include="engine\game\object\UICamera.cpp" />
@@ -327,6 +328,7 @@
     <ClInclude Include="engine\game\component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
+    <ClInclude Include="Engine\Game\Object\StaticCar.h" />
     <ClInclude Include="engine\system\object\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />

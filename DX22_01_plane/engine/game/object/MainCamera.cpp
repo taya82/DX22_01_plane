@@ -127,7 +127,7 @@ namespace Game
 
 #ifdef _DEBUG
             m_settingsBaseline = m_settings;
-            m_uiPanelName      = "メインカメラ調整##MainCamera" + std::to_string(GetId());
+            m_uiPanelName      = "メインカメラ調整";
             System::UI::RegisterPanel(m_uiPanelName,
                                       [this]()
                                       {

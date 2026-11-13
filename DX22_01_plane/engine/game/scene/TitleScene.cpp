@@ -2,9 +2,14 @@
 #include "TitleScene.h"
 
 #include "SceneTypes.h"
+#include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
-#include "engine/game/object/BackGround.h"
+#include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObjectContainer.h"
+#include "engine/game/object/Ground.h"
+#include "engine/game/object/LoadSceneObject.h"
+#include "engine/game/object/StaticCar.h"
+#include "engine/game/object/SunLight.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/game/object/UIObject.h"
 #include "engine/system/scene/SceneFactory.h"
@@ -13,6 +18,7 @@
 #include "engine/api/AudioManagerAPI.h"
 #include "engine/api/InputManagerAPI.h"
 #include "engine/api/SceneManagerAPI.h"
+#include "engine/api/TimerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::TitleScene);
@@ -23,6 +29,17 @@ namespace Game
 {
     namespace Scene
     {
+        namespace
+        {
+            constexpr float CAM_POS_X = 1.43f;
+            constexpr float CAM_POS_Y = 3.15f;
+            constexpr float CAM_POS_Z = 8.63f;
+
+            constexpr float CAM_LOOKAT_X = 0.91f;
+            constexpr float CAM_LOOKAT_Y = 3.22f;
+            constexpr float CAM_LOOKAT_Z = 7.79f;
+        }  // namespace
+
         /// <summary>
         /// シーンの名前を初期化
         /// </summary>
@@ -38,12 +55,13 @@ namespace Game
             API::Audio().StopAll();
 
             {
-                // UICamera
+                auto cam = m_container.AddGameObject<Object::DefaultCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
-            }
+                (void)m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
 
-            auto bg01 = m_container.AddGameObject<Object::BackGround>("bg01", Core::Layer::UI, this);
-            bg01->SetTexture("assets/texture/TitleBG.png");
+                cam->GetTransform()->SetPosition(CAM_POS_X, CAM_POS_Y, CAM_POS_Z);
+                cam->FindComponent<Component::PerspectiveCamera>()->SetLookAt({CAM_LOOKAT_X, CAM_LOOKAT_Y, CAM_LOOKAT_Z});
+            }
 
             {
                 auto text = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
@@ -53,8 +71,9 @@ namespace Game
                 tf->SetScale(800.0f, 200.0f, 0.0f);
             }
 
-            /*API::Audio().Play("TitleSceneBGM");
-        API::Audio().FadeOutMaster(3.0f);*/
+            (void)m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
+
+            auto car = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this);
         }
 
         /// <summary>
@@ -69,7 +88,6 @@ namespace Game
         {
             if (API::Input().IsKeyTrigger(VK_RETURN))
             {
-                //API::Audio().FadeOutMaster(3.0f);
                 API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
             }
         }

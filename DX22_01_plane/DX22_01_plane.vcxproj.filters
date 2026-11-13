@@ -633,6 +633,9 @@
     <ClCompile Include="Engine\System\Scene\RenderLight.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\StaticCar.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -1057,6 +1060,9 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h">
       <Filter>ヘッダー ファイル\03_System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\StaticCar.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
