@@ -27,6 +27,11 @@ namespace System
                 return false;
             }
 
+            [[nodiscard]] virtual bool IsFrustumCullingEnabled() const
+            {
+                return true;
+            }
+
             [[nodiscard]] RenderType GetRenderType() const final
             {
                 return RenderType::Renderable;

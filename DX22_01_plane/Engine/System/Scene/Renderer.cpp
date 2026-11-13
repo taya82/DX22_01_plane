@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "Renderer.h"
 
 #include <algorithm>
@@ -198,7 +198,7 @@ namespace System
             {
                 for (auto object : layer.objects)
                 {
-                    if (object->IsRenderEnabled() && camera.Intersects(object->GetRenderBounds()))
+                    if (object->IsRenderEnabled() && (!object->IsFrustumCullingEnabled() || camera.Intersects(object->GetRenderBounds())))
                     {
                         object->Draw();
                     }

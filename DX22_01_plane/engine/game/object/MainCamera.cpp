@@ -1,4 +1,4 @@
-﻿//インクルード=================================================
+//インクルード=================================================
 #include "MainCamera.h"
 
 #include <algorithm>
@@ -136,7 +136,7 @@ namespace Game
 #endif
 
             m_camera = AddComponent<Component::PerspectiveCamera>();
-            m_camera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::WORLD_OBJECT});
+            m_camera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::BACKGROUND, Core::Layer::WORLD_OBJECT});
 
             m_pTransform->SetPosition(DSMath::Vector3(0.0f, 20.0f, 0.0f));
         }

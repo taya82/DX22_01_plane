@@ -11,6 +11,7 @@ namespace Game
         {
             DEFAULT,
             SYSTEM,
+            BACKGROUND,
             WORLD_OBJECT,
             UI,
 

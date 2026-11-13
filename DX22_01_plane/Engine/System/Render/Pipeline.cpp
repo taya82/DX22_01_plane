@@ -31,6 +31,8 @@ namespace System
                 // デプスステンシルステート
                 ComPtr<ID3D11DepthStencilState> pDepthStateEnable;
                 ComPtr<ID3D11DepthStencilState> pDepthStateDisable;
+                ComPtr<ID3D11DepthStencilState> pDepthStateReadOnly;
+                ComPtr<ID3D11RasterizerState> pRasterizerDoubleSided;
 
                 // ブレンドステート配列
                 BlendStateArray pBlendStates;
@@ -263,6 +265,26 @@ namespace System
                 return false;
             }
 
+            // 深度判定は行うが、背景などは深度を書き込まない。
+            depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateReadOnly.GetAddressOf());
+            if (FAILED(hr))
+            {
+                System::Debug::Logger::ErrorToMessageBox("Failed to create read-only depth state");
+                return false;
+            }
+
+            D3D11_RASTERIZER_DESC doubleSidedDesc {};
+            doubleSidedDesc.FillMode = D3D11_FILL_SOLID;
+            doubleSidedDesc.CullMode = D3D11_CULL_NONE;
+            doubleSidedDesc.DepthClipEnable = TRUE;
+            hr = pDevice->CreateRasterizerState(&doubleSidedDesc, g.pRasterizerDoubleSided.GetAddressOf());
+            if (FAILED(hr))
+            {
+                System::Debug::Logger::ErrorToMessageBox("Failed to create double-sided rasterizer state");
+                return false;
+            }
+
             // デプスステンシルステート（深度無効）
             depthStencilDesc.DepthEnable    = FALSE;
             depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
@@ -320,6 +342,8 @@ namespace System
             g.pDepthStencilView.Reset();
             g.pDepthStateEnable.Reset();
             g.pDepthStateDisable.Reset();
+            g.pDepthStateReadOnly.Reset();
+            g.pRasterizerDoubleSided.Reset();
             for (auto& blendState : g.pBlendStates)
             {
                 blendState.Reset();
@@ -488,6 +512,22 @@ namespace System
             ComPtr<ID3D11RasterizerState> rs;
             GetDevice()->CreateRasterizerState(&rasterizerDesc, rs.GetAddressOf());
             GetDeviceContext()->RSSetState(rs.Get());
+        }
+
+        /// <summary>
+        /// 深度読み取り専用状態を設定する
+        /// </summary>
+        void SetDepthReadOnly()
+        {
+            GetDeviceContext()->OMSetDepthStencilState(g.pDepthStateReadOnly.Get(), 0);
+        }
+
+        /// <summary>
+        /// 両面描画状態を設定する
+        /// </summary>
+        void SetDoubleSided()
+        {
+            GetDeviceContext()->RSSetState(g.pRasterizerDoubleSided.Get());
         }
 
         /// <summary>

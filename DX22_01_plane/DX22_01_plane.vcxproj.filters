@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="ソース ファイル">
@@ -348,6 +348,9 @@
     <ClCompile Include="engine\system\render\Pipeline.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
+    <ClCompile Include="engine\system\render\RenderState.cpp">
+      <Filter>ソース ファイル\03_System\Render</Filter>
+    </ClCompile>
     <ClCompile Include="engine\system\render\Device.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
@@ -636,6 +639,9 @@
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\SkyBox.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -672,6 +678,9 @@
       <Filter>ヘッダー ファイル\03_System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\render\Pipeline.h">
+      <Filter>ヘッダー ファイル\03_System\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\system\render\RenderState.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
     <ClInclude Include="engine\system\render\Device.h">
@@ -1064,6 +1073,9 @@
     <ClInclude Include="Engine\Game\Object\StaticCar.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Object\SkyBox.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\vs\VS_Default.hlsl">
@@ -1079,6 +1091,9 @@
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
     <FxCompile Include="assets\shader\vs\VS_UnlitTexture.hlsl">
+      <Filter>リソース ファイル\Shader\VertexShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\vs\VS_SkyBox.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
     <FxCompile Include="assets\shader\ps\PS_Default.hlsl">
@@ -1097,6 +1112,9 @@
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="assets\shader\ps\PS_UnlitTexture.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_SkyBox.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">

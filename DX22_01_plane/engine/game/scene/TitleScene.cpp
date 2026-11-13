@@ -10,6 +10,7 @@
 #include "engine/game/object/LoadSceneObject.h"
 #include "engine/game/object/StaticCar.h"
 #include "engine/game/object/SunLight.h"
+#include "engine/game/object/SkyBox.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/game/object/UIObject.h"
 #include "engine/system/scene/SceneFactory.h"
@@ -56,6 +57,13 @@ namespace Game
         void TitleScene::OnInitialize()
         {
             API::Audio().StopAll();
+
+            auto sky = m_container.AddGameObject<Object::SkyBox>("SkyBox", Core::Layer::BACKGROUND, this);
+
+            if (sky)
+            {
+                (void)sky->SetPanoramaTexture("assets/texture/sky_box3.jpg");
+            }
 
             {
                 auto cam = m_container.AddGameObject<Object::DefaultCamera>("MainCamera", Core::Layer::SYSTEM, this);

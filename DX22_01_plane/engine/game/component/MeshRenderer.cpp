@@ -55,6 +55,9 @@ namespace Game
                 return;
             }
 
+            // 描画状態のオーバーライドをスコープ内で適用する
+            const System::Render::RenderStateScope renderStateScope(m_renderSettings);
+
             BeforeDraw();
             UpdateNodeMatrices();
 

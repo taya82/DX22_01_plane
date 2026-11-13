@@ -220,6 +220,7 @@
     <ClCompile Include="engine\game\object\LoadSceneObject.cpp" />
     <ClCompile Include="engine\game\object\MainCamera.cpp" />
     <ClCompile Include="engine\game\object\Pole.cpp" />
+    <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
     <ClCompile Include="engine\game\object\SunLight.cpp" />
     <ClCompile Include="engine\game\object\SuspensionUI.cpp" />
@@ -258,6 +259,7 @@
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
+    <ClCompile Include="engine\system\render\RenderState.cpp" />
     <ClCompile Include="Engine\System\Render\ShadowMap.cpp" />
     <ClCompile Include="engine\system\render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
@@ -328,6 +330,7 @@
     <ClInclude Include="engine\game\component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
+    <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\StaticCar.h" />
     <ClInclude Include="engine\system\object\Behaviour.h" />
     <ClInclude Include="engine\game\core\Layer.h" />
@@ -405,6 +408,7 @@
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h" />
     <ClInclude Include="engine\system\render\Pipeline.h" />
+    <ClInclude Include="engine\system\render\RenderState.h" />
     <ClInclude Include="Engine\System\Render\ShadowMap.h" />
     <ClInclude Include="Engine\System\Scene\RenderLight.h" />
     <ClInclude Include="engine\system\render\Device.h" />
@@ -477,6 +481,12 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="assets\shader\ps\PS_SkyBox.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="assets\shader\vs\VS_Default.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
@@ -502,6 +512,12 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="assets\shader\vs\VS_UnlitTexture.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="assets\shader\vs\VS_SkyBox.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>

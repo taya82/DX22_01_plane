@@ -3,13 +3,9 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <Windows.h>
+#include <d3d11.h>
 
 #include <my/observer_ptr.h>
-
-struct D3D11_VIEWPORT;
-struct ID3D11RenderTargetView;
-struct ID3D11DepthStencilView;
-enum D3D11_FILL_MODE;
 
 namespace System
 {
@@ -43,6 +39,8 @@ namespace System
         void SetBlendState(BlendState state);
         void SetCullingEnable(bool enable);
         void SetFillMode(D3D11_FILL_MODE FillMode);
+        void SetDepthReadOnly();
+        void SetDoubleSided();
 
         // --- レンダーターゲット切り替え ---
 

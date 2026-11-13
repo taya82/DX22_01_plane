@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
@@ -8,6 +8,7 @@
 #include "engine/game/core/RenderLayer.h"
 #include "engine/game/math/Bounds.h"
 #include "engine/system/scene/Renderable.h"
+#include "engine/system/render/RenderState.h"
 
 namespace Graphics
 {
@@ -49,6 +50,11 @@ namespace Game
 
             [[nodiscard]] bool IsRenderEnabled() const override;
 
+            [[nodiscard]] bool IsFrustumCullingEnabled() const override
+            {
+                return m_frustumCullingEnabled;
+            }
+
             void Draw() override = 0;
 
         public:
@@ -84,7 +90,20 @@ namespace Game
                 m_uvMatrix = uvMatrix;
             }
 
+            void SetFrustumCullingEnabled(bool enabled)
+            {
+                m_frustumCullingEnabled = enabled;
+            }
+
+            void SetRenderSettings(const System::Render::RenderStateSettings& settings)
+            {
+                m_renderSettings = settings;
+            }
+
         protected:
+            // 派生クラスのDraw内でRenderStateScopeに渡して適用する。
+            System::Render::RenderStateSettings m_renderSettings;
+
             // マテリアル情報
             std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_materials;
             // シェーダー情報
@@ -108,6 +127,7 @@ namespace Game
             void OnDestroy() override;
 
         private:
+            bool m_frustumCullingEnabled = true;
             Game::Math::Bounds CalculateWorldBounds() const;
         };
     }  // namespace Component
