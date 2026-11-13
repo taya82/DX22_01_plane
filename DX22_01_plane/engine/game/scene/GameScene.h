@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <future>
 #include <my/observer_ptr.h>
@@ -23,7 +23,7 @@ namespace Game
 
         public:
             explicit GameScene(std::string_view name);
-            ~GameScene() override = default;
+            ~GameScene() override;
 
             void Initialize() final;
             void Finalize() final;
@@ -54,27 +54,32 @@ namespace Game
                 return m_container.AddGameObject<T>(name, layer, this, std::forward<Args>(args)...);
             }
 
+        public:
+            // --- ゲッター ---
+            [[nodiscard]] Game::Object::GameObjectContainer& GetContainer()
+            {
+                return m_container;
+            }
+
         protected:
             // ゲームオブジェクトを格納するコンテナ
             Game::Object::GameObjectContainer m_container;
 
         private:
-#ifdef _DEBUG
-            std::string m_debugName;
-            Object::GameObject::ID m_debugSelectedObjectID = Object::GameObject::INVALID_ID;
-#endif
-
-        private:
-#ifdef _DEBUG
-            void DebugDrawHierarchy();
-#endif
-
             // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
 
             virtual void OnInitialize() {}
             virtual void OnFinalize() {}
             virtual void OnUpdate() {}
             virtual void OnResume() {}
+
+        private:
+#ifdef _DEBUG
+            std::string m_debugName;
+            Object::GameObject::ID m_debugSelectedObjectID = Object::GameObject::INVALID_ID;
+
+            void DebugDrawHierarchy();
+#endif
         };
     }  // namespace Scene
 }  // namespace Game

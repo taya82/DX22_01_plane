@@ -1,8 +1,6 @@
 ﻿//インクルード=================================================
 #include "GameObjectContainer.h"
 
-#include <algorithm>
-
 namespace Game
 {
     namespace Object
@@ -20,6 +18,7 @@ namespace Game
         /// </summary>
         GameObjectContainer::~GameObjectContainer()
         {
+            Clear();
             std::erase(GetContainers(), this);
         }
 
@@ -30,12 +29,22 @@ namespace Game
         {
             for (auto& objects : m_objects)
             {
+                for (auto object : objects)
+                {
+                    object->DetachedFromScene();
+                }
                 objects.clear();
             }
+
             for (auto& objects : m_pendingObjects)
             {
+                for (auto object : objects)
+                {
+                    object->DetachedFromScene();
+                }
                 objects.clear();
             }
+
             m_namedObjects.clear();
         }
 
@@ -50,29 +59,46 @@ namespace Game
                 auto& objects = m_objects[layer];
                 auto& pending = m_pendingObjects[layer];
 
-                std::erase_if(objects,
-                              [](auto id)
-                              {
-                                  return !GameObject::FindByID(id);
-                              });
-
-                for (auto id : pending)
+                for (auto object : pending)
                 {
-                    if (auto object = GameObject::FindByID<GameObject>(id))
-                    {
-                        objects.push_back(id);
-                        object->AddedToScene();
-                    }
+                    objects.emplace_back(object);
+                    object->AddedToScene();
                 }
 
                 pending.clear();
             }
+        }
 
+        /// <summary>
+        /// ゲームオブジェクトの参照を取り除く
+        /// </summary>
+        /// <param name="object">取り除くゲームオブジェクト</param>
+        void GameObjectContainer::DetachGameObject(my::observer_ptr<GameObject> object)
+        {
+            if (!object)
+            {
+                return;
+            }
+
+            for (auto& objects : m_objects)
+            {
+                std::erase(objects, object);
+            }
+
+            for (auto& objects : m_pendingObjects)
+            {
+                std::erase(objects, object);
+            }
+
+            // 登録後にSetNameされていても、元の名前索引を解除する。
+            const auto id = object->GetId();
             std::erase_if(m_namedObjects,
-                          [](const auto& item)
+                          [id](const auto& item)
                           {
-                              return !GameObject::FindByID(item.second);
+                              return item.second == id;
                           });
+
+            object->DetachedFromScene();
         }
 
         /// <summary>
@@ -85,12 +111,11 @@ namespace Game
 
             for (const auto& vec : m_objects)
             {
-                for (auto id : vec)
+                for (auto obj : vec)
                 {
-                    auto obj = GameObject::FindByID<GameObject>(id);
                     if (obj && obj->IsExistence())
                     {
-                        result.emplace_back(obj.get());
+                        result.emplace_back(obj);
                     }
                 }
             }

@@ -1,8 +1,7 @@
 ﻿//インクルード=================================================
 #include "GameObject.h"
 
-#include <algorithm>
-
+#include "GameObjectContainer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/core/Layer.h"
 #include "engine/game/scene/GameScene.h"
@@ -24,9 +23,15 @@ namespace Game
         {}
 
         /// <summary>
-        /// デフォルトデストラクタ
+        /// ゲームオブジェクトコンテナからの参照を解除する
         /// </summary>
-        GameObject::~GameObject() = default;
+        GameObject::~GameObject()
+        {
+            if (m_pGameScene)
+            {
+                m_pGameScene->GetContainer().DetachGameObject(this);
+            }
+        }
 
         /// <summary>
         /// トランスフォームコンポーネントを追加する
@@ -58,7 +63,7 @@ namespace Game
         /// </summary>
         void GameObject::Activation()
         {
-            if (m_isActive)
+            if (m_isActive || IsPendingDestroy())
             {
                 return;
             }

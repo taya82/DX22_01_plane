@@ -2,9 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <functional>
-#include <future>
-#include <memory>
 #include <my/observer_ptr.h>
 #include <type_traits>
 #include <unordered_map>
@@ -33,7 +30,7 @@ namespace Game
         public:
             static constexpr size_t LAYER_COUNT = static_cast<size_t>(Core::Layer::LAYER_MAX);
 
-            using ObjectList   = std::vector<GameObject::ID>;
+            using ObjectList   = std::vector<my::observer_ptr<GameObject>>;
             using ObjectArrays = std::array<ObjectList, LAYER_COUNT>;
 
         public:
@@ -41,10 +38,10 @@ namespace Game
             ~GameObjectContainer();
 
             void Refresh();
-            void Clear();  // ID一覧のみ解除する。実体の寿命はSystem側で管理。
+            void Clear();
 
         public:
-            // --- 登録系メソッド ---
+            // --- 登録・解除系メソッド ---
 
             /// <summary>
             /// <para>ゲームオブジェクトの登録</para>
@@ -94,7 +91,7 @@ namespace Game
 
                 auto& pending = m_pendingObjects.at(static_cast<size_t>(object->GetLayer()));
 
-                // 名前索引の登録後にID追加が失敗しないよう、先に容量を確保する。
+                // 名前索引の登録後に参照追加が失敗しないよう、先に容量を確保する。
                 if (pending.size() == pending.capacity())
                 {
                     pending.reserve(pending.size() + std::max(pending.size(), size_t {1}));
@@ -104,7 +101,7 @@ namespace Game
                     m_namedObjects.insert_or_assign(name, object->GetId());
                 }
 
-                pending.emplace_back(object->GetId());
+                pending.emplace_back(object);
 
                 object->Initialize();
 
@@ -115,6 +112,9 @@ namespace Game
 
                 return object;
             }
+
+            // ゲームオブジェクトの参照を取り除く
+            void DetachGameObject(my::observer_ptr<GameObject> object);
 
         public:
             // 登録されている全てのゲームオブジェクトを一つの配列にまとめて取得するヘルパー関数
@@ -133,6 +133,7 @@ namespace Game
             }
 
         private:
+            // 更新中の追加はpendingへ、実体の破棄と参照解除は更新走査の終了後に行う。
             // 生成したオブジェクトをレイヤーごとに格納する配列
             ObjectArrays m_objects;
             // 生成予定（次フレーム）のオブジェクトを格納する配列

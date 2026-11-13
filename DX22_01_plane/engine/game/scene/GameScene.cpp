@@ -24,6 +24,14 @@ namespace Game
         {}
 
         /// <summary>
+        /// コンテナが生存している間に、所属オブジェクトを破棄する
+        /// </summary>
+        GameScene::~GameScene()
+        {
+            Close();
+        }
+
+        /// <summary>
         /// コンテナと各種オブジェクトの初期化
         /// </summary>
         void GameScene::Initialize()
@@ -65,9 +73,8 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (auto id : vec)
+                for (auto obj : vec)
                 {
-                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->FixedUpdate();
@@ -86,9 +93,8 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (auto id : vec)
+                for (auto obj : vec)
                 {
-                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->Update();
@@ -105,16 +111,16 @@ namespace Game
             const ObjectArrays& objects = m_container.GetLayerArrays();
             for (const auto& vec : objects)
             {
-                for (auto id : vec)
+                for (auto obj : vec)
                 {
-                    auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                     if (obj && obj->IsExistence() && obj->IsActive())
                     {
                         obj->LateUpdate();
                     }
                 }
             }
-            // 一覧の走査後に、追加待ちと破棄済みIDの整理を反映する。
+
+            // 更新一覧の走査が終わってから、追加待ちを反映する。
             m_container.Refresh();
         }
 
@@ -161,9 +167,8 @@ namespace Game
                 const auto& layerArrays = m_container.GetLayerArrays();
                 for (const auto& vec : layerArrays)
                 {
-                    for (auto id : vec)
+                    for (auto obj : vec)
                     {
-                        auto obj = Object::GameObject::FindByID<Object::GameObject>(id);
                         if (!obj || !obj->IsExistence())
                         {
                             continue;
@@ -229,10 +234,10 @@ namespace Game
             my::observer_ptr<Object::GameObject> selected;
             for (const auto& objects : m_container.GetLayerArrays())
             {
-                for (auto id : objects)
+                for (auto object : objects)
                 {
-                    auto object = Object::GameObject::FindByID<Object::GameObject>(id);
-                    if (object && object->IsExistence() && object->GetId() == m_debugSelectedObjectID)
+                    if (object && object->IsExistence()
+                        && object->GetId() == m_debugSelectedObjectID)
                     {
                         selected = object.get();
                         break;

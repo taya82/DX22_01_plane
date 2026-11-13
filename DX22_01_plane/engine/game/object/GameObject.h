@@ -25,7 +25,7 @@ namespace Game
     namespace Component
     {
         class Transform;
-    }  // namespace Component
+    }
 
     namespace Object
     {
@@ -53,6 +53,14 @@ namespace Game
             void AddedToScene()
             {
                 m_isInScene = true;
+            }
+
+            /// <summary>
+            /// コンテナが参照を解除したとき、シーンからの解除完了を通知する
+            /// </summary>
+            void DetachedFromScene()
+            {
+                m_isInScene = false;
             }
 
             // 遅延生成をコンテナへ反映するまでは描画対象にしない。
