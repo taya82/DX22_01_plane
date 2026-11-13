@@ -44,7 +44,10 @@ namespace Game
         /// シーンの名前を初期化
         /// </summary>
         TitleScene::TitleScene() :
-            GameScene(TITLE_SCENE)
+            GameScene(TITLE_SCENE),
+            m_logoPosY(500.0f),
+            m_isLogoMoving(false),
+            m_logoMoveCount(0.0f)
         {}
 
         /// <summary>
@@ -64,10 +67,11 @@ namespace Game
             }
 
             {
-                auto text = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
-                text->SetTexture("assets/texture/titletext.png");
-                auto tf = text->GetTransform();
-                tf->SetPosition(0.0f, 150.0f, 0.0f);
+                m_logo = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
+                m_logo->SetTexture("assets/texture/titletext.png");
+                auto tf = m_logo->GetTransform();
+                //tf->SetPosition(0.0f, 150.0f, 0.0f);
+                tf->SetPosition(0.0f, 500.0f, 0.0f);
                 tf->SetScale(800.0f, 200.0f, 0.0f);
             }
 
@@ -86,6 +90,19 @@ namespace Game
         /// </summary>
         void TitleScene::OnUpdate()
         {
+            m_logoMoveCount += API::Timer().GetDeltaTime();
+            if (m_logoMoveCount >= 2.0f)
+            {
+                m_isLogoMoving = true;
+            }
+
+            if (m_isLogoMoving)
+            {
+                m_logoPosY = std::max(150.0f, m_logoPosY - 500.0f * API::Timer().GetDeltaTime());
+                auto tf    = m_logo->GetTransform();
+                tf->SetPosition(0.0f, m_logoPosY, 0.0f);
+            }
+
             if (API::Input().IsKeyTrigger(VK_RETURN))
             {
                 API::Scene().ChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
