@@ -65,9 +65,7 @@ namespace Game
         private:
             void InitializeWheelNodes();
             void InitializeArmNodes();
-            void UpdateArmVisual(std::size_t index,
-                                 const DirectX::SimpleMath::Vector3& wheelCenter,
-                                 const DirectX::SimpleMath::Matrix& bodyMatrix);
+            void UpdateArmVisual(std::size_t index, const DirectX::SimpleMath::Vector3& wheelCenter, const DirectX::SimpleMath::Matrix& bodyMatrix);
         };
     }  // namespace Component
 }  // namespace Game

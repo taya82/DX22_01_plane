@@ -32,7 +32,6 @@ namespace Game
             explicit UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~UIObject() override;
 
-
             void Update() override;
 
             void DivideSprite(int sx, int sy);

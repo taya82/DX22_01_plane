@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "PerspectiveCamera.h"
 
 #include "Transform.h"
@@ -35,15 +35,12 @@ namespace Game
 
             constexpr float fieldOfView = DirectX::XMConvertToRadians(55.0f);  // 視野角
 
-            float aspectRatio = static_cast<float>(System::Window::GetWidth())
-                                / static_cast<float>(System::Window::GetHeight());  // アスペクト比
-            float nearPlane = 1.0f;                                                 // ニアクリップ
-            float farPlane  = 2000.0f;                                              // ファークリップ
+            float aspectRatio = static_cast<float>(System::Window::GetWidth()) / static_cast<float>(System::Window::GetHeight());  // アスペクト比
+            float nearPlane   = 1.0f;                                                                                              // ニアクリップ
+            float farPlane    = 2000.0f;                                                                                           // ファークリップ
 
             //プロジェクション行列の生成
-            m_projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView,
-                                                                   aspectRatio,
-                                                                   nearPlane,
+            m_projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane,
                                                                    farPlane);  //左手系
 
             DSMath::Matrix data[2] = {m_viewMatrix.Transpose(), m_projectionMatrix.Transpose()};

@@ -87,10 +87,10 @@ namespace Game
             std::string m_uiPanelName;
             bool m_settingsDirty = false;
             Data::CameraSettings m_settingsBaseline;
-            int m_settingsGroup = 0;
-            bool m_settingsFineAdjust = false;
+            int m_settingsGroup        = 0;
+            bool m_settingsFineAdjust  = false;
             bool m_settingsOnlyChanged = false;
-            bool m_settingsUseSlider = false;
+            bool m_settingsUseSlider   = false;
             void DrawSettingsImGui();
 #endif
         };

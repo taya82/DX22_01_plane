@@ -2,8 +2,9 @@
 
 #define _CRT_SECURE_NO_WARNINGS
 
-#include <my/observer_ptr.h>
 #include <Windows.h>
+
+#include <my/observer_ptr.h>
 
 struct D3D11_VIEWPORT;
 struct ID3D11RenderTargetView;
@@ -45,8 +46,7 @@ namespace System
 
         // --- レンダーターゲット切り替え ---
 
-        void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV,
-                             my::observer_ptr<ID3D11DepthStencilView> pDSV);
+        void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV, my::observer_ptr<ID3D11DepthStencilView> pDSV);
         void ResetRenderTarget();
     }  // namespace Render
 }  // namespace System

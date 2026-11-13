@@ -26,8 +26,7 @@ namespace System
             /// </summary>
             /// <param name="self">通知を受け取る対象</param>
             /// <param name="other">接触した相手の通知先</param>
-            void InvokeTriggerEnter(my::observer_ptr<IPhysicsEventReceiver> self,
-                                    my::observer_ptr<IPhysicsEventReceiver> other)
+            void InvokeTriggerEnter(my::observer_ptr<IPhysicsEventReceiver> self, my::observer_ptr<IPhysicsEventReceiver> other)
             {
                 if (self && other)
                 {
@@ -61,9 +60,7 @@ namespace System
         /// <param name="pairHeader">接触ペア全体のActor情報と状態フラグ</param>
         /// <param name="pairs">接触したShapeペアの配列</param>
         /// <param name="nbPairs">pairsの要素数</param>
-        void PhysicsEventCallback::onContact(const physx::PxContactPairHeader& pairHeader,
-                                             const physx::PxContactPair* pairs,
-                                             physx::PxU32 nbPairs)
+        void PhysicsEventCallback::onContact(const physx::PxContactPairHeader& pairHeader, const physx::PxContactPair* pairs, physx::PxU32 nbPairs)
         {
             for (physx::PxU32 i = 0; i < nbPairs; ++i)
             {
@@ -72,8 +69,8 @@ namespace System
                                       || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_0);
                 const bool removed1 = pair.flags.isSet(physx::PxContactPairFlag::eREMOVED_SHAPE_1)
                                       || pairHeader.flags.isSet(physx::PxContactPairHeaderFlag::eREMOVED_ACTOR_1);
-                auto* receiver0 = removed0 ? nullptr : ToReceiver(pair.shapes[0]);
-                auto* receiver1 = removed1 ? nullptr : ToReceiver(pair.shapes[1]);
+                auto* receiver0     = removed0 ? nullptr : ToReceiver(pair.shapes[0]);
+                auto* receiver1     = removed1 ? nullptr : ToReceiver(pair.shapes[1]);
                 if (removed0 || removed1)
                 {
                     continue;
@@ -97,8 +94,7 @@ namespace System
             {
                 const physx::PxTriggerPair& pair = pairs[i];
                 if (pair.flags.isSet(physx::PxTriggerPairFlag::eREMOVED_SHAPE_TRIGGER)
-                    || pair.flags.isSet(physx::PxTriggerPairFlag::eREMOVED_SHAPE_OTHER)
-                    || pair.status != physx::PxPairFlag::eNOTIFY_TOUCH_FOUND)
+                    || pair.flags.isSet(physx::PxTriggerPairFlag::eREMOVED_SHAPE_OTHER) || pair.status != physx::PxPairFlag::eNOTIFY_TOUCH_FOUND)
                 {
                     continue;
                 }

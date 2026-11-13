@@ -86,26 +86,26 @@ namespace Game
             }
 
             {
-                (void)m_container.AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT, this,
-                                                             JUMP_RAMP_POSITION, JUMP_RAMP_SIZE, JUMP_RAMP_ROTATION);
+                (void)m_container
+                    .AddGameObject<Object::Box>("JumpRamp", Core::Layer::WORLD_OBJECT, this, JUMP_RAMP_POSITION, JUMP_RAMP_SIZE, JUMP_RAMP_ROTATION);
             }
 
             for (std::size_t i = 0; i < BOX_POSITIONS.size(); ++i)
             {
                 (void)m_container.AddGameObject<Object::Box>("Box_" + std::to_string(i + 1),
-                                                                  Core::Layer::WORLD_OBJECT,
-                                                                  this, BOX_POSITIONS[i], BOX_SIZE);
+                                                             Core::Layer::WORLD_OBJECT,
+                                                             this,
+                                                             BOX_POSITIONS[i],
+                                                             BOX_SIZE);
             }
 
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
-            m_pSuspensionUI =
-                m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);
+            m_pSuspensionUI = m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);
 
             {
-                my::observer_ptr<Object::MainCamera> mainCam =
-                    m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
+                my::observer_ptr<Object::MainCamera> mainCam = m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 if (mainCam)
                 {
                     mainCam->SetTarget(car->GetTransform());

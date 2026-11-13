@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <my/type_info.h>
 
@@ -18,7 +18,6 @@ namespace Game
 
         public:
             SphereCollider(Game::Object::GameObject& owner);
-
 
         public:
             // --- ゲッター ---

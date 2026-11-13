@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Rigidbody.h"
 
 #include <PxPhysicsAPI.h>
@@ -36,7 +36,7 @@ namespace Game
             std::unordered_set<my::observer_ptr<Rigidbody>> g_rigidbodies;
             std::mutex g_rigidbodiesMutex;
             bool g_isCenterOfMassDebugDrawEnabled = false;
-            float g_centerOfMassDebugRadius = 0.25f;  // 全Rigidbody共通の表示半径 [m]
+            float g_centerOfMassDebugRadius       = 0.25f;  // 全Rigidbody共通の表示半径 [m]
 #endif
 
             /// <summary>
@@ -231,9 +231,7 @@ namespace Game
         /// </summary>
         /// <param name="force">与える力量</param>
         /// <param name="localPosition">力を与えるローカル座標</param>
-        void Rigidbody::AddForceAtLocalPosition(const DSMath::Vector3& force,
-                                                const DSMath::Vector3& localPosition,
-                                                ForceMode mode)
+        void Rigidbody::AddForceAtLocalPosition(const DSMath::Vector3& force, const DSMath::Vector3& localPosition, ForceMode mode)
         {
             if (!m_pRigidDynamic)
             {
@@ -294,8 +292,7 @@ namespace Game
                 return;
             }
 
-            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition,
-                                                                                            m_kinematicTargetRotation)
+            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition, m_kinematicTargetRotation)
                                                            : m_pRigidDynamic->getGlobalPose();
             pose.p                  = System::Physics::ToPxVec3(position);
 
@@ -325,8 +322,7 @@ namespace Game
             DSMath::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
-            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition,
-                                                                                            m_kinematicTargetRotation)
+            physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition, m_kinematicTargetRotation)
                                                            : m_pRigidDynamic->getGlobalPose();
             pose.q                  = System::Physics::ToPxQuat(normalizedRotation);
 
@@ -366,9 +362,7 @@ namespace Game
         /// <returns>キネマティックかどうか</returns>
         bool Rigidbody::IsKinematic() const
         {
-            return m_pRigidDynamic
-                       ? static_cast<bool>(m_pRigidDynamic->getRigidBodyFlags() & physx::PxRigidBodyFlag::eKINEMATIC)
-                       : false;
+            return m_pRigidDynamic ? static_cast<bool>(m_pRigidDynamic->getRigidBodyFlags() & physx::PxRigidBodyFlag::eKINEMATIC) : false;
         }
 
         /// <summary>
@@ -377,8 +371,7 @@ namespace Game
         /// <returns>現在の速度</returns>
         DirectX::SimpleMath::Vector3 Rigidbody::GetVelocity() const
         {
-            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getLinearVelocity())
-                                    : DirectX::SimpleMath::Vector3::Zero;
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getLinearVelocity()) : DirectX::SimpleMath::Vector3::Zero;
         }
 
         /// <summary>
@@ -387,8 +380,7 @@ namespace Game
         /// <returns>現在の角速度</returns>
         DirectX::SimpleMath::Vector3 Rigidbody::GetAngularVelocity() const
         {
-            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getAngularVelocity())
-                                    : DirectX::SimpleMath::Vector3::Zero;
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getAngularVelocity()) : DirectX::SimpleMath::Vector3::Zero;
         }
 
         /// <summary>
@@ -406,13 +398,11 @@ namespace Game
         /// </summary>
         /// <param name="worldPosition">ワールド座標系での位置</param>
         /// <returns>指定した位置での速度</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocityAtPosition(
-            const DirectX::SimpleMath::Vector3& worldPosition) const
+        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
         {
-            return m_pRigidDynamic ? System::Physics::ToVector3(physx::PxRigidBodyExt::getVelocityAtPos(
-                                          *m_pRigidDynamic,
-                                          System::Physics::ToPxVec3(worldPosition)))
-                                    : DirectX::SimpleMath::Vector3::Zero;
+            return m_pRigidDynamic ? System::Physics::ToVector3(
+                                         physx::PxRigidBodyExt::getVelocityAtPos(*m_pRigidDynamic, System::Physics::ToPxVec3(worldPosition)))
+                                   : DirectX::SimpleMath::Vector3::Zero;
         }
 
         /// <summary>
@@ -465,8 +455,7 @@ namespace Game
         /// </summary>
         /// <param name="position">設定する位置</param>
         /// <param name="rotation">設定する回転</param>
-        void Rigidbody::SetPose(const DirectX::SimpleMath::Vector3& position,
-                                const DirectX::SimpleMath::Quaternion& rotation)
+        void Rigidbody::SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation)
         {
             ApplyPose(position, rotation);
         }
@@ -587,8 +576,7 @@ namespace Game
         {
             if (m_pRigidDynamic)
             {
-                m_pRigidDynamic->setSolverIterationCounts(std::clamp(position, 1u, 255u),
-                                                           std::clamp(velocity, 1u, 255u));
+                m_pRigidDynamic->setSolverIterationCounts(std::clamp(position, 1u, 255u), std::clamp(velocity, 1u, 255u));
             }
         }
 
@@ -650,8 +638,7 @@ namespace Game
             DSMath::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
-            const physx::PxTransform pose(System::Physics::ToPxVec3(position),
-                                          System::Physics::ToPxQuat(normalizedRotation));
+            const physx::PxTransform pose(System::Physics::ToPxVec3(position), System::Physics::ToPxQuat(normalizedRotation));
 
             m_pRigidDynamic->setGlobalPose(pose);
 
@@ -712,10 +699,10 @@ namespace Game
             if (g_rigidbodies.emplace(this).second && g_rigidbodies.size() == 1)
             {
                 System::UI::RegisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME,
-                                                              []()
-                                                              {
-                                                                  DebugDrawMenu();
-                                                              });
+                                          []()
+                                          {
+                                              DebugDrawMenu();
+                                          });
             }
         }
 
@@ -740,21 +727,18 @@ namespace Game
             if (ImGui::Begin("Rigidbody Debug"))
             {
                 ImGui::Checkbox("Draw Centers of Mass", &g_isCenterOfMassDebugDrawEnabled);
-                ImGui::DragFloat("Sphere Radius (m)", &g_centerOfMassDebugRadius,
-                                 0.01f, 0.01f, 10.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+                ImGui::DragFloat("Sphere Radius (m)", &g_centerOfMassDebugRadius, 0.01f, 0.01f, 10.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
                 ImGui::Text("Rigidbody Count: %zu", g_rigidbodies.size());
             }
             ImGui::End();
 
-            g_centerOfMassDebugRadius = std::isfinite(g_centerOfMassDebugRadius)
-                                           ? std::clamp(g_centerOfMassDebugRadius, 0.01f, 10.0f)
-                                           : 0.25f;
+            g_centerOfMassDebugRadius = std::isfinite(g_centerOfMassDebugRadius) ? std::clamp(g_centerOfMassDebugRadius, 0.01f, 10.0f) : 0.25f;
             if (!g_isCenterOfMassDebugDrawEnabled)
             {
                 return;
             }
 
-            const auto cam = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
+            const auto cam    = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
             const auto camera = cam ? cam->FindComponent<Camera>() : nullptr;
             if (!camera)
             {
@@ -785,9 +769,8 @@ namespace Game
             const auto massPose = m_pRigidDynamic->getGlobalPose() * m_pRigidDynamic->getCMassLocalPose();
             const auto position = System::Physics::ToVector3(massPose.p);
             // 表示半径はワールド単位とし、モデルのスケールは掛けない。
-            const auto world = DSMath::Matrix::CreateScale(radius) * DSMath::Matrix::CreateTranslation(position);
-            const DSMath::Color color = IsActiveInHierarchy() ? DSMath::Color(1.0f, 0.4f, 0.0f, 1.0f)
-                                                             : DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
+            const auto world          = DSMath::Matrix::CreateScale(radius) * DSMath::Matrix::CreateTranslation(position);
+            const DSMath::Color color = IsActiveInHierarchy() ? DSMath::Color(1.0f, 0.4f, 0.0f, 1.0f) : DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
             System::Debug::Primitive::SetColor(color);
             System::Debug::Primitive::SetWorldMatrix(world.Transpose());
             // 車体の中にある重心も見えるよう、Colliderのデバッグ表示と同様に深度テストを無効にする。

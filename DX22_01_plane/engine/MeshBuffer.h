@@ -64,10 +64,7 @@ namespace Graphics
             Description m_desc;                    // 生成時のバッファ情報
 
         private:
-            [[nodiscard]] bool CreateVertexBuffer(my::observer_ptr<const void> pVertex,
-                                                  UINT size,
-                                                  UINT count,
-                                                  bool isWrite);
+            [[nodiscard]] bool CreateVertexBuffer(my::observer_ptr<const void> pVertex, UINT size, UINT count, bool isWrite);
             [[nodiscard]] bool CreateIndexBuffer(my::observer_ptr<const void> pIndex, UINT size, UINT count);
         };
     }  // namespace Resources

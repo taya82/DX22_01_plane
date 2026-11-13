@@ -82,9 +82,7 @@ namespace Game
         /// <param name="message">保存結果または失敗理由を示すメッセージの出力先</param>
         /// <param name="path">保存先のJSONファイルのパス。親フォルダがない場合は作成する</param>
         /// <returns>保存先ファイルの置き換えまで成功した場合はtrue、失敗した場合はfalseを返す</returns>
-        bool CameraSettingsIO::Save(const CameraSettings& settings,
-                                    std::string& message,
-                                    const std::filesystem::path& path)
+        bool CameraSettingsIO::Save(const CameraSettings& settings, std::string& message, const std::filesystem::path& path)
         {
             std::error_code directoryError;
             if (const std::filesystem::path parent = path.parent_path(); !parent.empty())
@@ -148,7 +146,7 @@ namespace Game
             for (const auto& field : CAMERA_SETTING_FIELDS)
             {
                 float& value = settings.*field.member;
-                value = std::isfinite(value) ? std::clamp(value, field.minimum, field.maximum) : defaults.*field.member;
+                value        = std::isfinite(value) ? std::clamp(value, field.minimum, field.maximum) : defaults.*field.member;
             }
 
             settings.distanceSoftStart = (std::max)(settings.distanceSoftStart, settings.tpsDistance);

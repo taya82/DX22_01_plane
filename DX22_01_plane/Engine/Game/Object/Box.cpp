@@ -25,8 +25,10 @@ namespace Game
         /// </summary>
         /// <param name="layer">設定先のレイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Box::Box(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
-                 const DSMath::Vector3& position, const DSMath::Vector3& size,
+        Box::Box(Core::Layer layer,
+                 my::observer_ptr<Scene::GameScene> scene,
+                 const DSMath::Vector3& position,
+                 const DSMath::Vector3& size,
                  const DSMath::Vector3& rotation) :
             GameObject(layer, scene),
             m_position(position),
@@ -62,10 +64,8 @@ namespace Game
                 return;
             }
 
-            m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
+            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
+            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
 
             auto material = std::make_unique<Graphics::Assets::Material>();

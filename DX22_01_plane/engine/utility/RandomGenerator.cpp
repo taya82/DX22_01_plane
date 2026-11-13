@@ -58,8 +58,7 @@ namespace Utility
                     (uint64_t)rd(),
                     (uint64_t)std::chrono::high_resolution_clock::now().time_since_epoch().count(),
                     (uint64_t)rd(),
-                    reinterpret_cast<std::uintptr_t>(
-                        &rd)  // この変数のメモリアドレスも混ぜる（スレッドごとに異なるため）
+                    reinterpret_cast<std::uintptr_t>(&rd)  // この変数のメモリアドレスも混ぜる（スレッドごとに異なるため）
                 };
 
                 return std::mt19937(seq);

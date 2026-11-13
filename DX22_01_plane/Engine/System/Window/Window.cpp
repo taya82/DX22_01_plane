@@ -289,7 +289,7 @@ namespace System
         {
             // ウィンドウの登録を解除
             HINSTANCE hInst = g.hInst;
-            
+
             if (hInst != nullptr)
             {
                 UnregisterClassW(ClassName, hInst);
@@ -370,14 +370,13 @@ namespace System
                 // 保存しておいた位置とサイズを復元
                 SetWindowPlacement(hWnd, &tempPlace);
 
-                SetWindowPos(
-                    hWnd,
-                    nullptr,
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+                SetWindowPos(hWnd,
+                             nullptr,
+                             0,
+                             0,
+                             0,
+                             0,
+                             SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 
                 g.isFullscreen = false;
             }

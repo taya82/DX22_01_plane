@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "WheelCollider.h"
 
 #include <geometry/PxConvexCoreGeometry.h>
@@ -69,8 +69,7 @@ namespace Game
         /// <param name="localAnchor">サスペンションの取り付け位置（ローカル座標）</param>
         /// <param name="restLength">サスペンションの自然長（最大ストロークを収容する）</param>
         /// <returns>接地情報</returns>
-        std::optional<System::Physics::SweepHit> WheelCollider::SweepGround(const DSMath::Vector3& localAnchor,
-                                                                            float restLength) const
+        std::optional<System::Physics::SweepHit> WheelCollider::SweepGround(const DSMath::Vector3& localAnchor, float restLength) const
         {
             if (!IsActiveInHierarchy() || !m_pShape || !m_pRigidbody)
             {
@@ -88,10 +87,10 @@ namespace Game
             const float queryLift = m_radius + 0.01f;
             localPose.p           = System::Physics::ToPxVec3(localAnchor + DSMath::Vector3::UnitY * queryLift);
             auto hit              = API::Physics().Sweep(m_pShape->getGeometry(),
-                                            bodyPose * localPose,
-                                            System::Physics::ToVector3(bodyPose.q.rotate(physx::PxVec3(0, -1, 0))),
-                                            restLength + queryLift,
-                                            m_pRigidbody->GetActorHandle());
+                                                         bodyPose * localPose,
+                                                         System::Physics::ToVector3(bodyPose.q.rotate(physx::PxVec3(0, -1, 0))),
+                                                         restLength + queryLift,
+                                                         m_pRigidbody->GetActorHandle());
             if (hit)
             {
                 hit->distance -= queryLift;

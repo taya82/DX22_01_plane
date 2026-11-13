@@ -121,8 +121,7 @@ namespace Game
             [[nodiscard]] auto CollectAllGameObjects() const -> std::vector<my::observer_ptr<GameObject>>;
 
             // 生存中の全コンテナから、登録順の逆順でゲームオブジェクトを収集する
-            [[nodiscard]] static auto CollectGameObjectsFromAllContainers()
-                -> std::vector<my::observer_ptr<GameObject>>;
+            [[nodiscard]] static auto CollectGameObjectsFromAllContainers() -> std::vector<my::observer_ptr<GameObject>>;
 
         public:
             // --- ゲッター ---

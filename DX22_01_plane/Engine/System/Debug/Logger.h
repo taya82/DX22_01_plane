@@ -202,11 +202,7 @@ namespace System
 
             // メッセージボックス処理を共通化するヘルパー関数
             template<typename... Args>
-            static void DebugMessageBox(const char* title,
-                                        const char* label,
-                                        const char* colorCode,
-                                        UINT iconType,
-                                        Args&&... args)
+            static void DebugMessageBox(const char* title, const char* label, const char* colorCode, UINT iconType, Args&&... args)
             {
                 // 本文を作る
                 std::ostringstream ossBody;

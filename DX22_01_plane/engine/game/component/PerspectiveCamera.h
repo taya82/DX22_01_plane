@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Camera.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -15,8 +15,9 @@ namespace Game
             TYPE_INFO(PerspectiveCamera, &Camera::s_typeInfo);
 
         public:
-            explicit PerspectiveCamera(Game::Object::GameObject& owner) : Camera(owner) {}
-
+            explicit PerspectiveCamera(Game::Object::GameObject& owner) :
+                Camera(owner)
+            {}
 
             void Adapt() override;
 

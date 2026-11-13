@@ -32,7 +32,6 @@ namespace Game
             explicit BackGround(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~BackGround() override;
 
-
             void Update() override;
 
             void SetTexture(const std::string& texPath);

@@ -41,8 +41,7 @@ namespace Game
             /// <param name="tuning">サスペンションチューニング設定</param>
             /// <param name="localAnchor">ローカルアンカー位置</param>
             /// <returns>サスペンションホイール設定</returns>
-            SuspensionWheelSettings CreateWheelSettings(const Data::SuspensionAxleTuning& tuning,
-                                                        const DSMath::Vector3& localAnchor)
+            SuspensionWheelSettings CreateWheelSettings(const Data::SuspensionAxleTuning& tuning, const DSMath::Vector3& localAnchor)
             {
                 return SuspensionWheelSettings {
                     .localAnchor                  = localAnchor,
@@ -95,10 +94,9 @@ namespace Game
                                                 locks & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y ? 0.0f : 1.0f,
                                                 locks & physx::PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z ? 0.0f : 1.0f);
 
-                const auto torque      = (source - center.p).cross(direction).multiply(angularMask);
-                const auto localTorque = center.q.rotateInv(torque);
-                const auto angularVelocity =
-                    center.q.rotate(body->getMassSpaceInvInertiaTensor().multiply(localTorque)).multiply(angularMask);
+                const auto torque          = (source - center.p).cross(direction).multiply(angularMask);
+                const auto localTorque     = center.q.rotateInv(torque);
+                const auto angularVelocity = center.q.rotate(body->getMassSpaceInvInertiaTensor().multiply(localTorque)).multiply(angularMask);
                 return direction.multiply(linearMask) * body->getInvMass() + angularVelocity.cross(target - center.p);
             }
         }  // namespace
@@ -110,10 +108,7 @@ namespace Game
         /// <param name="wheelName">Wheelの名前</param>
         /// <param name="isFront">前輪かどうか</param>
         /// <param name="settings">Wheelの物理特性設定</param>
-        Wheel::Wheel(Game::Object::GameObject& owner,
-                     std::string_view wheelName,
-                     bool isFront,
-                     const WheelSettings& settings) :
+        Wheel::Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings) :
             Component(owner),
             m_driveForce(0.0f),
             m_brakeForce(0.0f),
@@ -249,8 +244,7 @@ namespace Game
 
             // このWheelの階層が有効で、かつRigidbodyが非キネマティックであれば、力を加える
             const bool isHierarchyActive = IsReady() && IsActiveInHierarchy() && m_rigidbody->IsActiveInHierarchy()
-                                           && m_suspension->IsActiveInHierarchy()
-                                           && GetCollider()->IsActiveInHierarchy();
+                                           && m_suspension->IsActiveInHierarchy() && GetCollider()->IsActiveInHierarchy();
 
             const bool isSimulatable    = isHierarchyActive && !m_rigidbody->IsKinematic();
             const bool isDeltaTimeValid = std::isfinite(deltaTime) && deltaTime > 0.0f;
@@ -277,8 +271,7 @@ namespace Game
 
             // タイヤの回転角度を更新する
             m_state.angularVelocity = angularVelocity;
-            m_state.rotationAngle =
-                std::remainder(m_state.rotationAngle + angularVelocity * deltaTime, DirectX::XM_2PI);
+            m_state.rotationAngle   = std::remainder(m_state.rotationAngle + angularVelocity * deltaTime, DirectX::XM_2PI);
         }
 
         /// <summary>
@@ -305,8 +298,7 @@ namespace Game
                 }
                 const auto& contact = wheel->m_suspension->GetState();
                 totalLoad += contact.normalLoad;
-                weightedAmount +=
-                    wheel->m_settings.lateralCorrection * wheel->m_state.antiRollGripScale * contact.normalLoad;
+                weightedAmount += wheel->m_settings.lateralCorrection * wheel->m_state.antiRollGripScale * contact.normalLoad;
                 normal += contact.hitNormal * contact.normalLoad;
                 groundVelocity += contact.groundVelocity * contact.normalLoad;
             }
@@ -390,20 +382,16 @@ namespace Game
             const float speed = (m_rigidbody->GetVelocity() - groundVelocity).Dot(m_transform->GetForward());
             const float steer = std::clamp(steering[0] - steering[1], -1.2f, 1.2f);
             // 操舵からの要求と実際の旋回の両方を使い、ハンドルを戻した瞬間のグリップ復帰を抑える。
-            const float yawRate = m_rigidbody->GetAngularVelocity().Dot(m_transform->GetUp());
-            const float acceleration =
-                (std::max)(speed * speed * std::abs(std::tan(steer)) / wheelbase, std::abs(speed * yawRate));
+            const float yawRate      = m_rigidbody->GetAngularVelocity().Dot(m_transform->GetUp());
+            const float acceleration = (std::max)(speed * speed * std::abs(std::tan(steer)) / wheelbase, std::abs(speed * yawRate));
             if (!std::isfinite(acceleration))
             {
                 return 1.0f;
             }
-            float cornering = std::clamp((acceleration - ANTI_ROLL_START_ACCELERATION)
-                                             / (ANTI_ROLL_FULL_ACCELERATION - ANTI_ROLL_START_ACCELERATION),
-                                         0.0f,
-                                         1.0f);
-            cornering       = cornering * cornering * (3.0f - 2.0f * cornering);
-            const float balance =
-                (stiffness[0] - stiffness[1]) / (std::max)(stiffness[0] + stiffness[1], ANTI_ROLL_BALANCE_FLOOR);
+            float cornering =
+                std::clamp((acceleration - ANTI_ROLL_START_ACCELERATION) / (ANTI_ROLL_FULL_ACCELERATION - ANTI_ROLL_START_ACCELERATION), 0.0f, 1.0f);
+            cornering            = cornering * cornering * (3.0f - 2.0f * cornering);
+            const float balance  = (stiffness[0] - stiffness[1]) / (std::max)(stiffness[0] + stiffness[1], ANTI_ROLL_BALANCE_FLOOR);
             const float hardSide = std::clamp(m_isFront ? balance : -balance, 0.0f, 1.0f);
             return 1.0f - ANTI_ROLL_MAX_GRIP_LOSS * hardSide * cornering;
         }
@@ -420,9 +408,8 @@ namespace Game
                 return std::isfinite(value) ? (std::max)(value, minValue) : defaultValue;
             };
 
-            const auto& position = settings.mountPosition;
-            const bool isValidPosition =
-                std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
+            const auto& position       = settings.mountPosition;
+            const bool isValidPosition = std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
 
             // 取付位置を設定する
             m_settings.mountPosition = isValidPosition ? position : DSMath::Vector3::Zero;
@@ -459,8 +446,7 @@ namespace Game
         /// <returns>準備完了であればtrue、それ以外はfalse</returns>
         bool Wheel::IsReady() const
         {
-            return m_transform && m_rigidbody && m_suspension && m_suspension->GetOwner() == m_owner
-                   && m_suspension->IsReady();
+            return m_transform && m_rigidbody && m_suspension && m_suspension->GetOwner() == m_owner && m_suspension->IsReady();
         }
 
         /// <summary>
@@ -645,9 +631,8 @@ namespace Game
         /// <returns>摩擦力を適用できる場合はtrue、それ以外はfalse</returns>
         bool Wheel::TryGetFrictionDirections(DSMath::Vector3& forward, DSMath::Vector3& right) const
         {
-            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy()
-                || m_rigidbody->IsKinematic() || !m_suspension->IsActiveInHierarchy()
-                || !GetCollider()->IsActiveInHierarchy())
+            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy() || m_rigidbody->IsKinematic()
+                || !m_suspension->IsActiveInHierarchy() || !GetCollider()->IsActiveInHierarchy())
             {
                 return false;
             }
@@ -656,9 +641,8 @@ namespace Game
             {
                 return false;
             }
-            forward =
-                DSMath::Vector3::Transform(DSMath::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
-                                           m_transform->GetRotationQuaternion());
+            forward = DSMath::Vector3::Transform(DSMath::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
+                                                 m_transform->GetRotationQuaternion());
             forward -= contact.hitNormal * forward.Dot(contact.hitNormal);
             if (forward.LengthSquared() <= 0.000001f)
             {
@@ -676,8 +660,7 @@ namespace Game
         /// <param name="forward">前後方向の単位ベクトル</param>
         /// <param name="right">左右方向の単位ベクトル</param>
         /// <returns>前後・左右方向の摩擦力による接地速度の変化の上限</returns>
-        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(const DSMath::Vector3& forward,
-                                                               const DSMath::Vector3& right) const
+        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(const DSMath::Vector3& forward, const DSMath::Vector3& right) const
         {
             const auto& contact    = m_suspension->GetState();
             const auto position    = System::Physics::ToPxVec3(contact.hitPosition);
@@ -688,10 +671,9 @@ namespace Game
             const auto ground      = groundActor ? groundActor->is<physx::PxRigidDynamic>() : nullptr;
 
             // 前後方向では、反作用トルクによる自輪の周速度変化も加わる。
-            const float radius = GetCollider()->GetRadius();
-            float longitudinalResponse =
-                m_settings.longitudinalStiffness > 0.0f ? radius * radius / m_settings.tireInertia : 0.0f;
-            float lateralResponse = 0.0f;
+            const float radius         = GetCollider()->GetRadius();
+            float longitudinalResponse = m_settings.longitudinalStiffness > 0.0f ? radius * radius / m_settings.tireInertia : 0.0f;
+            float lateralResponse      = 0.0f;
             for (const auto wheel : m_owner->FindComponents<Wheel>())
             {
                 DSMath::Vector3 otherForward, otherRight;

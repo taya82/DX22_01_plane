@@ -1,9 +1,9 @@
 ﻿//インクルード=================================================
 #include "Camera.h"
-#include "Transform.h"
 
 #include <cassert>
 
+#include "Transform.h"
 #include "engine/game/object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -88,8 +88,7 @@ namespace Game
         /// <returns>描画対象であればtrue、それ以外はfalse</returns>
         bool Camera::IsTargetsRenderLayer(System::Scene::RenderLayerId layer) const
         {
-            return layer < static_cast<System::Scene::RenderLayerId>(Core::Layer::LAYER_MAX)
-                   && IsTargetsLayer(static_cast<Core::Layer>(layer));
+            return layer < static_cast<System::Scene::RenderLayerId>(Core::Layer::LAYER_MAX) && IsTargetsLayer(static_cast<Core::Layer>(layer));
         }
 
         /// <summary>

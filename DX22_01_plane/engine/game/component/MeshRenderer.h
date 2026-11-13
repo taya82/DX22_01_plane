@@ -53,8 +53,7 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> GetNodeInitialModelMatrix(
-                std::size_t nodeIndex) const
+            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> GetNodeInitialModelMatrix(std::size_t nodeIndex) const
             {
                 return CalculateNodeInitialModelMatrix(nodeIndex);
             }
@@ -135,8 +134,7 @@ namespace Game
             // ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
             void UpdateNodeMatrices();
 
-            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(
-                std::size_t nodeIndex) const;
+            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const;
             [[nodiscard]] std::optional<Game::Math::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
 
             [[nodiscard]] DirectX::SimpleMath::Matrix CalculateShadowProxyMatrix() const;

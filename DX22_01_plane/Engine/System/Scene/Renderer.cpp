@@ -79,7 +79,7 @@ namespace System
                 }
 
                 auto& registrations = GetRegistrations();
-                const auto it      = registrations.find(scene);
+                const auto it       = registrations.find(scene);
 
                 if (it != registrations.end())
                 {
@@ -124,8 +124,8 @@ namespace System
                 std::erase(targets, &target);
 
                 // すべての登録一覧が空になった場合は、シーンの登録情報も削除する。
-                const bool isEmpty = std::get<0>(sceneRegistrations).empty() && std::get<1>(sceneRegistrations).empty()
-                                     && std::get<2>(sceneRegistrations).empty();
+                const bool isEmpty =
+                    std::get<0>(sceneRegistrations).empty() && std::get<1>(sceneRegistrations).empty() && std::get<2>(sceneRegistrations).empty();
 
                 if (isEmpty)
                 {
@@ -176,8 +176,7 @@ namespace System
             /// <param name="cameras">登録されたカメラ</param>
             /// <param name="layer">対象のレイヤーID</param>
             /// <returns>選択されたカメラ、存在しない場合はnullptr</returns>
-            my::observer_ptr<RenderCamera> SelectCamera(const std::vector<my::observer_ptr<RenderCamera>>& cameras,
-                                                        RenderLayerId layer)
+            my::observer_ptr<RenderCamera> SelectCamera(const std::vector<my::observer_ptr<RenderCamera>>& cameras, RenderLayerId layer)
             {
                 for (auto camera : cameras)
                 {
@@ -248,12 +247,10 @@ namespace System
                         // 描画が有効で、影を落とし、カメラの描画対象レイヤーに属するか判定する。
                         const auto castsForCamera = [&](auto object)
                         {
-                            return object->IsRenderEnabled() && object->IsCastsShadows()
-                                   && camera->IsTargetsRenderLayer(object->GetRenderLayer().id);
+                            return object->IsRenderEnabled() && object->IsCastsShadows() && camera->IsTargetsRenderLayer(object->GetRenderLayer().id);
                         };
 
-                        const bool hasShadowCasters =
-                            std::any_of(renderables.begin(), renderables.end(), castsForCamera);
+                        const bool hasShadowCasters = std::any_of(renderables.begin(), renderables.end(), castsForCamera);
 
                         // 対象が存在し、シャドウマップへの描画を開始できた場合に影を更新する。
                         if (hasShadowCasters && System::Render::BeginShadowMap(camera->GetShadowFocus()))

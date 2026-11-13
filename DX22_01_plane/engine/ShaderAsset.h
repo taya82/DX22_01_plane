@@ -28,11 +28,7 @@ namespace Graphics
             };
 
         public:
-            ShaderAsset(PassKey,
-                        Graphics::Resources::ShaderID id,
-                        const std::string& name,
-                        const std::string& entryPoint,
-                        ShaderManager& manager);
+            ShaderAsset(PassKey, Graphics::Resources::ShaderID id, const std::string& name, const std::string& entryPoint, ShaderManager& manager);
             ~ShaderAsset();
 
         public:

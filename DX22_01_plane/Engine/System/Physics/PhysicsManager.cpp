@@ -20,8 +20,7 @@ namespace System
             class SceneQueryFilter : public physx::PxQueryFilterCallback
             {
             public:
-                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor,
-                                          physx::PxVec3 supportUp = physx::PxVec3(0)) :
+                explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor, physx::PxVec3 supportUp = physx::PxVec3(0)) :
                     m_pIgnoredActor(actor),
                     m_supportUp(supportUp)
                 {}
@@ -31,10 +30,8 @@ namespace System
                                                       const physx::PxRigidActor* actor,
                                                       physx::PxHitFlags&) override
                 {
-                    return actor == m_pIgnoredActor
-                                   || (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
-                                   || (m_supportUp.magnitudeSquared() > 0.0f && shape
-                                       && !(shape->getFlags() & physx::PxShapeFlag::eSIMULATION_SHAPE))
+                    return actor == m_pIgnoredActor || (shape && (shape->getFlags() & physx::PxShapeFlag::eTRIGGER_SHAPE))
+                                   || (m_supportUp.magnitudeSquared() > 0.0f && shape && !(shape->getFlags() & physx::PxShapeFlag::eSIMULATION_SHAPE))
                                ? physx::PxQueryHitType::eNONE
                                : physx::PxQueryHitType::eBLOCK;
                 }
@@ -119,8 +116,7 @@ namespace System
             if (useGPU)
             {
                 const physx::PxCudaContextManagerDesc cudaDesc;
-                m_pCudaContextManager.reset(
-                    PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
+                m_pCudaContextManager.reset(PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
                 if (m_pCudaContextManager && !m_pCudaContextManager->contextIsValid())
                 {
                     m_pCudaContextManager.reset();
@@ -186,8 +182,7 @@ namespace System
                 // 計算が完了するのを待つ
                 m_pScene->fetchResults(true);
 
-                const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(),
-                                                                     m_resultReceivers.end());
+                const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(), m_resultReceivers.end());
                 for (IPhysicsResultReceiver* receiver : receivers)
                 {
                     if (receiver && m_resultReceivers.contains(receiver))
@@ -286,8 +281,7 @@ namespace System
         {
             // シーンと入力値を確認する。長さがほぼ0の方向は正規化できないため除外する。
             auto unitDirection = ToPxVec3(direction);
-            if (!m_pScene || !pose.isValid() || !unitDirection.isFinite()
-                || unitDirection.magnitudeSquared() < 0.000001f
+            if (!m_pScene || !pose.isValid() || !unitDirection.isFinite() || unitDirection.magnitudeSquared() < 0.000001f
                 || !std::isfinite(maxDistance) || maxDistance < 0.0f)
             {
                 return std::nullopt;
@@ -308,8 +302,7 @@ namespace System
             physx::PxSweepBuffer buffer;
 
             // フィルターを通過した最も近いヒットを取得する。支持面がなければ結果を返さない。
-            if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, hitFlags, queryData, &filter)
-                || !buffer.hasBlock)
+            if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, hitFlags, queryData, &filter) || !buffer.hasBlock)
             {
                 return std::nullopt;
             }

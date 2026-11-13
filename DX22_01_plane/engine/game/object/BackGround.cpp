@@ -37,10 +37,8 @@ namespace Game
             m_pSprite->Create();
 
             m_pSpriteRenderer->SetSprite(my::observer_ptr(m_pSprite));
-            m_pSpriteRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
+            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
+            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
 
             auto width  = System::Window::GetWidth();

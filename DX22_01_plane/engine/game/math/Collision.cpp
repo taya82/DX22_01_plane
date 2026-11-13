@@ -264,8 +264,8 @@ namespace Game
 
             // 3. その点が AABB の中にあるか？
             // (CheckHit(AABB, Point) のロジック)
-            if (closestOnPoly.x >= aabb.min.x && closestOnPoly.x <= aabb.max.x && closestOnPoly.y >= aabb.min.y
-                && closestOnPoly.y <= aabb.max.y && closestOnPoly.z >= aabb.min.z && closestOnPoly.z <= aabb.max.z)
+            if (closestOnPoly.x >= aabb.min.x && closestOnPoly.x <= aabb.max.x && closestOnPoly.y >= aabb.min.y && closestOnPoly.y <= aabb.max.y
+                && closestOnPoly.z >= aabb.min.z && closestOnPoly.z <= aabb.max.z)
             {
                 contact = closestOnPoly;
                 return true;
@@ -350,8 +350,7 @@ namespace Game
             float distZ = localP.Dot(obb.axis[2]);
 
             // 各軸の投影距離が、OBBのextents（半分のサイズ）以下であれば内部とみなす
-            if (std::abs(distX) <= obb.extents.x && std::abs(distY) <= obb.extents.y
-                && std::abs(distZ) <= obb.extents.z)
+            if (std::abs(distX) <= obb.extents.x && std::abs(distY) <= obb.extents.y && std::abs(distZ) <= obb.extents.z)
             {
                 contact = closestOnPoly;
                 return true;
@@ -722,11 +721,7 @@ namespace Game
         //==================================
         // 球体を当たった後の地点に動かす
         //==================================
-        Vector3 MoveSphere(const Segment& segment,
-                           const float& radius,
-                           const Polygon& polygon,
-                           const Vector3& contact,
-                           float& distance)
+        Vector3 MoveSphere(const Segment& segment, const float& radius, const Polygon& polygon, const Vector3& contact, float& distance)
         {
             // 線分の方向ベクトル
             Vector3 direction = segment.end - segment.start;

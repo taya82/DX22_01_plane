@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Animator2D.h"
 
 #include <cmath>
@@ -37,8 +37,7 @@ namespace Game
             m_pRenderer = m_owner->FindComponent<SpriteRenderer>();
             if (!m_pRenderer)
             {
-                System::Debug::Logger::Warn(
-                    "Animator2D component requires a SpriteRenderer component to function properly.");
+                System::Debug::Logger::Warn("Animator2D component requires a SpriteRenderer component to function properly.");
             }
         }
 

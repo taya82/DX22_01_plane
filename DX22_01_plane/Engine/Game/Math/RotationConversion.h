@@ -10,8 +10,7 @@ namespace Game
         /// クォータニオンをオイラー角に変換する内部関数
         /// </summary>
         /// <param name="quaternion">変換するクォータニオン</param>
-        [[nodiscard]] inline DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(
-            const DirectX::SimpleMath::Quaternion& quaternion)
+        [[nodiscard]] inline DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(const DirectX::SimpleMath::Quaternion& quaternion)
         {
             DirectX::SimpleMath::Matrix r = DirectX::SimpleMath::Matrix::CreateFromQuaternion(quaternion);
 
@@ -44,8 +43,7 @@ namespace Game
         /// </summary>
         /// <param name="eulerDegrees">オイラー角（度数法）</param>
         /// <returns>クォータニオン</returns>
-        [[nodiscard]] inline DirectX::SimpleMath::Quaternion EulerDegreesToQuaternion(
-            const DirectX::SimpleMath::Vector3& eulerDegrees)
+        [[nodiscard]] inline DirectX::SimpleMath::Quaternion EulerDegreesToQuaternion(const DirectX::SimpleMath::Vector3& eulerDegrees)
         {
             float pitch = DirectX::XMConvertToRadians(eulerDegrees.x);
             float yaw   = DirectX::XMConvertToRadians(eulerDegrees.y);

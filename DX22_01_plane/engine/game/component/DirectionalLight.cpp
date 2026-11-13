@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "DirectionalLight.h"
 
 #include "engine/game/object/GameObject.h"
@@ -25,8 +25,7 @@ namespace Game
         /// </summary>
         bool DirectionalLight::IsRenderEnabled() const
         {
-            return m_data.enable && IsExistence() && IsActiveInHierarchy()
-                && m_owner && m_owner->IsExistence() && m_owner->IsInScene();
+            return m_data.enable && IsExistence() && IsActiveInHierarchy() && m_owner && m_owner->IsExistence() && m_owner->IsInScene();
         }
     }  // namespace Component
 }  // namespace Game

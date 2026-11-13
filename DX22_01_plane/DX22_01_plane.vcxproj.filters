@@ -1013,9 +1013,6 @@
     <ClInclude Include="Engine\Game\Component\WheelVisual.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
-    <ClInclude Include="PxUniquePtr.h">
-      <Filter>ヘッダー ファイル\03_System\Physics</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\System\Scene\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
@@ -1057,6 +1054,9 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\RenderLight.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\PxUniquePtr.h">
+      <Filter>ヘッダー ファイル\03_System\Physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

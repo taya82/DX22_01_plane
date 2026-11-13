@@ -401,6 +401,7 @@
     <ClInclude Include="Engine\System\Physics\PhysicsEventCallback.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsManager.h" />
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
+    <ClInclude Include="Engine\System\Physics\PxUniquePtr.h" />
     <ClInclude Include="engine\system\render\Pipeline.h" />
     <ClInclude Include="Engine\System\Render\ShadowMap.h" />
     <ClInclude Include="Engine\System\Scene\RenderLight.h" />
@@ -430,7 +431,6 @@
     <ClInclude Include="engine\utility\RandomGenerator.h" />
     <ClInclude Include="engine\utility\Timer.h" />
     <ClInclude Include="engine\VertexShader.h" />
-    <ClInclude Include="PxUniquePtr.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\Common.hlsl">

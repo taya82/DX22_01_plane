@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include "engine/game/object/GameObject.h"
 
 #include "Transform.h"
 #include "engine/BufferWriter.h"
@@ -12,6 +11,7 @@
 #include "engine/MeshAsset.h"
 #include "engine/ModelNode.h"
 #include "engine/Subset.h"
+#include "engine/game/object/GameObject.h"
 #include "engine/system/render/Device.h"
 
 // API
@@ -305,8 +305,8 @@ namespace Game
         /// <returns>計算結果のシャドウプロキシ行列</returns>
         DSMath::Matrix MeshRenderer::CalculateShadowProxyMatrix() const
         {
-            return DSMath::Matrix::CreateScale(m_localBounds.extents * 2.0f)
-                   * DSMath::Matrix::CreateTranslation(m_localBounds.center) * m_pTransform->GetWorldMatrix(false);
+            return DSMath::Matrix::CreateScale(m_localBounds.extents * 2.0f) * DSMath::Matrix::CreateTranslation(m_localBounds.center)
+                   * m_pTransform->GetWorldMatrix(false);
         }
 
         /// <summary>

@@ -46,8 +46,7 @@ namespace System
         {
 #ifdef _DEBUG
             // 登録キーはインスタンスごとに分け、表示先のウィンドウ名とは独立させる。
-            m_debugObjectsName =
-                "SceneObjects/" + GetName() + "/" + std::to_string(reinterpret_cast<std::uintptr_t>(this));
+            m_debugObjectsName = "SceneObjects/" + GetName() + "/" + std::to_string(reinterpret_cast<std::uintptr_t>(this));
             System::UI::RegisterPanel(m_debugObjectsName,
                                       [this]()
                                       {
@@ -195,8 +194,7 @@ namespace System
             size_t visible = 0;
             if (ImGui::BeginTable("RegisteredObjects",
                                   3,
-                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
-                                      | ImGuiTableFlags_ScrollY,
+                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY,
                                   ImVec2(0.0f, 240.0f)))
             {
                 ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 65.0f);

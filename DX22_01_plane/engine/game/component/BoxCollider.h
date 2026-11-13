@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Collider.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -16,7 +16,6 @@ namespace Game
 
         public:
             BoxCollider(Game::Object::GameObject& owner);
-
 
         public:
             // --- ゲッター ---

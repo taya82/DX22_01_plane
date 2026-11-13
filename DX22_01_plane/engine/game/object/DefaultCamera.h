@@ -25,7 +25,6 @@ namespace Game
         public:
             explicit DefaultCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-
             void Update() override;
 
         protected:

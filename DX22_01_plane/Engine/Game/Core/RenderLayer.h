@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Layer.h"
 #include "engine/system/scene/RenderLayer.h"
@@ -18,5 +18,5 @@ namespace Game
             const int order = static_cast<int>(layer);
             return {id, order};
         }
-    }
-}
+    }  // namespace Core
+}  // namespace Game

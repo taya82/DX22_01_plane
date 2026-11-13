@@ -219,8 +219,7 @@ namespace System
             center.z          = std::floor(center.z / texel) * texel;
             // 距離感を示すため、照明方向とは独立して真上から正射影する。
             // 視線と平行にならないよう、カメラの上方向にはZ軸を使う。
-            const Math::Matrix view =
-                DirectX::XMMatrixLookAtLH(center + Math::Vector3(0, 100, 0), center, Math::Vector3::UnitZ);
+            const Math::Matrix view       = DirectX::XMMatrixLookAtLH(center + Math::Vector3(0, 100, 0), center, Math::Vector3::UnitZ);
             const Math::Matrix projection = DirectX::XMMatrixOrthographicLH(Coverage, Coverage, 0.1f, 200);
             g.lightViewProjection         = view * projection;
             g.data.matrix                 = g.lightViewProjection.Transpose();

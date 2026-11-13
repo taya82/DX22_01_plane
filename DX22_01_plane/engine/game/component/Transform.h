@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 
@@ -19,7 +19,8 @@ namespace Game
 
         public:
             Transform(Game::Object::GameObject& owner);
-            Transform(Game::Object::GameObject& owner, const DirectX::SimpleMath::Vector3& position,
+            Transform(Game::Object::GameObject& owner,
+                      const DirectX::SimpleMath::Vector3& position,
                       const DirectX::SimpleMath::Vector3& scale,
                       const DirectX::SimpleMath::Vector3& rotation);
 

@@ -52,9 +52,7 @@ namespace Graphics
         /// <para>ロードしたメッシュのアセットのポインタ</para>
         /// <para>失敗したら nullptr を返す</para>
         /// </returns>
-        std::shared_ptr<const MeshAsset> MeshManager::LoadStaticMesh(const std::string& fileName,
-                                                                     const std::string& textureDirectory,
-                                                                     bool flip)
+        std::shared_ptr<const MeshAsset> MeshManager::LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip)
         {
             using StaticMesh = Graphics::Resources::StaticMesh;
 
@@ -83,9 +81,7 @@ namespace Graphics
 
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result =
-                    mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds);
-                result == false)
+            if (const bool result = mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds); result == false)
             {
                 return nullptr;
             }

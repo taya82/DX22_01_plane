@@ -44,10 +44,7 @@ namespace Graphics
             // ファイルからロード
             [[nodiscard]] bool Load(const std::string& fileName, int& widthOut, int& heightOut);
             // メモリからロード
-            [[nodiscard]] bool LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                              int len,
-                                              int& widthOut,
-                                              int& heightOut);
+            [[nodiscard]] bool LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, int& widthOut, int& heightOut);
 
             // GPUにセット
             void Bind(unsigned int slot = 0) const;

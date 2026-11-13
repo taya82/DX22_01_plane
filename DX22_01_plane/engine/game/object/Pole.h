@@ -26,7 +26,6 @@ namespace Game
             explicit Pole(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Pole();
 
-
             void Update();
 
             // 位置の設定

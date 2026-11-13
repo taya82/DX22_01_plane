@@ -58,10 +58,7 @@ namespace Game
                 {
                     return fallback;
                 }
-                const float level = ClampFinite(json.at(key).get<float>(),
-                                                1.0f,
-                                                20.0f,
-                                                static_cast<float>(WriteLevel(fallback, maximum)));
+                const float level = ClampFinite(json.at(key).get<float>(), 1.0f, 20.0f, static_cast<float>(WriteLevel(fallback, maximum)));
                 return (static_cast<float>(std::lround(level)) - 1.0f) / 19.0f * maximum;
             }
 
@@ -101,8 +98,7 @@ namespace Game
                                                     SuspensionAxleTuning {}.strokeLength);
                     if (json.contains("bumpStopClearanceMm"))
                     {
-                        axle.bumpStopStartRatio =
-                            json.at("bumpStopClearanceMm").get<float>() / (axle.strokeLength * 1000.0f);
+                        axle.bumpStopStartRatio = json.at("bumpStopClearanceMm").get<float>() / (axle.strokeLength * 1000.0f);
                     }
                 }
             }
@@ -135,17 +131,13 @@ namespace Game
                 {
                     if (version >= 3)
                     {
-                        profile.antiRoll.frontStiffness =
-                            ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness);
-                        profile.antiRoll.rearStiffness =
-                            ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness);
+                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness);
+                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness);
                     }
                     else
                     {
-                        profile.antiRoll.frontStiffness =
-                            antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
-                        profile.antiRoll.rearStiffness =
-                            antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
+                        profile.antiRoll.frontStiffness = antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
+                        profile.antiRoll.rearStiffness  = antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
                     }
 
                     profile.antiRoll.maxForce = antiRoll->value("maxForce", profile.antiRoll.maxForce);
@@ -257,16 +249,14 @@ namespace Game
                     result.collection           = Sanitize(loaded);
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
-                    result.message =
-                        result.migratedLegacyFormat
-                            ? "旧バージョンのプリセットを読み込みました。保存するとmm・段階表示の新形式へ変換されます。"
-                            : "サスペンションのプリセットを読み込みました。";
+                    result.message              = result.migratedLegacyFormat
+                                                      ? "旧バージョンのプリセットを読み込みました。保存するとmm・段階表示の新形式へ変換されます。"
+                                                      : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 
                 // 旧形式にはfront/rear/antiRollがルート直下にある。
-                if (root.find("front") != root.end() || root.find("rear") != root.end()
-                    || root.find("antiRoll") != root.end())
+                if (root.find("front") != root.end() || root.find("rear") != root.end() || root.find("antiRoll") != root.end())
                 {
                     result.collection.presets[0].profile = ReadProfile(root, version);
                     result.collection.presets[0].used    = true;
@@ -274,7 +264,7 @@ namespace Game
                     result.collection                    = Sanitize(result.collection);
                     result.succeeded                     = true;
                     result.migratedLegacyFormat          = true;
-                    result.message = "旧形式の設定をプリセット1として読み込みました。保存すると新形式へ変換されます。";
+                    result.message                       = "旧形式の設定をプリセット1として読み込みました。保存すると新形式へ変換されます。";
                     return result;
                 }
 
@@ -372,28 +362,23 @@ namespace Game
 
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
-                axle.springStiffness = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
-                axle.strokeLength    = ClampFinite(axle.strokeLength,
-                                                   SuspensionAxleTuning::MIN_STROKE_LENGTH,
-                                                   SuspensionAxleTuning::MAX_STROKE_LENGTH,
-                                                   fallback.strokeLength);
-                axle.compressionDamping =
-                    ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
-                axle.reboundDamping = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
-                axle.bumpStopStartRatio =
-                    ClampFinite(axle.bumpStopStartRatio, 0.5f, 0.95f, fallback.bumpStopStartRatio);
-                axle.bumpStopMaxForce = ClampFinite(axle.bumpStopMaxForce, 0.0f, 10000.0f, fallback.bumpStopMaxForce);
-                axle.maxForce         = ClampFinite(axle.maxForce, 100.0f, 20000.0f, fallback.maxForce);
+                axle.springStiffness    = ClampFinite(axle.springStiffness, 100.0f, 5000.0f, fallback.springStiffness);
+                axle.strokeLength       = ClampFinite(axle.strokeLength,
+                                                      SuspensionAxleTuning::MIN_STROKE_LENGTH,
+                                                      SuspensionAxleTuning::MAX_STROKE_LENGTH,
+                                                      fallback.strokeLength);
+                axle.compressionDamping = ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
+                axle.reboundDamping     = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
+                axle.bumpStopStartRatio = ClampFinite(axle.bumpStopStartRatio, 0.5f, 0.95f, fallback.bumpStopStartRatio);
+                axle.bumpStopMaxForce   = ClampFinite(axle.bumpStopMaxForce, 0.0f, 10000.0f, fallback.bumpStopMaxForce);
+                axle.maxForce           = ClampFinite(axle.maxForce, 100.0f, 20000.0f, fallback.maxForce);
             };
 
             sanitizeAxle(sanitized.front, defaults.front);
             sanitizeAxle(sanitized.rear, defaults.rear);
-            sanitized.antiRoll.frontStiffness =
-                ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
-            sanitized.antiRoll.rearStiffness =
-                ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
-            sanitized.antiRoll.maxForce =
-                ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
+            sanitized.antiRoll.frontStiffness = ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
+            sanitized.antiRoll.rearStiffness  = ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
+            sanitized.antiRoll.maxForce       = ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
             return sanitized;
         }
 

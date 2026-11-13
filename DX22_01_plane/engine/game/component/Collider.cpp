@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Collider.h"
 
 #include <PxPhysicsAPI.h>
@@ -224,9 +224,7 @@ namespace Game
                 m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
                 if (!m_queryOnly)
                 {
-                    m_pShape->setFlag(
-                        m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE,
-                        true);
+                    m_pShape->setFlag(m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE, true);
                 }
             }
         }
@@ -326,8 +324,8 @@ namespace Game
         bool Collider::TryUpdateDimension(DSMath::Vector3& current, const DSMath::Vector3& value)
         {
             // 不正な成分があれば、どの軸も変更しない。
-            if (!std::isfinite(value.x) || value.x <= 0.0f || !std::isfinite(value.y) || value.y <= 0.0f
-                || !std::isfinite(value.z) || value.z <= 0.0f)
+            if (!std::isfinite(value.x) || value.x <= 0.0f || !std::isfinite(value.y) || value.y <= 0.0f || !std::isfinite(value.z)
+                || value.z <= 0.0f)
             {
                 return false;
             }
@@ -361,10 +359,10 @@ namespace Game
             if (inserted && g_colliders.size() == 1)
             {
                 System::UI::RegisterPanel(COLLIDER_DEBUG_FUNCTION_NAME,
-                                                              []()
-                                                              {
-                                                                  DebugDrawMenu();
-                                                              });
+                                          []()
+                                          {
+                                              DebugDrawMenu();
+                                          });
             }
         }
 
@@ -452,7 +450,7 @@ namespace Game
                     }
 
                     const physx::PxVec3 halfExtents = geometry.box().halfExtents;
-                    scale = DSMath::Vector3(halfExtents.x * 2.0f, halfExtents.y * 2.0f, halfExtents.z * 2.0f);
+                    scale                           = DSMath::Vector3(halfExtents.x * 2.0f, halfExtents.y * 2.0f, halfExtents.z * 2.0f);
                     break;
                 }
 
@@ -488,9 +486,8 @@ namespace Game
                     return;
             }
 
-            const DSMath::Matrix world = DSMath::Matrix::CreateScale(scale)
-                                         * DSMath::Matrix::CreateFromQuaternion(rotation)
-                                         * DSMath::Matrix::CreateTranslation(position);
+            const DSMath::Matrix world =
+                DSMath::Matrix::CreateScale(scale) * DSMath::Matrix::CreateFromQuaternion(rotation) * DSMath::Matrix::CreateTranslation(position);
 
             // 無効中は灰色、トリガーは黄、通常のColliderは緑で表示する
             const DSMath::Color color = !IsActiveInHierarchy() ? DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f)

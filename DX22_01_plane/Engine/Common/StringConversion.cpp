@@ -15,15 +15,7 @@ namespace Common
     {
         auto const dest_size = ::WideCharToMultiByte(CP_ACP, 0U, src.data(), -1, nullptr, 0, nullptr, nullptr);
         std::vector<char> dest(dest_size, '\0');
-        if (::WideCharToMultiByte(CP_ACP,
-                                  0U,
-                                  src.data(),
-                                  -1,
-                                  dest.data(),
-                                  static_cast<int>(dest.size()),
-                                  nullptr,
-                                  nullptr)
-            == 0)
+        if (::WideCharToMultiByte(CP_ACP, 0U, src.data(), -1, dest.data(), static_cast<int>(dest.size()), nullptr, nullptr) == 0)
         {
             throw std::system_error {static_cast<int>(::GetLastError()), std::system_category()};
         }

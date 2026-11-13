@@ -133,10 +133,7 @@ namespace System
                     }
 
                     m_tasks.emplace(
-                        [promise,
-                         st,
-                         f    = std::forward<F>(f),
-                         args = std::make_tuple(std::forward<Args>(args)...)]() mutable
+                        [promise, st, f = std::forward<F>(f), args = std::make_tuple(std::forward<Args>(args)...)]() mutable
                         {
                             if (st.stop_requested())
                             {

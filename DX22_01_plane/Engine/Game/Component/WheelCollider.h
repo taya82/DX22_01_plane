@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <cmath>
 
@@ -20,13 +20,11 @@ namespace Game
         public:
             WheelCollider(Game::Object::GameObject& owner);
 
-
             void ApplySteeringAngle(float radians);
 
             // 取付位置から車体の下方向へ円柱を移動し、路面を探す。
-            [[nodiscard]] std::optional<System::Physics::SweepHit> SweepGround(
-                const DirectX::SimpleMath::Vector3& localAnchor,
-                float restLength) const;
+            [[nodiscard]] std::optional<System::Physics::SweepHit> SweepGround(const DirectX::SimpleMath::Vector3& localAnchor,
+                                                                               float restLength) const;
 
         public:
             // --- ゲッター ---

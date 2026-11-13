@@ -42,14 +42,11 @@ namespace Game
             // テクスチャディレクトリ
             std::string texDirectory = "assets/model/golf_pole";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
-                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             // メッシュとマテリアルをセット
-            m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            m_pMeshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
+            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
+            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
 
             auto collider = AddComponent<Component::BoxCollider>();

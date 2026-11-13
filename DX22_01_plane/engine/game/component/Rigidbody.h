@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
@@ -42,7 +42,6 @@ namespace Game
         public:
             Rigidbody(Game::Object::GameObject& owner);
 
-
             void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
             void AddForceAtLocalPosition(const DirectX::SimpleMath::Vector3& force,
                                          const DirectX::SimpleMath::Vector3& localPosition,
@@ -74,8 +73,7 @@ namespace Game
 
             [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3;
 
-            [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
-                -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const -> DirectX::SimpleMath::Vector3;
 
             [[nodiscard]] auto GetMass() const -> float;
 
@@ -137,9 +135,7 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
 
         private:
-
-            void ApplyPose(const DirectX::SimpleMath::Vector3& position,
-                           const DirectX::SimpleMath::Quaternion& rotation);
+            void ApplyPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation);
             void ApplyConstraints();
             void ApplyPhysicsResult() override;
 

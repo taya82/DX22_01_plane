@@ -20,12 +20,11 @@ namespace Game
         /// </summary>
         struct WheelSettings
         {
-            DirectX::SimpleMath::Vector3 mountPosition =
-                DirectX::SimpleMath::Vector3::Zero;  // 車体のローカル座標でのサスペンション取付位置
-            float tireInertia           = 3.24f;     // 回転慣性 [kg m^2]。車体質量には加算しない
-            float longitudinalStiffness = 1800.0f;   // 前後の滑りに対する摩擦力 [N s/m]
-            float lateralStiffness      = 1800.0f;   // 横滑りに対する摩擦力 [N s/m]
-            float lateralCorrection    = 1.0f;      // 横速度の補正量 [0, 1]。0=補正なし、1=全除去
+            DirectX::SimpleMath::Vector3 mountPosition = DirectX::SimpleMath::Vector3::Zero;  // 車体のローカル座標でのサスペンション取付位置
+            float tireInertia                          = 3.24f;                               // 回転慣性 [kg m^2]。車体質量には加算しない
+            float longitudinalStiffness                = 1800.0f;                             // 前後の滑りに対する摩擦力 [N s/m]
+            float lateralStiffness                     = 1800.0f;                             // 横滑りに対する摩擦力 [N s/m]
+            float lateralCorrection                    = 1.0f;                                // 横速度の補正量 [0, 1]。0=補正なし、1=全除去
         };
 
         /// <summary>
@@ -50,7 +49,6 @@ namespace Game
 
         public:
             Wheel(Game::Object::GameObject& owner, std::string_view wheelName, bool isFront, const WheelSettings& settings);
-
 
             // 全輪の接地・アンチロール確定後に車体につき1回呼ぶ。
             // 横速度を1回補正してから、同じ車体に属する全Wheelの力と回転を更新する。
@@ -113,16 +111,13 @@ namespace Game
             void Simulate(float deltaTime);
             void ApplyVehicleLateralCorrection(float deltaTime);
 
-            bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward,
-                                          DirectX::SimpleMath::Vector3& right) const;
-            DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(
-                const DirectX::SimpleMath::Vector3& forward,
-                const DirectX::SimpleMath::Vector3& right) const;
+            bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward, DirectX::SimpleMath::Vector3& right) const;
+            DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(const DirectX::SimpleMath::Vector3& forward,
+                                                                         const DirectX::SimpleMath::Vector3& right) const;
 
             [[nodiscard]] float CalculateAntiRollGripScale() const;
 
         public:
-
             void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);
             void ApplyTireFriction(float deltaTime, float& angularVelocity);
 

@@ -80,30 +80,23 @@ namespace Game
         bool CheckHit(AABB p1, AABB p2);                                                                  // AABBとAABB
         bool CheckHit(const AABB& a, const AABB& b, DirectX::SimpleMath::Vector3& normal, float& depth);  //同上
         bool CheckHit(const Sphere& sphere, const AABB& aabb, DirectX::SimpleMath::Vector3& contact);     // 球体とAABB
-        bool CheckHit(const AABB& aabb, const Polygon& polygon, DirectX::SimpleMath::Vector3& contact);  // Box vs 壁/床
+        bool CheckHit(const AABB& aabb, const Polygon& polygon, DirectX::SimpleMath::Vector3& contact);   // Box vs 壁/床
 
         DirectX::SimpleMath::Vector3 ClosestPointOnAABB(const DirectX::SimpleMath::Vector3& point, const AABB& aabb);
 
         //内積・外積
         float Dot(const DirectX::SimpleMath::Vector3& v1, const DirectX::SimpleMath::Vector3& v2);
-        DirectX::SimpleMath::Vector3 Cross(const DirectX::SimpleMath::Vector3& v1,
-                                           const DirectX::SimpleMath::Vector3& v2);
+        DirectX::SimpleMath::Vector3 Cross(const DirectX::SimpleMath::Vector3& v1, const DirectX::SimpleMath::Vector3& v2);
 
-        DirectX::SimpleMath::Vector3 ClosestPointOnSegment(const DirectX::SimpleMath::Vector3& point,
-                                                           const Segment& segment);
+        DirectX::SimpleMath::Vector3 ClosestPointOnSegment(const DirectX::SimpleMath::Vector3& point, const Segment& segment);
         float DistanceSquaredPointToSegment(const DirectX::SimpleMath::Vector3& point, const Segment& segment);
-        float DistanceSquaredPointToSegment(const DirectX::SimpleMath::Vector3& point,
-                                            const Segment& segment,
-                                            DirectX::SimpleMath::Vector3& contact);
+        float DistanceSquaredPointToSegment(const DirectX::SimpleMath::Vector3& point, const Segment& segment, DirectX::SimpleMath::Vector3& contact);
         float DistancePointToSegment(const DirectX::SimpleMath::Vector3& point, const Segment& segment);
-        float DistancePointToSegment(const DirectX::SimpleMath::Vector3& point,
-                                     const Segment& segment,
-                                     DirectX::SimpleMath::Vector3& contact);
+        float DistancePointToSegment(const DirectX::SimpleMath::Vector3& point, const Segment& segment, DirectX::SimpleMath::Vector3& contact);
         float DistancePointToPlane(const DirectX::SimpleMath::Vector3& point, const Plane& plane);
         DirectX::SimpleMath::Vector3 ProjectPointToPlane(const DirectX::SimpleMath::Vector3& point, const Plane& plane);
         bool PointInTriangle(const DirectX::SimpleMath::Vector3& point, const Polygon& polygon);
-        DirectX::SimpleMath::Vector3 ClosestPointOnTriangle(const DirectX::SimpleMath::Vector3& point,
-                                                            const Polygon& polygon);
+        DirectX::SimpleMath::Vector3 ClosestPointOnTriangle(const DirectX::SimpleMath::Vector3& point, const Polygon& polygon);
         DirectX::SimpleMath::Vector3 GetNormal(const Polygon& polygon);
 
         //球体を当たった後の地点に動かす
@@ -112,9 +105,7 @@ namespace Game
                                                 const Polygon& polygon,
                                                 const DirectX::SimpleMath::Vector3& contact,
                                                 float& distance);
-        DirectX::SimpleMath::Vector3 MoveSphere(const Sphere& sphere,
-                                                const Polygon& polygon,
-                                                const DirectX::SimpleMath::Vector3& contact);
+        DirectX::SimpleMath::Vector3 MoveSphere(const Sphere& sphere, const Polygon& polygon, const DirectX::SimpleMath::Vector3& contact);
 
         AABB SetAABB(DirectX::SimpleMath::Vector3 centerposition, float width, float height, float depth);
 

@@ -154,8 +154,7 @@ HRESULT CustomFontFileEnumerator::MoveNext(BOOL* hasCurrentFile) noexcept
     }
 
     ++m_currentFileIndex;
-    *hasCurrentFile =
-        (m_currentFileIndex >= 0 && m_currentFileIndex < static_cast<int>(m_fontFilePaths.size())) ? TRUE : FALSE;
+    *hasCurrentFile = (m_currentFileIndex >= 0 && m_currentFileIndex < static_cast<int>(m_fontFilePaths.size())) ? TRUE : FALSE;
 
     return S_OK;
 }
@@ -178,9 +177,7 @@ HRESULT CustomFontFileEnumerator::GetCurrentFontFile(IDWriteFontFile** fontFile)
         return E_FAIL;
     }
 
-    return m_factory->CreateFontFileReference(m_fontFilePaths[static_cast<size_t>(m_currentFileIndex)].c_str(),
-                                              nullptr,
-                                              fontFile);
+    return m_factory->CreateFontFileReference(m_fontFilePaths[static_cast<size_t>(m_currentFileIndex)].c_str(), nullptr, fontFile);
 }
 
 //=============================================================================
@@ -325,8 +322,7 @@ HRESULT DirectWrite::Init(IDXGISwapChain* swapChain)
     // Direct2D の描画先設定。
     // DXGI のバックバッファへ Direct2D で文字を描けるようにする。
     const D2D1_RENDER_TARGET_PROPERTIES props =
-        D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
-                                     D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED));
+        D2D1::RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT, D2D1::PixelFormat(DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_PREMULTIPLIED));
 
     // バックバッファを Direct2D の RenderTarget として扱えるようにする。
     // これにより、DirectX の画面上へ Direct2D/DirectWrite の文字を描ける。
@@ -341,9 +337,7 @@ HRESULT DirectWrite::Init(IDXGISwapChain* swapChain)
 
     // DirectWrite の Factory を作成する。
     // 文字の書式や TextLayout はこの Factory から作る。
-    hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,
-                             __uuidof(IDWriteFactory),
-                             reinterpret_cast<IUnknown**>(m_dwriteFactory.GetAddressOf()));
+    hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(m_dwriteFactory.GetAddressOf()));
     if (FAILED(hr))
     {
         return hr;
@@ -501,10 +495,7 @@ HRESULT DirectWrite::CreateBrushes()
 //-----------------------------------------------------------------------------
 // ワイド文字列を指定座標に描画する。
 // shadow が true の場合は、影を描いてから本文を描く。
-HRESULT DirectWrite::DrawString(const std::wstring& text,
-                                DirectX::SimpleMath::Vector2 pos,
-                                D2D1_DRAW_TEXT_OPTIONS options,
-                                bool shadow)
+HRESULT DirectWrite::DrawString(const std::wstring& text, DirectX::SimpleMath::Vector2 pos, D2D1_DRAW_TEXT_OPTIONS options, bool shadow)
 {
     if (!m_renderTarget || !m_dwriteFactory || !m_textFormat)
     {
@@ -530,10 +521,7 @@ HRESULT DirectWrite::DrawString(const std::wstring& text,
 //-----------------------------------------------------------------------------
 // std::string で受け取った文字列を wstring に変換して、
 // 指定した四角形の中に描画する。
-HRESULT DirectWrite::DrawString(const std::string& textUtf8,
-                                D2D1_RECT_F rect,
-                                D2D1_DRAW_TEXT_OPTIONS options,
-                                bool shadow)
+HRESULT DirectWrite::DrawString(const std::string& textUtf8, D2D1_RECT_F rect, D2D1_DRAW_TEXT_OPTIONS options, bool shadow)
 {
     if (!m_renderTarget || !m_textFormat || !m_textBrush)
     {
@@ -551,20 +539,10 @@ HRESULT DirectWrite::DrawString(const std::string& textUtf8,
                                                    rect.right + m_setting.shadowOffset.x,
                                                    rect.bottom + m_setting.shadowOffset.y);
 
-        m_renderTarget->DrawText(text.c_str(),
-                                 static_cast<UINT32>(text.size()),
-                                 m_textFormat.Get(),
-                                 shadowRect,
-                                 m_shadowBrush.Get(),
-                                 options);
+        m_renderTarget->DrawText(text.c_str(), static_cast<UINT32>(text.size()), m_textFormat.Get(), shadowRect, m_shadowBrush.Get(), options);
     }
 
-    m_renderTarget->DrawText(text.c_str(),
-                             static_cast<UINT32>(text.size()),
-                             m_textFormat.Get(),
-                             rect,
-                             m_textBrush.Get(),
-                             options);
+    m_renderTarget->DrawText(text.c_str(), static_cast<UINT32>(text.size()), m_textFormat.Get(), rect, m_textBrush.Get(), options);
 
     return m_renderTarget->EndDraw();
 }
@@ -614,11 +592,10 @@ HRESULT DirectWrite::DrawCurrentTextLayout(D2D1_POINT_2F pos, D2D1_DRAW_TEXT_OPT
 
     if (shadow && m_shadowBrush)
     {
-        m_renderTarget->DrawTextLayout(
-            D2D1::Point2F(pos.x + m_setting.shadowOffset.x, pos.y + m_setting.shadowOffset.y),
-            m_textLayout.Get(),
-            m_shadowBrush.Get(),
-            options);
+        m_renderTarget->DrawTextLayout(D2D1::Point2F(pos.x + m_setting.shadowOffset.x, pos.y + m_setting.shadowOffset.y),
+                                       m_textLayout.Get(),
+                                       m_shadowBrush.Get(),
+                                       options);
     }
 
     m_renderTarget->DrawTextLayout(pos, m_textLayout.Get(), m_textBrush.Get(), options);
@@ -660,9 +637,8 @@ HRESULT DirectWrite::DrawStringPartial(const std::wstring& text,
     // 実際に今回表示する部分だけを切り出す。
     const std::wstring partialText = normalized.substr(0, displayCount);
 
-    const bool needsNewLayout =
-        !m_textLayout || m_currentText != partialText
-        || !styles.empty();  // Style brushes are layout drawing effects, so rebuild when styles are supplied.
+    const bool needsNewLayout = !m_textLayout || m_currentText != partialText
+                                || !styles.empty();  // Style brushes are layout drawing effects, so rebuild when styles are supplied.
 
     if (needsNewLayout)
     {
@@ -671,11 +647,11 @@ HRESULT DirectWrite::DrawStringPartial(const std::wstring& text,
 
         const D2D1_SIZE_F targetSize = m_renderTarget->GetSize();
         HRESULT hr                   = m_dwriteFactory->CreateTextLayout(partialText.c_str(),
-                                                       static_cast<UINT32>(partialText.size()),
-                                                       m_textFormat.Get(),
-                                                       targetSize.width,
-                                                       targetSize.height,
-                                                       m_textLayout.GetAddressOf());
+                                                                         static_cast<UINT32>(partialText.size()),
+                                                                         m_textFormat.Get(),
+                                                                         targetSize.width,
+                                                                         targetSize.height,
+                                                                         m_textLayout.GetAddressOf());
         if (FAILED(hr))
         {
             return hr;
@@ -861,9 +837,7 @@ HRESULT DirectWrite::GetAllFontFamilyName(IDWriteFontCollection* customFontColle
 //-----------------------------------------------------------------------------
 // フォントコレクションからフォントファミリー名を取り出し、
 // m_fontNames に保存する。
-HRESULT DirectWrite::RefreshFontNames(IDWriteFontCollection* collection,
-                                      const std::wstring& locale,
-                                      bool allLocalizedNames)
+HRESULT DirectWrite::RefreshFontNames(IDWriteFontCollection* collection, const std::wstring& locale, bool allLocalizedNames)
 {
     if (!collection)
     {
@@ -995,10 +969,7 @@ void DirectWrite::ResetText()
 
 // TextLayout 内の指定範囲だけフォントを変更する。
 // startChar は開始位置、length は変更する文字数。
-HRESULT DirectWrite::ChangeTextFont(IDWriteTextLayout* textLayout,
-                                    FontList::FontName fontName,
-                                    UINT32 startChar,
-                                    UINT32 length)
+HRESULT DirectWrite::ChangeTextFont(IDWriteTextLayout* textLayout, FontList::FontName fontName, UINT32 startChar, UINT32 length)
 {
     if (!textLayout)
     {

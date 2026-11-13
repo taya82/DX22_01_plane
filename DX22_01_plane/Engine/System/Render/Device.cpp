@@ -70,8 +70,7 @@ namespace System
                                                g.pDeviceContext.GetAddressOf());
             if (FAILED(hr))
             {
-                System::Debug::Logger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: "
-                                                         + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create Direct3D device and swap chain: " + std::to_string(hr));
                 return false;
             }
 

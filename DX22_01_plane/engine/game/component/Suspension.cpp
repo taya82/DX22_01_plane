@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Suspension.h"
 
 #include <algorithm>
@@ -28,7 +28,8 @@ namespace Game
         /// <param name="collider">ホイールコライダーへの参照</param>
         /// <param name="settings">サスペンションの設定</param>
         /// <param name="antiRoll">アンチロールバーの設定</param>
-        Suspension::Suspension(Game::Object::GameObject& owner, my::observer_ptr<WheelCollider> collider,
+        Suspension::Suspension(Game::Object::GameObject& owner,
+                               my::observer_ptr<WheelCollider> collider,
                                const SuspensionWheelSettings& settings,
                                const AntiRollSettings& antiRoll) :
             Component(owner),
@@ -56,10 +57,10 @@ namespace Game
 #ifdef _DEBUG
             m_debugFunctionName = "Suspension Debug##" + std::to_string(GetId());
             System::UI::RegisterPanel(m_debugFunctionName,
-                                                          [this]()
-                                                          {
-                                                              DrawDebugUI();
-                                                          });
+                                      [this]()
+                                      {
+                                          DrawDebugUI();
+                                      });
 #endif
         }
 
@@ -107,8 +108,7 @@ namespace Game
             m_state               = {};
             m_state.currentLength = m_settings.restLength;
 
-            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy()
-                || m_rigidbody->IsKinematic())
+            if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy() || m_rigidbody->IsKinematic())
             {
                 UpdateOffset();
                 return;
@@ -127,43 +127,36 @@ namespace Game
                 // --- ストローク量の計算 ---
                 // 自然長からヒット距離を引いた分だけ縮んでいるとみなし、ストローク範囲内にクランプ
                 const float requiredCompression = m_settings.restLength - hit->distance;
-                m_state.overtravel = (std::max)(requiredCompression - m_settings.strokeLength, 0.0f);
-                m_state.compression = std::clamp(requiredCompression, 0.0f, m_settings.strokeLength);
-                m_state.compressionRatio =
-                    m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+                m_state.overtravel              = (std::max)(requiredCompression - m_settings.strokeLength, 0.0f);
+                m_state.compression             = std::clamp(requiredCompression, 0.0f, m_settings.strokeLength);
+                m_state.compressionRatio        = m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
 
                 // --- 圧縮速度の計算 ---
                 // 距離の飛びを微分せず、接地点における相対速度を法線方向へ投影して求める。
                 // サスペンションの傾き(m_transform->GetUp()と法線のなす角)分の補正として、
                 // その内積(0.1fで下限クランプ)で割ることで、浅い角度でも発散しないようにしている。
-                const auto relativeVelocity = m_rigidbody->GetVelocityAtPosition(hit->position) - hit->velocity;
-                const float compressionSpeed =
-                    -relativeVelocity.Dot(hit->normal) / (std::max)(m_transform->GetUp().Dot(hit->normal), 0.1f);
+                const auto relativeVelocity  = m_rigidbody->GetVelocityAtPosition(hit->position) - hit->velocity;
+                const float compressionSpeed = -relativeVelocity.Dot(hit->normal) / (std::max)(m_transform->GetUp().Dot(hit->normal), 0.1f);
 
                 // --- 減衰係数の選択 ---
                 // 圧縮中(compressionSpeed >= 0)は圧側、伸長中は伸側の減衰係数を使う
-                const float damping = compressionSpeed >= 0.0f ? m_settings.compressionDamperCoefficient
-                                                               : m_settings.reboundDamperCoefficient;
+                const float damping = compressionSpeed >= 0.0f ? m_settings.compressionDamperCoefficient : m_settings.reboundDamperCoefficient;
 
                 // --- バンプストップ係数 ---
                 // bumpStopStartRatioを超えた分だけ0→1へ立ち上がる、ストローク終端の急激な反力増加用の比率
-                const float bump = std::clamp(
-                    (m_state.compressionRatio - m_settings.bumpStopStartRatio) / (1.0f - m_settings.bumpStopStartRatio),
-                    0.0f,
-                    1.0f);
+                const float bump =
+                    std::clamp((m_state.compressionRatio - m_settings.bumpStopStartRatio) / (1.0f - m_settings.bumpStopStartRatio), 0.0f, 1.0f);
 
                 // --- 支持力の計算 ---
                 // ばね反力(kx) + バンプストップ反力(終端付近で急増する非線形項)
-                m_state.springForce =
-                    m_settings.springStiffness * m_state.compression + m_settings.bumpStopMaxForce * bump * bump;
+                m_state.springForce = m_settings.springStiffness * m_state.compression + m_settings.bumpStopMaxForce * bump * bump;
                 // ダンパー反力(圧縮/伸び速度に比例)
                 m_state.damperForce = damping * compressionSpeed;
 
                 // --- 支持力の合計 ---
                 // タイヤと地面の垂直抗力は0以上(押す方向にしか働かない)
                 // 異常値を防ぐために、maxForceで上限をかける
-                m_state.suspensionForce =
-                    std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
+                m_state.suspensionForce = std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
 
                 // ストローク終端を超えた分は、通常のばねとは別の硬いばねと減衰で押し戻す。
                 // 伸び側では減衰で反力を弱めるが、路面を引っ張る力にはしない。
@@ -173,10 +166,8 @@ namespace Game
                     constexpr float BOTTOM_OUT_STIFFNESS = 30000.0f;  // N/m
                     constexpr float BOTTOM_OUT_DAMPING   = 1500.0f;   // N s/m
                     constexpr float BOTTOM_OUT_MAX_FORCE = 20000.0f;  // N / 輪
-                    m_state.bottomOutForce = std::clamp(
-                        BOTTOM_OUT_STIFFNESS * m_state.overtravel + BOTTOM_OUT_DAMPING * compressionSpeed,
-                        0.0f,
-                        BOTTOM_OUT_MAX_FORCE);
+                    m_state.bottomOutForce =
+                        std::clamp(BOTTOM_OUT_STIFFNESS * m_state.overtravel + BOTTOM_OUT_DAMPING * compressionSpeed, 0.0f, BOTTOM_OUT_MAX_FORCE);
                     m_state.suspensionForce += m_state.bottomOutForce;
                 }
                 m_state.totalForce = m_state.suspensionForce;
@@ -288,8 +279,7 @@ namespace Game
         /// <returns>準備完了であればtrue、それ以外はfalse</returns>
         bool Suspension::IsReady() const
         {
-            return m_transform && m_rigidbody && m_rigidbody->GetActorHandle().IsValid() && m_collider
-                   && m_collider->GetOwner() == m_owner;
+            return m_transform && m_rigidbody && m_rigidbody->GetActorHandle().IsValid() && m_collider && m_collider->GetOwner() == m_owner;
         }
 
         /// <summary>
@@ -297,10 +287,9 @@ namespace Game
         /// </summary>
         void Suspension::UpdateOffset()
         {
-            m_state.compression   = std::clamp(m_state.compression, 0.0f, m_settings.strokeLength);
-            m_state.currentLength = m_settings.restLength - m_state.compression;
-            m_state.compressionRatio =
-                m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+            m_state.compression      = std::clamp(m_state.compression, 0.0f, m_settings.strokeLength);
+            m_state.currentLength    = m_settings.restLength - m_state.compression;
+            m_state.compressionRatio = m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
 
             if (m_collider)
             {
@@ -313,9 +302,7 @@ namespace Game
         /// </summary>
         void Suspension::UpdateNormalLoad()
         {
-            m_state.normalLoad =
-                m_state.grounded ? m_state.totalForce / (std::max)(m_transform->GetUp().Dot(m_state.hitNormal), 0.1f)
-                                 : 0.0f;
+            m_state.normalLoad = m_state.grounded ? m_state.totalForce / (std::max)(m_transform->GetUp().Dot(m_state.hitNormal), 0.1f) : 0.0f;
         }
 
         /// <summary>
@@ -387,34 +374,15 @@ namespace Game
                     constexpr int COUNT = HISTORY_SIZE;
                     const int offset    = static_cast<int>(m_writeIndex);
 
-                    ImGui::PlotLines("Stroke",
-                                     m_compressionHistory.data(),
-                                     COUNT,
-                                     offset,
-                                     nullptr,
-                                     0,
-                                     1,
-                                     ImVec2(0, 55));
+                    ImGui::PlotLines("Stroke", m_compressionHistory.data(), COUNT, offset, nullptr, 0, 1, ImVec2(0, 55));
                     // 底つき反力や法線方向への変換で通常の上限を超えても表示する。
-                    const float loadRange = (std::max)(m_settings.maxForce + m_antiRoll.maxForce,
-                                                       *std::max_element(m_forceHistory.begin(), m_forceHistory.end()));
-                    ImGui::PlotLines("Load",
-                                     m_forceHistory.data(),
-                                     COUNT,
-                                     offset,
-                                     nullptr,
-                                     0,
-                                     (std::max)(loadRange, 1.0f),
-                                     ImVec2(0, 55));
+                    const float loadRange =
+                        (std::max)(m_settings.maxForce + m_antiRoll.maxForce, *std::max_element(m_forceHistory.begin(), m_forceHistory.end()));
+                    ImGui::PlotLines("Load", m_forceHistory.data(), COUNT, offset, nullptr, 0, (std::max)(loadRange, 1.0f), ImVec2(0, 55));
 
-                    ImGui::Text("Spring %.1f N | Damper %.1f N | Anti-roll %.1f N",
-                                m_state.springForce,
-                                m_state.damperForce,
-                                m_state.antiRollForce);
+                    ImGui::Text("Spring %.1f N | Damper %.1f N | Anti-roll %.1f N", m_state.springForce, m_state.damperForce, m_state.antiRollForce);
                     ImGui::TextDisabled("Spring includes bump stop. Components are before load conversion/clamping.");
-                    ImGui::Text("Overtravel %.1f mm | Bottom-out %.1f N",
-                                m_state.overtravel * 1000.0f,
-                                m_state.bottomOutForce);
+                    ImGui::Text("Overtravel %.1f mm | Bottom-out %.1f N", m_state.overtravel * 1000.0f, m_state.bottomOutForce);
 
                     // 同じ縦軸で比較し、減衰力・アンチロール力の負方向も表示する。
                     // クランプ前の力が上限を超えても、履歴がグラフからはみ出さないようにする。
@@ -426,30 +394,9 @@ namespace Game
                                                  std::abs(m_damperForceHistory[i]),
                                                  std::abs(m_antiRollForceHistory[i])});
                     }
-                    ImGui::PlotLines("Spring [N]",
-                                     m_springForceHistory.data(),
-                                     COUNT,
-                                     offset,
-                                     nullptr,
-                                     -forceRange,
-                                     forceRange,
-                                     ImVec2(0, 55));
-                    ImGui::PlotLines("Damper [N]",
-                                     m_damperForceHistory.data(),
-                                     COUNT,
-                                     offset,
-                                     nullptr,
-                                     -forceRange,
-                                     forceRange,
-                                     ImVec2(0, 55));
-                    ImGui::PlotLines("Anti-roll [N]",
-                                     m_antiRollForceHistory.data(),
-                                     COUNT,
-                                     offset,
-                                     nullptr,
-                                     -forceRange,
-                                     forceRange,
-                                     ImVec2(0, 55));
+                    ImGui::PlotLines("Spring [N]", m_springForceHistory.data(), COUNT, offset, nullptr, -forceRange, forceRange, ImVec2(0, 55));
+                    ImGui::PlotLines("Damper [N]", m_damperForceHistory.data(), COUNT, offset, nullptr, -forceRange, forceRange, ImVec2(0, 55));
+                    ImGui::PlotLines("Anti-roll [N]", m_antiRollForceHistory.data(), COUNT, offset, nullptr, -forceRange, forceRange, ImVec2(0, 55));
                     // 比較中に縦軸が変わらないよう、常に±1 rad/sで表示する。
                     constexpr float ROLL_RATE_RANGE = 1.0f;
                     float rollRate                  = 0.0f;
@@ -457,8 +404,7 @@ namespace Game
                     if (m_sampleCount > 0)
                     {
                         rollRate          = m_angularVelocityHistory[(m_writeIndex + HISTORY_SIZE - 1) % HISTORY_SIZE];
-                        const auto bounds = std::minmax_element(m_angularVelocityHistory.begin(),
-                                                                m_angularVelocityHistory.begin() + m_sampleCount);
+                        const auto bounds = std::minmax_element(m_angularVelocityHistory.begin(), m_angularVelocityHistory.begin() + m_sampleCount);
                         peakToPeak        = *bounds.second - *bounds.first;
                     }
                     ImGui::Text("Roll Rate %.4f rad/s | History peak-to-peak %.4f rad/s", rollRate, peakToPeak);

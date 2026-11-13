@@ -57,14 +57,10 @@ namespace Graphics
         /// <param name="widthOut">出力用のテクスチャ横幅</param>
         /// <param name="heightOut">出力用のテクスチャ縦幅</param>
         /// <returns>ロードに成功したかどうか</returns>
-        bool Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                     int len,
-                                     int& widthOut,
-                                     int& heightOut)
+        bool Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, int& widthOut, int& heightOut)
         {
             // stb_imageでメモリからロード
-            my::observer_ptr<unsigned char> pPixels =
-                stbi_load_from_memory(pData.get(), len, &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
+            my::observer_ptr<unsigned char> pPixels = stbi_load_from_memory(pData.get(), len, &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
             if (pPixels == nullptr)
             {
                 System::Debug::Logger::ErrorToMessageBox("LoadTextureFromMemory Error");

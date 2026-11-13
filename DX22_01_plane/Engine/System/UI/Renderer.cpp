@@ -70,14 +70,12 @@ namespace System
                     for (const auto& source : entry.sources)
                     {
                         ImFontConfig config;
-                        config.ExtraSizeScale = source.sizeScale;
-                        config.GlyphExcludeRanges =
-                            source.excludedRanges.empty() ? nullptr : source.excludedRanges.data();
-                        config.MergeMode = mergedFont != nullptr;
-                        config.DstFont   = mergedFont;
+                        config.ExtraSizeScale     = source.sizeScale;
+                        config.GlyphExcludeRanges = source.excludedRanges.empty() ? nullptr : source.excludedRanges.data();
+                        config.MergeMode          = mergedFont != nullptr;
+                        config.DstFont            = mergedFont;
 
-                        ImFont* loaded =
-                            ImGui::GetIO().Fonts->AddFontFromFileTTF(source.path.c_str(), entry.baseSize, &config);
+                        ImFont* loaded = ImGui::GetIO().Fonts->AddFontFromFileTTF(source.path.c_str(), entry.baseSize, &config);
 
                         if (!loaded)
                         {
@@ -100,9 +98,7 @@ namespace System
         /// <param name="hWnd">ウィンドウハンドル</param>
         /// <param name="pDevice">DirectX11デバイス</param>
         /// <param name="pContext">DirectX11デバイスコンテキスト</param>
-        void Initialize(HWND hWnd,
-                        my::observer_ptr<ID3D11Device> pDevice,
-                        my::observer_ptr<ID3D11DeviceContext> pContext)
+        void Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext)
         {
             if (g.initialized)
             {
@@ -265,16 +261,14 @@ namespace System
         /// <param name="baseSize">フォントの基本サイズ</param>
         void RegisterFont(const std::string& name, std::vector<FontSource> sources, float baseSize)
         {
-            if (name.empty() || sources.empty() || !std::isfinite(baseSize) || baseSize <= 0.0f
-                || g.fonts.find(name) != g.fonts.end())
+            if (name.empty() || sources.empty() || !std::isfinite(baseSize) || baseSize <= 0.0f || g.fonts.find(name) != g.fonts.end())
             {
                 return;
             }
 
             for (auto& source : sources)
             {
-                if (source.path.empty() || !std::isfinite(source.sizeScale) || source.sizeScale <= 0.0f
-                    || source.excludedRanges.size() % 2 != 0)
+                if (source.path.empty() || !std::isfinite(source.sizeScale) || source.sizeScale <= 0.0f || source.excludedRanges.size() % 2 != 0)
                 {
                     return;
                 }
@@ -285,7 +279,6 @@ namespace System
                     {
                         return;
                     }
-
                 }
 
                 if (!source.excludedRanges.empty())

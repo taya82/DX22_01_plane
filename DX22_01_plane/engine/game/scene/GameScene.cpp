@@ -150,8 +150,7 @@ namespace Game
 
             if (ImGui::BeginTable("ObjectsTable",
                                   6,
-                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable
-                                      | ImGuiTableFlags_ScrollY,
+                                  ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY,
                                   ImVec2(0.0f, 240.0f)))
             {
                 // ヘッダーの設定
@@ -236,8 +235,7 @@ namespace Game
             {
                 for (auto object : objects)
                 {
-                    if (object && object->IsExistence()
-                        && object->GetId() == m_debugSelectedObjectID)
+                    if (object && object->IsExistence() && object->GetId() == m_debugSelectedObjectID)
                     {
                         selected = object.get();
                         break;
@@ -266,9 +264,7 @@ namespace Game
                 {
                     ImGui::TextDisabled("No components attached.");
                 }
-                else if (ImGui::BeginTable("ComponentsTable",
-                                           4,
-                                           ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
+                else if (ImGui::BeginTable("ComponentsTable", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
                 {
                     ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 65.0f);
                     ImGui::TableSetupColumn("Class");
@@ -284,8 +280,7 @@ namespace Game
                         const auto typeName = component->GetTypeName();
                         ImGui::TextUnformatted(typeName.data(), typeName.data() + typeName.size());
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted(component->GetName().empty() ? "(No Name)"
-                                                                            : component->GetName().c_str());
+                        ImGui::TextUnformatted(component->GetName().empty() ? "(No Name)" : component->GetName().c_str());
                         ImGui::TableSetColumnIndex(3);
                         ImGui::TextUnformatted(!component->IsExistence()          ? "Pending deletion"
                                                : component->IsActiveInHierarchy() ? "Active"

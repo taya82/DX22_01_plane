@@ -78,10 +78,7 @@ namespace Game
                 DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
                 DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
             };
-            constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right",
-                                                                                    "Rear Right",
-                                                                                    "Front Left",
-                                                                                    "Rear Left"};
+            constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right", "Rear Right", "Front Left", "Rear Left"};
         }  // namespace
 
         /// <summary>
@@ -116,14 +113,11 @@ namespace Game
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/car";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh =
-                API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             // メッシュとマテリアルをセット
-            meshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            meshRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
+            meshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
+            meshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
             meshRenderer->SetMesh(std::move(mesh));
             meshRenderer->SetReceiveShadow(false);
 
@@ -228,12 +222,11 @@ namespace Game
                 const auto currentState = m_driveState.GetState();
 
                 // 前進・後退の状態で、速度が補助開始速度以下なら補助を有効にする
-                const bool isForwardOrReverse = currentState == State::CarDriveState::State::Forward
-                                                || currentState == State::CarDriveState::State::Reverse;
+                const bool isForwardOrReverse =
+                    currentState == State::CarDriveState::State::Forward || currentState == State::CarDriveState::State::Reverse;
 
                 // 速度が補助開始速度以下かどうかを判定する
-                const bool isBelowLaunchSpeed =
-                    m_pRigidbody->GetVelocity().LengthSquared() <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
+                const bool isBelowLaunchSpeed = m_pRigidbody->GetVelocity().LengthSquared() <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
 
                 m_launchAssistActive  = isForwardOrReverse && isBelowLaunchSpeed;
                 m_launchAssistElapsed = 0.0f;
@@ -248,15 +241,13 @@ namespace Game
             constexpr float REVERSE_MAX_SPEED = 10.0f;
             constexpr float BRAKE_FORCE       = 3000.0f;
 
-            const float maxSpeed =
-                m_driveState.GetState() == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
-            const float brake = m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
+            const float maxSpeed = m_driveState.GetState() == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
+            const float brake    = m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
 
             // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
-            const float speedLimit     = (std::max)(maxSpeed, 0.01f);
-            const float driveDirection = m_driveState.GetState() == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
-            const float speedFade =
-                std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
+            const float speedLimit        = (std::max)(maxSpeed, 0.01f);
+            const float driveDirection    = m_driveState.GetState() == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
+            const float speedFade         = std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
             const float limitedDriveForce = m_driveForce * speedFade;
 
             // 各Wheelに駆動力と制動力を分配する。前輪のステアリング角は左右のWheelで同じ値を設定する。
@@ -290,8 +281,7 @@ namespace Game
             if (CountGroundedWheels() == 0)
             {
                 constexpr float AIR_GRAVITY_SCALE = 1.4f;
-                m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f),
-                                       Component::ForceMode::ACCELERATION);
+                m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
             }
         }
 
@@ -309,8 +299,7 @@ namespace Game
                 }
                 const bool front = i == 0 || i == 2;
                 m_suspensions[i]->ApplyTuning(front ? profile.front : profile.rear,
-                                              {front ? profile.antiRoll.frontStiffness : profile.antiRoll.rearStiffness,
-                                               profile.antiRoll.maxForce});
+                                              {front ? profile.antiRoll.frontStiffness : profile.antiRoll.rearStiffness, profile.antiRoll.maxForce});
             }
         }
 
@@ -428,14 +417,11 @@ namespace Game
 
             // 指定した速度区間で最大操舵角を線形補間し、高速時の切れ角を小さくする。
             // 区間外では、低速用または高速用の最大操舵角に固定する。
-            const float speedRatio = std::clamp(
-                (planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED),
-                0.0f,
-                1.0f);
-            const float maxAngleDegrees =
-                LOW_SPEED_STEERING_DEGREES + (HIGH_SPEED_STEERING_DEGREES - LOW_SPEED_STEERING_DEGREES) * speedRatio;
-            const float maxAngle    = DirectX::XMConvertToRadians(maxAngleDegrees);
-            const float targetAngle = steeringInput * maxAngle;
+            const float speedRatio =
+                std::clamp((planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED), 0.0f, 1.0f);
+            const float maxAngleDegrees = LOW_SPEED_STEERING_DEGREES + (HIGH_SPEED_STEERING_DEGREES - LOW_SPEED_STEERING_DEGREES) * speedRatio;
+            const float maxAngle        = DirectX::XMConvertToRadians(maxAngleDegrees);
+            const float targetAngle     = steeringInput * maxAngle;
 
             // 中央へ戻すときと切り込むときで角速度を切り替え、度/秒からラジアン/秒へ変換する。
             const bool isReturningToCenter   = targetAngle == 0.0f;
@@ -490,10 +476,8 @@ namespace Game
             const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
             const float driveDirection = isForward ? 1.0f : -1.0f;
             // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
-            const float acceleration =
-                driveDirection
-                * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
-            const auto forward = m_pTransform->GetForward();
+            const float acceleration = driveDirection * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
+            const auto forward       = m_pTransform->GetForward();
 
             // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。
             m_pRigidbody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
@@ -544,8 +528,7 @@ namespace Game
                 if (magnitude > STICK_DEAD_ZONE)
                 {
                     // デッドゾーンの境界を0、最大入力を1として連続的に変換する。
-                    m_controlInput.steering =
-                        std::copysign((magnitude - STICK_DEAD_ZONE) / (1.0f - STICK_DEAD_ZONE), stickX);
+                    m_controlInput.steering = std::copysign((magnitude - STICK_DEAD_ZONE) / (1.0f - STICK_DEAD_ZONE), stickX);
                 }
             }
         }

@@ -101,9 +101,7 @@ namespace Utility
 
     public:
         // モデル読み込み
-        [[nodiscard]] bool LoadModel(const std::string& filename,
-                                     const std::string& texturedirectory,
-                                     bool flip = false);
+        [[nodiscard]] bool LoadModel(const std::string& filename, const std::string& texturedirectory, bool flip = false);
 
         // ボーン情報があるかどうか
         [[nodiscard]] bool HasBones() const
@@ -144,8 +142,7 @@ namespace Utility
             return m_materials;
         }
 
-        [[nodiscard]] auto GetTextures() const
-            -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
+        [[nodiscard]] auto GetTextures() const -> const std::vector<std::shared_ptr<const Graphics::Assets::TextureAsset>>&
         {
             return m_textures;
         }

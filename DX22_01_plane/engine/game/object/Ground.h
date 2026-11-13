@@ -31,7 +31,6 @@ namespace Game
             explicit Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Ground();
 
-
             void Update() override;
 
             std::vector<Graphics::Data::StandardVertex> GetVertices();

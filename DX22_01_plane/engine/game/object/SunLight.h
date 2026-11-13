@@ -19,7 +19,6 @@ namespace Game
 
         protected:
             void OnAwake() override;
-
         };
     }  // namespace Object
 }  // namespace Game

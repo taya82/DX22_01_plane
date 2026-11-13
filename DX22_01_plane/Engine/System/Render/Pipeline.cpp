@@ -17,8 +17,7 @@ namespace System
     {
         namespace
         {
-            using BlendStateArray =
-                std::array<ComPtr<ID3D11BlendState>, static_cast<size_t>(BlendState::MAX_BLENDSTATE)>;
+            using BlendStateArray = std::array<ComPtr<ID3D11BlendState>, static_cast<size_t>(BlendState::MAX_BLENDSTATE)>;
 
             /// <summary>
             /// レンダリングに必要なリソースをまとめた構造体
@@ -51,8 +50,7 @@ namespace System
             /// <param name="pDevice">デバイスへのポインタ</param>
             /// <param name="pSwapChain">スワップチェインへのポインタ</param>
             /// <returns>リソースの作成に成功したかどうか</returns>
-            [[nodiscard]] HRESULT CreateRenderAndDepthResources(my::observer_ptr<ID3D11Device> pDevice,
-                                                                my::observer_ptr<IDXGISwapChain> pSwapChain)
+            [[nodiscard]] HRESULT CreateRenderAndDepthResources(my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<IDXGISwapChain> pSwapChain)
             {
                 // バックバッファから RTV を生成
                 ComPtr<ID3D11Texture2D> pBackBuffer;
@@ -62,9 +60,7 @@ namespace System
                     return hr;
                 }
 
-                hr = pDevice->CreateRenderTargetView(pBackBuffer.Get(),
-                                                     nullptr,
-                                                     g.pRenderTargetView.ReleaseAndGetAddressOf());
+                hr = pDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, g.pRenderTargetView.ReleaseAndGetAddressOf());
                 if (FAILED(hr))
                 {
                     return hr;
@@ -97,9 +93,7 @@ namespace System
                 dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
                 dsvDesc.Flags         = 0;
 
-                hr = pDevice->CreateDepthStencilView(pDepthTexture.Get(),
-                                                     &dsvDesc,
-                                                     g.pDepthStencilView.ReleaseAndGetAddressOf());
+                hr = pDevice->CreateDepthStencilView(pDepthTexture.Get(), &dsvDesc, g.pDepthStencilView.ReleaseAndGetAddressOf());
                 return hr;
             }
 
@@ -153,8 +147,7 @@ namespace System
             HRESULT hr = CreateRenderAndDepthResources(pDevice, pSwapChain);
             if (FAILED(hr))
             {
-                System::Debug::Logger::ErrorToMessageBox("Failed to create render and depth resources: "
-                                                         + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create render and depth resources: " + std::to_string(hr));
                 return false;
             }
 
@@ -206,7 +199,7 @@ namespace System
 
             // BS_ALPHABLEND
             blendDesc.RenderTarget[0].BlendEnable = TRUE;
-            hr = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[1].GetAddressOf());
+            hr                                    = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[1].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -215,7 +208,7 @@ namespace System
 
             // BS_ADDITIVE
             blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
-            hr = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[2].GetAddressOf());
+            hr                                  = pDevice->CreateBlendState(&blendDesc, g.pBlendStates[2].GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create blend state: " + std::to_string(hr));
@@ -250,8 +243,7 @@ namespace System
 
             if (FAILED(hr))
             {
-                System::Debug::Logger::ErrorToMessageBox("Failed to create alpha-to-coverage blend state: "
-                                                         + std::to_string(hr));
+                System::Debug::Logger::ErrorToMessageBox("Failed to create alpha-to-coverage blend state: " + std::to_string(hr));
                 return false;
             }
 
@@ -274,7 +266,7 @@ namespace System
             // デプスステンシルステート（深度無効）
             depthStencilDesc.DepthEnable    = FALSE;
             depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateDisable.GetAddressOf());
+            hr                              = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateDisable.GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create depth stencil state: " + std::to_string(hr));
@@ -310,8 +302,7 @@ namespace System
 
                     if (FAILED(hr))
                     {
-                        System::Debug::Logger::ErrorToMessageBox("Failed to resize render resources: "
-                                                                 + std::to_string(hr));
+                        System::Debug::Logger::ErrorToMessageBox("Failed to resize render resources: " + std::to_string(hr));
                     }
                 });
 
@@ -504,8 +495,7 @@ namespace System
         /// </summary>
         /// <param name="pRTV">設定するレンダーターゲットビュー</param>
         /// <param name="pDSV">設定するデプスステンシルビュー</param>
-        void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV,
-                             my::observer_ptr<ID3D11DepthStencilView> pDSV)
+        void SetRenderTarget(my::observer_ptr<ID3D11RenderTargetView> pRTV, my::observer_ptr<ID3D11DepthStencilView> pDSV)
         {
             ID3D11RenderTargetView* rtv = pRTV.get();
             GetDeviceContext()->OMSetRenderTargets(1, &rtv, pDSV.get());

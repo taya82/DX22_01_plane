@@ -35,7 +35,6 @@ namespace Game
             // 自身と owner の有効状態をもとに、実際に動作可能かどうかを再計算する
             void RefreshActiveInHierarchy();
 
-
             /// <summary>
             /// owner の状態も含めて、このコンポーネントが実際に有効かどうかを取得する
             /// </summary>

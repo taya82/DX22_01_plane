@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Softbody.h"
 
 #include <algorithm>
@@ -31,8 +31,8 @@ namespace Game
             /// <returns>材質の値が有効な場合はtrue、それ以外はfalse</returns>
             bool ValidMaterial(float young, float poisson, float friction)
             {
-                return std::isfinite(young) && young > 0.0f && std::isfinite(poisson) && poisson >= 0.0f
-                       && poisson < 0.5f && std::isfinite(friction) && friction >= 0.0f;
+                return std::isfinite(young) && young > 0.0f && std::isfinite(poisson) && poisson >= 0.0f && poisson < 0.5f && std::isfinite(friction)
+                       && friction >= 0.0f;
             }
         }  // namespace
 
@@ -42,7 +42,8 @@ namespace Game
         /// <param name="vertices">ローカル座標の頂点</param>
         /// <param name="indices">外向きの三角形を構成する頂点インデックス</param>
         /// <param name="settings">材質・密度・計算精度の設定</param>
-        Softbody::Softbody(Game::Object::GameObject& owner, std::vector<DirectX::SimpleMath::Vector3> vertices,
+        Softbody::Softbody(Game::Object::GameObject& owner,
+                           std::vector<DirectX::SimpleMath::Vector3> vertices,
                            std::vector<std::uint32_t> indices,
                            const SoftbodySettings& settings) :
             Component(owner),
@@ -222,10 +223,9 @@ namespace Game
             auto* cuda = m_pActor->getCudaContextManager();
             physx::PxScopedCudaLock lock(*cuda);
 
-            const auto result =
-                cuda->getCudaContext()->memcpyDtoH(positions.data(),
-                                                   reinterpret_cast<CUdeviceptr>(m_pActor->getPositionInvMassBufferD()),
-                                                   positions.size() * sizeof(physx::PxVec4));
+            const auto result = cuda->getCudaContext()->memcpyDtoH(positions.data(),
+                                                                   reinterpret_cast<CUdeviceptr>(m_pActor->getPositionInvMassBufferD()),
+                                                                   positions.size() * sizeof(physx::PxVec4));
             if (result != 0)
             {
                 return false;
@@ -269,10 +269,10 @@ namespace Game
             const auto position  = transform->GetPosition();
             const auto rotation  = transform->GetRotationQuaternion();
             scale                = transform->GetScale();
-            pose                 = physx::PxTransform(physx::PxVec3(position.x, position.y, position.z),
-                                      physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w));
-            if (!pose.isValid() || !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z)
-                || scale.x <= 0.0f || scale.y <= 0.0f || scale.z <= 0.0f)
+            pose =
+                physx::PxTransform(physx::PxVec3(position.x, position.y, position.z), physx::PxQuat(rotation.x, rotation.y, rotation.z, rotation.w));
+            if (!pose.isValid() || !std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z) || scale.x <= 0.0f || scale.y <= 0.0f
+                || scale.z <= 0.0f)
             {
                 m_lastError = "Softbody requires a valid pose and positive finite scale.";
                 return false;
@@ -320,16 +320,10 @@ namespace Game
 
             // 極端に短い辺長の指定で、生成処理が際限なくメモリを使うことを防ぐ。
             constexpr physx::PxU32 MAX_COLLISION_TRIANGLES = 65536;
-            physx::PxRemeshingExt::limitMaxEdgeLength(triangles,
-                                                      vertices,
-                                                      maxEdgeLength,
-                                                      16,
-                                                      nullptr,
-                                                      MAX_COLLISION_TRIANGLES);
+            physx::PxRemeshingExt::limitMaxEdgeLength(triangles, vertices, maxEdgeLength, 16, nullptr, MAX_COLLISION_TRIANGLES);
             if (triangles.size() / 3 >= MAX_COLLISION_TRIANGLES)
             {
-                m_lastError =
-                    "Softbody collision mesh is too dense. Increase collisionMaxEdgeLength or reduce meshResolution.";
+                m_lastError = "Softbody collision mesh is too dense. Increase collisionMaxEdgeLength or reduce meshResolution.";
                 return false;
             }
 
@@ -358,9 +352,7 @@ namespace Game
         {
             auto& physics = API::Physics();
 
-            m_pMaterial.reset(physics.CreateSoftbodyMaterial(m_settings.youngsModulus,
-                                                             m_settings.poissonsRatio,
-                                                             m_settings.dynamicFriction));
+            m_pMaterial.reset(physics.CreateSoftbodyMaterial(m_settings.youngsModulus, m_settings.poissonsRatio, m_settings.dynamicFriction));
             m_pActor.reset(physics.CreateSoftbodyActor());
             if (!m_pMaterial || !m_pActor)
             {
@@ -372,16 +364,14 @@ namespace Game
             const physx::PxTetrahedronMeshGeometry geometry(m_pMesh->getCollisionMesh());
 
             physx::PxDeformableVolumeMaterial* material = m_pMaterial.get();
-            m_pShape.reset(PxGetPhysics().createShape(
-                geometry,
-                &material,
-                1,
-                true,
-                physx::PxShapeFlag::eSIMULATION_SHAPE | physx::PxShapeFlag::eSCENE_QUERY_SHAPE));
+            m_pShape.reset(PxGetPhysics().createShape(geometry,
+                                                      &material,
+                                                      1,
+                                                      true,
+                                                      physx::PxShapeFlag::eSIMULATION_SHAPE | physx::PxShapeFlag::eSCENE_QUERY_SHAPE));
 
             if (!m_pShape || !m_pActor->attachShape(*m_pShape)
-                || !m_pActor->attachSimulationMesh(*m_pMesh->getSimulationMesh(),
-                                                   *m_pMesh->getDeformableVolumeAuxData()))
+                || !m_pActor->attachSimulationMesh(*m_pMesh->getSimulationMesh(), *m_pMesh->getDeformableVolumeAuxData()))
             {
                 m_lastError = "Failed to attach Softbody geometry.";
                 return false;
@@ -401,24 +391,13 @@ namespace Game
             physx::PxVec4* simVelocities = nullptr;
             physx::PxVec4* collPositions = nullptr;
             physx::PxVec4* restPositions = nullptr;
-            physx::PxDeformableVolumeExt::allocateAndInitializeHostMirror(*m_pActor,
-                                                                          cuda,
-                                                                          simPositions,
-                                                                          simVelocities,
-                                                                          collPositions,
-                                                                          restPositions);
+            physx::PxDeformableVolumeExt::allocateAndInitializeHostMirror(*m_pActor, cuda, simPositions, simVelocities, collPositions, restPositions);
 
             const bool allocated = simPositions && simVelocities && collPositions && restPositions;
             if (allocated)
             {
                 // スケールは頂点に適用済みなので、ここでは位置と回転だけを反映する。
-                physx::PxDeformableVolumeExt::transform(*m_pActor,
-                                                        pose,
-                                                        1.0f,
-                                                        simPositions,
-                                                        simVelocities,
-                                                        collPositions,
-                                                        restPositions);
+                physx::PxDeformableVolumeExt::transform(*m_pActor, pose, 1.0f, simPositions, simVelocities, collPositions, restPositions);
                 // 密度と体積から頂点の質量を求め、逆質量の最大比率を50に制限する。
                 physx::PxDeformableVolumeExt::updateMass(*m_pActor, m_settings.density, 50.0f, simPositions);
                 physx::PxDeformableVolumeExt::copyToDevice(*m_pActor,
@@ -452,20 +431,17 @@ namespace Game
             // PhysXへ渡す値の範囲と、メッシュ生成の分割数を確認する。
             const auto& s = m_settings;
 
-            if (!ValidMaterial(s.youngsModulus, s.poissonsRatio, s.dynamicFriction) || !std::isfinite(s.density)
-                || s.density <= 0.0f || !std::isfinite(s.linearDamping) || s.linearDamping < 0.0f
-                || s.solverIterations == 0 || s.solverIterations > 255 || s.meshResolution == 0
-                || s.meshResolution > 128 || !std::isfinite(s.collisionMaxEdgeLength)
-                || s.collisionMaxEdgeLength < 0.0f)
+            if (!ValidMaterial(s.youngsModulus, s.poissonsRatio, s.dynamicFriction) || !std::isfinite(s.density) || s.density <= 0.0f
+                || !std::isfinite(s.linearDamping) || s.linearDamping < 0.0f || s.solverIterations == 0 || s.solverIterations > 255
+                || s.meshResolution == 0 || s.meshResolution > 128 || !std::isfinite(s.collisionMaxEdgeLength) || s.collisionMaxEdgeLength < 0.0f)
             {
                 m_lastError = "Invalid Softbody settings.";
                 return false;
             }
 
             // 閉じた立体に必要な最小要素数と、PhysXのインデックスの上限を確認する。
-            if (m_vertices.size() < 4 || m_vertices.size() > (std::numeric_limits<std::uint32_t>::max)()
-                || m_indices.size() < 12 || m_indices.size() % 3 != 0
-                || m_indices.size() / 3 > (std::numeric_limits<std::uint32_t>::max)())
+            if (m_vertices.size() < 4 || m_vertices.size() > (std::numeric_limits<std::uint32_t>::max)() || m_indices.size() < 12
+                || m_indices.size() % 3 != 0 || m_indices.size() / 3 > (std::numeric_limits<std::uint32_t>::max)())
             {
                 m_lastError = "Softbody requires a closed triangle mesh.";
                 return false;
@@ -492,8 +468,7 @@ namespace Game
             {
                 // 範囲外のインデックスと、面積がほぼ0の三角形を除外する。
                 const auto a = m_indices[i], b = m_indices[i + 1], c = m_indices[i + 2];
-                if (a >= m_vertices.size() || b >= m_vertices.size() || c >= m_vertices.size() || a == b || b == c
-                    || c == a
+                if (a >= m_vertices.size() || b >= m_vertices.size() || c >= m_vertices.size() || a == b || b == c || c == a
                     || (m_vertices[b] - m_vertices[a]).Cross(m_vertices[c] - m_vertices[a]).LengthSquared() <= 1.e-12f)
                 {
                     m_lastError = "Invalid or degenerate Softbody triangle.";

@@ -6,11 +6,11 @@
 #include "engine/common/FixedStep.h"
 #include "engine/common/SingletonLocator.h"
 #include "engine/game/scene/SceneTypes.h"
-#include "engine/system/window/Window.h"
 #include "engine/system/render/Device.h"
 #include "engine/system/render/Pipeline.h"
 #include "engine/system/scene/Renderer.h"
 #include "engine/system/ui/Renderer.h"
+#include "engine/system/window/Window.h"
 
 // API
 #include "engine/api/AudioManagerAPI.h"
@@ -46,9 +46,7 @@ namespace Game
                 return false;
             }
 
-            System::UI::Initialize(System::Window::GetWindow(),
-                                   System::Render::GetDevice(),
-                                   System::Render::GetDeviceContext());
+            System::UI::Initialize(System::Window::GetWindow(), System::Render::GetDevice(), System::Render::GetDeviceContext());
 
             return true;
         }
@@ -128,10 +126,8 @@ namespace Game
 
             {
                 // 固定更新の回数を計算
-                const int fixedUpdateCount = Common::CalculateFixedUpdateCount(API::Timer().GetDeltaTime(),
-                                                                               Utility::Timer::FIXED_DELTA_TIME,
-                                                                               MAX_STEPS,
-                                                                               s_accumulator);
+                const int fixedUpdateCount =
+                    Common::CalculateFixedUpdateCount(API::Timer().GetDeltaTime(), Utility::Timer::FIXED_DELTA_TIME, MAX_STEPS, s_accumulator);
 
                 API::Scene().Update(fixedUpdateCount);
             }

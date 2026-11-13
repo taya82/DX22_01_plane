@@ -2,8 +2,8 @@
 #include "MainCamera.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cfloat>
+#include <cmath>
 
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
@@ -79,9 +79,7 @@ namespace Game
             /// <param name="targetPos">追従対象のワールド座標</param>
             /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
             /// <returns>TPSカメラの理想的なワールド座標</returns>
-            DSMath::Vector3 CalculationTPSIdealPosition(const DSMath::Vector3& targetPos,
-                                                        float direction,
-                                                        const Data::CameraSettings& settings)
+            DSMath::Vector3 CalculationTPSIdealPosition(const DSMath::Vector3& targetPos, float direction, const Data::CameraSettings& settings)
             {
                 const auto forward = DSMath::Vector3(std::sin(direction), 0.0f, std::cos(direction));
 
@@ -129,7 +127,7 @@ namespace Game
 
 #ifdef _DEBUG
             m_settingsBaseline = m_settings;
-            m_uiPanelName = "メインカメラ調整##MainCamera" + std::to_string(GetId());
+            m_uiPanelName      = "メインカメラ調整##MainCamera" + std::to_string(GetId());
             System::UI::RegisterPanel(m_uiPanelName,
                                       [this]()
                                       {
@@ -181,8 +179,7 @@ namespace Game
             const auto targetPos    = m_targetTransform->GetPosition();
             const float direction   = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
             const auto displacement = targetPos - m_previousTargetPosition;
-            if (!m_followInitialized || dt > RESET_FRAME_TIME
-                || displacement.LengthSquared() > TELEPORT_DISTANCE * TELEPORT_DISTANCE)
+            if (!m_followInitialized || dt > RESET_FRAME_TIME || displacement.LengthSquared() > TELEPORT_DISTANCE * TELEPORT_DISTANCE)
             {
                 ResetFollowCamera(targetPos, direction);
             }
@@ -240,13 +237,8 @@ namespace Game
             m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * FollowAlpha(m_settings.speedResponse, dt);
 
             // ±180度をまたぐときも短い方向へ回り込む。
-            const float directionDelta =
-                std::atan2(std::sin(direction - m_followDirection), std::cos(direction - m_followDirection));
-            SmoothFollow(m_followDirection + directionDelta,
-                         m_settings.followDirection,
-                         dt,
-                         m_followDirection,
-                         m_directionVelocity);
+            const float directionDelta = std::atan2(std::sin(direction - m_followDirection), std::cos(direction - m_followDirection));
+            SmoothFollow(m_followDirection + directionDelta, m_settings.followDirection, dt, m_followDirection, m_directionVelocity);
             m_followDirection = std::atan2(std::sin(m_followDirection), std::cos(m_followDirection));
 
             UpdateTurnLook(direction, dt);
@@ -263,8 +255,7 @@ namespace Game
         void MainCamera::UpdateTurnLook(float direction, float dt)
         {
             // 角度の±180度の境界でも、差分は短い方向から求める。
-            const float delta         = std::atan2(std::sin(direction - m_previousTargetDirection),
-                                                   std::cos(direction - m_previousTargetDirection));
+            const float delta         = std::atan2(std::sin(direction - m_previousTargetDirection), std::cos(direction - m_previousTargetDirection));
             m_previousTargetDirection = direction;
             const float rawRate       = std::clamp(delta / dt, -m_settings.turnRateLimit, m_settings.turnRateLimit);
             m_turnRate += (rawRate - m_turnRate) * FollowAlpha(m_settings.turnRateResponse, dt);
@@ -273,10 +264,8 @@ namespace Game
             const float rateMagnitude = (std::max)(0.0f, std::abs(m_turnRate) - m_settings.turnRateDeadZone);
             const float signedRate    = m_turnRate >= 0.0f ? rateMagnitude : -rateMagnitude;
             const float speedRatio    = std::clamp(std::abs(m_forwardSpeed) / m_settings.turnLookFullSpeed, 0.0f, 1.0f);
-            const float targetOffset =
-                m_settings.turnLookMax * std::tanh(signedRate / m_settings.turnRateForMax) * speedRatio;
-            const float response = std::abs(targetOffset) < std::abs(m_turnLookOffset) ? m_settings.turnReturnResponse
-                                                                                       : m_settings.turnLookResponse;
+            const float targetOffset  = m_settings.turnLookMax * std::tanh(signedRate / m_settings.turnRateForMax) * speedRatio;
+            const float response = std::abs(targetOffset) < std::abs(m_turnLookOffset) ? m_settings.turnReturnResponse : m_settings.turnLookResponse;
             SmoothFollow(targetOffset, response, dt, m_turnLookOffset, m_turnLookVelocity);
         }
 
@@ -291,16 +280,13 @@ namespace Game
             const float speedDifference = (std::max)(0.0f, m_forwardSpeed - m_lagFollowSpeed);
             const float forwardLag =
                 m_settings.forwardLagMax > 0.0f
-                    ? m_settings.forwardLagMax
-                          * std::tanh(speedDifference * m_settings.forwardLagTime / m_settings.forwardLagMax)
+                    ? m_settings.forwardLagMax * std::tanh(speedDifference * m_settings.forwardLagTime / m_settings.forwardLagMax)
                     : 0.0f;
 
             // 加速時だけ距離が広がり、等速になると速度差が消えてカメラが追いつく。
             // 高速走行中のわずかな距離の増加は従来どおり残す。
-            const float distanceExtra =
-                (std::min)(std::abs(m_forwardSpeed) * m_settings.distancePerSpeed, m_settings.distanceExtraMax);
-            const float targetDistance =
-                SoftenFollowDistance(m_settings.tpsDistance + distanceExtra + forwardLag, m_settings);
+            const float distanceExtra  = (std::min)(std::abs(m_forwardSpeed) * m_settings.distancePerSpeed, m_settings.distanceExtraMax);
+            const float targetDistance = SoftenFollowDistance(m_settings.tpsDistance + distanceExtra + forwardLag, m_settings);
             SmoothFollow(targetDistance, m_settings.distanceResponse, dt, m_followDistance, m_distanceVelocity);
         }
 
@@ -314,30 +300,24 @@ namespace Game
             // 不足減衰の解析解。フレーム内では目標高さを一定として更新する。
             const float damping = m_settings.verticalDampingRatio * m_settings.verticalSpringResponse;
             const float frequency =
-                m_settings.verticalSpringResponse
-                * std::sqrt(1.0f - m_settings.verticalDampingRatio * m_settings.verticalDampingRatio);
+                m_settings.verticalSpringResponse * std::sqrt(1.0f - m_settings.verticalDampingRatio * m_settings.verticalDampingRatio);
             const float offset   = m_verticalSpringHeight - targetHeight;
             const float velocity = m_verticalSpringVelocity;
             const float decay    = std::exp(-damping * dt);
             const float cosine   = std::cos(frequency * dt);
             const float sine     = std::sin(frequency * dt);
 
-            m_verticalSpringHeight =
-                targetHeight + decay * (offset * cosine + (velocity + damping * offset) * sine / frequency);
+            m_verticalSpringHeight = targetHeight + decay * (offset * cosine + (velocity + damping * offset) * sine / frequency);
             m_verticalSpringVelocity =
                 decay
                 * (velocity * cosine
-                   - (damping * velocity
-                      + m_settings.verticalSpringResponse * m_settings.verticalSpringResponse * offset)
-                         * sine / frequency);
+                   - (damping * velocity + m_settings.verticalSpringResponse * m_settings.verticalSpringResponse * offset) * sine / frequency);
 
             // 車に対するばねのずれを増幅して、小さな上下動も強調する。
             // 増幅後に上限を適用し、出力はばねの内部状態へ戻さない。
             const float springOffset = m_verticalSpringHeight - targetHeight;
             m_followHeight =
-                targetHeight
-                + m_settings.maxVerticalOffset
-                      * std::tanh(springOffset * m_settings.verticalShakeGain / m_settings.maxVerticalOffset);
+                targetHeight + m_settings.maxVerticalOffset * std::tanh(springOffset * m_settings.verticalShakeGain / m_settings.maxVerticalOffset);
         }
 
         /// <summary>
@@ -361,9 +341,7 @@ namespace Game
         {
             const DSMath::Vector3 forward(std::sin(m_followDirection), 0.0f, std::cos(m_followDirection));
             const float targetLookAhead =
-                std::clamp(m_settings.lookAheadBase + m_forwardSpeed * m_settings.lookAheadTime,
-                           0.0f,
-                           m_settings.lookAheadMax);
+                std::clamp(m_settings.lookAheadBase + m_forwardSpeed * m_settings.lookAheadTime, 0.0f, m_settings.lookAheadMax);
             SmoothFollow(targetLookAhead, m_settings.lookResponse, dt, m_lookAhead, m_lookAheadVelocity);
             // 車と同じ移動基準を使い、旋回時に注視点だけが外側へ取り残されるのを防ぐ。
             const DSMath::Vector3 right(std::cos(m_followDirection), 0.0f, -std::sin(m_followDirection));
@@ -411,22 +389,21 @@ namespace Game
             };
 
             const int changeCount = countChanges();
-            m_settingsDirty = changeCount > 0;
+            m_settingsDirty       = changeCount > 0;
             ImGui::TextColored(m_settingsDirty ? ImVec4(1.0f, 0.75f, 0.3f, 1.0f) : ImVec4(0.4f, 0.85f, 0.6f, 1.0f),
-                               m_settingsDirty ? "未保存の変更：%d 項目" : "読込・保存時からの変更なし", changeCount);
+                               m_settingsDirty ? "未保存の変更：%d 項目" : "読込・保存時からの変更なし",
+                               changeCount);
             ImGui::TextDisabled("変更は走行中のカメラに即時反映されます。");
 
             const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "加速時の遅れ", "旋回時の注視点", "詳細設定", "すべての項目"};
-            const char* descriptions[] = {
-                "まず距離と高さを調整し、注視点の高さで画面内の車の位置を整えます。",
-                "値を大きくすると素早く追従し、小さくするとゆっくり追いつきます。",
-                "減衰比を小さくすると揺れが残ります。揺れの倍率を 0 にすると上下のずれを無効にできます。",
-                "先読み距離を増やすと車の前方を見ます。時間係数を増やすと速度による変化が大きくなります。",
-                "加速すると車から離れ、等速になると追いつきます。遅れ距離の上限を 0 にすると無効になります。",
-                "旋回方向に注視点を寄せます。最大距離を 0 にすると無効、応答を上げると素早く動きます。",
-                "速度推定や距離の制限を調整します。関連項目の上限は矛盾しないよう自動補正されます。",
-                "用途ごとに全項目を表示します。黄色の項目は最後の読込・保存時から変更されています。"
-            };
+            const char* descriptions[] = {"まず距離と高さを調整し、注視点の高さで画面内の車の位置を整えます。",
+                                          "値を大きくすると素早く追従し、小さくするとゆっくり追いつきます。",
+                                          "減衰比を小さくすると揺れが残ります。揺れの倍率を 0 にすると上下のずれを無効にできます。",
+                                          "先読み距離を増やすと車の前方を見ます。時間係数を増やすと速度による変化が大きくなります。",
+                                          "加速すると車から離れ、等速になると追いつきます。遅れ距離の上限を 0 にすると無効になります。",
+                                          "旋回方向に注視点を寄せます。最大距離を 0 にすると無効、応答を上げると素早く動きます。",
+                                          "速度推定や距離の制限を調整します。関連項目の上限は矛盾しないよう自動補正されます。",
+                                          "用途ごとに全項目を表示します。黄色の項目は最後の読込・保存時から変更されています。"};
             ImGui::SetNextItemWidth(210.0f);
             ImGui::Combo("調整カテゴリ", &m_settingsGroup, groups, IM_ARRAYSIZE(groups));
             ImGui::TextWrapped("%s", descriptions[m_settingsGroup]);
@@ -442,8 +419,8 @@ namespace Game
 
             // 操作ボタンを画面下に残し、項目一覧だけをスクロールする。
             const float footerHeight = ImGui::GetFrameHeightWithSpacing() * 2.0f + ImGui::GetTextLineHeightWithSpacing() * 3.0f;
-            bool changed = false;
-            int visibleCount = 0;
+            bool changed             = false;
+            int visibleCount         = 0;
             if (ImGui::BeginChild("##CameraSettingsFields", ImVec2(0.0f, -footerHeight), ImGuiChildFlags_Borders))
             {
                 for (int group = 0; group < 7; ++group)
@@ -464,7 +441,7 @@ namespace Game
 
                         for (const auto& field : Data::CAMERA_SETTING_FIELDS)
                         {
-                            float& value = m_settings.*field.member;
+                            float& value         = m_settings.*field.member;
                             const float baseline = m_settingsBaseline.*field.member;
                             if (std::string_view(field.group) != groups[group] || (m_settingsOnlyChanged && value == baseline))
                             {
@@ -474,9 +451,15 @@ namespace Game
                             ImGui::PushID(field.key);
                             ImGui::TableNextRow();
                             ImGui::TableSetColumnIndex(0);
-                            if (value != baseline) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.75f, 0.3f, 1.0f));
+                            if (value != baseline)
+                            {
+                                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.75f, 0.3f, 1.0f));
+                            }
                             ImGui::TextWrapped("%s", field.label);
-                            if (value != baseline) ImGui::PopStyleColor();
+                            if (value != baseline)
+                            {
+                                ImGui::PopStyleColor();
+                            }
                             help("黄色は最後の読込・保存時から変更された項目です。右の『元の値』でその時点の値に戻せます。");
 
                             ImGui::TableSetColumnIndex(1);
@@ -488,7 +471,8 @@ namespace Game
                             }
                             else
                             {
-                                changed |= ImGui::DragFloat("##Value", &value, step, field.minimum, field.maximum, "%.4f", ImGuiSliderFlags_AlwaysClamp);
+                                changed |=
+                                    ImGui::DragFloat("##Value", &value, step, field.minimum, field.maximum, "%.4f", ImGuiSliderFlags_AlwaysClamp);
                             }
                             ImGui::TextDisabled("初期値 %.3f / 元 %.3f", defaults.*field.member, baseline);
                             if (ImGui::IsItemHovered())
@@ -498,9 +482,17 @@ namespace Game
 
                             ImGui::TableSetColumnIndex(2);
                             ImGui::BeginDisabled(value == baseline);
-                            if (ImGui::SmallButton("元の値")) { value = baseline; changed = true; }
+                            if (ImGui::SmallButton("元の値"))
+                            {
+                                value   = baseline;
+                                changed = true;
+                            }
                             ImGui::EndDisabled();
-                            if (ImGui::SmallButton("初期値")) { value = defaults.*field.member; changed = true; }
+                            if (ImGui::SmallButton("初期値"))
+                            {
+                                value   = defaults.*field.member;
+                                changed = true;
+                            }
                             ImGui::PopID();
                         }
                         ImGui::EndTable();
@@ -508,13 +500,16 @@ namespace Game
                     ImGui::Spacing();
                     ImGui::PopID();
                 }
-                if (visibleCount == 0) ImGui::TextWrapped("このカテゴリには変更した項目がありません。");
+                if (visibleCount == 0)
+                {
+                    ImGui::TextWrapped("このカテゴリには変更した項目がありません。");
+                }
             }
             ImGui::EndChild();
 
             if (changed)
             {
-                m_settings = Data::CameraSettingsIO::Sanitize(m_settings);
+                m_settings        = Data::CameraSettingsIO::Sanitize(m_settings);
                 m_settingsMessage = "変更を反映しました。距離などの関連する上限値は必要に応じて補正されます。";
             }
             m_settingsDirty = countChanges() > 0;
@@ -525,14 +520,20 @@ namespace Game
                 if (Data::CameraSettingsIO::Save(m_settings, m_settingsMessage))
                 {
                     m_settingsBaseline = m_settings;
-                    m_settingsDirty = false;
+                    m_settingsDirty    = false;
                 }
             }
             ImGui::PopStyleColor();
             ImGui::SameLine();
-            if (ImGui::Button("ファイルを再読込")) ImGui::OpenPopup("設定の再読込");
+            if (ImGui::Button("ファイルを再読込"))
+            {
+                ImGui::OpenPopup("設定の再読込");
+            }
             ImGui::SameLine();
-            if (ImGui::Button("すべて初期値に戻す")) ImGui::OpenPopup("初期値へのリセット");
+            if (ImGui::Button("すべて初期値に戻す"))
+            {
+                ImGui::OpenPopup("初期値へのリセット");
+            }
 
             if (ImGui::BeginPopupModal("設定の再読込", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
             {
@@ -541,14 +542,17 @@ namespace Game
                 {
                     if (Data::CameraSettingsIO::Load(m_settings, m_settingsMessage))
                     {
-                        m_settingsBaseline = m_settings;
-                        m_settingsDirty = false;
+                        m_settingsBaseline  = m_settings;
+                        m_settingsDirty     = false;
                         m_followInitialized = false;
                     }
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("キャンセル")) ImGui::CloseCurrentPopup();
+                if (ImGui::Button("キャンセル"))
+                {
+                    ImGui::CloseCurrentPopup();
+                }
                 ImGui::EndPopup();
             }
             if (ImGui::BeginPopupModal("初期値へのリセット", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
@@ -556,14 +560,17 @@ namespace Game
                 ImGui::TextUnformatted("すべての項目を初期値に戻しますか？ 保存するまでファイルは変わりません。");
                 if (ImGui::Button("初期値に戻す"))
                 {
-                    m_settings = defaults;
-                    m_settingsDirty = countChanges() > 0;
+                    m_settings          = defaults;
+                    m_settingsDirty     = countChanges() > 0;
                     m_followInitialized = false;
-                    m_settingsMessage = "すべて初期値に戻しました。保存すると次回起動時にも反映されます。";
+                    m_settingsMessage   = "すべて初期値に戻しました。保存すると次回起動時にも反映されます。";
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("キャンセル")) ImGui::CloseCurrentPopup();
+                if (ImGui::Button("キャンセル"))
+                {
+                    ImGui::CloseCurrentPopup();
+                }
                 ImGui::EndPopup();
             }
 

@@ -30,9 +30,7 @@ namespace Graphics
 
             // シェーダーのロード
             [[nodiscard]]
-            std::shared_ptr<const ShaderAsset> Load(ShaderType type,
-                                                    const std::string& filePath,
-                                                    const std::string& entryPoint = "main");
+            std::shared_ptr<const ShaderAsset> Load(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
 
             // シェーダーの解放依頼
             void Release(Graphics::Resources::ShaderID id, const std::string& key);

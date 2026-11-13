@@ -3,13 +3,13 @@
 #include <d3d11.h>
 #include <windows.h>
 
+#include <external/ImGui/imgui.h>
 #include <functional>
 #include <mutex>
 #include <my/observer_ptr.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <external/ImGui/imgui.h>
 
 namespace System
 {
@@ -30,9 +30,7 @@ namespace System
         };
 
         // ImGuiとDirectX11・Win32バックエンドを初期化する
-        void Initialize(HWND hWnd,
-                        my::observer_ptr<ID3D11Device> pDevice,
-                        my::observer_ptr<ID3D11DeviceContext> pContext);
+        void Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext);
         void Shutdown();
 
         // ImGuiの描画処理を呼び出す

@@ -38,9 +38,7 @@ namespace Graphics
             std::vector<UINT> m_bufferSlots;
 
         protected:
-            [[nodiscard]] bool Compile(const std::string& filePath,
-                                       const std::string& entryPoint,
-                                       const std::string& shaderModel);
+            [[nodiscard]] bool Compile(const std::string& filePath, const std::string& entryPoint, const std::string& shaderModel);
 
         private:
             // 定数バッファの生成

@@ -47,9 +47,7 @@ namespace Game
             /// <returns>ゲームオブジェクトのポインタ</returns>
             template<typename T, typename... Args>
             requires std::is_base_of_v<Object::GameObject, T>
-            [[nodiscard]] my::observer_ptr<T> AddGameObject(const Object::GameObject::Name& name,
-                                                            Core::Layer layer,
-                                                            Args&&... args)
+            [[nodiscard]] my::observer_ptr<T> AddGameObject(const Object::GameObject::Name& name, Core::Layer layer, Args&&... args)
             {
                 return m_container.AddGameObject<T>(name, layer, this, std::forward<Args>(args)...);
             }

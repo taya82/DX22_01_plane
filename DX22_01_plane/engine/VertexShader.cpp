@@ -109,10 +109,8 @@ namespace Graphics
             }
 
             // 頂点シェーダー生成
-            HRESULT hr = pDevice->CreateVertexShader(m_pBlob->GetBufferPointer(),
-                                                     m_pBlob->GetBufferSize(),
-                                                     nullptr,
-                                                     m_pVertexShader.ReleaseAndGetAddressOf());
+            HRESULT hr =
+                pDevice->CreateVertexShader(m_pBlob->GetBufferPointer(), m_pBlob->GetBufferSize(), nullptr, m_pVertexShader.ReleaseAndGetAddressOf());
 
             if (FAILED(hr))
             {
@@ -175,8 +173,7 @@ namespace Graphics
             my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
             if (!pDevice)
             {
-                System::Debug::Logger::ErrorToMessageBox(
-                    "CreateInputLayoutFromReflection: Device is not available");
+                System::Debug::Logger::ErrorToMessageBox("CreateInputLayoutFromReflection: Device is not available");
                 return false;
             }
 
@@ -221,8 +218,7 @@ namespace Graphics
 
                 if (elem.Format == DXGI_FORMAT_UNKNOWN)
                 {
-                    System::Debug::Logger::ErrorToMessageBox(std::string("Unknown format for semantic: ")
-                                                                  + paramDesc.SemanticName);
+                    System::Debug::Logger::ErrorToMessageBox(std::string("Unknown format for semantic: ") + paramDesc.SemanticName);
                     return false;
                 }
 
@@ -233,7 +229,7 @@ namespace Graphics
             if (inputElements.empty())
             {
                 m_pInputLayout.Reset();
-                return true; // Procedural geometry using only SV_VertexID.
+                return true;  // Procedural geometry using only SV_VertexID.
             }
             hr = pDevice->CreateInputLayout(inputElements.data(),
                                             static_cast<UINT>(inputElements.size()),

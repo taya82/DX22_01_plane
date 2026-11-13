@@ -123,8 +123,7 @@ namespace Game
 
             {
                 // MainCamera
-                my::observer_ptr<Object::MainCamera> mainCam =
-                    m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM);
+                my::observer_ptr<Object::MainCamera> mainCam = m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM);
                 if (mainCam)
                 {
                     mainCam->Activation();
@@ -133,8 +132,7 @@ namespace Game
                 }
 
                 // UICamera
-                my::observer_ptr<Object::UICamera> uiCam =
-                    m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
+                my::observer_ptr<Object::UICamera> uiCam = m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
                 if (uiCam)
                 {
                     uiCam->Activation();

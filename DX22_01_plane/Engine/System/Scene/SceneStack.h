@@ -129,8 +129,7 @@ namespace System
             void PopImmediate();
             void ClearImmediate();
 
-            [[nodiscard]] my::observer_ptr<Scene> FindSceneByType(std::string_view sceneName,
-                                                                  const my::type_info& typeInfo) const;
+            [[nodiscard]] my::observer_ptr<Scene> FindSceneByType(std::string_view sceneName, const my::type_info& typeInfo) const;
 
             [[nodiscard]] size_t UpdateBeginIndex() const;
         };

@@ -3,6 +3,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <Windows.h>
+
 #include <my/observer_ptr.h>
 
 struct ID3D11Device;

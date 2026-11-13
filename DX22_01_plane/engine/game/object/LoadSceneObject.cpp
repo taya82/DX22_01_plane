@@ -35,10 +35,8 @@ namespace Game
             m_pSprite->Create();
 
             m_pSpriteRenderer->SetSprite(my::observer_ptr(m_pSprite));
-            m_pSpriteRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetShader(
-                API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
+            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
+            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
 
             auto width  = System::Window::GetWidth();
@@ -46,8 +44,7 @@ namespace Game
             m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
             m_pTransform->SetScale(static_cast<float>(width), static_cast<float>(height), 1.0f);
 
-            std::shared_ptr<const Graphics::Assets::TextureAsset> texture =
-                API::Texture().Load("assets/texture/LoadTexture.png");
+            std::shared_ptr<const Graphics::Assets::TextureAsset> texture = API::Texture().Load("assets/texture/LoadTexture.png");
             if (m_pSprite && texture)
             {
                 m_pSprite->SetTexture(std::move(texture));

@@ -28,12 +28,7 @@ namespace Graphics
             };
 
         public:
-            TextureAsset(PassKey,
-                         Graphics::Resources::TextureID id,
-                         const std::string& name,
-                         int width,
-                         int height,
-                         TextureManager& manager);
+            TextureAsset(PassKey, Graphics::Resources::TextureID id, const std::string& name, int width, int height, TextureManager& manager);
             ~TextureAsset();
 
         public:

@@ -214,8 +214,7 @@ namespace Game
             /// </returns>
             template<typename T>
             requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] static std::vector<my::observer_ptr<T>> FindAll(
-                std::function<bool(my::observer_ptr<T>)> predicate = nullptr)
+            [[nodiscard]] static std::vector<my::observer_ptr<T>> FindAll(std::function<bool(my::observer_ptr<T>)> predicate = nullptr)
             {
                 std::vector<my::observer_ptr<T>> result;
 

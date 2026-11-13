@@ -169,12 +169,7 @@ namespace Utility
 
         if (pScene->mRootNode != nullptr)
         {
-            m_rootNodeIndex = CollectNodeHierarchy(pScene,
-                                                   pScene->mRootNode,
-                                                   INVALID_NODE_INDEX,
-                                                   vertexBases,
-                                                   indexBases,
-                                                   referencedMeshes);
+            m_rootNodeIndex = CollectNodeHierarchy(pScene, pScene->mRootNode, INVALID_NODE_INDEX, vertexBases, indexBases, referencedMeshes);
         }
 
         // 通常はすべてのメッシュがノードから参照されるが、
@@ -189,7 +184,7 @@ namespace Utility
             const aiMesh* mesh = pScene->mMeshes[m];
 
             Subset subset {};
-            subset.meshName = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
+            subset.meshName         = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
             subset.materialName     = m_materials[mesh->mMaterialIndex].materialName;
             subset.nodeIndex        = INVALID_NODE_INDEX;
             subset.useNodeTransform = false;
@@ -231,7 +226,7 @@ namespace Utility
         const std::size_t nodeIndex = m_nodes.size();
 
         ModelNode modelNode {};
-        modelNode.name = node->mName.length > 0 ? std::string(node->mName.C_Str()) : std::string("UnnamedNode");
+        modelNode.name                  = node->mName.length > 0 ? std::string(node->mName.C_Str()) : std::string("UnnamedNode");
         modelNode.initialLocalTransform = node->mTransformation;
         modelNode.parentIndex           = parentIndex;
         modelNode.childIndices.reserve(node->mNumChildren);
@@ -250,7 +245,7 @@ namespace Utility
             const aiMesh* mesh = pScene->mMeshes[meshIndex];
 
             Subset subset {};
-            subset.meshName = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
+            subset.meshName     = mesh->mName.length > 0 ? std::string(mesh->mName.C_Str()) : std::string("UnnamedMesh");
             subset.materialName = m_materials[mesh->mMaterialIndex].materialName;
             subset.nodeIndex    = nodeIndex;
 
@@ -273,12 +268,7 @@ namespace Utility
         // 子ノードを再帰的に登録し、親子関係をインデックスで保持する。
         for (unsigned int i = 0; i < node->mNumChildren; ++i)
         {
-            const std::size_t childIndex = CollectNodeHierarchy(pScene,
-                                                                node->mChildren[i],
-                                                                nodeIndex,
-                                                                vertexBases,
-                                                                indexBases,
-                                                                outReferencedMeshes);
+            const std::size_t childIndex = CollectNodeHierarchy(pScene, node->mChildren[i], nodeIndex, vertexBases, indexBases, outReferencedMeshes);
 
             if (childIndex != INVALID_NODE_INDEX)
             {
@@ -297,9 +287,7 @@ namespace Utility
     /// <param name="pScene">Assimp のシーンデータ</param>
     /// <param name="texturedirectory">テクスチャファイルのディレクトリパス</param>
     /// /// <param name="filename">読み込んだモデルファイルのパス</param>
-    void AssimpParser::ParseMaterialData(const aiScene* pScene,
-                                         const std::string& texturedirectory,
-                                         const std::string& filename)
+    void AssimpParser::ParseMaterialData(const aiScene* pScene, const std::string& texturedirectory, const std::string& filename)
     {
         // 対応するテクスチャタイプ一覧
         static constexpr aiTextureType kTextureTypes[] = {
@@ -372,9 +360,7 @@ namespace Utility
                     {
                         std::string uniqueKey = filename + "::" + path.C_Str();
 
-                        auto texture = API::Texture().LoadFromMemory(reinterpret_cast<unsigned char*>(tex->pcData),
-                                                                     tex->mWidth,
-                                                                     uniqueKey);
+                        auto texture = API::Texture().LoadFromMemory(reinterpret_cast<unsigned char*>(tex->pcData), tex->mWidth, uniqueKey);
                         if (texture)
                         {
                             m_textures[m] = texture;

@@ -153,8 +153,7 @@ namespace System
 
         private:
             // factoryは同期実行され、保存されない。Storageのロック内で生成・登録する。
-            [[nodiscard]] static my::observer_ptr<Object> InstantiateObject(
-                const std::function<std::unique_ptr<Object>()>& factory);
+            [[nodiscard]] static my::observer_ptr<Object> InstantiateObject(const std::function<std::unique_ptr<Object>()>& factory);
 
             // Storageへの依存をcpp内に閉じるための検索実装。
             [[nodiscard]] static my::observer_ptr<Object> FindObjectByID(ID id);

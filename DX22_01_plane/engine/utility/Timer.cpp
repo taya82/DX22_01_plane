@@ -71,8 +71,7 @@ namespace Utility
     void Timer::EndFrame()
     {
         // フレーム開始時刻と目標フレーム時間をロック内で取得
-        Clock::time_point frameEnd =
-            m_previousTime + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_frameTime));
+        Clock::time_point frameEnd = m_previousTime + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_frameTime));
 
         float sleepSec = std::chrono::duration<float>(frameEnd - Clock::now()).count();
 

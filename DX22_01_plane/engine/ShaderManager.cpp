@@ -49,9 +49,7 @@ namespace Graphics
         /// <para>生成されたシェーダーオブジェクトのアセットのポインタ</para>
         /// <para>生成に失敗したら nullptr を返す</para>
         /// </returns>
-        std::shared_ptr<const ShaderAsset> ShaderManager::Load(ShaderType type,
-                                                               const std::string& filePath,
-                                                               const std::string& entryPoint)
+        std::shared_ptr<const ShaderAsset> ShaderManager::Load(ShaderType type, const std::string& filePath, const std::string& entryPoint)
         {
             switch (type)
             {

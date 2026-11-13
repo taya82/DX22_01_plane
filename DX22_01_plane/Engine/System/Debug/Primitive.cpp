@@ -10,8 +10,8 @@
 #include "engine/Material.h"
 #include "engine/MeshBuffer.h"
 #include "engine/ShaderType.h"
-#include "engine/system/render/Pipeline.h"
 #include "engine/system/render/Device.h"
+#include "engine/system/render/Pipeline.h"
 
 // API
 #include "engine/api/ShaderManagerAPI.h"
@@ -243,9 +243,9 @@ namespace System
         /// <param name="endPos">線の終点</param>
         /// <param name="endColor">線の終点の色</param>
         void Primitive::AddLine(const DSMath::Vector3& startPos,
-                                     const DSMath::Color& startColor,
-                                     const DSMath::Vector3& endPos,
-                                     const DSMath::Color& endColor)
+                                const DSMath::Color& startColor,
+                                const DSMath::Vector3& endPos,
+                                const DSMath::Color& endColor)
         {
             if (s_data.lineIndex + 1 < Data::LineNum)
             {
@@ -292,8 +292,7 @@ namespace System
             boxVtx.resize(24);
 
             // 面の定義ヘルパー
-            auto SetFace =
-                [&](int offset, DSMath::Vector3 p0, DSMath::Vector3 p1, DSMath::Vector3 p2, DSMath::Vector3 p3)
+            auto SetFace = [&](int offset, DSMath::Vector3 p0, DSMath::Vector3 p1, DSMath::Vector3 p2, DSMath::Vector3 p3)
             {
                 boxVtx[offset + 0] = {p0, DSMath::Color(1, 1, 1, 1)};
                 boxVtx[offset + 1] = {p1, DSMath::Color(1, 1, 1, 1)};

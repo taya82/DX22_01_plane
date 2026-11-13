@@ -21,8 +21,7 @@ namespace Graphics
         {
             m_desc = desc;
 
-            if (const bool result = CreateVertexBuffer(desc.pVertex, desc.vertexSize, desc.vertexCount, desc.isWrite);
-                result == false)
+            if (const bool result = CreateVertexBuffer(desc.pVertex, desc.vertexSize, desc.vertexCount, desc.isWrite); result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Failed to create vertex buffer.");
                 return false;
@@ -30,8 +29,7 @@ namespace Graphics
 
             if (desc.pIndex && desc.indexCount > 0)
             {
-                if (const bool result = CreateIndexBuffer(desc.pIndex, desc.indexSize, desc.indexCount);
-                    result == false)
+                if (const bool result = CreateIndexBuffer(desc.pIndex, desc.indexSize, desc.indexCount); result == false)
                 {
                     System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Failed to create index buffer.");
                     return false;
@@ -50,8 +48,7 @@ namespace Graphics
         {
             if (!m_desc.isWrite)
             {
-                System::Debug::Logger::ErrorToMessageBox(
-                    "MeshBuffer: Cannot write to a buffer with isWrite=false.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Cannot write to a buffer with isWrite=false.");
                 return false;
             }
 
@@ -131,8 +128,7 @@ namespace Graphics
             // 静的バッファで初期データがない場合はエラー
             if (pVertex == nullptr && !isWrite)
             {
-                System::Debug::Logger::ErrorToMessageBox(
-                    "MeshBuffer: Static buffer requires initial vertex data.");
+                System::Debug::Logger::ErrorToMessageBox("MeshBuffer: Static buffer requires initial vertex data.");
                 return false;
             }
 
@@ -140,8 +136,7 @@ namespace Graphics
             subResource.pSysMem = pVertex.get();
 
             my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
-            HRESULT hr =
-                pDevice->CreateBuffer(&bufDesc, pVertex ? &subResource : nullptr, m_pVertexBuffer.GetAddressOf());
+            HRESULT hr = pDevice->CreateBuffer(&bufDesc, pVertex ? &subResource : nullptr, m_pVertexBuffer.GetAddressOf());
 
             return SUCCEEDED(hr);
         }
@@ -170,7 +165,7 @@ namespace Graphics
             subResource.pSysMem = pIndex.get();
 
             my::observer_ptr<ID3D11Device> pDevice = System::Render::GetDevice();
-            HRESULT hr = pDevice->CreateBuffer(&bufDesc, &subResource, m_pIndexBuffer.GetAddressOf());
+            HRESULT hr                             = pDevice->CreateBuffer(&bufDesc, &subResource, m_pIndexBuffer.GetAddressOf());
 
             return SUCCEEDED(hr);
         }

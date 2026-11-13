@@ -288,8 +288,7 @@ namespace System
         /// <param name="sceneName">検索するシーンの名前</param>
         /// <param name="typeInfo">検索するシーンの型情報</param>
         /// <returns>該当するシーン。存在しなければnullptr</returns>
-        my::observer_ptr<Scene> SceneStack::FindSceneByType(std::string_view sceneName,
-                                                            const my::type_info& typeInfo) const
+        my::observer_ptr<Scene> SceneStack::FindSceneByType(std::string_view sceneName, const my::type_info& typeInfo) const
         {
             for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
             {

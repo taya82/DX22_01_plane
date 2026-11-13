@@ -4,9 +4,9 @@
 #include <chrono>
 #include <thread>
 
+#include "Renderer.h"
 #include "Scene.h"
 #include "SceneFactory.h"
-#include "Renderer.h"
 #include "engine/System/Debug/Logger.h"
 
 // API
@@ -55,8 +55,7 @@ namespace System
                 return;
             }
 
-            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                       "Start loading and adding scene: " + std::string(sceneName));
+            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Start loading and adding scene: " + std::string(sceneName));
 
             m_isLoading = true;
 
@@ -99,12 +98,10 @@ namespace System
                 return;
             }
 
-            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green,
-                                       "Start loading and changing scene: " + std::string(sceneName));
+            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Start loading and changing scene: " + std::string(sceneName));
 
-            m_isLoading = true;
-            const bool transitionSceneShown =
-                transition.HasTransitionScene() && ShowTransitionScene(transition.transitionScene);
+            m_isLoading                     = true;
+            const bool transitionSceneShown = transition.HasTransitionScene() && ShowTransitionScene(transition.transitionScene);
 
             // ロード完了後の処理
             m_onLoadComplete = [this, transitionSceneShown](std::unique_ptr<Scene> scene)

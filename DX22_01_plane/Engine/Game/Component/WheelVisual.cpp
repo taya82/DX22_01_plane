@@ -87,9 +87,8 @@ namespace Game
                 // コライダーの車体ローカル位置だけを使用し、自転や操舵はアームへ渡さない。
                 UpdateArmVisual(i, m_wheels[i]->GetCollider()->GetLocalMatrix().Translation(), bodyMatrix);
                 const auto spin = DSMath::Matrix::CreateRotationX(m_wheels[i]->GetState().rotationAngle);
-                m_pMeshRenderer->SetNodeWorldMatrix(
-                    m_wheelNodeIndices[i],
-                    m_wheelMeshToBody[i] * spin * m_wheels[i]->GetCollider()->GetLocalMatrix() * bodyMatrix);
+                m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i],
+                                                    m_wheelMeshToBody[i] * spin * m_wheels[i]->GetCollider()->GetLocalMatrix() * bodyMatrix);
             }
         }
 
@@ -125,8 +124,7 @@ namespace Game
                 m_wheelNodeIndices[i] = *nodeIndex;
                 m_wheelMeshToBody[i]  = *initial * DSMath::Matrix::CreateScale(m_modelScale);
                 // モデルの原点ではなく、車輪形状の中心をコライダーの中心に合わせる。
-                m_wheelMeshToBody[i].Translation(
-                    -DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
+                m_wheelMeshToBody[i].Translation(-DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
                 m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
             }
         }
@@ -215,9 +213,7 @@ namespace Game
         /// <param name="index">車輪のインデックス</param>
         /// <param name="wheelCenter">車輪の中心位置</param>
         /// <param name="bodyMatrix">車体のワールド行列</param>
-        void WheelVisual::UpdateArmVisual(std::size_t index,
-                                          const DSMath::Vector3& wheelCenter,
-                                          const DSMath::Matrix& bodyMatrix)
+        void WheelVisual::UpdateArmVisual(std::size_t index, const DSMath::Vector3& wheelCenter, const DSMath::Matrix& bodyMatrix)
         {
             // アームのノードが未登録なら更新しない。
             if (m_armNodeIndices[index] == INVALID_NODE_INDEX)
@@ -244,9 +240,8 @@ namespace Game
             // 行ベクトルの規約に従い、左から順番に変換する。
             // 初期配置 → 支点を原点へ移動 → Z軸まわりに回転 → 支点へ戻す → ワールド座標へ変換。
             // 回転の前後で支点を移動させることで、根元を固定したままアームを動かす。
-            const auto armWorld = m_armMeshToBody[index] * DSMath::Matrix::CreateTranslation(-pivot)
-                                  * DSMath::Matrix::CreateRotationZ(angle) * DSMath::Matrix::CreateTranslation(pivot)
-                                  * bodyMatrix;
+            const auto armWorld = m_armMeshToBody[index] * DSMath::Matrix::CreateTranslation(-pivot) * DSMath::Matrix::CreateRotationZ(angle)
+                                  * DSMath::Matrix::CreateTranslation(pivot) * bodyMatrix;
 
             // 計算したワールド行列を、アームの描画へ反映する。
             m_pMeshRenderer->SetNodeWorldMatrix(m_armNodeIndices[index], armWorld);

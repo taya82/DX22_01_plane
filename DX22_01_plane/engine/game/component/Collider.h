@@ -45,7 +45,6 @@ namespace Game
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
             std::function<void(my::observer_ptr<Collider>)> onTriggerEnter;
 
-
             /// <summary>
             /// トリガーモードかどうかを返す
             /// </summary>
@@ -101,11 +100,9 @@ namespace Game
             [[nodiscard]] bool AttachShape();
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
-            [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current,
-                                                         const DirectX::SimpleMath::Vector3& value);
+            [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current, const DirectX::SimpleMath::Vector3& value);
 
         private:
-
             // 物理側から通知を受け取る
             void OnCollisionEnter(System::Physics::IPhysicsEventReceiver& other) override;
             void OnTriggerEnter(System::Physics::IPhysicsEventReceiver& other) override;

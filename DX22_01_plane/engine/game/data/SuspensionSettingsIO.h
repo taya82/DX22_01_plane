@@ -32,8 +32,7 @@ namespace Game
             SuspensionSettingsIO() = delete;
 
             // JSONファイルから3つのプリセットを読み込む
-            [[nodiscard]] static SuspensionSettingsLoadResult Load(
-                const std::filesystem::path& filePath = DEFAULT_FILE_PATH);
+            [[nodiscard]] static SuspensionSettingsLoadResult Load(const std::filesystem::path& filePath = DEFAULT_FILE_PATH);
             // 3つのプリセットとアクティブ番号を、1つのJSONファイルへ保存する
             static bool Save(const SuspensionPresetCollection& collection,
                              const std::filesystem::path& filePath = DEFAULT_FILE_PATH,

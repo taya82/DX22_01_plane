@@ -31,7 +31,6 @@ namespace Game
             explicit LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~LoadSceneObject() override;
 
-
             void Update() override;
 
         protected:

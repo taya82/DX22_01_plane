@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <array>
 #include <my/observer_ptr.h>
@@ -29,7 +29,6 @@ namespace Game
         public:
             explicit Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~Car();
-
 
             void Update() override;
             void FixedUpdate() override;
@@ -95,7 +94,6 @@ namespace Game
             float m_launchAssistElapsed = 0.0f;
 
         private:
-
             [[nodiscard]] bool AreWheelsReady() const;
 
             [[nodiscard]] Data::SuspensionTuningProfile CollectTuning() const;

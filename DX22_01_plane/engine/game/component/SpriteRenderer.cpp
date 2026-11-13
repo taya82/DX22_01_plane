@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "SpriteRenderer.h"
 #include <d3d11.h>
 
@@ -123,9 +123,7 @@ namespace Game
 
             //UVの行列作成
             m_uvMatrix = DSMath::Matrix::CreateScale(uw, vh, 1.0f);
-            m_uvMatrix *=
-                DSMath::Matrix::CreateTranslation(static_cast<float>(uIndex), static_cast<float>(vIndex), 0.0f)
-                    .Transpose();
+            m_uvMatrix *= DSMath::Matrix::CreateTranslation(static_cast<float>(uIndex), static_cast<float>(vIndex), 0.0f).Transpose();
         }
     }  // namespace Component
 }  // namespace Game

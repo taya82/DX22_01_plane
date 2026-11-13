@@ -124,8 +124,7 @@ namespace Graphics
             {
                 // シェーダーの定数バッファの情報を取得
                 D3D11_SHADER_BUFFER_DESC shaderBufDesc;
-                my::observer_ptr<ID3D11ShaderReflectionConstantBuffer> pConstantBuffer =
-                    pReflection->GetConstantBufferByIndex(i);
+                my::observer_ptr<ID3D11ShaderReflectionConstantBuffer> pConstantBuffer = pReflection->GetConstantBufferByIndex(i);
                 pConstantBuffer->GetDesc(&shaderBufDesc);
 
                 // スロット番号を保存

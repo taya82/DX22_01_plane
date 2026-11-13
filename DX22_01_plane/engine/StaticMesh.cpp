@@ -45,8 +45,7 @@ namespace
     /// </summary>
     /// <param name="nodes">モデル内のノード階層</param>
     /// <returns>ノードごとの初期グローバル行列</returns>
-    [[nodiscard]] std::vector<DSMath::Matrix> CreateInitialGlobalMatrices(
-        const std::vector<Graphics::Data::ModelNode>& nodes)
+    [[nodiscard]] std::vector<DSMath::Matrix> CreateInitialGlobalMatrices(const std::vector<Graphics::Data::ModelNode>& nodes)
     {
         std::vector<DSMath::Matrix> globalMatrices(nodes.size(), DSMath::Matrix::Identity);
 
@@ -198,8 +197,7 @@ namespace Graphics
             outRootNodeIndex = parser.GetRootNodeIndex();
 
             // Bounds計算で使用する、初期状態のノードグローバル行列を作成する。
-            const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices =
-                CreateInitialGlobalMatrices(outNodes);
+            const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices = CreateInitialGlobalMatrices(outNodes);
 
             // サブセットデータ作成
             outSubsets.reserve(assimpSubsets.size());
@@ -237,10 +235,10 @@ namespace Graphics
 
                         if (sub.useNodeTransform && sub.nodeIndex < outNodes.size())
                         {
-                            auto& bounds = outNodes[sub.nodeIndex].localBounds;
+                            auto& bounds       = outNodes[sub.nodeIndex].localBounds;
                             const auto minimum = bounds ? DirectX::SimpleMath::Vector3::Min(bounds->GetMin(), position) : position;
                             const auto maximum = bounds ? DirectX::SimpleMath::Vector3::Max(bounds->GetMax(), position) : position;
-                            bounds = Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                            bounds             = Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
                         }
                     }
                 }
@@ -297,8 +295,7 @@ namespace Graphics
                 auto mat = std::make_unique<Assets::Material>();
                 if (const bool result = mat->Create(matData, std::move(textureData[i])); result == false)
                 {
-                    System::Debug::Logger::ErrorToMessageBox(
-                        "StaticMesh Error (Failed to create material : " + std::to_string(i) + ")");
+                    System::Debug::Logger::ErrorToMessageBox("StaticMesh Error (Failed to create material : " + std::to_string(i) + ")");
                     return false;
                 }
 
@@ -310,10 +307,7 @@ namespace Graphics
             DirectX::BoundingBox bounds {};
             if (!positions.empty())
             {
-                DirectX::BoundingBox::CreateFromPoints(bounds,
-                                                       positions.size(),
-                                                       positions.data(),
-                                                       sizeof(DirectX::SimpleMath::Vector3));
+                DirectX::BoundingBox::CreateFromPoints(bounds, positions.size(), positions.data(), sizeof(DirectX::SimpleMath::Vector3));
             }
             outBounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
 

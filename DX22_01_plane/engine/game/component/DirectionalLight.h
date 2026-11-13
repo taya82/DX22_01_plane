@@ -1,10 +1,10 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 
 #include "Component.h"
-#include "engine/system/scene/RenderLight.h"
 #include "engine/common/TypeInfoMacro.h"
+#include "engine/system/scene/RenderLight.h"
 
 namespace Game
 {
@@ -19,7 +19,9 @@ namespace Game
 
         public:
             explicit DirectionalLight(Game::Object::GameObject& owner) :
-                Component(owner), System::Scene::RenderLight(Component::GetScene()) {}
+                Component(owner),
+                System::Scene::RenderLight(Component::GetScene())
+            {}
 
             /*
             * 概要：定数バッファに送る平行光源のデータ構造
@@ -27,9 +29,11 @@ namespace Game
             using Data = System::Scene::DirectionalLightData;
 
         public:
-
             bool IsRenderEnabled() const override;
-            Data GetLightData() const override { return m_data; }
+            Data GetLightData() const override
+            {
+                return m_data;
+            }
 
         public:
             // ---- セッター ----

@@ -9,7 +9,7 @@ namespace Game
     {
         namespace
         {
-            constexpr float DIRECTION_SWITCH_SPEED  = 2.0f;
+            constexpr float DIRECTION_SWITCH_SPEED = 2.0f;
 
             /// <summary>
             /// 入力と前方向の速度から車の状態を決定する
@@ -22,11 +22,9 @@ namespace Game
                 switch (input)
                 {
                     case CarDriveState::Input::Forward:
-                        return forwardSpeed < -DIRECTION_SWITCH_SPEED ? CarDriveState::State::Braking
-                                                                      : CarDriveState::State::Forward;
+                        return forwardSpeed < -DIRECTION_SWITCH_SPEED ? CarDriveState::State::Braking : CarDriveState::State::Forward;
                     case CarDriveState::Input::Reverse:
-                        return forwardSpeed > DIRECTION_SWITCH_SPEED ? CarDriveState::State::Braking
-                                                                     : CarDriveState::State::Reverse;
+                        return forwardSpeed > DIRECTION_SWITCH_SPEED ? CarDriveState::State::Braking : CarDriveState::State::Reverse;
                     case CarDriveState::Input::None:
                         return CarDriveState::State::Coasting;
                 }

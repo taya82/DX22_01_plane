@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <cstdint>
@@ -45,11 +45,11 @@ namespace Game
 
         public:
             // 頂点はオブジェクトのローカル座標。三角形は外向きの頂点順で指定する。
-            Softbody(Game::Object::GameObject& owner, std::vector<DirectX::SimpleMath::Vector3> vertices,
+            Softbody(Game::Object::GameObject& owner,
+                     std::vector<DirectX::SimpleMath::Vector3> vertices,
                      std::vector<std::uint32_t> indices,
                      const SoftbodySettings& settings = {});
             ~Softbody() override;
-
 
             [[nodiscard]] bool IsReady() const;
 
@@ -95,15 +95,14 @@ namespace Game
             System::Physics::PxUniquePtr<physx::PxShape> m_pShape;
 
         private:
-
             [[nodiscard]] bool ValidateInput();
             [[nodiscard]] bool TryGetInitialTransform(physx::PxTransform& pose, DirectX::SimpleMath::Vector3& scale);
             [[nodiscard]] bool CreateMesh(const DirectX::SimpleMath::Vector3& scale);
             [[nodiscard]] bool CreateActor();
             [[nodiscard]] bool InitializeGpuData(const physx::PxTransform& pose);
+
         private:
             void ReleaseResources();
-
         };
     }  // namespace Component
 }  // namespace Game
