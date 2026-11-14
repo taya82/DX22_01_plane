@@ -29,7 +29,6 @@ namespace Game
             float strokeLength                       = 0.55f;                               // 最大圧縮ストローク
             float compressionDamperCoefficient       = 140.0f;                              // 縮み側のダンパー係数
             float reboundDamperCoefficient           = 220.0f;                              // 伸び側のダンパー係数
-            float bumpStopStartRatio                 = 0.75f;                               // バンプストップが効き始める圧縮率
             float bumpStopMaxForce                   = 3000.0f;                             // 完全圧縮時の追加支持力
             float maxForce                           = 5000.0f;                             // ばね・ダンパー力の上限
         };

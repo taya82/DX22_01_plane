@@ -81,7 +81,6 @@ namespace Game
                     axle.springStiffness    = json.value("springStiffness", axle.springStiffness);
                     axle.compressionDamping = json.value("compressionDamping", axle.compressionDamping);
                     axle.reboundDamping     = json.value("reboundDamping", axle.reboundDamping);
-                    axle.bumpStopStartRatio = json.value("bumpStopStartRatio", axle.bumpStopStartRatio);
                     axle.bumpStopMaxForce   = json.value("bumpStopMaxForce", axle.bumpStopMaxForce);
                 }
                 axle.maxForce = json.value("maxForce", axle.maxForce);
@@ -91,15 +90,7 @@ namespace Game
                     axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping);
                     axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping);
                     axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce);
-                    // ストロークを先に制限し、クリアランスの換算と最終的なストロークを一致させる。
-                    axle.strokeLength = ClampFinite(axle.strokeLength,
-                                                    SuspensionAxleTuning::MIN_STROKE_LENGTH,
-                                                    SuspensionAxleTuning::MAX_STROKE_LENGTH,
-                                                    SuspensionAxleTuning {}.strokeLength);
-                    if (json.contains("bumpStopClearanceMm"))
-                    {
-                        axle.bumpStopStartRatio = json.at("bumpStopClearanceMm").get<float>() / (axle.strokeLength * 1000.0f);
-                    }
+                    // 旧設定のクリアランスは読み込まない。作動開始率は物理計算内で75%固定。
                 }
             }
 
@@ -159,7 +150,6 @@ namespace Game
                     {"strokeLengthMm", std::lround(axle.strokeLength * 1000.0f)},
                     {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f)},
                     {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f)},
-                    {"bumpStopClearanceMm", std::lround(axle.bumpStopStartRatio * axle.strokeLength * 1000.0f)},
                     {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f)},
                     {"maxForce", axle.maxForce},
                 };
@@ -369,7 +359,6 @@ namespace Game
                                                       fallback.strokeLength);
                 axle.compressionDamping = ClampFinite(axle.compressionDamping, 0.0f, 1000.0f, fallback.compressionDamping);
                 axle.reboundDamping     = ClampFinite(axle.reboundDamping, 0.0f, 1500.0f, fallback.reboundDamping);
-                axle.bumpStopStartRatio = ClampFinite(axle.bumpStopStartRatio, 0.5f, 0.95f, fallback.bumpStopStartRatio);
                 axle.bumpStopMaxForce   = ClampFinite(axle.bumpStopMaxForce, 0.0f, 10000.0f, fallback.bumpStopMaxForce);
                 axle.maxForce           = ClampFinite(axle.maxForce, 100.0f, 20000.0f, fallback.maxForce);
             };

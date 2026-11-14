@@ -49,7 +49,6 @@ namespace Game
                     .strokeLength                 = tuning.strokeLength,
                     .compressionDamperCoefficient = tuning.compressionDamping,
                     .reboundDamperCoefficient     = tuning.reboundDamping,
-                    .bumpStopStartRatio           = tuning.bumpStopStartRatio,
                     .bumpStopMaxForce             = tuning.bumpStopMaxForce,
                     .maxForce                     = tuning.maxForce,
                 };

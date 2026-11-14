@@ -143,9 +143,10 @@ namespace Game
                 const float damping = compressionSpeed >= 0.0f ? m_settings.compressionDamperCoefficient : m_settings.reboundDamperCoefficient;
 
                 // --- バンプストップ係数 ---
-                // bumpStopStartRatioを超えた分だけ0→1へ立ち上がる、ストローク終端の急激な反力増加用の比率
+                // ストロークの75%から作動し、終端までに0→1へ立ち上がる。
+                constexpr float BUMP_STOP_START_RATIO = 0.75f;
                 const float bump =
-                    std::clamp((m_state.compressionRatio - m_settings.bumpStopStartRatio) / (1.0f - m_settings.bumpStopStartRatio), 0.0f, 1.0f);
+                    std::clamp((m_state.compressionRatio - BUMP_STOP_START_RATIO) / (1.0f - BUMP_STOP_START_RATIO), 0.0f, 1.0f);
 
                 // --- 支持力の計算 ---
                 // ばね反力(kx) + バンプストップ反力(終端付近で急増する非線形項)
@@ -204,7 +205,6 @@ namespace Game
             settings.strokeLength                 = tuning.strokeLength;
             settings.compressionDamperCoefficient = tuning.compressionDamping;
             settings.reboundDamperCoefficient     = tuning.reboundDamping;
-            settings.bumpStopStartRatio           = tuning.bumpStopStartRatio;
             settings.bumpStopMaxForce             = tuning.bumpStopMaxForce;
             settings.maxForce                     = tuning.maxForce;
 
@@ -224,7 +224,6 @@ namespace Game
             m_settings.springStiffness              = (std::max)(m_settings.springStiffness, 0.0f);
             m_settings.compressionDamperCoefficient = (std::max)(m_settings.compressionDamperCoefficient, 0.0f);
             m_settings.reboundDamperCoefficient     = (std::max)(m_settings.reboundDamperCoefficient, 0.0f);
-            m_settings.bumpStopStartRatio           = std::clamp(m_settings.bumpStopStartRatio, 0.0f, 0.999f);
             m_settings.bumpStopMaxForce             = (std::max)(m_settings.bumpStopMaxForce, 0.0f);
             m_settings.maxForce                     = (std::max)(m_settings.maxForce, 0.0f);
             m_antiRoll.stiffness                    = (std::max)(antiRoll.stiffness, 0.0f);
@@ -316,7 +315,6 @@ namespace Game
             tuning.strokeLength       = m_settings.strokeLength;
             tuning.compressionDamping = m_settings.compressionDamperCoefficient;
             tuning.reboundDamping     = m_settings.reboundDamperCoefficient;
-            tuning.bumpStopStartRatio = m_settings.bumpStopStartRatio;
             tuning.bumpStopMaxForce   = m_settings.bumpStopMaxForce;
             tuning.maxForce           = m_settings.maxForce;
             return tuning;

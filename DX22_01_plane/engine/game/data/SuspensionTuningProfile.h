@@ -22,7 +22,6 @@ namespace Game
             float strokeLength       = 0.55f;
             float compressionDamping = 400.0f;
             float reboundDamping     = 700.0f;
-            float bumpStopStartRatio = 0.75f;
             float bumpStopMaxForce   = 1000.0f;
             float maxForce           = 4000.0f;
         };
@@ -50,7 +49,6 @@ namespace Game
                 0.55f,
                 400.0f,
                 700.0f,
-                0.75f,
                 1000.0f,
                 4000.0f,
             };
@@ -59,7 +57,6 @@ namespace Game
                 0.55f,
                 400.0f,
                 750.0f,
-                0.75f,
                 1200.0f,
                 4500.0f,
             };

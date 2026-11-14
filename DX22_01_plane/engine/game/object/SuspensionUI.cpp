@@ -213,28 +213,19 @@ namespace Game
             }
 
             /// <summary>
-            /// 物理計算用の作動開始率を、実車の調整項目に近いクリアランス表示で操作する
+            /// 1つの段階で縮み側・伸び側の減衰を連動させる。
+            /// 既存プリセットの個別値は、プレイヤーが操作するまで保持する。
             /// </summary>
-            /// <param name="startRatio">操作する物理計算用の作動開始率</param>
-            /// <param name="strokeLength">操作するサスペンションストロークの長さ（メートル単位）</param>
-            /// <returns>スライダーの操作結果</returns>
-            bool DrawBumpStopClearanceSlider(float& startRatio, float strokeLength)
+            bool DrawDamperStrengthSlider(Data::SuspensionAxleTuning& tuning)
             {
-                constexpr float MINIMUM_START_RATIO = 0.50f;
-                constexpr float MAXIMUM_START_RATIO = 0.95f;
-
-                const float strokeMillimeters = (std::max)(strokeLength * 1000.0f, 1.0f);
-                const int minimumClearance    = static_cast<int>(std::lround(strokeMillimeters * MINIMUM_START_RATIO));
-                const int maximumClearance    = static_cast<int>(std::lround(strokeMillimeters * MAXIMUM_START_RATIO));
-                int clearance                 = static_cast<int>(std::lround(strokeMillimeters * startRatio));
-                clearance                     = std::clamp(clearance, minimumClearance, maximumClearance);
-
-                if (!ImGui::SliderInt("##Value", &clearance, minimumClearance, maximumClearance, "%d mm"))
+                int level = PhysicsValueToTuningLevel(tuning.compressionDamping, 0.0f, 1000.0f);
+                if (!ImGui::SliderInt("##Value", &level, 1, 20, "%d / 20"))
                 {
                     return false;
                 }
 
-                startRatio = std::clamp(static_cast<float>(clearance) / strokeMillimeters, MINIMUM_START_RATIO, MAXIMUM_START_RATIO);
+                tuning.compressionDamping = TuningLevelToPhysicsValue(level, 0.0f, 1000.0f);
+                tuning.reboundDamping = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f);
                 return true;
             }
         }  // namespace
@@ -442,23 +433,15 @@ namespace Game
             };
 
             static constexpr HelpContent SPRING_STIFFNESS_HELP {
-                "スプリングの硬さを設定します。",
+                "ばねの硬さを設定します。",
             };
 
             static constexpr HelpContent SUSPENSION_STROKE_HELP {
                 "サスペンションが最大で縮める距離を設定します。",
             };
 
-            static constexpr HelpContent COMPRESSION_DAMPING_HELP {
-                "サスペンションが縮む速さへの抵抗を1～20段階で設定します。",
-            };
-
-            static constexpr HelpContent REBOUND_DAMPING_HELP {
-                "縮んだサスペンションが戻る速さへの抵抗を1～20段階で設定します。",
-            };
-
-            static constexpr HelpContent BUMP_START_HELP {
-                "バンプラバーへ接触するまでの余裕を設定します。",
+            static constexpr HelpContent DAMPER_STRENGTH_HELP {
+                "揺れを抑えるダンパーの強さを1～20段階で設定します。",
             };
 
             static constexpr HelpContent BUMP_FORCE_HELP {
@@ -470,7 +453,7 @@ namespace Game
             };
 
             static constexpr HelpContent REAR_ANTI_ROLL_HELP {
-                "リア側のスタビライザーの効きを1～20段階で設定ます。",
+                "リア側のスタビライザーの効きを1～20段階で設定します。",
             };
 
             // 現在選択されている項目の説明を取得する。
@@ -485,16 +468,8 @@ namespace Game
                     help = &SUSPENSION_STROKE_HELP;
                     break;
 
-                case TuningHelpItem::COMPRESSION_DAMPING:
-                    help = &COMPRESSION_DAMPING_HELP;
-                    break;
-
-                case TuningHelpItem::REBOUND_DAMPING:
-                    help = &REBOUND_DAMPING_HELP;
-                    break;
-
-                case TuningHelpItem::BUMP_STOP_START_RATIO:
-                    help = &BUMP_START_HELP;
+                case TuningHelpItem::DAMPER_STRENGTH:
+                    help = &DAMPER_STRENGTH_HELP;
                     break;
 
                 case TuningHelpItem::BUMP_STOP_MAX_FORCE:
@@ -931,7 +906,7 @@ namespace Game
                         if (beginTuningTable())
                         {
                             drawTuningRow(
-                                "スプリングレート",
+                                "ばねの硬さ",
                                 [&tuning]()
                                 {
                                     return DrawSpringRateSlider(tuning.springStiffness);
@@ -941,7 +916,7 @@ namespace Game
                                 TuningHelpItem::SPRING_STIFFNESS);
 
                             drawTuningRow(
-                                "サスペンションストローク",
+                                "ストローク",
                                 [&tuning]()
                                 {
                                     return DrawSuspensionStrokeSlider(tuning.strokeLength);
@@ -951,34 +926,14 @@ namespace Game
                                 TuningHelpItem::SUSPENSION_STROKE);
 
                             drawTuningRow(
-                                "コンプレッション",
+                                "ダンパーの強さ",
                                 [&tuning]()
                                 {
-                                    return DrawTuningLevelSlider(tuning.compressionDamping, 0.0f, 1000.0f);
+                                    return DrawDamperStrengthSlider(tuning);
                                 },
                                 "弱い",
                                 "強い",
-                                TuningHelpItem::COMPRESSION_DAMPING);
-
-                            drawTuningRow(
-                                "リバウンド",
-                                [&tuning]()
-                                {
-                                    return DrawTuningLevelSlider(tuning.reboundDamping, 0.0f, 1500.0f);
-                                },
-                                "弱い",
-                                "強い",
-                                TuningHelpItem::REBOUND_DAMPING);
-
-                            drawTuningRow(
-                                "バンプストップ\nクリアランス",
-                                [&tuning]()
-                                {
-                                    return DrawBumpStopClearanceSlider(tuning.bumpStopStartRatio, tuning.strokeLength);
-                                },
-                                "早く作動",
-                                "遅く作動",
-                                TuningHelpItem::BUMP_STOP_START_RATIO);
+                                TuningHelpItem::DAMPER_STRENGTH);
 
                             drawTuningRow(
                                 "バンプラバーの硬さ",
