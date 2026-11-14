@@ -1,5 +1,5 @@
 {
-    "version": 4,
+    "version": 6,
     "activePresetIndex": 0,
     "presets": [
         {
@@ -9,22 +9,22 @@
                 "front": {
                     "springRateNPerMm": 3.2,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 10,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 5,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4000.0
                 },
                 "rear": {
                     "springRateNPerMm": 3.0,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 11,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 6,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4500.0
                 },
                 "antiRoll": {
-                    "frontLevel": 6,
-                    "rearLevel": 10,
+                    "frontLevel": 3,
+                    "rearLevel": 5,
                     "maxForce": 500.0
                 }
             }
@@ -36,22 +36,22 @@
                 "front": {
                     "springRateNPerMm": 3.2,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 10,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 5,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4000.0
                 },
                 "rear": {
                     "springRateNPerMm": 3.0,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 11,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 6,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4500.0
                 },
                 "antiRoll": {
-                    "frontLevel": 6,
-                    "rearLevel": 10,
+                    "frontLevel": 3,
+                    "rearLevel": 5,
                     "maxForce": 500.0
                 }
             }
@@ -63,22 +63,22 @@
                 "front": {
                     "springRateNPerMm": 3.2,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 10,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 5,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4000.0
                 },
                 "rear": {
                     "springRateNPerMm": 3.0,
                     "strokeLengthMm": 550,
-                    "compressionLevel": 9,
-                    "reboundLevel": 11,
-                    "bumpRubberLevel": 3,
+                    "compressionLevel": 5,
+                    "reboundLevel": 6,
+                    "bumpRubberLevel": 2,
                     "maxForce": 4500.0
                 },
                 "antiRoll": {
-                    "frontLevel": 6,
-                    "rearLevel": 10,
+                    "frontLevel": 3,
+                    "rearLevel": 5,
                     "maxForce": 500.0
                 }
             }

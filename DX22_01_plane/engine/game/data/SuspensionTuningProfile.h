@@ -41,7 +41,7 @@ namespace Game
         /// </summary>
         struct SuspensionTuningProfile
         {
-            static constexpr int CURRENT_VERSION = 4;
+            static constexpr int CURRENT_VERSION = 6;
 
             int version = CURRENT_VERSION;
             SuspensionAxleTuning front {
@@ -78,7 +78,7 @@ namespace Game
         /// </summary>
         struct SuspensionPresetCollection
         {
-            static constexpr int CURRENT_VERSION      = 4;
+            static constexpr int CURRENT_VERSION      = 6;
             static constexpr std::size_t PRESET_COUNT = 3;
 
             int version                   = CURRENT_VERSION;

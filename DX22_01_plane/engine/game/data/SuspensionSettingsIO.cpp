@@ -34,32 +34,32 @@ namespace Game
             }
 
             /// <summary>
-            /// 内部値の0～maximumを、保存用の1～20段階へ変換して最も近い整数に丸める
+            /// 内部値の0～maximumを、保存用の1～maximumLevel段階へ変換して最も近い整数に丸める
             /// </summary>
             /// <param name="value">変換する内部値（有限値かつ0～maximumの範囲に補正済みであること）</param>
-            /// <param name="maximum">レベル20に対応する内部値の最大値（正の有限値）</param>
-            /// <returns>内部値に対応する1～20の整数レベル</returns>
-            int WriteLevel(float value, float maximum)
+            /// <param name="maximum">レベルmaximumLevelに対応する内部値の最大値（正の有限値）</param>
+            /// <returns>内部値に対応する1～maximumLevelの整数レベル</returns>
+            int WriteLevel(float value, float maximum, int maximumLevel = 20)
             {
-                return 1 + static_cast<int>(std::lround(value / maximum * 19.0f));
+                return 1 + static_cast<int>(std::lround(value / maximum * static_cast<float>(maximumLevel - 1)));
             }
 
             /// <summary>
-            /// JSONのレベルを1～20に制限して整数に丸め、内部値の0～maximumへ変換する
+            /// JSONのレベルを1～maximumLevelに制限して整数に丸め、内部値の0～maximumへ変換する
             /// </summary>
             /// <param name="json">レベルを読み込むJSONオブジェクト</param>
             /// <param name="key">読み込むレベルのキー名（存在する場合は数値型であること）</param>
-            /// <param name="maximum">レベル20に対応する内部値の最大値（正の有限値）</param>
+            /// <param name="maximum">レベルmaximumLevelに対応する内部値の最大値（正の有限値）</param>
             /// <param name="fallback">キー欠落時や非有限値の代わりに使う内部値（有限値かつ0～maximumの範囲）</param>
             /// <returns>レベルに対応する内部値。キー欠落時はfallbackをそのまま返し、非有限値の場合はfallbackを最も近いレベルへ丸めて変換する</returns>
-            float ReadLevel(const Json& json, const char* key, float maximum, float fallback)
+            float ReadLevel(const Json& json, const char* key, float maximum, float fallback, int maximumLevel = 20)
             {
                 if (!json.contains(key))
                 {
                     return fallback;
                 }
-                const float level = ClampFinite(json.at(key).get<float>(), 1.0f, 20.0f, static_cast<float>(WriteLevel(fallback, maximum)));
-                return (static_cast<float>(std::lround(level)) - 1.0f) / 19.0f * maximum;
+                const float level = ClampFinite(json.at(key).get<float>(), 1.0f, static_cast<float>(maximumLevel), static_cast<float>(WriteLevel(fallback, maximum, maximumLevel)));
+                return (static_cast<float>(std::lround(level)) - 1.0f) / static_cast<float>(maximumLevel - 1) * maximum;
             }
 
             /// <summary>
@@ -87,9 +87,9 @@ namespace Game
                 if (version >= 4)
                 {
                     axle.springStiffness    = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
-                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping);
-                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping);
-                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce);
+                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 5 ? 10 : 20);
+                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 5 ? 10 : 20);
+                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 5 ? 10 : 20);
                     // 旧設定のクリアランスは読み込まない。作動開始率は物理計算内で75%固定。
                 }
             }
@@ -122,8 +122,8 @@ namespace Game
                 {
                     if (version >= 3)
                     {
-                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness);
-                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness);
+                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 6 ? 10 : 20);
+                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 6 ? 10 : 20);
                     }
                     else
                     {
@@ -148,9 +148,9 @@ namespace Game
                     // doubleで丸め、floatの誤差をJSONへそのまま露出させない。
                     {"springRateNPerMm", std::round(static_cast<double>(axle.springStiffness) / 100.0) / 10.0},
                     {"strokeLengthMm", std::lround(axle.strokeLength * 1000.0f)},
-                    {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f)},
-                    {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f)},
-                    {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f)},
+                    {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f, 10)},
+                    {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f, 10)},
+                    {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f, 10)},
                     {"maxForce", axle.maxForce},
                 };
             }
@@ -167,8 +167,8 @@ namespace Game
                     {"rear", WriteAxle(profile.rear)},
                     {"antiRoll",
                      {
-                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f)},
-                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f)},
+                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f, 10)},
+                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f, 10)},
                          {"maxForce", profile.antiRoll.maxForce},
                      }},
                 };
@@ -240,7 +240,7 @@ namespace Game
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
                     result.message              = result.migratedLegacyFormat
-                                                      ? "旧バージョンのプリセットを読み込みました。保存するとmm・段階表示の新形式へ変換されます。"
+                                                      ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタビライザーが10段階の新形式へ変換されます。"
                                                       : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
