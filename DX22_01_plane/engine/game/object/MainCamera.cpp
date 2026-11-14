@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "MainCamera.h"
 
 #include <algorithm>
@@ -16,6 +16,7 @@
 #endif
 
 // API
+#include "engine/api/InputManagerAPI.h"
 #include "engine/api/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -26,8 +27,13 @@ namespace Game
     {
         namespace
         {
-            constexpr float TELEPORT_DISTANCE = 20.0f;  // リスポーンとみなす1フレームの移動距離
-            constexpr float RESET_FRAME_TIME  = 0.25f;  // 追従履歴を初期化する長いフレームの秒数
+            constexpr float TELEPORT_DISTANCE    = 20.0f;  // リスポーンとみなす1フレームの移動距離
+            constexpr float RESET_FRAME_TIME     = 0.25f;  // 追従履歴を初期化する長いフレームの秒数
+            constexpr float STICK_DEAD_ZONE      = 0.24f;  // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
+            constexpr float STICK_RELEASE_ZONE   = 0.18f;  // 境界付近の揺れで操作開始・終了を繰り返さない
+            constexpr float MANUAL_VIEW_RESPONSE = 5.0f;   // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
+            constexpr float MANUAL_MAX_ROTATION_SPEED_DEG = 180.0f;                 // 手動視点の最大角速度（度/秒）。下入力の即時切替は除く
+            constexpr float MANUAL_ELEVATION              = DirectX::XM_PI / 9.0f;  // 上入力で最大20度高くする
 
             /// <summary>
             /// 指数関数による補間率を計算する
@@ -98,6 +104,8 @@ namespace Game
         /// <param name="scene">所属しているシーン</param>
         MainCamera::MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             GameObject(layer, scene),
+            m_previousTargetPosition(),
+            m_smoothedLookAt(),
             m_followDirection(0.0f),
             m_forwardSpeed(0.0f),
             m_lagFollowSpeed(0.0f),
@@ -113,7 +121,21 @@ namespace Game
             m_followInitialized(false),
             m_followHeight(0.0f),
             m_verticalSpringHeight(0.0f),
-            m_verticalSpringVelocity(0.0f)
+            m_verticalSpringVelocity(0.0f),
+            m_manualYaw(0.0f),
+            m_manualElevation(0.0f),
+            m_manualBlend(0.0f),
+            m_previousStickYaw(0.0f),
+            m_manualTargetYaw(0.0f),
+            m_stickActive(false)
+#ifdef _DEBUG
+            ,
+            m_settingsDirty(false),
+            m_settingsGroup(0),
+            m_settingsFineAdjust(false),
+            m_settingsOnlyChanged(false),
+            m_settingsUseSlider(false)
+#endif
         {}
 
         /// <summary>
@@ -186,9 +208,11 @@ namespace Game
             else
             {
                 UpdateFollowState(targetPos, direction, dt);
-                UpdateCameraPosition(targetPos);
-                UpdateLookAt(targetPos, dt);
             }
+
+            UpdateManualView((std::min)(dt, RESET_FRAME_TIME));
+            UpdateCameraPosition(targetPos);
+            UpdateLookAt(targetPos, (std::min)(dt, RESET_FRAME_TIME));
 
             m_previousTargetPosition = targetPos;
             m_camera->SetLookAt(m_smoothedLookAt);
@@ -216,6 +240,12 @@ namespace Game
             m_followHeight            = targetPos.y;
             m_verticalSpringHeight    = targetPos.y;
             m_verticalSpringVelocity  = 0.0f;
+            m_manualYaw               = 0.0f;
+            m_manualElevation         = 0.0f;
+            m_manualBlend             = 0.0f;
+            m_previousStickYaw        = 0.0f;
+            m_manualTargetYaw         = 0.0f;
+            m_stickActive             = false;
             const DSMath::Vector3 forward(std::sin(direction), 0.0f, std::cos(direction));
             m_smoothedLookAt = targetPos + forward * m_settings.lookAheadBase;
             m_smoothedLookAt.y += m_settings.tpsLookHeight;
@@ -321,14 +351,93 @@ namespace Game
         }
 
         /// <summary>
+        /// 右スティックの方向に応じて周回角度と仰角を更新する内部関数
+        /// </summary>
+        /// <param name="dt">前フレームからの経過時間（秒）</param>
+        void MainCamera::UpdateManualView(float dt)
+        {
+            const auto stick            = API::Input().IsRightAnalogStick();
+            const float magnitude       = std::sqrt(stick.x * stick.x + stick.y * stick.y);
+            const bool active           = magnitude > (m_stickActive ? STICK_RELEASE_ZONE : STICK_DEAD_ZONE);
+            const float targetYaw       = active ? std::atan2(stick.x, stick.y) : 0.0f;
+            const float strength        = std::clamp((magnitude - STICK_DEAD_ZONE) / (1.0f - STICK_DEAD_ZONE), 0.0f, 1.0f);
+            const float targetElevation = active ? MANUAL_ELEVATION * (std::max)(0.0f, stick.y / magnitude) * strength : 0.0f;
+            const float inputDelta      = std::atan2(std::sin(targetYaw - m_previousStickYaw), std::cos(targetYaw - m_previousStickYaw));
+
+            if (active)
+            {
+                // カメラとの最短角度を毎回選び直すと、追従が180度以上遅れた瞬間に逆回転する。
+                // 入力同士の角度差を積算し、周回中の回転方向を維持する。
+                m_manualTargetYaw = m_stickActive ? m_manualTargetYaw + inputDelta
+                                                  : m_manualYaw + std::atan2(std::sin(targetYaw - m_manualYaw), std::cos(targetYaw - m_manualYaw));
+                // 上限速度を超えて何周も入力された場合、余分な周回だけを捨てる。
+                // 目標の向きと回転方向は保ち、入力を止めた後に何周も回り続けることを防ぐ。
+                const float pendingYaw = m_manualTargetYaw - m_manualYaw;
+                if (std::abs(pendingYaw) > DirectX::XM_2PI)
+                {
+                    const float excessTurns = std::trunc(pendingYaw / DirectX::XM_2PI) * DirectX::XM_2PI;
+                    m_manualTargetYaw -= excessTurns;
+                }
+            }
+            else if (m_stickActive)
+            {
+                // 離した瞬間に周回の履歴を捨て、最短経路で通常視点へ戻す。
+                m_manualYaw       = std::atan2(std::sin(m_manualYaw), std::cos(m_manualYaw));
+                m_manualTargetYaw = 0.0f;
+            }
+            const bool snapToFront = active && stick.y < -STICK_DEAD_ZONE && std::abs(stick.x) < -stick.y * 0.25f && !m_stickActive;
+            if (snapToFront)
+            {
+                m_manualYaw       = m_manualTargetYaw;
+                m_manualElevation = 0.0f;
+                m_manualBlend     = 1.0f;
+            }
+            else
+            {
+                const float alpha   = FollowAlpha(MANUAL_VIEW_RESPONSE, dt);
+                const float delta   = m_manualTargetYaw - m_manualYaw;
+                const float maxStep = DirectX::XMConvertToRadians(MANUAL_MAX_ROTATION_SPEED_DEG) * dt;
+                // 補間後の回転量を制限するため、応答係数や入力速度を上げても上限を超えない。
+                // 上下と左右の合成角速度にも同じ上限を適用する。
+                const float yawStep       = delta * alpha;
+                const float elevationStep = (targetElevation - m_manualElevation) * alpha;
+                const float stepLength    = std::sqrt(yawStep * yawStep + elevationStep * elevationStep);
+                const float stepScale     = stepLength > maxStep ? maxStep / stepLength : 1.0f;
+                m_manualYaw += yawStep * stepScale;
+                m_manualElevation += elevationStep * stepScale;
+                m_manualBlend += ((active ? 1.0f : 0.0f) - m_manualBlend) * alpha;
+                if (!active && std::abs(m_manualYaw) < 0.001f && m_manualBlend < 0.001f
+                    && std::hypot(m_manualYaw, m_manualElevation) + stepLength * stepScale <= maxStep)
+                {
+                    m_manualYaw       = 0.0f;
+                    m_manualElevation = 0.0f;
+                    m_manualBlend     = 0.0f;
+                }
+            }
+            if (active)
+            {
+                // 長時間回しても値が肥大化しないよう、現在角と目標角から同じ周回数を引く。
+                const float turns = std::floor((m_manualYaw + DirectX::XM_PI) / DirectX::XM_2PI) * DirectX::XM_2PI;
+                m_manualYaw -= turns;
+                m_manualTargetYaw -= turns;
+            }
+            m_previousStickYaw = targetYaw;
+            m_stickActive      = active;
+        }
+
+        /// <summary>
         /// 更新済みの回り込み角度、追従距離、高さからカメラの位置を設定する内部関数
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
         void MainCamera::UpdateCameraPosition(const DSMath::Vector3& targetPos)
         {
-            const DSMath::Vector3 forward(std::sin(m_followDirection), 0.0f, std::cos(m_followDirection));
-            auto pos = targetPos - forward * m_followDistance;
-            pos.y    = m_followHeight + m_settings.tpsHeight;
+            // 右入力で正の角度を加え、車の後ろから見て左側へ回り込む。
+            const float direction = m_followDirection + m_manualYaw;
+            const DSMath::Vector3 forward(std::sin(direction), 0.0f, std::cos(direction));
+            const float height   = m_settings.tpsHeight - m_settings.tpsLookHeight;
+            const float distance = m_followDistance * std::cos(m_manualElevation) - height * std::sin(m_manualElevation);
+            auto pos             = targetPos - forward * distance;
+            pos.y = m_followHeight + m_settings.tpsLookHeight + m_followDistance * std::sin(m_manualElevation) + height * std::cos(m_manualElevation);
             m_pTransform->SetPosition(pos);
         }
 
@@ -347,6 +456,8 @@ namespace Game
             const DSMath::Vector3 right(std::cos(m_followDirection), 0.0f, -std::sin(m_followDirection));
             // 右旋回は右を見ることで車を画面左へ、左旋回はその逆へ寄せる。
             m_smoothedLookAt = targetPos + forward * m_lookAhead + right * m_turnLookOffset;
+            // 手動操作中は車を中心に見る。通常視点へ戻る際は先読みと旋回演出も復帰する。
+            m_smoothedLookAt = targetPos + (m_smoothedLookAt - targetPos) * (1.0f - m_manualBlend);
 
             // 高さを別々に補間せず、上下動による視線の傾きの変化を抑える。
             m_smoothedLookAt.y = m_followHeight + m_settings.tpsLookHeight;

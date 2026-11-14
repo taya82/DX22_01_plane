@@ -51,8 +51,8 @@ namespace Game
             my::observer_ptr<Component::Transform> m_targetTransform;
 
             // 追従用の履歴。ターゲット変更・リスポーン時に初期化する。
-            DirectX::SimpleMath::Vector3 m_previousTargetPosition {};
-            DirectX::SimpleMath::Vector3 m_smoothedLookAt {};
+            DirectX::SimpleMath::Vector3 m_previousTargetPosition;
+            DirectX::SimpleMath::Vector3 m_smoothedLookAt;
             float m_followDirection;
             float m_forwardSpeed;
             float m_lagFollowSpeed;           // 加速時に車の速度を遅れて追う速度
@@ -72,6 +72,14 @@ namespace Game
             float m_verticalSpringHeight;    // 上下ばねの内部位置（出力制限前）
             float m_verticalSpringVelocity;  // 上下ばねの変化速度
 
+            // 通常の追従状態とは独立した右スティックの視点補正。
+            float m_manualYaw;
+            float m_manualElevation;
+            float m_manualBlend;
+            float m_previousStickYaw;
+            float m_manualTargetYaw;  // 入力の回転を連続した角度として保持する
+            bool m_stickActive;
+
         private:
             void UpdateFollowCamera(float dt);
             void ResetFollowCamera(const DirectX::SimpleMath::Vector3& targetPos, float direction);
@@ -79,18 +87,19 @@ namespace Game
             void UpdateTurnLook(float direction, float dt);
             void UpdateFollowDistance(float dt);
             void UpdateFollowHeight(float targetHeight, float dt);
+            void UpdateManualView(float dt);
             void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
             void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
 
         private:
 #ifdef _DEBUG
             std::string m_uiPanelName;
-            bool m_settingsDirty = false;
+            bool m_settingsDirty;
             Data::CameraSettings m_settingsBaseline;
-            int m_settingsGroup        = 0;
-            bool m_settingsFineAdjust  = false;
-            bool m_settingsOnlyChanged = false;
-            bool m_settingsUseSlider   = false;
+            int m_settingsGroup;
+            bool m_settingsFineAdjust;
+            bool m_settingsOnlyChanged;
+            bool m_settingsUseSlider;
             void DrawSettingsImGui();
 #endif
         };
