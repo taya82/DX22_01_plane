@@ -128,7 +128,7 @@ namespace Game
             /// <param name="minimum">物理計算用の最小値</param>
             /// <param name="maximum">物理計算用の最大値</param>
             /// <returns>変換された段階の調整値</returns>
-            [[nodiscard]] int PhysicsValueToTuningLevel(float value, float minimum, float maximum, int maximumLevel = 20)
+            [[nodiscard]] int PhysicsValueToTuningLevel(float value, float minimum, float maximum, int maximumLevel = 5)
             {
                 constexpr int MINIMUM_LEVEL = 1;
                 const float ratio           = std::clamp((value - minimum) / (maximum - minimum), 0.0f, 1.0f);
@@ -142,7 +142,7 @@ namespace Game
             /// <param name="minimum">物理計算用の最小値</param>
             /// <param name="maximum">物理計算用の最大値</param>
             /// <returns>変換された物理計算用の連続値</returns>
-            [[nodiscard]] float TuningLevelToPhysicsValue(int level, float minimum, float maximum, int maximumLevel = 20)
+            [[nodiscard]] float TuningLevelToPhysicsValue(int level, float minimum, float maximum, int maximumLevel = 5)
             {
                 constexpr int MINIMUM_LEVEL = 1;
                 const int sanitizedLevel    = std::clamp(level, MINIMUM_LEVEL, maximumLevel);
@@ -197,11 +197,11 @@ namespace Game
             /// <param name="minimum">物理計算用の最小値</param>
             /// <param name="maximum">物理計算用の最大値</param>
             /// <returns>スライダーの操作結果</returns>
-            bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum, int maximumLevel = 20)
+            bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum, int maximumLevel = 5)
             {
                 int level = PhysicsValueToTuningLevel(physicsValue, minimum, maximum, maximumLevel);
 
-                if (!ImGui::SliderInt("##Value", &level, 1, maximumLevel, maximumLevel == 10 ? "%d / 10" : "%d / 20"))
+                if (!ImGui::SliderInt("##Value", &level, 1, maximumLevel, "%d / 5"))
                 {
                     return false;
                 }
@@ -216,14 +216,14 @@ namespace Game
             /// </summary>
             bool DrawDamperStrengthSlider(Data::SuspensionAxleTuning& tuning)
             {
-                int level = PhysicsValueToTuningLevel(tuning.compressionDamping, 0.0f, 1000.0f, 10);
-                if (!ImGui::SliderInt("##Value", &level, 1, 10, "%d / 10"))
+                int level = PhysicsValueToTuningLevel(tuning.compressionDamping, 0.0f, 1000.0f, 5);
+                if (!ImGui::SliderInt("##Value", &level, 1, 5, "%d / 5"))
                 {
                     return false;
                 }
 
-                tuning.compressionDamping = TuningLevelToPhysicsValue(level, 0.0f, 1000.0f, 10);
-                tuning.reboundDamping = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f, 10);
+                tuning.compressionDamping = TuningLevelToPhysicsValue(level, 0.0f, 1000.0f, 5);
+                tuning.reboundDamping = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f, 5);
                 return true;
             }
         }  // namespace
@@ -439,19 +439,19 @@ namespace Game
             };
 
             static constexpr HelpContent DAMPER_STRENGTH_HELP {
-                "揺れを抑えるダンパーの強さを1～10段階で設定します。",
+                "揺れを抑えるダンパーの強さを1～5段階で設定します。",
             };
 
             static constexpr HelpContent BUMP_FORCE_HELP {
-                "ストローク終端付近で働くバンプラバーの硬さを1～10段階で設定します。",
+                "ストローク終端付近で働くバンプラバーの硬さを1～5段階で設定します。",
             };
 
             static constexpr HelpContent FRONT_ANTI_ROLL_HELP {
-                "フロント側のスタビライザーの効きを1～10段階で設定します。",
+                "フロント側のスタビライザーの効きを1～5段階で設定します。",
             };
 
             static constexpr HelpContent REAR_ANTI_ROLL_HELP {
-                "リア側のスタビライザーの効きを1～10段階で設定します。",
+                "リア側のスタビライザーの効きを1～5段階で設定します。",
             };
 
             // 現在選択されている項目の説明を取得する。
@@ -937,7 +937,7 @@ namespace Game
                                 "バンプラバーの硬さ",
                                 [&tuning]()
                                 {
-                                    return DrawTuningLevelSlider(tuning.bumpStopMaxForce, 0.0f, 10000.0f, 10);
+                                    return DrawTuningLevelSlider(tuning.bumpStopMaxForce, 0.0f, 10000.0f, 5);
                                 },
                                 "ソフト",
                                 "ハード",
@@ -960,7 +960,7 @@ namespace Game
                                 "フロントスタビライザー",
                                 [this]()
                                 {
-                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.frontStiffness, 0.0f, 2000.0f, 10);
+                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.frontStiffness, 0.0f, 2000.0f, 5);
                                 },
                                 "弱い",
                                 "強い",
@@ -970,7 +970,7 @@ namespace Game
                                 "リアスタビライザー",
                                 [this]()
                                 {
-                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, 10);
+                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, 5);
                                 },
                                 "弱い",
                                 "強い",

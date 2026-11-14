@@ -87,9 +87,9 @@ namespace Game
                 if (version >= 4)
                 {
                     axle.springStiffness    = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
-                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 5 ? 10 : 20);
-                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 5 ? 10 : 20);
-                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 5 ? 10 : 20);
+                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
+                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
+                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
                     // 旧設定のクリアランスは読み込まない。作動開始率は物理計算内で75%固定。
                 }
             }
@@ -122,8 +122,8 @@ namespace Game
                 {
                     if (version >= 3)
                     {
-                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 6 ? 10 : 20);
-                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 6 ? 10 : 20);
+                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
+                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
                     }
                     else
                     {
@@ -148,9 +148,9 @@ namespace Game
                     // doubleで丸め、floatの誤差をJSONへそのまま露出させない。
                     {"springRateNPerMm", std::round(static_cast<double>(axle.springStiffness) / 100.0) / 10.0},
                     {"strokeLengthMm", std::lround(axle.strokeLength * 1000.0f)},
-                    {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f, 10)},
-                    {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f, 10)},
-                    {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f, 10)},
+                    {"compressionLevel", WriteLevel(axle.compressionDamping, 1000.0f, 5)},
+                    {"reboundLevel", WriteLevel(axle.reboundDamping, 1500.0f, 5)},
+                    {"bumpRubberLevel", WriteLevel(axle.bumpStopMaxForce, 10000.0f, 5)},
                     {"maxForce", axle.maxForce},
                 };
             }
@@ -167,8 +167,8 @@ namespace Game
                     {"rear", WriteAxle(profile.rear)},
                     {"antiRoll",
                      {
-                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f, 10)},
-                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f, 10)},
+                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f, 5)},
+                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f, 5)},
                          {"maxForce", profile.antiRoll.maxForce},
                      }},
                 };
@@ -240,7 +240,7 @@ namespace Game
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
                     result.message              = result.migratedLegacyFormat
-                                                      ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタビライザーが10段階の新形式へ変換されます。"
+                                                      ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタビライザーが5段階の新形式へ変換されます。"
                                                       : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
