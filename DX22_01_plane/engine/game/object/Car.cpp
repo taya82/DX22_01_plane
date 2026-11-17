@@ -99,7 +99,7 @@ namespace Game
 
             const auto meshRenderer = AddComponent<Component::MeshRenderer>();
 
-            m_pTransform->SetPosition(0.0f, 15.0f, 0.0f);
+            m_pTransform->SetPosition(2000.0f, 30.0f, 2000.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             //3Dモデルデータ
@@ -128,6 +128,7 @@ namespace Game
             my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
             mainCollider->SetSize({4.0f, 2.1f, 8.5f});
             mainCollider->SetCenterOffset({0.0f, 1.9f, 0.0f});
+            mainCollider->SetRestitution(0.0f);  // 反発係数
             // 車体の重心と慣性を確定する。検索専用のタイヤ形状は計算対象に含めない。
             m_pRigidbody->RefreshMassAndInertia();
 

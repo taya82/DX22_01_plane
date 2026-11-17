@@ -22,12 +22,12 @@ namespace Game
     {
         namespace
         {
-            constexpr float LANDING_GROUND_Y = 0.0f;   // 着地点の地面の高さ
-            constexpr float CAMERA_RIGHT = 3.0f;       // 車の右側への距離
-            constexpr float CAMERA_FRONT = 8.0f;       // 車の前方への距離（小さいほど車が大きく映る）
-            constexpr float CAMERA_HEIGHT = 3.0f;      // 地面からのカメラの高さ。低めにして迫力を出す
-            constexpr float LOOK_AT_HEIGHT = 3.0f;     // 注視点を高めにして車を下へ、空を広く映す
-            constexpr float LOOK_AT_RIGHT = 4.0f;      // 注視点を画面右へずらし、車を画面左に配置する
+            constexpr float LANDING_GROUND_Y = 17.6f;  // 着地点の地面の高さ
+            constexpr float CAMERA_RIGHT     = 3.0f;   // 車の右側への距離
+            constexpr float CAMERA_FRONT     = 8.0f;   // 車の前方への距離（小さいほど車が大きく映る）
+            constexpr float CAMERA_HEIGHT    = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
+            constexpr float LOOK_AT_HEIGHT   = 3.0f;   // 注視点を高めにして車を下へ、空を広く映す
+            constexpr float LOOK_AT_RIGHT    = 4.0f;   // 注視点を画面右へずらし、車を画面左に配置する
         }  // namespace
 
         /// <summary>
@@ -64,31 +64,29 @@ namespace Game
             if (!m_initialPositionApplied && m_targetTransform)
             {
                 auto landingPosition = m_targetTransform->GetPosition();
-                landingPosition.y = LANDING_GROUND_Y;
+                landingPosition.y    = LANDING_GROUND_Y;
 
                 const float direction = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
                 const DSMath::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
                 const DSMath::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
-                const auto cameraPosition = landingPosition + carRight * CAMERA_RIGHT
-                    + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
+                const auto cameraPosition =
+                    landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
                 // 車へ向く視線に対する画面右方向。車自身の右方向とは異なる。
                 auto horizontalView = landingPosition - cameraPosition;
-                horizontalView.y = 0.0f;
+                horizontalView.y    = 0.0f;
                 if (horizontalView.LengthSquared() <= 1.0e-6f)
                 {
                     horizontalView = -carForward;
                 }
                 horizontalView.Normalize();
                 const DSMath::Vector3 screenRight(horizontalView.z, 0.0f, -horizontalView.x);
-                const auto lookAt = landingPosition + DSMath::Vector3::UnitY * LOOK_AT_HEIGHT
-                    + screenRight * LOOK_AT_RIGHT;
+                const auto lookAt = landingPosition + DSMath::Vector3::UnitY * LOOK_AT_HEIGHT + screenRight * LOOK_AT_RIGHT;
                 m_pTransform->SetPosition(cameraPosition);
 
                 // 初期構図の角度を操作用にも反映し、操作開始時の向きの飛びを防ぐ。
                 const auto viewDirection = lookAt - cameraPosition;
-                m_yaw = std::atan2(viewDirection.x, viewDirection.z);
-                m_pitch = std::atan2(viewDirection.y,
-                    std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
+                m_yaw                    = std::atan2(viewDirection.x, viewDirection.z);
+                m_pitch = std::atan2(viewDirection.y, std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
                 UpdateLookDirection();
                 m_pCamera->SetLookAt(lookAt);
                 m_initialPositionApplied = true;

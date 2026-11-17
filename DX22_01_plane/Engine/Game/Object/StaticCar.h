@@ -17,6 +17,8 @@ namespace Game
         public:
             StaticCar(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
+            void OnAwake() override;
+
             void Update() override;
         };
     }  // namespace Object
