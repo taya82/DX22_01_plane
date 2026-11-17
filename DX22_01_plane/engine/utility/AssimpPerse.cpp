@@ -364,6 +364,7 @@ namespace Utility
                         if (texture)
                         {
                             m_textures[m] = texture;
+                            mtrl.textureName = texpath;
                         }
 
                         System::Debug::Logger::Log("Embedded");
@@ -375,6 +376,7 @@ namespace Utility
                         if (texture)
                         {
                             m_textures[m] = texture;
+                            mtrl.textureName = texpath;
                         }
 
                         System::Debug::Logger::Log("other Embedded");
