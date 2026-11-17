@@ -642,6 +642,9 @@
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\TitleCamera.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -1075,6 +1078,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\SkyBox.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\TitleCamera.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

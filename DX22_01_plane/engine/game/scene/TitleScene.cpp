@@ -4,13 +4,13 @@
 #include "SceneTypes.h"
 #include "engine/game/component/PerspectiveCamera.h"
 #include "engine/game/component/Transform.h"
-#include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
 #include "engine/game/object/LoadSceneObject.h"
+#include "engine/game/object/SkyBox.h"
 #include "engine/game/object/StaticCar.h"
 #include "engine/game/object/SunLight.h"
-#include "engine/game/object/SkyBox.h"
+#include "engine/game/object/TitleCamera.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/game/object/UIObject.h"
 #include "engine/system/scene/SceneFactory.h"
@@ -65,13 +65,16 @@ namespace Game
                 (void)sky->SetPanoramaTexture("assets/texture/sky_box3.jpg");
             }
 
+            auto car = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this);
+
             {
-                auto cam = m_container.AddGameObject<Object::DefaultCamera>("MainCamera", Core::Layer::SYSTEM, this);
+                auto cam = m_container.AddGameObject<Object::TitleCamera>("MainCamera", Core::Layer::SYSTEM, this);
                 (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
                 (void)m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
 
-                cam->GetTransform()->SetPosition(CAM_POS_X, CAM_POS_Y, CAM_POS_Z);
-                cam->FindComponent<Component::PerspectiveCamera>()->SetLookAt({CAM_LOOKAT_X, CAM_LOOKAT_Y, CAM_LOOKAT_Z});
+                cam->SetTarget(car->GetTransform());
+                /*cam->GetTransform()->SetPosition(CAM_POS_X, CAM_POS_Y, CAM_POS_Z);
+                cam->FindComponent<Component::PerspectiveCamera>()->SetLookAt({CAM_LOOKAT_X, CAM_LOOKAT_Y, CAM_LOOKAT_Z});*/
             }
 
             {
@@ -84,8 +87,6 @@ namespace Game
             }
 
             (void)m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
-
-            auto car = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this);
         }
 
         /// <summary>
