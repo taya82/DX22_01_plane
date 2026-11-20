@@ -350,7 +350,16 @@ namespace Game
                 return false;
             }
 
-            m_pRigidDynamic->attachShape(shape);
+            if (shape.getGeometry().getType() == physx::PxGeometryType::eTRIANGLEMESH && !IsKinematic())
+            {
+                return false;
+            }
+
+            if (!m_pRigidDynamic->attachShape(shape))
+            {
+                return false;
+            }
+
             RefreshMassAndInertia();
 
             return true;
@@ -516,6 +525,17 @@ namespace Game
         {
             if (m_pRigidDynamic)
             {
+                // 地形の三角形メッシュから体積・慣性を計算しない。
+                for (physx::PxU32 i = 0; i < m_pRigidDynamic->getNbShapes(); ++i)
+                {
+                    physx::PxShape* shape = nullptr;
+                    m_pRigidDynamic->getShapes(&shape, 1, i);
+                    if (shape && shape->getGeometry().getType() == physx::PxGeometryType::eTRIANGLEMESH)
+                    {
+                        m_pRigidDynamic->setMass(std::max(mass, 0.0001f));
+                        return;
+                    }
+                }
                 // 質量を設定すると同時に、現在アタッチされている形状から慣性テンソルを再計算する
                 if (physx::PxRigidBodyExt::setMassAndUpdateInertia(*m_pRigidDynamic, std::max(mass, 0.0001f)))
                 {
@@ -601,6 +621,19 @@ namespace Game
         {
             if (m_pRigidDynamic)
             {
+                if (!isKinematic)
+                {
+                    // 無効化中の地形も、再有効化したときに不正にならないよう保護する。
+                    for (physx::PxU32 i = 0; i < m_pRigidDynamic->getNbShapes(); ++i)
+                    {
+                        physx::PxShape* shape = nullptr;
+                        m_pRigidDynamic->getShapes(&shape, 1, i);
+                        if (shape && shape->getGeometry().getType() == physx::PxGeometryType::eTRIANGLEMESH)
+                        {
+                            return;
+                        }
+                    }
+                }
                 m_pRigidDynamic->setRigidBodyFlag(physx::PxRigidBodyFlag::eKINEMATIC, isKinematic);
                 if (!isKinematic)
                 {

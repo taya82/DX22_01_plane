@@ -36,6 +36,7 @@ namespace Game
                 Sphere,
                 Box,
                 Wheel,
+                Mesh,
             };
 
         public:
@@ -90,6 +91,7 @@ namespace Game
             System::Physics::PxUniquePtr<physx::PxMaterial> m_pMaterial;
 
             bool m_isTrigger;
+            DirectX::SimpleMath::Vector3 m_centerOffset {0.0f, 0.0f, 0.0f};
 
         protected:
             void OnAwake() override;

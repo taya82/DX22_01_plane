@@ -2,10 +2,18 @@
 #include "PhysicsManager.h"
 
 #include <PxPhysicsAPI.h>
+#include <bit>
 #include <cmath>
+#include <cooking/PxCooking.h>
+#include <filesystem>
+#include <limits>
+#include <utility>
 #include <vector>
 
+#include "CollisionMesh.h"
 #include "PhysXMathConversion.h"
+#include "engine/system/debug/Logger.h"
+#include "engine/utility/TriangleMeshData.h"
 
 // API
 #include "engine/api/TimerAPI.h"
@@ -16,15 +24,23 @@ namespace System
     {
         namespace
         {
-            // レイキャストでは自分自身とトリガーを除外する。
+            /// <summary>
+            /// シーンクエリフィルター
+            /// </summary>
             class SceneQueryFilter : public physx::PxQueryFilterCallback
             {
             public:
+                /// <summary>
+                /// メンバ変数の初期化
+                /// </summary>
                 explicit SceneQueryFilter(my::observer_ptr<const physx::PxRigidActor> actor, physx::PxVec3 supportUp = physx::PxVec3(0)) :
                     m_pIgnoredActor(actor),
                     m_supportUp(supportUp)
                 {}
 
+                /// <summary>
+                /// フィルターの前処理
+                /// </summary>
                 physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData&,
                                                       const physx::PxShape* shape,
                                                       const physx::PxRigidActor* actor,
@@ -36,6 +52,9 @@ namespace System
                                : physx::PxQueryHitType::eBLOCK;
                 }
 
+                /// <summary>
+                /// フィルターの後処理
+                /// </summary>
                 physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData&,
                                                        const physx::PxQueryHit& hit,
                                                        const physx::PxShape*,
@@ -159,6 +178,7 @@ namespace System
         /// </summary>
         void PhysicsManager::OnDispose()
         {
+            m_collisionMeshes.clear();
             m_resultReceivers.clear();
 
             // --- PhysXの解放（作成と逆順） ---
@@ -328,6 +348,125 @@ namespace System
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// ファイルから衝突形状を読み込み、同じ取り込み設定のメッシュを共有する
+        /// </summary>
+        /// <param name="filename">読み込むファイルのパス</param>
+        /// <param name="options">メッシュの読み込みオプション</param>
+        /// <returns>読み込んだ衝突メッシュ。失敗した場合は空のshared_ptrを返す</returns>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::LoadCollisionMesh(const std::string& filename, const CollisionMeshLoadOptions& options)
+        {
+            if (!m_pPhysics || filename.empty() || !std::isfinite(options.unitScale) || options.unitScale <= 0.0f)
+            {
+                Debug::Logger::Error("LoadCollisionMesh: invalid options or physics is not initialized");
+                return {};
+            }
+
+            std::error_code error;
+            const auto path = std::filesystem::weakly_canonical(std::filesystem::path(filename), error);
+            if (error)
+            {
+                Debug::Logger::Error("LoadCollisionMesh: invalid path: ", filename);
+                return {};
+            }
+
+            // 同じファイルでも座標系・単位倍率が違えば別の形状。
+            // 倍率はfloatのビット表現を使い、小数文字列の丸めによるキーの衝突を避ける。
+            const std::string key =
+                path.generic_string() + (options.flip ? "@flip@" : "@no_flip@") + std::to_string(std::bit_cast<uint32_t>(options.unitScale));
+
+            if (const auto it = m_collisionMeshes.find(key); it != m_collisionMeshes.end())
+            {
+                if (auto cached = it->second.lock())
+                {
+                    return cached;
+                }
+            }
+            std::erase_if(m_collisionMeshes,
+                          [](const auto& entry)
+                          {
+                              return entry.second.expired();
+                          });
+
+            // 読み込み段階でノード変換と単位変換を済ませる。物理側は三角形だけを扱う。
+            Utility::TriangleMeshData data;
+            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data))
+            {
+                return {};
+            }
+
+            auto mesh = CreateCollisionMesh(data);
+            if (mesh)
+            {
+                m_collisionMeshes[key] = mesh;
+            }
+            return mesh;
+        }
+
+        /// <summary>
+        /// ゲーム単位の三角形データを検証し、Cooking済みのメッシュを生成する
+        /// </summary>
+        /// <param name="data">ゲーム単位の三角形データ</param>
+        /// <returns>生成された衝突メッシュ。失敗した場合は空のshared_ptrを返す</returns>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::CreateCollisionMesh(const Utility::TriangleMeshData& data)
+        {
+            if (!m_pPhysics)
+            {
+                return {};
+            }
+
+            // 手続き生成から渡されたデータにも、ファイル読み込みと同じ検証を行う。
+            constexpr auto MAX_COUNT = (std::numeric_limits<physx::PxU32>::max)();
+            if (data.positions.empty() || data.indices.empty() || data.indices.size() % 3 != 0 || data.positions.size() > MAX_COUNT
+                || data.indices.size() > MAX_COUNT)
+            {
+                Debug::Logger::Error("CreateCollisionMesh: invalid vertex or index count");
+                return {};
+            }
+
+            std::vector<physx::PxVec3> vertices;
+            vertices.reserve(data.positions.size());
+            for (const auto& p : data.positions)
+            {
+                if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
+                {
+                    Debug::Logger::Error("CreateCollisionMesh: non-finite vertex");
+                    return {};
+                }
+                vertices.emplace_back(p.x, p.y, p.z);
+            }
+
+            for (const auto index : data.indices)
+            {
+                if (index >= vertices.size())
+                {
+                    Debug::Logger::Error("CreateCollisionMesh: index out of range");
+                    return {};
+                }
+            }
+
+            // データはすでにゲーム単位。ここで倍率やノード変換を追加しない。
+            physx::PxTriangleMeshDesc desc;
+            desc.points.count     = static_cast<physx::PxU32>(vertices.size());
+            desc.points.stride    = sizeof(physx::PxVec3);
+            desc.points.data      = vertices.data();
+            desc.triangles.count  = static_cast<physx::PxU32>(data.indices.size() / 3);
+            desc.triangles.stride = 3 * sizeof(uint32_t);
+            desc.triangles.data   = data.indices.data();
+
+            physx::PxCookingParams params(m_pPhysics->getTolerancesScale());
+            params.buildGPUData = true;
+
+            PxUniquePtr<physx::PxTriangleMesh> cooked(PxCreateTriangleMesh(params, desc, m_pPhysics->getPhysicsInsertionCallback()));
+            if (!cooked)
+            {
+                Debug::Logger::Error("CreateCollisionMesh: cooking failed");
+                return {};
+            }
+
+            return std::make_shared<const CollisionMesh>(CollisionMesh::PassKey(), std::move(cooked));
         }
     }  // namespace Physics
 }  // namespace System

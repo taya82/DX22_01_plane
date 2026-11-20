@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="ソース ファイル">
@@ -357,6 +357,9 @@
     <ClCompile Include="engine\utility\AssimpPerse.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
+    <ClCompile Include="engine\utility\TriangleMeshData.cpp">
+      <Filter>ソース ファイル\02_Utility</Filter>
+    </ClCompile>
     <ClCompile Include="engine\utility\DirectWrite.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
@@ -403,6 +406,9 @@
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\component\BoxCollider.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\MeshCollider.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\component\DirectionalLight.cpp">
@@ -576,6 +582,9 @@
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp">
       <Filter>ソース ファイル\03_System\Physics</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\System\Physics\CollisionMesh.cpp">
+      <Filter>ソース ファイル\03_System\Physics</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\System\Audio\AudioManager.cpp">
       <Filter>ソース ファイル\03_System\Audio</Filter>
     </ClCompile>
@@ -692,6 +701,9 @@
     <ClInclude Include="engine\utility\AssimpPerse.h">
       <Filter>ヘッダー ファイル\02_Utility</Filter>
     </ClInclude>
+    <ClInclude Include="engine\utility\TriangleMeshData.h">
+      <Filter>ヘッダー ファイル\02_Utility</Filter>
+    </ClInclude>
     <ClInclude Include="engine\utility\DirectWrite.h">
       <Filter>ヘッダー ファイル\02_Utility</Filter>
     </ClInclude>
@@ -744,6 +756,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Collider</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\BoxCollider.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\MeshCollider.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\SphereCollider.h">
@@ -999,6 +1014,9 @@
       <Filter>ヘッダー ファイル\03_System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Physics\PhysicsManager.h">
+      <Filter>ヘッダー ファイル\03_System\Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\System\Physics\CollisionMesh.h">
       <Filter>ヘッダー ファイル\03_System\Physics</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h">

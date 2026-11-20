@@ -3,9 +3,11 @@
 #include "engine/ShaderType.h"
 #include "engine/StandardVertex.h"
 #include "engine/game/component/BoxCollider.h"
+#include "engine/game/component/MeshCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Transform.h"
+#include "engine/system/physics/CollisionMesh.h"
 
 // API
 #include "engine/api/MeshManagerAPI.h"
@@ -18,38 +20,34 @@ namespace Game
 {
     namespace Object
     {
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属しているシーン</param>
         Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            GameObject(layer, scene),
-            m_sizeX(40),
-            m_sizeY(40)
+            GameObject(layer, scene)
         {}
 
-        //=======================================
-        //初期化処理
-        //=======================================
+        /// <summary>
+        /// 初期化処理
+        /// </summary>
         void Ground::OnAwake()
         {
             GameObject::OnAwake();
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
-            //m_pTransform->SetPosition(0.0f, -100.0f, 0.0f);
-            m_pTransform->SetScale(500.0f, 2.0f, 500.0f);
-
-            auto rigidbody = AddComponent<Component::Rigidbody>();
-            rigidbody->SetUseGravity(false);
-            rigidbody->SetKinematic(true);
-
-            auto collider = AddComponent<Component::BoxCollider>();
-            collider->SetSize({500.0f, 2.0f, 500.0f});
+            m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
+            m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
 
             //3Dモデルデータ
-            std::u8string modelFile = u8"assets/model/terrain/terrain.obj";
+            std::u8string modelFile = u8"assets/model/terrain/Desert.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
             //テクスチャディレクトリ
             std::string texDirectory = "assets/model/terrain";
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().CreateBoxMesh();
+            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
 
             if (!mesh)
             {
@@ -58,76 +56,33 @@ namespace Game
 
             // メッシュとマテリアルをセット
             m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
+            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_Standard.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
-        }
 
-        //=======================================
-        //終了処理
-        //=======================================
-        void Ground::OnDestroy()
-        {
-            Deactivation();
-            GameObject::OnDestroy();
-        }
+            // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。
+            System::Physics::CollisionMeshLoadOptions collisionOptions;
+            collisionOptions.flip = true;
+            collisionOptions.unitScale = 0.01f;
 
-        //=======================================
-        //更新処理
-        //=======================================
-        void Ground::Update()
-        {
-            GameObject::Update();
-        }
+            auto terrain = API::Physics().LoadCollisionMesh(tmpStr1, collisionOptions);
+            if (!terrain)
+            {
+                return;  // 読み込み/Cooking失敗
+            }
 
-        // 頂点情報を取得
-        std::vector<Graphics::Data::StandardVertex> Ground::GetVertices()
-        {
-            //std::cout << "Ground::GetVertices() called." << std::endl;
-            std::vector<Graphics::Data::StandardVertex> res;
-            return res;
+            auto rigidbody = AddComponent<Game::Component::Rigidbody>();
+            rigidbody->SetUseGravity(false);
+            rigidbody->SetKinematic(true);
 
-            //if (!m_pModel)
-            //{
-            //    return res;
-            //}
+            auto collider     = AddComponent<Game::Component::MeshCollider>();
+            // 頂点はゲーム単位に変換済みなので、配置倍率は1にする。
+            const bool scaled = collider->SetScale({1.0f, 1.0f, 1.0f});
+            collider->SetCenterOffset({0.0f, 0.0f, 0.0f});
 
-            //my::observer_ptr<Graphics::Model::Part> groundPart;
-            //if (!groundPart)
-            //{
-            //    groundPart = m_pModel->part("Ground");
-            //}
-
-            //if (!groundPart->mesh)
-            //{
-            //    return res;
-            //}
-
-            //const std::vector<Graphics::Vertex3D>& vertices = groundPart->mesh->vertices();
-
-            //if (vertices.empty())
-            //{
-            //    std::cout << "Groundの頂点データが見つかりませんでした。Poleの位置を設定できません。" << std::endl;
-            //}
-
-            //res.resize(vertices.size());
-
-            //// トランスフォーム情報を取得
-            //if (!m_pTransform)
-            //{
-            //    return res;
-            //}
-
-            //DSMath::Matrix worldmtx = m_pTransform->worldMatrix();
-
-            //for (int i = 0; i < vertices.size(); i++)
-            //{
-            //    res[i].position = DSMath::Vector3::Transform(vertices[i].position, worldmtx);
-            //    res[i].normal   = DSMath::Vector3::Transform(vertices[i].normal, worldmtx);
-            //    res[i].color    = vertices[i].color;
-            //    res[i].uv       = vertices[i].uv;
-            //}
-
-            //return res;
+            if (!scaled || !collider->SetMesh(terrain))
+            {
+                return;  // 初回設定に失敗した場合は当たり判定がない
+            }
         }
     }  // namespace Object
 }  // namespace Game

@@ -11,7 +11,8 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// 車体に付ける接地検索専用の円柱コライダー。通常の衝突反応は行わない。
+        /// 車体に付ける接地検索専用の近似円柱（32角柱の凸メッシュ）。
+        /// 通常の衝突反応は行わず、Sweep結果をサスペンションへ渡す。
         /// </summary>
         class WheelCollider : public Collider
         {

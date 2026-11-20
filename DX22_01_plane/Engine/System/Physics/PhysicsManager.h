@@ -4,6 +4,9 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <optional>
+#include <memory>
+#include <string>
+#include <unordered_map>
 #include <unordered_set>
 
 #include "IPhysicsResultReceiver.h"
@@ -12,10 +15,26 @@
 #include "PxUniquePtr.h"
 #include "engine/common/Singleton.h"
 
+namespace Utility
+{
+    struct TriangleMeshData;
+}
+
 namespace System
 {
     namespace Physics
     {
+        class CollisionMesh;
+
+        /// <summary>
+        /// コリジョンメッシュの読み込みオプション
+        /// </summary>
+        struct CollisionMeshLoadOptions
+        {
+            bool flip = false;
+            float unitScale = 1.0f;
+        };
+
         /// <summary>
         /// Sweepのヒット情報を格納する構造体
         /// </summary>
@@ -56,6 +75,13 @@ namespace System
                                                         float maxDistance,
                                                         PhysicsActorHandle ignoredActor = {}) const;
 
+            // Loadは同じファイル・設定の生存中メッシュを共有する。
+            [[nodiscard]] std::shared_ptr<const CollisionMesh> LoadCollisionMesh(const std::string& filename,
+                                                                                 const CollisionMeshLoadOptions& options = {});
+
+            // ゲーム単位の三角形から生成する。返されたメッシュは呼び出し元で共有する。
+            [[nodiscard]] std::shared_ptr<const CollisionMesh> CreateCollisionMesh(const Utility::TriangleMeshData& data);
+
         public:
             // --- ゲッター ---
 
@@ -73,6 +99,8 @@ namespace System
             PxUniquePtr<physx::PxScene> m_pScene;
             PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
+            // 所有権は利用側に置き、キャッシュ自体はメッシュの寿命を延ばさない。
+            std::unordered_map<std::string, std::weak_ptr<const CollisionMesh>> m_collisionMeshes;
             std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
 
         private:

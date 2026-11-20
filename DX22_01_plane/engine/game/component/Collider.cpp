@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cmath>
 #include <external/ImGui/imgui.h>
-#include <geometry/PxConvexCoreGeometry.h>
 #include <mutex>
 #include <unordered_set>
 
@@ -170,8 +169,7 @@ namespace Game
         /// <returns>コライダーの中心オフセット</returns>
         DirectX::SimpleMath::Vector3 Collider::GetCenterOffset() const
         {
-            const auto position = m_pShape ? m_pShape->getLocalPose().p : physx::PxVec3(0.0f);
-            return {position.x, position.y, position.z};
+            return m_centerOffset;
         }
 
         /// <summary>
@@ -217,12 +215,18 @@ namespace Game
         /// </summary>
         void Collider::SetTrigger(bool isTrigger)
         {
+            if (isTrigger && m_type == Type::Mesh)
+            {
+                return; // 三角形地形はTriggerをサポートしない。
+            }
+
             m_isTrigger = isTrigger && !m_queryOnly;
             if (m_pShape)
             {
                 m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
                 m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
-                if (!m_queryOnly)
+
+                if (!m_queryOnly && IsActiveInHierarchy())
                 {
                     m_pShape->setFlag(m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE, true);
                 }
@@ -235,6 +239,11 @@ namespace Game
         /// <param name="offset">コライダーの中心オフセット</param>
         void Collider::SetCenterOffset(const DirectX::SimpleMath::Vector3& offset)
         {
+            if (!std::isfinite(offset.x) || !std::isfinite(offset.y) || !std::isfinite(offset.z))
+            {
+                return;
+            }
+            m_centerOffset = offset; // Shape生成前の設定も保持する。
             if (m_pShape)
             {
                 auto localPose = m_pShape->getLocalPose();
@@ -468,17 +477,15 @@ namespace Game
 
                 case Type::Wheel:
                 {
-                    if (geometry.getType() != physx::PxGeometryType::eCONVEXCORE)
+                    if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
                     {
                         return;
                     }
-                    const auto& core = static_cast<const physx::PxConvexCoreGeometry&>(geometry.any());
-                    if (core.getCoreType() != physx::PxConvexCore::eCYLINDER)
-                    {
-                        return;
-                    }
-                    const auto& cylinder = core.getCore<physx::PxConvexCore::Cylinder>();
-                    scale                = DSMath::Vector3(cylinder.height, cylinder.radius, cylinder.radius);
+
+                    // 基準の凸メッシュは幅1・半径1。Scaleが実際の幅・半径を表す。
+                    // デバッグワイヤーは32角柱を包む円柱の概形を描画する。
+                    const auto dimensions = geometry.convexMesh().scale.scale;
+                    scale = DSMath::Vector3(dimensions.x, dimensions.y, dimensions.z);
                     break;
                 }
 

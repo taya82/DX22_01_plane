@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -183,6 +183,7 @@
     <ClCompile Include="engine\common\StringConversion.cpp" />
     <ClCompile Include="engine\game\component\Animator2D.cpp" />
     <ClCompile Include="engine\game\component\BoxCollider.cpp" />
+    <ClCompile Include="engine\game\component\MeshCollider.cpp" />
     <ClCompile Include="engine\game\component\Camera.cpp" />
     <ClCompile Include="engine\game\component\Collider.cpp" />
     <ClCompile Include="engine\game\component\Component.cpp" />
@@ -259,6 +260,7 @@
     <ClCompile Include="Engine\System\Object\Behaviour.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
+    <ClCompile Include="Engine\System\Physics\CollisionMesh.cpp" />
     <ClCompile Include="engine\system\render\Pipeline.cpp" />
     <ClCompile Include="engine\system\render\RenderState.cpp" />
     <ClCompile Include="Engine\System\Render\ShadowMap.cpp" />
@@ -280,6 +282,7 @@
     <ClCompile Include="engine\TextureContainer.cpp" />
     <ClCompile Include="engine\TextureManager.cpp" />
     <ClCompile Include="engine\utility\AssimpPerse.cpp" />
+    <ClCompile Include="engine\utility\TriangleMeshData.cpp" />
     <ClCompile Include="engine\utility\DirectWrite.cpp" />
     <ClCompile Include="engine\utility\RandomGenerator.cpp" />
     <ClCompile Include="engine\utility\Timer.cpp" />
@@ -309,6 +312,7 @@
     <ClInclude Include="engine\DefaultVertex.h" />
     <ClInclude Include="engine\game\component\Animator2D.h" />
     <ClInclude Include="engine\game\component\BoxCollider.h" />
+    <ClInclude Include="engine\game\component\MeshCollider.h" />
     <ClInclude Include="engine\game\component\Camera.h" />
     <ClInclude Include="engine\game\component\Collider.h" />
     <ClInclude Include="engine\game\component\Component.h" />
@@ -407,6 +411,7 @@
     <ClInclude Include="Engine\System\Physics\PhysicsActorHandle.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsEventCallback.h" />
     <ClInclude Include="Engine\System\Physics\PhysicsManager.h" />
+    <ClInclude Include="Engine\System\Physics\CollisionMesh.h" />
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h" />
     <ClInclude Include="engine\system\render\Pipeline.h" />
@@ -435,6 +440,7 @@
     <ClInclude Include="engine\TextureManager.h" />
     <ClInclude Include="engine\UnlitTextureVertex.h" />
     <ClInclude Include="engine\utility\AssimpPerse.h" />
+    <ClInclude Include="engine\utility\TriangleMeshData.h" />
     <ClInclude Include="engine\utility\DirectWrite.h" />
     <ClInclude Include="engine\utility\RandomGenerator.h" />
     <ClInclude Include="engine\utility\Timer.h" />
