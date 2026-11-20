@@ -99,7 +99,8 @@ namespace Game
             void OnEnable() override;
             void OnDisable() override;
 
-            [[nodiscard]] bool AttachShape();
+            [[nodiscard]] bool AttachShape(physx::PxShape& shape);
+            void DetachShape();
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
             [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current, const DirectX::SimpleMath::Vector3& value);

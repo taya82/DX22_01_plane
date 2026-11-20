@@ -366,6 +366,24 @@ namespace Game
         }
 
         /// <summary>
+        /// 自身に接続されたShapeを取り外し、残った形状に合わせて慣性を更新する。
+        /// </summary>
+        /// <param name="shape">取り外す形状</param>
+        void Rigidbody::DetachShape(physx::PxShape& shape)
+        {
+            if (!m_pRigidDynamic || shape.getActor() != m_pRigidDynamic.get())
+            {
+                return;
+            }
+
+            m_pRigidDynamic->detachShape(shape);
+            if (m_pRigidDynamic->getNbShapes() > 0)
+            {
+                RefreshMassAndInertia();
+            }
+        }
+
+        /// <summary>
         /// キネマティックかどうかを判定する
         /// </summary>
         /// <returns>キネマティックかどうか</returns>

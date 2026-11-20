@@ -83,19 +83,8 @@ namespace Game
             UnregisterDebugDraw();
 #endif
 
-            // アクター（剛体）からShapeを取り外す
-            if (m_pShape)
-            {
-                m_pShape->userData = nullptr;
-
-                if (physx::PxRigidActor* actor = m_pShape->getActor())
-                {
-                    actor->detachShape(*m_pShape);
-                }
-
-                m_pShape.reset();
-            }
-
+            DetachShape();
+            m_pShape.reset();
             m_pMaterial.reset();
             Component::OnDestroy();
         }
@@ -225,8 +214,7 @@ namespace Game
             {
                 m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
                 m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
-
-                if (!m_queryOnly && IsActiveInHierarchy())
+                if (!m_queryOnly && (m_type != Type::Mesh || IsActiveInHierarchy()))
                 {
                     m_pShape->setFlag(m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE, true);
                 }
@@ -277,26 +265,37 @@ namespace Game
         }
 
         /// <summary>
-        /// 生成済みの m_pShape を Rigidbody のアクターにアタッチし、
-        /// 形状が増えたことに伴う質量・慣性の再計算をRigidbodyに依頼する内部関数
+        /// 指定されたShapeに接触イベントの通知先を登録し、Rigidbodyにアタッチする。
         /// </summary>
+        /// <param name="shape">アタッチする形状</param>
         /// <returns>アタッチに成功したかどうか</returns>
-        bool Collider::AttachShape()
+        bool Collider::AttachShape(physx::PxShape& shape)
         {
-            if (!m_pRigidbody || !m_pShape)
+            if (!m_pRigidbody)
             {
                 return false;
             }
 
-            // 接触イベントの通知先を登録
-            m_pShape->userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
+            shape.userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
+            return m_pRigidbody->AttachShape(shape);
+        }
 
-            if (!m_pRigidbody->AttachShape(*m_pShape))
+        /// <summary>
+        /// 保持しているShapeのイベント通知先を解除し、剛体から取り外す。
+        /// </summary>
+        void Collider::DetachShape()
+        {
+            if (!m_pShape)
             {
-                return false;
+                return;
             }
 
-            return true;
+            m_pShape->userData = nullptr;
+            // 剛体が先に破棄されていれば、Shapeはすでに切り離されている。
+            if (m_pShape->getActor() && m_pRigidbody)
+            {
+                m_pRigidbody->DetachShape(*m_pShape);
+            }
         }
 
         /// <summary>

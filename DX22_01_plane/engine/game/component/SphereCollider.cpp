@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "SphereCollider.h"
 
 #include <PxPhysicsAPI.h>
@@ -49,7 +49,7 @@ namespace Game
             SetCenterOffset({0.0f, 0.0f, 0.0f});
 
             // アクターへのアタッチと、それに伴う質量・慣性の再計算
-            if (!AttachShape())
+            if (!AttachShape(*m_pShape))
             {
                 m_pShape.reset();
             }

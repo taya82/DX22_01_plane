@@ -62,6 +62,9 @@ namespace Game
             // 指定したShapeをRigidbodyにアタッチする
             [[nodiscard]] bool AttachShape(physx::PxShape& shape);
 
+            // 接続中のShapeを取り外し、残った形状に合わせて慣性を更新する
+            void DetachShape(physx::PxShape& shape);
+
             [[nodiscard]] bool IsKinematic() const;
 
         public:

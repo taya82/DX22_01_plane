@@ -87,7 +87,7 @@ namespace Game
 
             m_pShape.reset(physics->createShape(geometry, *m_pMaterial, true, physx::PxShapeFlag::eSCENE_QUERY_SHAPE));
 
-            if (m_pShape && !AttachShape())
+            if (m_pShape && !AttachShape(*m_pShape))
             {
                 m_pShape.reset();
             }

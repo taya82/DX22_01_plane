@@ -69,23 +69,14 @@ namespace Game
             candidate->setLocalPose(physx::PxTransform(physx::PxVec3(offset.x, offset.y, offset.z)));
             candidate->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, IsActiveInHierarchy());
             candidate->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, IsActiveInHierarchy());
-            candidate->userData = static_cast<System::Physics::IPhysicsEventReceiver*>(this);
 
-            if (!m_pRigidbody->AttachShape(*candidate))
+            if (!AttachShape(*candidate))
             {
                 return false;
             }
 
             // 新Shapeの接続成功後に旧Shapeを解放する。失敗時は元の形状を維持する。
-            if (m_pShape)
-            {
-                m_pShape->userData = nullptr;
-                if (auto actor = m_pShape->getActor())
-                {
-                    actor->detachShape(*m_pShape);
-                }
-            }
-
+            DetachShape();
             m_pShape = std::move(candidate);
             m_mesh   = std::move(mesh);
             return true;
