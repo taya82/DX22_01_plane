@@ -1147,6 +1147,9 @@
     <FxCompile Include="assets\shader\Common.hlsl">
       <Filter>リソース ファイル\Shader\Common</Filter>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\ps\PS_Desert.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Shader\ShadowCommon.hlsl">
