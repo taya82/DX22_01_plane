@@ -233,7 +233,7 @@ namespace Game
             UpdateWheelSteering(input.steering, dt);
 
             // 駆動・発進補助の上限速度 [m/s]。前進・バックを個別に調整する（正の値）。
-            constexpr float FORWARD_MAX_SPEED = 80.0f;
+            constexpr float FORWARD_MAX_SPEED = 250.0f;
             constexpr float REVERSE_MAX_SPEED = 10.0f;
             constexpr float BRAKE_FORCE       = 3000.0f;
 
