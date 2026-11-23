@@ -58,6 +58,7 @@ namespace Game
             m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
             m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_Desert.hlsl"));
             m_pMeshRenderer->SetMesh(std::move(mesh));
+            m_pMeshRenderer->SetCastShadow(false);
 
             // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。
             System::Physics::CollisionMeshLoadOptions collisionOptions;
