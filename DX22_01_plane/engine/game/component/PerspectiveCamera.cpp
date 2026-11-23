@@ -37,7 +37,7 @@ namespace Game
 
             float aspectRatio = static_cast<float>(System::Window::GetWidth()) / static_cast<float>(System::Window::GetHeight());  // アスペクト比
             float nearPlane   = 1.0f;                                                                                              // ニアクリップ
-            float farPlane    = 2000.0f;                                                                                           // ファークリップ
+            float farPlane    = 5000.0f;                                                                                           // ファークリップ
 
             //プロジェクション行列の生成
             m_projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane,
