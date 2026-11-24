@@ -188,6 +188,10 @@ namespace Game
             {
                 UpdateFollowCamera(dt);
             }
+            else if (m_camera)
+            {
+                m_camera->SetRadialBlurWidth(0.0f);
+            }
 
             GameObject::LateUpdate();
         }
@@ -216,6 +220,11 @@ namespace Game
 
             m_previousTargetPosition = targetPos;
             m_camera->SetLookAt(m_smoothedLookAt);
+
+            const float speedKmh = m_forwardSpeed * 3.6f;
+            const float t = std::clamp((speedKmh - m_settings.blurStartKmh) / (m_settings.blurFullKmh - m_settings.blurStartKmh), 0.0f, 1.0f);
+            const float strength = t * t * (3.0f - 2.0f * t);
+            m_camera->SetRadialBlurWidth(m_settings.blurMaxWidth * strength * (1.0f - m_manualBlend));
         }
 
         /// <summary>
@@ -506,7 +515,7 @@ namespace Game
                                changeCount);
             ImGui::TextDisabled("変更は走行中のカメラに即時反映されます。");
 
-            const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "加速時の遅れ", "旋回時の注視点", "詳細設定", "すべての項目"};
+            const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "加速時の遅れ", "旋回時の注視点", "詳細設定", "速度ブラー", "すべての項目"};
             const char* descriptions[] = {"まず距離と高さを調整し、注視点の高さで画面内の車の位置を整えます。",
                                           "値を大きくすると素早く追従し、小さくするとゆっくり追いつきます。",
                                           "減衰比を小さくすると揺れが残ります。揺れの倍率を 0 にすると上下のずれを無効にできます。",
@@ -514,6 +523,7 @@ namespace Game
                                           "加速すると車から離れ、等速になると追いつきます。遅れ距離の上限を 0 にすると無効になります。",
                                           "旋回方向に注視点を寄せます。最大距離を 0 にすると無効、応答を上げると素早く動きます。",
                                           "速度推定や距離の制限を調整します。関連項目の上限は矛盾しないよう自動補正されます。",
+                                          "前進速度に合わせて画面周辺をぼかします。最大のにじみ幅を 0 にすると無効になります。",
                                           "用途ごとに全項目を表示します。黄色の項目は最後の読込・保存時から変更されています。"};
             ImGui::SetNextItemWidth(210.0f);
             ImGui::Combo("調整カテゴリ", &m_settingsGroup, groups, IM_ARRAYSIZE(groups));
@@ -534,9 +544,10 @@ namespace Game
             int visibleCount         = 0;
             if (ImGui::BeginChild("##CameraSettingsFields", ImVec2(0.0f, -footerHeight), ImGuiChildFlags_Borders))
             {
-                for (int group = 0; group < 7; ++group)
+                constexpr int allGroups = IM_ARRAYSIZE(groups) - 1;
+                for (int group = 0; group < allGroups; ++group)
                 {
-                    if (m_settingsGroup != 7 && group != m_settingsGroup)
+                    if (m_settingsGroup != allGroups && group != m_settingsGroup)
                     {
                         continue;
                     }

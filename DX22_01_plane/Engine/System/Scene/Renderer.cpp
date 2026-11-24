@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "Renderer.h"
 
 #include <algorithm>
@@ -15,6 +15,7 @@
 #include "Renderable.h"
 #include "Scene.h"
 #include "engine/BufferWriter.h"
+#include "engine/system/render/RadialBlur.h"
 #include "engine/system/render/ShadowMap.h"
 
 // API
@@ -241,6 +242,10 @@ namespace System
                     // カメラが切り替わった場合のみ、シャドウマップと描画設定を更新する。
                     if (currentCamera != camera)
                     {
+                        if (currentCamera)
+                        {
+                            System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
+                        }
                         // 前のカメラで使用していたシャドウマップを無効にする。
                         System::Render::DisableShadowMap();
 
@@ -276,6 +281,10 @@ namespace System
 
                     // 選択したカメラで、このレイヤーを描画する。
                     DrawLayer(layer, *camera);
+                }
+                if (currentCamera)
+                {
+                    System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
                 }
             }
         }  // namespace
@@ -354,6 +363,7 @@ namespace System
         {
             // ShaderManagerとThreadPoolが有効な間に影用シェーダーの参照を解放する。
             System::Render::FinalizeShadowMap();
+            System::Render::FinalizeRadialBlur();
         }
     }  // namespace Scene
 }  // namespace System

@@ -1,10 +1,13 @@
 {
     "settings": {
+        "blurFullKmh": 120.0,
+        "blurMaxWidth": 0.07500000298023224,
+        "blurStartKmh": 60.0,
         "distanceExtraMax": 0.5,
         "distancePerSpeed": 0.02500000037252903,
         "distanceResponse": 7.0,
         "distanceSoftStart": 10.100000381469727,
-        "followDirection": 5.0,
+        "followDirection": 3.299999952316284,
         "forwardLagMax": 1.5,
         "forwardLagTime": 0.18000000715255737,
         "lagSpeedResponse": 1.7999999523162842,
@@ -19,7 +22,7 @@
         "tpsHeight": 4.0,
         "tpsLookHeight": 3.0,
         "turnLookFullSpeed": 3.0,
-        "turnLookMax": 3.5,
+        "turnLookMax": 5.800000190734863,
         "turnLookResponse": 7.0,
         "turnRateDeadZone": 0.029999999329447746,
         "turnRateForMax": 1.2000000476837158,

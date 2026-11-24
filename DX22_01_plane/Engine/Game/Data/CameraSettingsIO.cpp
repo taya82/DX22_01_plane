@@ -153,6 +153,7 @@ namespace Game
             settings.maxDistance       = (std::max)(settings.maxDistance, settings.distanceSoftStart + 0.1f);
             settings.lookAheadMax      = (std::max)(settings.lookAheadMax, settings.lookAheadBase);
             settings.turnRateDeadZone  = (std::min)(settings.turnRateDeadZone, settings.turnRateLimit);
+            settings.blurFullKmh       = (std::max)(settings.blurFullKmh, settings.blurStartKmh + 1.0f);
 
             return settings;
         }

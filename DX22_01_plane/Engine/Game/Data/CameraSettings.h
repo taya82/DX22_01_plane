@@ -11,6 +11,9 @@ namespace Game
         /// </summary>
         struct CameraSettings
         {
+            float blurStartKmh           = 60.0f;   // ブラーがかかり始める速度 [km/h]
+            float blurFullKmh            = 120.0f;  // ブラーが最大になる速度 [km/h]
+            float blurMaxWidth           = 0.025f;  // ブラーの最大幅（中心からの距離に対する割合）
             float tpsDistance            = 7.5f;    // 通常時の車との水平距離
             float tpsHeight              = 4.0f;    // 追従基準からのカメラの高さ
             float tpsLookHeight          = 3.0f;    // 追従基準からの注視点の高さ
@@ -56,7 +59,10 @@ namespace Game
         };
 
         // UI・保存・検証で共通に使用する項目定義
-        inline constexpr std::array<CameraSettingField, 29> CAMERA_SETTING_FIELDS {{
+        inline constexpr std::array<CameraSettingField, 32> CAMERA_SETTING_FIELDS {{
+            {"blurStartKmh", "ブラー開始速度 (km/h)", "速度ブラー", &CameraSettings::blurStartKmh, 0.0f, 299.0f},
+            {"blurFullKmh", "最大効果の速度 (km/h)", "速度ブラー", &CameraSettings::blurFullKmh, 1.0f, 300.0f},
+            {"blurMaxWidth", "最大のにじみ幅（中心からの距離に対する割合）", "速度ブラー", &CameraSettings::blurMaxWidth, 0.0f, 0.1f},
             {"tpsDistance", "通常時の車との水平距離", "基本の構図", &CameraSettings::tpsDistance, 0.01f, 30.0f},
             {"tpsHeight", "追従基準からのカメラの高さ", "基本の構図", &CameraSettings::tpsHeight, -10.0f, 30.0f},
             {"tpsLookHeight", "追従基準からの注視点の高さ", "基本の構図", &CameraSettings::tpsLookHeight, -10.0f, 30.0f},
