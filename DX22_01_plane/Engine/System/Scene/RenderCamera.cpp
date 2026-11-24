@@ -12,7 +12,8 @@ namespace System
         /// </summary>
         /// <param name="scene">登録先のシーン</param>
         RenderCamera::RenderCamera(my::observer_ptr<Scene> scene) :
-            m_registeredScene(scene)
+            m_registeredScene(scene),
+            m_radialBlurWidth(0.0f)
         {
             Register(m_registeredScene, *this);
         }

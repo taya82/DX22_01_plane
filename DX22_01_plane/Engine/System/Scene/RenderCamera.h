@@ -41,7 +41,7 @@ namespace System
         private:
             // 登録先は生存中に変えない。Sceneより先に破棄する。
             my::observer_ptr<const Scene> m_registeredScene;
-            float m_radialBlurWidth = 0.0f;
+            float m_radialBlurWidth;
         };
     }  // namespace Scene
 }  // namespace System
