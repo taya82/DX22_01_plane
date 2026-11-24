@@ -50,22 +50,28 @@ namespace Game
             my::observer_ptr<Component::PerspectiveCamera> m_camera;
             my::observer_ptr<Component::Transform> m_targetTransform;
 
-            // 追従用の履歴。ターゲット変更・リスポーン時に初期化する。
-            DirectX::SimpleMath::Vector3 m_previousTargetPosition;
-            DirectX::SimpleMath::Vector3 m_smoothedLookAt;
-            float m_followDirection;
-            float m_forwardSpeed;
-            float m_lagFollowSpeed;           // 加速時に車の速度を遅れて追う速度
-            float m_directionVelocity;        // 回り込みの角速度
-            float m_followDistance;           // 現在の水平距離
-            float m_distanceVelocity;         // 水平距離の変化速度
-            float m_lookAhead;                // 現在の先読み距離
-            float m_lookAheadVelocity;        // 先読み距離の変化速度
-            float m_previousTargetDirection;  // 旋回角速度の推定に使う前回の車体の向き
-            float m_turnRate;                 // 平滑化した旋回角速度
-            float m_turnLookOffset;           // 旋回側へ寄せる注視点の横ずれ量
-            float m_turnLookVelocity;         // 横ずれ量の変化速度
+            // 追従対象と水平移動の履歴
             bool m_followInitialized;
+            DirectX::SimpleMath::Vector3 m_previousTargetPosition;
+            float m_forwardSpeed;
+            float m_followDirection;
+            float m_directionVelocity;
+            float m_cruiseForwardSpeed;  // 発進時の遅れを計算するための前進速度 [m/s]
+            float m_followDistance;      // 加速による開きも含めた描画時の水平距離
+            float m_distanceVelocity;
+
+            // 停車判定
+            DirectX::SimpleMath::Vector3 m_stationaryOrigin;  // 停車判定区間の開始位置
+            float m_stationaryTime;                           // 停車候補の経過時間 [s]
+
+            // 注視点の先読みと旋回時の横ずれ
+            DirectX::SimpleMath::Vector3 m_smoothedLookAt;
+            float m_lookAhead;
+            float m_lookAheadVelocity;
+            float m_previousTargetDirection;
+            float m_turnRate;
+            float m_turnLookOffset;
+            float m_turnLookVelocity;
 
             // カメラ位置と注視点で共通の高さを使い、上下追従のずれによる仰角変化を防ぐ。
             float m_followHeight;
@@ -80,18 +86,6 @@ namespace Game
             float m_manualTargetYaw;  // 入力の回転を連続した角度として保持する
             bool m_stickActive;
 
-        private:
-            void UpdateFollowCamera(float dt);
-            void ResetFollowCamera(const DirectX::SimpleMath::Vector3& targetPos, float direction);
-            void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos, float direction, float dt);
-            void UpdateTurnLook(float direction, float dt);
-            void UpdateFollowDistance(float dt);
-            void UpdateFollowHeight(float targetHeight, float dt);
-            void UpdateManualView(float dt);
-            void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
-            void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
-
-        private:
 #ifdef _DEBUG
             std::string m_uiPanelName;
             bool m_settingsDirty;
@@ -100,6 +94,20 @@ namespace Game
             bool m_settingsFineAdjust;
             bool m_settingsOnlyChanged;
             bool m_settingsUseSlider;
+#endif
+
+        private:
+            void UpdateFollowCamera(float dt);
+            void ResetFollowCamera(const DirectX::SimpleMath::Vector3& targetPos, float direction);
+            void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos, float direction, float dt);
+            void UpdateTurnLook(float direction, float dt);
+            void UpdateFollowDistance(const DirectX::SimpleMath::Vector3& targetPos, float dt);
+            void UpdateFollowHeight(float targetHeight, float dt);
+            void UpdateManualView(float dt);
+            void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
+            void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
+
+#ifdef _DEBUG
             void DrawSettingsImGui();
 #endif
         };

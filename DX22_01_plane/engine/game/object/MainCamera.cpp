@@ -27,6 +27,8 @@ namespace Game
     {
         namespace
         {
+            constexpr float STOP_RADIUS       = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
+            constexpr float STOP_CONFIRM_TIME = 0.15f;   // 停車を確定するまでの時間 [s]
             constexpr float TELEPORT_DISTANCE    = 20.0f;  // リスポーンとみなす1フレームの移動距離
             constexpr float RESET_FRAME_TIME     = 0.25f;  // 追従履歴を初期化する長いフレームの秒数
             constexpr float STICK_DEAD_ZONE      = 0.24f;  // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
@@ -65,21 +67,6 @@ namespace Game
             }
 
             /// <summary>
-            /// 抑制開始距離を超えた分を滑らかに圧縮し、目標距離を最大距離へ徐々に近づける
-            /// </summary>
-            /// <param name="distance">補正前の目標水平距離</param>
-            /// <returns>補正後の目標水平距離。抑制開始距離以下の場合は入力値をそのまま返す</returns>
-            float SoftenFollowDistance(float distance, const Data::CameraSettings& settings)
-            {
-                if (distance <= settings.distanceSoftStart)
-                {
-                    return distance;
-                }
-                const float range = settings.maxDistance - settings.distanceSoftStart;
-                return settings.distanceSoftStart + range * std::tanh((distance - settings.distanceSoftStart) / range);
-            }
-
-            /// <summary>
             /// ターゲットの後方へ規定距離、上方へ規定高さだけ離れたTPSカメラの位置を計算する
             /// </summary>
             /// <param name="targetPos">追従対象のワールド座標</param>
@@ -104,21 +91,27 @@ namespace Game
         /// <param name="scene">所属しているシーン</param>
         MainCamera::MainCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             GameObject(layer, scene),
+            m_settings(),
+            m_settingsMessage(),
+            m_camera(),
+            m_targetTransform(),
+            m_followInitialized(false),
             m_previousTargetPosition(),
-            m_smoothedLookAt(),
-            m_followDirection(0.0f),
             m_forwardSpeed(0.0f),
-            m_lagFollowSpeed(0.0f),
+            m_followDirection(0.0f),
             m_directionVelocity(0.0f),
+            m_cruiseForwardSpeed(0.0f),
             m_followDistance(m_settings.tpsDistance),
             m_distanceVelocity(0.0f),
+            m_stationaryOrigin(),
+            m_stationaryTime(0.0f),
+            m_smoothedLookAt(),
             m_lookAhead(m_settings.lookAheadBase),
             m_lookAheadVelocity(0.0f),
             m_previousTargetDirection(0.0f),
             m_turnRate(0.0f),
             m_turnLookOffset(0.0f),
             m_turnLookVelocity(0.0f),
-            m_followInitialized(false),
             m_followHeight(0.0f),
             m_verticalSpringHeight(0.0f),
             m_verticalSpringVelocity(0.0f),
@@ -130,7 +123,9 @@ namespace Game
             m_stickActive(false)
 #ifdef _DEBUG
             ,
+            m_uiPanelName(),
             m_settingsDirty(false),
+            m_settingsBaseline(),
             m_settingsGroup(0),
             m_settingsFineAdjust(false),
             m_settingsOnlyChanged(false),
@@ -236,8 +231,10 @@ namespace Game
         {
             m_followDirection         = direction;
             m_forwardSpeed            = 0.0f;
-            m_lagFollowSpeed          = 0.0f;
+            m_stationaryOrigin        = targetPos;
+            m_stationaryTime          = STOP_CONFIRM_TIME;
             m_directionVelocity       = 0.0f;
+            m_cruiseForwardSpeed      = 0.0f;
             m_followDistance          = m_settings.tpsDistance;
             m_distanceVelocity        = 0.0f;
             m_lookAhead               = m_settings.lookAheadBase;
@@ -281,7 +278,7 @@ namespace Game
             m_followDirection = std::atan2(std::sin(m_followDirection), std::cos(m_followDirection));
 
             UpdateTurnLook(direction, dt);
-            UpdateFollowDistance(dt);
+            UpdateFollowDistance(targetPos, dt);
 
             UpdateFollowHeight(targetPos.y, dt);
         }
@@ -309,24 +306,47 @@ namespace Game
         }
 
         /// <summary>
-        /// 車の速度と加速時の追従の遅れに応じて、カメラの水平距離を滑らかに更新する内部関数
+        /// 巡航距離に前進加速による一時的な開きを加え、水平距離を更新する。
         /// </summary>
-        /// <param name="dt">前フレームからの経過時間（秒）</param>
-        void MainCamera::UpdateFollowDistance(float dt)
+        void MainCamera::UpdateFollowDistance(const DSMath::Vector3& targetPos, float dt)
         {
-            // 車の速度に少し遅れて追いつく速度を保持する。
-            m_lagFollowSpeed += (m_forwardSpeed - m_lagFollowSpeed) * FollowAlpha(m_settings.lagSpeedResponse, dt);
-            const float speedDifference = (std::max)(0.0f, m_forwardSpeed - m_lagFollowSpeed);
-            const float forwardLag =
-                m_settings.forwardLagMax > 0.0f
-                    ? m_settings.forwardLagMax * std::tanh(speedDifference * m_settings.forwardLagTime / m_settings.forwardLagMax)
-                    : 0.0f;
+            // 微振動による瞬間速度ではなく、一定時間同じ位置付近にいたかで停車を判定する。
+            const auto offsetFromOrigin = targetPos - m_stationaryOrigin;
+            if (std::hypot(offsetFromOrigin.x, offsetFromOrigin.z) > STOP_RADIUS)
+            {
+                m_stationaryOrigin = targetPos;
+                m_stationaryTime = 0.0f;
+            }
+            else
+            {
+                m_stationaryTime = (std::min)(m_stationaryTime + dt, STOP_CONFIRM_TIME);
+            }
+            const bool stopped = m_stationaryTime >= STOP_CONFIRM_TIME;
+            // 巡航時の距離は、低速域から最高速まで滑らかに変化させる。
+            const float speedKmh = stopped ? 0.0f : std::abs(m_forwardSpeed) * 3.6f;
+            const float speedRange = m_settings.fullDistanceKmh - m_settings.lowSpeedKmh;
+            const float ratio = std::clamp((speedKmh - m_settings.lowSpeedKmh) / speedRange, 0.0f, 1.0f);
+            const float cruiseTarget = m_settings.tpsDistance + ratio * (m_settings.maxDistance - m_settings.tpsDistance);
 
-            // 加速時だけ距離が広がり、等速になると速度差が消えてカメラが追いつく。
-            // 高速走行中のわずかな距離の増加は従来どおり残す。
-            const float distanceExtra  = (std::min)(std::abs(m_forwardSpeed) * m_settings.distancePerSpeed, m_settings.distanceExtraMax);
-            const float targetDistance = SoftenFollowDistance(m_settings.tpsDistance + distanceExtra + forwardLag, m_settings);
+            // 前進速度の短期・長期の差から、車が先に出た分を連続的に加える。
+            // 位置を固定する区間は設けず、等速になれば速度差は自然にゼロへ戻る。
+            constexpr float CRUISE_SPEED_RESPONSE = 0.65f;  // 巡航速度が加速に追いつく速さ [1/s]
+            constexpr float LAUNCH_LAG_RATIO = 0.8f;        // 加速直後の前進量のうち距離の開きに使う割合
+            const float forwardSpeed = (std::max)(0.0f, m_forwardSpeed);
+            m_cruiseForwardSpeed += (forwardSpeed - m_cruiseForwardSpeed) * FollowAlpha(CRUISE_SPEED_RESPONSE, dt);
+
+            const float speedGain = (std::max)(0.0f, forwardSpeed - m_cruiseForwardSpeed);
+            const float opening = LAUNCH_LAG_RATIO * speedGain / m_settings.speedResponse;
+            const float launchRange = m_settings.startFollowDistance - m_settings.tpsDistance;
+            const float launchOffset = launchRange > 0.0f ? launchRange * std::tanh(opening / launchRange) : 0.0f;
+
+            // 最高速に近づくほど発進分の余白を減らし、設定した最大距離に収束させる。
+            const float targetDistance = cruiseTarget + launchOffset * (1.0f - ratio);
+
+            // 発進時の開きも含めた最終距離をばねで追従する。物理更新の間の
+            // 小さな推定速度の増減が、そのままカメラの前後移動に乗るのを防ぐ。
             SmoothFollow(targetDistance, m_settings.distanceResponse, dt, m_followDistance, m_distanceVelocity);
+            m_followDistance = std::clamp(m_followDistance, m_settings.tpsDistance, m_settings.maxDistance);
         }
 
         /// <summary>
@@ -508,6 +528,7 @@ namespace Game
                 }
             };
 
+            const float previousStopDistance = m_settings.tpsDistance;
             const int changeCount = countChanges();
             m_settingsDirty       = changeCount > 0;
             ImGui::TextColored(m_settingsDirty ? ImVec4(1.0f, 0.75f, 0.3f, 1.0f) : ImVec4(0.4f, 0.85f, 0.6f, 1.0f),
@@ -515,12 +536,11 @@ namespace Game
                                changeCount);
             ImGui::TextDisabled("変更は走行中のカメラに即時反映されます。");
 
-            const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "加速時の遅れ", "旋回時の注視点", "詳細設定", "速度ブラー", "すべての項目"};
-            const char* descriptions[] = {"まず距離と高さを調整し、注視点の高さで画面内の車の位置を整えます。",
+            const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "旋回時の注視点", "詳細設定", "速度ブラー", "すべての項目"};
+            const char* descriptions[] = {"発進と同時に追従します。発進時の基準距離を広げるほど、加速した車がより前へ出ます。等速時の距離は低速時と最高速時の設定で決まります。",
                                           "値を大きくすると素早く追従し、小さくするとゆっくり追いつきます。",
                                           "減衰比を小さくすると揺れが残ります。揺れの倍率を 0 にすると上下のずれを無効にできます。",
                                           "先読み距離を増やすと車の前方を見ます。時間係数を増やすと速度による変化が大きくなります。",
-                                          "加速すると車から離れ、等速になると追いつきます。遅れ距離の上限を 0 にすると無効になります。",
                                           "旋回方向に注視点を寄せます。最大距離を 0 にすると無効、応答を上げると素早く動きます。",
                                           "速度推定や距離の制限を調整します。関連項目の上限は矛盾しないよう自動補正されます。",
                                           "前進速度に合わせて画面周辺をぼかします。最大のにじみ幅を 0 にすると無効になります。",
@@ -631,7 +651,16 @@ namespace Game
 
             if (changed)
             {
-                m_settings        = Data::CameraSettingsIO::Sanitize(m_settings);
+                m_settings = Data::CameraSettingsIO::Sanitize(m_settings);
+                if (m_followInitialized && m_targetTransform && m_stationaryTime >= STOP_CONFIRM_TIME
+                    && previousStopDistance != m_settings.tpsDistance)
+                {
+                    // 停車中の調整はその場で表示し、次の発進もこの距離から始める。
+                    const auto targetPos = m_targetTransform->GetPosition();
+                    m_followDistance   = m_settings.tpsDistance;
+                    m_distanceVelocity = 0.0f;
+                    UpdateCameraPosition(targetPos);
+                }
                 m_settingsMessage = "変更を反映しました。距離などの関連する上限値は必要に応じて補正されます。";
             }
             m_settingsDirty = countChanges() > 0;

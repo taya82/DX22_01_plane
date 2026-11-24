@@ -64,6 +64,11 @@ namespace Game
                     }
                 }
 
+                // 旧設定には発進待機がないため、初回は停止距離から追従する。
+                if (!values.contains("startFollowDistance") && values.contains("tpsDistance"))
+                {
+                    loaded.startFollowDistance = loaded.tpsDistance;
+                }
                 settings = Sanitize(loaded);
                 message  = "設定を読み込みました。範囲外の値は補正されます。";
                 return true;
@@ -149,8 +154,9 @@ namespace Game
                 value        = std::isfinite(value) ? std::clamp(value, field.minimum, field.maximum) : defaults.*field.member;
             }
 
-            settings.distanceSoftStart = (std::max)(settings.distanceSoftStart, settings.tpsDistance);
-            settings.maxDistance       = (std::max)(settings.maxDistance, settings.distanceSoftStart + 0.1f);
+            settings.startFollowDistance = (std::max)(settings.startFollowDistance, settings.tpsDistance);
+            settings.maxDistance       = (std::max)(settings.maxDistance, settings.startFollowDistance);
+            settings.lowSpeedKmh       = (std::min)(settings.lowSpeedKmh, settings.fullDistanceKmh - 1.0f);
             settings.lookAheadMax      = (std::max)(settings.lookAheadMax, settings.lookAheadBase);
             settings.turnRateDeadZone  = (std::min)(settings.turnRateDeadZone, settings.turnRateLimit);
             settings.blurFullKmh       = (std::max)(settings.blurFullKmh, settings.blurStartKmh + 1.0f);
