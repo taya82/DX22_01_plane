@@ -35,11 +35,7 @@ namespace Game
         {
             Renderer::OnAwake();
 
-            // ローカル空間のBoundsを計算してキャッシュ
-            DSMath::Vector3 center(0.0f, 0.0f, 0.0f);
-            DSMath::Vector3 extents(0.5f, 0.5f, 0.0f);  // 1.0f x 1.0f のQuadの半分
-
-            m_localBounds = Game::Math::Bounds(center, extents);
+            SetLocalTransform(DSMath::Matrix::Identity);
         }
 
         /// <summary>
@@ -63,6 +59,21 @@ namespace Game
         }
 
         /// <summary>
+        /// ローカル変換行列を設定する
+        /// </summary>
+        /// <param name="transform">変換行列</param>
+        void SpriteRenderer::SetLocalTransform(const DSMath::Matrix& transform)
+        {
+            m_localTransform = transform;
+
+            const DirectX::BoundingBox quad(DSMath::Vector3::Zero, DSMath::Vector3(0.5f, 0.5f, 0.0f));
+            DirectX::BoundingBox bounds;
+            quad.Transform(bounds, transform);
+
+            m_localBounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
+        }
+
+        /// <summary>
         /// 描画前の処理をする内部関数
         /// </summary>
         void SpriteRenderer::BeforeDraw()
@@ -73,9 +84,8 @@ namespace Game
             UpdateUVCoord();
 
             // --- ワールドの行列と逆転置行列を定数バッファに書き込む ---
-            DSMath::Matrix world    = m_pTransform->GetWorldMatrix(true);
-            DSMath::Matrix worldInv = m_pTransform->GetWorldMatrix(false).Invert();
-            DSMath::Matrix data[2]  = {world, worldInv};
+            const DSMath::Matrix world = m_localTransform * m_pTransform->GetWorldMatrix();
+            DSMath::Matrix data[2]     = {world.Transpose(), world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             // UV行列を定数バッファに書き込む

@@ -35,6 +35,7 @@ namespace Game
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
             std::size_t CountGroundedWheels() const;
+            [[nodiscard]] float CalculatePlanarSpeedMps() const;
 
         public:
             // --- ゲッター ---

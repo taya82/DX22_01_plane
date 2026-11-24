@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <my/observer_ptr.h>
 
@@ -43,12 +43,14 @@ namespace Game
                 }
             }
 
-            void SetColor(float r, float g, float b, float a) {}
-
             void SetFrame(int frame)
             {
                 m_frame = frame;
             }
+
+            void SetColor(float r, float g, float b, float a) {}
+
+            void SetLocalTransform(const DirectX::SimpleMath::Matrix& transform);
 
         protected:
             void OnAwake() override;
@@ -59,6 +61,7 @@ namespace Game
 
             // 表示するフレーム
             int m_frame;
+            DirectX::SimpleMath::Matrix m_localTransform;
 
         private:
             void BeforeDraw();

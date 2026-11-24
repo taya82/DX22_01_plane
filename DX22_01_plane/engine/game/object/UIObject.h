@@ -3,6 +3,7 @@
 #include <memory>
 #include <my/observer_ptr.h>
 #include <string>
+#include <unordered_map>
 
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
@@ -29,22 +30,36 @@ namespace Game
             TYPE_INFO(UIObject, &GameObject::s_typeInfo);
 
         public:
+            inline static const std::string DEFAULT_SPRITE = "Default";
+
+        public:
             UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            ~UIObject() override;
 
-            void Update() override;
+            void DivideSprite(int sx, int sy, const std::string& name = DEFAULT_SPRITE);
 
-            void DivideSprite(int sx, int sy);
+        public:
+            // --- セッター ---
 
-            void SetTexture(const std::string& texPath);
-            void SetFrame(int frame);
+            void SetTexture(const std::string& texPath, const std::string& name = DEFAULT_SPRITE);
+            void SetFrame(int frame, const std::string& name = DEFAULT_SPRITE);
 
         protected:
             void OnAwake() override;
             void OnDestroy() override;
 
+            [[nodiscard]] my::observer_ptr<Component::SpriteRenderer> AddSpriteRenderer(const std::string& name);
+            [[nodiscard]] my::observer_ptr<Component::SpriteRenderer> FindSpriteRenderer(const std::string& name) const;
+
         private:
-            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
-            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
+            struct SpriteEntry
+            {
+                std::unique_ptr<Graphics::Assets::Sprite> sprite;
+                my::observer_ptr<Component::SpriteRenderer> renderer;
+            };
+
+        private:
+            std::unordered_map<std::string, SpriteEntry> m_sprites;
         };
     }  // namespace Object
 }  // namespace Game

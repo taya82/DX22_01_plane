@@ -18,67 +18,116 @@ namespace Game
 {
     namespace Object
     {
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属シーン</param>
         UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            GameObject(layer, scene),
-            m_pSpriteRenderer(nullptr)
+            GameObject(layer, scene)
         {}
 
-        //=======================================
-        //初期化処理
-        //=======================================
+        /// <summary>
+        /// デストラクタ
+        /// </summary>
+        UIObject::~UIObject() = default;
+
+        /// <summary>
+        /// 初期化処理
+        /// </summary>
         void UIObject::OnAwake()
         {
             GameObject::OnAwake();
 
-            m_pSpriteRenderer = AddComponent<Component::SpriteRenderer>();
-
-            m_pSprite = std::make_unique<Graphics::Assets::Sprite>();
-            m_pSprite->Create();
-
-            m_pSpriteRenderer->SetSprite(my::observer_ptr(m_pSprite));
-            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
-            m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
+            (void)AddSpriteRenderer(DEFAULT_SPRITE);
         }
 
-        //=======================================
-        //終了処理
-        //=======================================
+        /// <summary>
+        /// 終了処理
+        /// </summary>
         void UIObject::OnDestroy()
         {
             Deactivation();
             GameObject::OnDestroy();
         }
 
-        //=======================================
-        //更新処理
-        //=======================================
-        void UIObject::Update()
+        /// <summary>
+        /// スプライトを分割する
+        /// </summary>
+        /// <param name="sx">X方向の分割数</param>
+        /// <param name="sy">Y方向の分割数</param>
+        void UIObject::DivideSprite(int sx, int sy, const std::string& name)
         {
-            GameObject::Update();
-        }
-
-        void UIObject::SetTexture(const std::string& texPath)
-        {
-            std::shared_ptr<const Graphics::Assets::TextureAsset> texture = API::Texture().Load(texPath);
-
-            if (m_pSprite && texture)
+            if (auto it = m_sprites.find(name); it != m_sprites.end())
             {
-                m_pSprite->SetTexture(std::move(texture));
+                it->second.sprite->DivideSprite(sx, sy);
             }
         }
 
-        void UIObject::SetFrame(int frame)
+        /// <summary>
+        /// テクスチャを設定する
+        /// </summary>
+        /// <param name="texPath">テクスチャのパス</param>
+        void UIObject::SetTexture(const std::string& texPath, const std::string& name)
         {
-            m_pSpriteRenderer->SetFrame(frame);
+            if (auto it = m_sprites.find(name); it != m_sprites.end())
+            {
+                it->second.sprite->SetTexture(API::Texture().Load(texPath));
+            }
         }
 
-        void UIObject::DivideSprite(int sx, int sy)
+        /// <summary>
+        /// フレームを設定する
+        /// </summary>
+        /// <param name="frame">フレーム数</param>
+        void UIObject::SetFrame(int frame, const std::string& name)
         {
-            if (m_pSprite)
+            if (auto renderer = FindSpriteRenderer(name))
             {
-                m_pSprite->DivideSprite(sx, sy);
+                renderer->SetFrame(frame);
             }
+        }
+
+        /// <summary>
+        /// スプライトレンダラーを追加する
+        /// </summary>
+        /// <param name="name">スプライトの名前</param>
+        /// <returns>スプライトレンダラー</returns>
+        my::observer_ptr<Component::SpriteRenderer> UIObject::AddSpriteRenderer(const std::string& name)
+        {
+            if (auto existing = FindSpriteRenderer(name))
+            {
+                return existing;
+            }
+
+            auto sprite = std::make_unique<Graphics::Assets::Sprite>();
+            sprite->Create();
+
+            auto renderer = AddComponent<Component::SpriteRenderer>();
+            if (!renderer)
+            {
+                return nullptr;
+            }
+
+            auto& entry = m_sprites.emplace(name, SpriteEntry {std::move(sprite), renderer}).first->second;
+
+            renderer->SetSprite(my::observer_ptr(entry.sprite));
+            renderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
+            renderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
+            renderer->SetMaterials({entry.sprite->GetMaterial()});
+
+            return renderer;
+        }
+
+        /// <summary>
+        /// スプライトレンダラーを検索する
+        /// </summary>
+        /// <param name="name">スプライトの名前</param>
+        /// <returns>スプライトレンダラー</returns>
+        my::observer_ptr<Component::SpriteRenderer> UIObject::FindSpriteRenderer(const std::string& name) const
+        {
+            const auto it = m_sprites.find(name);
+            return it != m_sprites.end() ? it->second.renderer : nullptr;
         }
     }  // namespace Object
 }  // namespace Game

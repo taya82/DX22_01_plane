@@ -12,8 +12,9 @@
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
 #include "engine/game/object/MainCamera.h"
-#include "engine/game/object/SunLight.h"
 #include "engine/game/object/SkyBox.h"
+#include "engine/game/object/SpeedMeter.h"
+#include "engine/game/object/SunLight.h"
 #include "engine/game/object/SuspensionUI.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/system/scene/SceneFactory.h"
@@ -62,6 +63,11 @@ namespace Game
             }
 
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
+
+            if (auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this))
+            {
+                speedMeter->SetTarget(car);
+            }
 
             // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
             m_pSuspensionUI = m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);

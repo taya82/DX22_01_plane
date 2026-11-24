@@ -315,6 +315,22 @@ namespace Game
         }
 
         /// <summary>
+        /// 平面速度（メートル/秒）を計算する
+        /// </summary>
+        /// <returns>平面速度（メートル/秒）</returns>
+        float Car::CalculatePlanarSpeedMps() const
+        {
+            if (!m_pTransform || !m_pRigidbody)
+            {
+                return 0.0f;
+            }
+
+            const auto bodyUp   = m_pTransform->GetUp();
+            const auto velocity = m_pRigidbody->GetVelocity();
+            return (velocity - bodyUp * velocity.Dot(bodyUp)).Length();
+        }
+
+        /// <summary>
         /// 全ての車輪が準備完了しているかどうかを確認する内部関数
         /// </summary>
         /// <returns>全ての車輪が準備完了している場合はtrue、それ以外の場合はfalse</returns>
@@ -399,12 +415,7 @@ namespace Game
                 return;
             }
 
-            // 車体の上下方向の速度を除き、車体の平面内での速さを操舵角の調整に使う。
-            const auto bodyUp   = m_pTransform->GetUp();
-            const auto velocity = m_pRigidbody->GetVelocity();
-
-            const auto planarVelocity = velocity - bodyUp * velocity.Dot(bodyUp);
-            const float planarSpeed   = planarVelocity.Length();
+            const float planarSpeed = CalculatePlanarSpeedMps();
 
             if (!std::isfinite(planarSpeed))
             {

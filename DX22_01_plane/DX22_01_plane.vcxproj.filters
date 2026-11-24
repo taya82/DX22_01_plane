@@ -555,6 +555,9 @@
     <ClCompile Include="engine\game\object\LoadSceneObject.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\object\SpeedMeter.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\object\SuspensionUI.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
@@ -978,6 +981,9 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\LoadSceneObject.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\SpeedMeter.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\SuspensionUI.h">
