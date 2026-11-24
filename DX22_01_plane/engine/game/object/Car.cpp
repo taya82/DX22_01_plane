@@ -48,7 +48,7 @@ namespace Game
 
             constexpr float RIGHT_AXLE  = 1.8f;    // 車体のローカルX座標で右側の車軸位置
             constexpr float LEFT_AXLE   = -1.72f;  // 車体のローカルX座標で左側の車軸位置
-            constexpr float FRONT_AXLE  =2.9f;    // 前輪のローカルZ座標
+            constexpr float FRONT_AXLE  = 2.9f;    // 前輪のローカルZ座標
             constexpr float REAR_AXLE   = -2.4f;   // 後輪のローカルZ座標
             constexpr float HEIGHT_AXLE = 1.3f;    // 車体のローカルY座標で車軸の高さ
 
@@ -66,10 +66,10 @@ namespace Game
             constexpr float REAR_LATERAL_CORRECTION  = 0.3f;
 
             // 発進補助。徐々に立ち上げ、速度の上昇に合わせて弱める。
-            constexpr float LAUNCH_START_SPEED  = 10.0f;    // 補助を開始できる速度 (m/s)
-            constexpr float LAUNCH_END_SPEED    = 20.0f;    // 補助が終了する速度 (m/s)
-            constexpr float LAUNCH_ACCELERATION = 2400.0f;  // 車体へ加える最大の加速度 (m/s^2)
-            constexpr float LAUNCH_RAMP_TIME    = 2.8f;     // 補助の立ち上がり時間 (秒)
+            constexpr float LAUNCH_START_SPEED  = 10.0f;   // 補助を開始できる速度 (m/s)
+            constexpr float LAUNCH_END_SPEED    = 20.0f;   // 補助が終了する速度 (m/s)
+            constexpr float LAUNCH_ACCELERATION = 400.0f;  // 車体へ加える最大の加速度 (m/s^2)
+            constexpr float LAUNCH_RAMP_TIME    = 2.8f;    // 補助の立ち上がり時間 (秒)
 
             // 車輪の位置と名前を定義
             constexpr std::array<DSMath::Vector3, Car::WHEEL_COUNT> WHEEL_POSITIONS = {
