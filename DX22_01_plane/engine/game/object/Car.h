@@ -92,7 +92,8 @@ namespace Game
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
             float m_driveForce;
-            float m_wheelSteeringAngle;  // 前輪の操舵角（ラジアン）
+            float m_wheelSteeringAngle;    // 内側前輪の操舵角 [rad]
+            float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
 
             // 発進補助
             bool m_launchAssistActive;

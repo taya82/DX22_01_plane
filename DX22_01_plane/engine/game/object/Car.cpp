@@ -53,13 +53,9 @@ namespace Game
             constexpr float REAR_AXLE   = -2.4f;   // 後輪のローカルZ座標
             constexpr float HEIGHT_AXLE = 1.3f;    // 車体のローカルY座標で車軸の高さ
 
-            // 操作感の調整値。力による補助なので、速度や姿勢を目標へ直接固定しない。
-            constexpr float LOW_SPEED_STEERING_DEGREES  = 35.0f;
-            constexpr float HIGH_SPEED_STEERING_DEGREES = 35.0f;
-            constexpr float STEERING_FADE_START_SPEED   = 8.0f;
-            constexpr float STEERING_FADE_END_SPEED     = 30.0f;
-            constexpr float STEERING_SPEED_DEGREES      = 240.0f;
-            constexpr float STEERING_RETURN_DEGREES     = 300.0f;
+            constexpr float MAX_STEERING_DEGREES     = 35.0f;  // 内側前輪の最大舵角
+            constexpr float STEERING_RESPONSE        = 11.0f;  // 臨界減衰の応答係数 [1/s]
+            constexpr float STEERING_RETURN_RESPONSE = 13.5f;
 
             // 開発側の横速度補正 [0, 1]。0=補正なし、1=全除去。
             // 接地輪の値を荷重で平均して車体に1回適用する。中間値は60Hzでの除去割合。
@@ -90,12 +86,13 @@ namespace Game
         Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             GameObject(layer, scene),
             m_pRigidbody(nullptr),
-            m_suspensions{},
-            m_wheels{},
-            m_controlInput{},
-            m_driveState{},
+            m_suspensions {},
+            m_wheels {},
+            m_controlInput {},
+            m_driveState {},
             m_driveForce(0.0f),
             m_wheelSteeringAngle(0.0f),
+            m_steeringAngularSpeed(0.0f),
             m_launchAssistActive(false),
             m_launchAssistElapsed(0.0f),
             m_pTrackSurface(nullptr),
@@ -259,11 +256,15 @@ namespace Game
             const float speedFade         = std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
             const float limitedDriveForce = m_driveForce * speedFade;
 
-            // 各Wheelに駆動力と制動力を分配する。前輪のステアリング角は左右のWheelで同じ値を設定する。
+            // 後軸の延長線上に共通の旋回中心を持つよう、各前輪の位置から舵角を求める。
+            const float curvature   = std::tan(m_wheelSteeringAngle) / (FRONT_AXLE - REAR_AXLE);
+            const float innerWheelX = m_wheelSteeringAngle >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 m_wheels[i]->SetDriveForces(limitedDriveForce / WHEEL_COUNT, brake / WHEEL_COUNT, speedLimit);
-                m_wheels[i]->SetSteeringAngle((i == 0 || i == 2) ? m_wheelSteeringAngle : 0.0f);
+                const auto& mount = WHEEL_POSITIONS[i];
+                const float angle = std::atan2((mount.z - REAR_AXLE) * curvature, 1.0f - (mount.x - innerWheelX) * curvature);
+                m_wheels[i]->SetSteeringAngle(angle);
             }
 
             // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
@@ -421,42 +422,26 @@ namespace Game
         }
 
         /// <summary>
-        /// 車速と操舵入力から目標角度を求め、前輪のステアリング角を徐々に更新する内部関数
+        /// 操舵入力から内側前輪の目標角度を求め、舵角を滑らかに更新する
         /// </summary>
         /// <param name="steeringInput">左=-1、中央=0、右=1の操舵入力</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         void Car::UpdateWheelSteering(float steeringInput, float deltaTime)
         {
-            // 必要なコンポーネントや有効な更新間隔がない場合は、現在の操舵角を維持する。
-            if (!m_pTransform || !m_pRigidbody || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
+            if (!std::isfinite(steeringInput) || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
                 return;
             }
 
-            const float planarSpeed = CalculatePlanarSpeedMps();
+            const float targetAngle = std::clamp(steeringInput, -1.0f, 1.0f) * DirectX::XMConvertToRadians(MAX_STEERING_DEGREES);
 
-            if (!std::isfinite(planarSpeed))
-            {
-                return;
-            }
-
-            // 指定した速度区間で最大操舵角を線形補間し、高速時の切れ角を小さくする。
-            // 区間外では、低速用または高速用の最大操舵角に固定する。
-            const float speedRatio =
-                std::clamp((planarSpeed - STEERING_FADE_START_SPEED) / (STEERING_FADE_END_SPEED - STEERING_FADE_START_SPEED), 0.0f, 1.0f);
-            const float maxAngleDegrees = LOW_SPEED_STEERING_DEGREES + (HIGH_SPEED_STEERING_DEGREES - LOW_SPEED_STEERING_DEGREES) * speedRatio;
-            const float maxAngle        = DirectX::XMConvertToRadians(maxAngleDegrees);
-            const float targetAngle     = steeringInput * maxAngle;
-
-            // 中央へ戻すときと切り込むときで角速度を切り替え、度/秒からラジアン/秒へ変換する。
-            const bool isReturningToCenter   = targetAngle == 0.0f;
-            const float steeringSpeedDegrees = isReturningToCenter ? STEERING_RETURN_DEGREES : STEERING_SPEED_DEGREES;
-            const float steeringSpeed        = DirectX::XMConvertToRadians(steeringSpeedDegrees);
-            const float maxAngleChange       = steeringSpeed * deltaTime;
-
-            // 1回の更新で動かせる角度に制限し、目標角度を行き過ぎずに近づける。
-            const float angleDifference = targetAngle - m_wheelSteeringAngle;
-            m_wheelSteeringAngle += std::clamp(angleDifference, -maxAngleChange, maxAngleChange);
+            // 臨界減衰の解析解で角度と角速度を更新し、切り返しでも角速度を連続させる。
+            const float response   = targetAngle == 0.0f ? STEERING_RETURN_RESPONSE : STEERING_RESPONSE;
+            const float offset     = m_wheelSteeringAngle - targetAngle;
+            const float slope      = m_steeringAngularSpeed + response * offset;
+            const float decay      = std::exp(-response * deltaTime);
+            m_wheelSteeringAngle   = targetAngle + (offset + slope * deltaTime) * decay;
+            m_steeringAngularSpeed = (m_steeringAngularSpeed - response * slope * deltaTime) * decay;
         }
 
         /// <summary>
@@ -564,12 +549,13 @@ namespace Game
         void Car::ResetControls()
         {
             m_beginTrackRun = true;
-            m_controlInput = {};
+            m_controlInput  = {};
             m_driveState.Reset();
-            m_driveForce          = 0.0f;
-            m_wheelSteeringAngle  = 0.0f;
-            m_launchAssistActive  = false;
-            m_launchAssistElapsed = 0.0f;
+            m_driveForce           = 0.0f;
+            m_wheelSteeringAngle   = 0.0f;
+            m_steeringAngularSpeed = 0.0f;
+            m_launchAssistActive   = false;
+            m_launchAssistElapsed  = 0.0f;
             for (const auto& wheel : m_wheels)
             {
                 if (!wheel)
