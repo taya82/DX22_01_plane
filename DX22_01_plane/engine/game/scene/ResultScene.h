@@ -14,8 +14,6 @@ namespace Game
         public:
             ResultScene();
 
-            void SetScore();
-
         private:
             void OnInitialize() override;
             void OnFinalize() override;
