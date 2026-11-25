@@ -13,6 +13,7 @@ namespace Game
             SYSTEM,
             BACKGROUND,
             WORLD_OBJECT,
+            WORLD_EFFECT,
             UI,
 
             LAYER_MAX,

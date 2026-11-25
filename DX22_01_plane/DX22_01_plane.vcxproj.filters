@@ -426,6 +426,9 @@
     <ClCompile Include="engine\game\component\DesertRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\component\SandDustRenderer.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
@@ -789,6 +792,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\DesertRenderer.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\SandDustRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\SpriteRenderer.h">
@@ -1160,6 +1166,9 @@
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\vs\VS_RadialBlur.hlsl">
+      <Filter>リソース ファイル\Shader\VertexShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\vs\VS_SandDust.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">

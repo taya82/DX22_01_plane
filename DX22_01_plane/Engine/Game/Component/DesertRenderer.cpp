@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "Rigidbody.h"
+#include "SandDustRenderer.h"
 #include "Suspension.h"
 #include "Transform.h"
 #include "WheelCollider.h"
@@ -27,10 +28,22 @@ namespace Game
             MeshRenderer(owner),
             m_previous {},
             m_treadPhase {},
+            m_dustRemainder {},
             m_time(0.0),
             m_capacity(0),
             m_directoryDirty(true)
         {}
+
+        /// <summary>
+        /// 接地判定と砂埃の発生に使用するコンポーネントを取得する
+        /// </summary>
+        void DesertRenderer::OnAwake()
+        {
+            MeshRenderer::OnAwake();
+
+            m_pRigidbody        = m_owner->FindComponent<Rigidbody>();
+            m_pSandDustRenderer = m_owner->FindComponent<SandDustRenderer>();
+        }
 
         /// <summary>
         /// 物理更新に合わせて、タイヤ跡の経過時間を進める
@@ -101,18 +114,22 @@ namespace Game
                 m_previous.fill(std::nullopt);
             }
 
-            const auto body = m_owner->FindComponent<Rigidbody>();
-            if (!body)
+            if (!m_pRigidbody || m_pRigidbody->IsPendingDestroy())
             {
                 m_previous.fill(std::nullopt);
                 return;
             }
 
-            const auto actor        = body->GetActorHandle().GetActor();
+            const auto actor        = m_pRigidbody->GetActorHandle().GetActor();
             const auto transform    = car.GetTransform();
             const auto bodyRotation = transform->GetRotationQuaternion();
             const auto forward      = transform->GetForward();
             const DSMath::Vector2 heading(forward.x, forward.z);
+
+            const bool emitDust  = m_pSandDustRenderer && !m_pSandDustRenderer->IsPendingDestroy() && m_pSandDustRenderer->IsActiveInHierarchy();
+            const float speed    = car.CalculatePlanarSpeedMps();
+            const float strength = std::clamp((speed - DUST_START_SPEED) / (DUST_FULL_SPEED - DUST_START_SPEED), 0.0f, 1.0f);
+            const float dustStep = DUST_MAX_RATE * strength * Utility::Timer::FIXED_DELTA_TIME;
 
             const auto& suspensions = car.GetSuspensions();
             for (std::size_t i = 0; i < suspensions.size(); ++i)
@@ -142,10 +159,25 @@ namespace Game
                 {
                     const float travelSign = (point - *previous).Dot(heading) < 0.0f ? -1.0f : 1.0f;
                     Stamp(*previous, point, collider->GetWidth(), travelSign, m_treadPhase[i]);
+
+                    if (emitDust && dustStep > 0.0f)
+                    {
+                        // 固定更新をまたいで端数を残し、低速でも速度に応じた間隔で発生させる。
+                        m_dustRemainder[i] += dustStep;
+                        if (m_dustRemainder[i] >= 1.0f)
+                        {
+                            m_dustRemainder[i] -= 1.0f;
+                            const auto motion = point - *previous;
+                            m_pSandDustRenderer->Emit(treadCentre, contact.hitNormal, DSMath::Vector3(motion.x, 0.0f, motion.y), strength);
+                        }
+                    }
                 }
                 else
                 {
                     m_treadPhase[i] = 0.0f;
+
+                    // 接地し直したときは前の区間の端数を捨て、各輪の発生タイミングをずらす。
+                    m_dustRemainder[i] = static_cast<float>(i) / Game::Object::Car::WHEEL_COUNT;
                 }
 
                 previous = point;

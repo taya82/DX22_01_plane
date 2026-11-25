@@ -16,11 +16,6 @@ namespace Graphics
 
 namespace Game
 {
-    namespace Component
-    {
-        class MeshRenderer;
-    }
-
     namespace Object
     {
         /// <summary>
@@ -35,9 +30,6 @@ namespace Game
 
         protected:
             void OnAwake() override;
-
-        private:
-            my::observer_ptr<Component::MeshRenderer> m_pMeshRenderer;
         };
     }  // namespace Object
 }  // namespace Game
