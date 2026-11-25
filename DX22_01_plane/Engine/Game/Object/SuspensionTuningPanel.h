@@ -17,14 +17,21 @@ namespace Game
         /// <summary>
         /// フリー走行でサスペンションを調整・保存するゲーム用UI
         /// </summary>
-        class SuspensionUI : public GameObject
+        class SuspensionTuningPanel : public GameObject
         {
-            TYPE_INFO(SuspensionUI, &GameObject::s_typeInfo);
+            TYPE_INFO(SuspensionTuningPanel, &GameObject::s_typeInfo);
 
         public:
-            SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car);
+            SuspensionTuningPanel(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            [[nodiscard]] bool ConsumeReturnToTitleRequest();
+        public:
+            // --- セッター ---
+
+            void SetTarget(my::observer_ptr<Car> car)
+            {
+                m_pCar = car;
+                ApplySettings();
+            }
 
         protected:
             void OnAwake() override;
@@ -58,8 +65,6 @@ namespace Game
             std::size_t m_selectedPresetIndex;
 
             bool m_hasUnsavedChanges;
-            bool m_returnToTitleRequest;
-            bool m_returnToTitleAfterOverwrite;
             bool m_isDrawerOpen;
             bool m_focusDrawerOnNextFrame;
             float m_drawerOpenAmount;

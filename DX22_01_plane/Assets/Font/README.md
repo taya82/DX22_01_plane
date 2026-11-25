@@ -8,7 +8,7 @@ and license texts together when distributing the game. `SIL_Open_Font_License_1.
 came with Corporate Logo; `Teko-OFL.txt` is from Google Fonts. The adjacent
 `.copyright.txt` files preserve the notices embedded in the actual font files.
 
-`SuspensionUI::OnAwake()` registers its font sources with the generic
+`SuspensionTuningPanel::OnAwake()` registers its font sources with the generic
 `System::UI::RegisterFont()` API. `System::UI::GetFont()` retrieves the merged font
 by name. Renderer loads pending registrations before starting the next ImGui frame
 and releases them at shutdown. Source paths, scaling, and exclusions belong to the UI.

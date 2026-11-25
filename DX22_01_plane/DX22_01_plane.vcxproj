@@ -242,7 +242,7 @@
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
     <ClCompile Include="engine\game\object\SunLight.cpp" />
     <ClCompile Include="engine\game\object\SpeedMeter.cpp" />
-    <ClCompile Include="engine\game\object\SuspensionUI.cpp" />
+    <ClCompile Include="engine\game\object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp" />
     <ClCompile Include="engine\game\object\UICamera.cpp" />
     <ClCompile Include="engine\game\object\UIObject.cpp" />
@@ -382,7 +382,7 @@
     <ClInclude Include="engine\game\object\Pole.h" />
     <ClInclude Include="engine\game\object\SunLight.h" />
     <ClInclude Include="engine\game\object\SpeedMeter.h" />
-    <ClInclude Include="engine\game\object\SuspensionUI.h" />
+    <ClInclude Include="engine\game\object\SuspensionTuningPanel.h" />
     <ClInclude Include="engine\game\object\UICamera.h" />
     <ClInclude Include="engine\game\object\UIObject.h" />
     <ClInclude Include="engine\game\scene\GameScene.h" />

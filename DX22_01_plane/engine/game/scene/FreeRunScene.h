@@ -7,11 +7,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class SuspensionUI;
-    }
-
     namespace Scene
     {
         class FreeRunScene : public GameScene
@@ -22,11 +17,7 @@ namespace Game
             FreeRunScene();
 
         private:
-            my::observer_ptr<Object::SuspensionUI> m_pSuspensionUI;
-
-        private:
             void OnInitialize() override;
-            void OnFinalize() override;
             void OnUpdate() override;
         };
     }  // namespace Scene

@@ -16,7 +16,7 @@
 #include "engine/game/object/SkyBox.h"
 #include "engine/game/object/SpeedMeter.h"
 #include "engine/game/object/SunLight.h"
-#include "engine/game/object/SuspensionUI.h"
+#include "engine/game/object/SuspensionTuningPanel.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/system/scene/SceneFactory.h"
 
@@ -69,13 +69,17 @@ namespace Game
                 }
             }
 
-            if (auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this))
+            auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this);
+            if (speedMeter)
             {
                 speedMeter->SetTarget(car);
             }
 
-            // 調整対象だけをSuspensionUIへ渡し、UI処理と保存処理はGameObject側へ任せる。
-            m_pSuspensionUI = m_container.AddGameObject<Object::SuspensionUI>("SuspensionUI", Core::Layer::UI, this, car);
+            auto panel = m_container.AddGameObject<Object::SuspensionTuningPanel>("SuspensionTuningPanel", Core::Layer::UI, this);
+            if (panel)
+            {
+                panel->SetTarget(car);
+            }
 
             {
                 my::observer_ptr<Object::MainCamera> mainCam = m_container.AddGameObject<Object::MainCamera>("MainCamera", Core::Layer::SYSTEM, this);
@@ -89,24 +93,10 @@ namespace Game
         }
 
         /// <summary>
-        /// シーンが保持しているSuspensionUIへの参照を解除する
-        /// </summary>
-        void FreeRunScene::OnFinalize()
-        {
-            m_pSuspensionUI.reset();
-        }
-
-        /// <summary>
         /// シーン遷移を処理する
         /// </summary>
         void FreeRunScene::OnUpdate()
         {
-            if (m_pSuspensionUI && m_pSuspensionUI->ConsumeReturnToTitleRequest())
-            {
-                API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
-                return;
-            }
-
             if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
             {
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});

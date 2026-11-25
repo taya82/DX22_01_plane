@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "SuspensionUI.h"
+#include "SuspensionTuningPanel.h"
 
 #include <algorithm>
 #include <cmath>
@@ -19,15 +19,15 @@ namespace Game
     {
         namespace
         {
-            constexpr const char* SUSPENSION_FONT_NAME = "SuspensionUI";
+            constexpr const char* SUSPENSION_FONT_NAME = "SuspensionTuningPanel";
             constexpr int SUSPENSION_STYLE_COLOR_COUNT = 25;
             constexpr int SUSPENSION_STYLE_VAR_COUNT   = 13;
 
             /// <summary>
-            /// SuspensionUIだけに適用するゲーム用の配色と余白を設定する
+            /// SuspensionTuningPanelだけに適用するゲーム用の配色と余白を設定する
             /// </summary>
             /// <param name="uiScale">UIのスケール</param>
-            void PushSuspensionUiStyle(float uiScale)
+            void PushSuspensionTuningPanelStyle(float uiScale)
             {
                 ImGui::PushFont(System::UI::GetFont(SUSPENSION_FONT_NAME), 16.0f);
 
@@ -84,9 +84,9 @@ namespace Game
             }
 
             /// <summary>
-            /// SuspensionUIだけに適用するゲーム用の配色と余白を解除する
+            /// SuspensionTuningPanelだけに適用するゲーム用の配色と余白を解除する
             /// </summary>
-            void PopSuspensionUiStyle()
+            void PopSuspensionTuningPanelStyle()
             {
                 ImGui::PopStyleVar(SUSPENSION_STYLE_VAR_COUNT);
                 ImGui::PopStyleColor(SUSPENSION_STYLE_COLOR_COUNT);
@@ -109,7 +109,7 @@ namespace Game
             /// </summary>
             /// <param name="viewport">対象のビューポート</param>
             /// <returns>計算されたUIスケール</returns>
-            [[nodiscard]] float CalculateSuspensionUiScale(const ImGuiViewport& viewport)
+            [[nodiscard]] float CalculateSuspensionTuningPanelScale(const ImGuiViewport& viewport)
             {
                 constexpr float REFERENCE_WIDTH  = 1280.0f;
                 constexpr float REFERENCE_HEIGHT = 720.0f;
@@ -233,14 +233,10 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        /// <param name="car">4輪の調整値を受け取る車への参照</param>
-        SuspensionUI::SuspensionUI(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<Car> car) :
+        SuspensionTuningPanel::SuspensionTuningPanel(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             GameObject(layer, scene),
-            m_pCar(car),
             m_selectedPresetIndex(0),
             m_hasUnsavedChanges(false),
-            m_returnToTitleRequest(false),
-            m_returnToTitleAfterOverwrite(false),
             m_isDrawerOpen(false),
             m_focusDrawerOnNextFrame(false),
             m_drawerOpenAmount(0.0f),
@@ -252,9 +248,9 @@ namespace Game
         {}
 
         /// <summary>
-        /// 保存済みプリセットを車へ適用し、Release共通のImGuiLayerへパネルを登録する
+        /// 保存済みプリセットを読み込み、Release共通のImGuiLayerへパネルを登録する
         /// </summary>
-        void SuspensionUI::OnAwake()
+        void SuspensionTuningPanel::OnAwake()
         {
             GameObject::OnAwake();
 
@@ -282,7 +278,7 @@ namespace Game
         /// <summary>
         /// ImGuiLayerからパネルを解除して、参照とコンポーネントを破棄する
         /// </summary>
-        void SuspensionUI::OnDestroy()
+        void SuspensionTuningPanel::OnDestroy()
         {
             Deactivation();
 
@@ -301,18 +297,9 @@ namespace Game
         }
 
         /// <summary>
-        /// 設定保存後のタイトル復帰要求を1回だけ取得する
-        /// </summary>
-        /// <returns>タイトル復帰要求がある場合はtrue、そうでない場合はfalse</returns>
-        bool SuspensionUI::ConsumeReturnToTitleRequest()
-        {
-            return std::exchange(m_returnToTitleRequest, false);
-        }
-
-        /// <summary>
         /// ドロワーの開閉状態とゲームプレイ入力の有効状態をまとめて切り替える
         /// </summary>
-        void SuspensionUI::SetDrawerOpen(bool open)
+        void SuspensionTuningPanel::SetDrawerOpen(bool open)
         {
             m_isDrawerOpen = open;
             if (!open)
@@ -331,7 +318,7 @@ namespace Game
         /// <summary>
         /// 編集中のプロフィールを走行中の車へ即時反映する
         /// </summary>
-        void SuspensionUI::ApplySettings()
+        void SuspensionTuningPanel::ApplySettings()
         {
             m_tuningProfile = Data::SuspensionSettingsIO::Sanitize(m_tuningProfile);
 
@@ -344,7 +331,7 @@ namespace Game
         /// <summary>
         /// JSONから全プリセットを読み込み、アクティブな設定を車へ反映する
         /// </summary>
-        void SuspensionUI::LoadSettings()
+        void SuspensionTuningPanel::LoadSettings()
         {
             const Data::SuspensionSettingsLoadResult result = Data::SuspensionSettingsIO::Load();
             m_presets                                       = result.collection;
@@ -359,7 +346,7 @@ namespace Game
         /// <summary>
         /// UIで選択した保存済みプリセットを車へ適用し、アクティブ番号を保存する
         /// </summary>
-        bool SuspensionUI::LoadSelectedPreset()
+        bool SuspensionTuningPanel::LoadSelectedPreset()
         {
             Data::SuspensionPresetSlot& slot = m_presets.presets[m_selectedPresetIndex];
             if (!slot.used)
@@ -389,7 +376,7 @@ namespace Game
         /// <summary>
         /// 現在車へ適用されている設定を、UIで選択したスロットへ保存する
         /// </summary>
-        bool SuspensionUI::SaveSelectedPreset()
+        bool SuspensionTuningPanel::SaveSelectedPreset()
         {
             // 開発用テレメトリ等から値が変更された場合も、現在の車の値を保存対象にする。
             if (m_pCar)
@@ -422,7 +409,7 @@ namespace Game
         /// <summary>
         /// 選択された調整項目の説明だけを、説明ボタンの少し上に表示する
         /// </summary>
-        void SuspensionUI::DrawTuningHelpPopup(float uiScale)
+        void SuspensionTuningPanel::DrawTuningHelpPopup(float uiScale)
         {
             // 項目ごとの説明文。表示する項目は下の選択処理で決める。
             struct HelpContent
@@ -515,7 +502,7 @@ namespace Game
         /// <summary>
         /// サスペンション調整・プリセット保存用のImGuiウィンドウを描画する
         /// </summary>
-        void SuspensionUI::DrawImGui()
+        void SuspensionTuningPanel::DrawImGui()
         {
             if (!IsExistence() || !IsActive() || !m_pCar)
             {
@@ -547,7 +534,7 @@ namespace Game
             constexpr float ANIMATION_SPEED = 5.0f;
 
             ImGuiViewport* viewport      = ImGui::GetMainViewport();
-            const float uiScale          = CalculateSuspensionUiScale(*viewport);
+            const float uiScale          = CalculateSuspensionTuningPanelScale(*viewport);
             const float drawerBaseWidth  = 520.0f * uiScale;
             const float drawerBaseHeight = 760.0f * uiScale;
             const float tabWidth         = 64.0f * uiScale;
@@ -574,7 +561,7 @@ namespace Game
             const float drawerY      = viewport->WorkPos.y + (viewport->WorkSize.y - drawerHeight) * 0.5f;
             const float tabY         = viewport->WorkPos.y + (viewport->WorkSize.y - tabHeight) * 0.5f;
 
-            PushSuspensionUiStyle(uiScale);
+            PushSuspensionTuningPanelStyle(uiScale);
 
             // パネルと一緒に動く開閉タブ。閉じている間も画面右端にこの部分だけが残る。
             ImGui::SetNextWindowViewport(viewport->ID);
@@ -620,7 +607,7 @@ namespace Game
             // 完全に格納された後は、画面外の本体ウィンドウを生成しない。
             if (m_drawerOpenAmount <= 0.0f)
             {
-                PopSuspensionUiStyle();
+                PopSuspensionTuningPanelStyle();
                 return;
             }
 
@@ -641,7 +628,7 @@ namespace Game
             if (!ImGui::Begin(m_uiFunctionName.c_str(), nullptr, drawerFlags))
             {
                 ImGui::End();
-                PopSuspensionUiStyle();
+                PopSuspensionTuningPanelStyle();
                 return;
             }
             ImGui::SetWindowFontScale(uiScale);
@@ -1014,10 +1001,9 @@ namespace Game
             ImGui::SameLine();
             if (ImGui::Button("選択中プリセットへ保存", ImVec2(actionWidth, 36.0f * uiScale)))
             {
-                m_returnToTitleAfterOverwrite = false;
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
-                    ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
+                    ImGui::OpenPopup("プリセットの上書き##SuspensionTuningPanel");
                 }
                 else
                 {
@@ -1030,7 +1016,7 @@ namespace Game
             {
                 if (m_hasUnsavedChanges)
                 {
-                    ImGui::OpenPopup("未保存設定の破棄##SuspensionUI");
+                    ImGui::OpenPopup("未保存設定の破棄##SuspensionTuningPanel");
                 }
                 else
                 {
@@ -1040,30 +1026,12 @@ namespace Game
             ImGui::EndDisabled();
             ImGui::PopFont();
 
-            // 保存が成功したときだけタイトルへ戻る要求を立てる。
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.92f, 0.42f, 0.08f, 1.00f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.00f, 0.58f, 0.16f, 1.00f));
-            ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.82f, 0.30f, 0.03f, 1.00f));
-            if (ImGui::Button("保存してタイトルに戻る", ImVec2(-1.0f, 44.0f * uiScale)))
-            {
-                m_returnToTitleAfterOverwrite = true;
-                if (m_presets.presets[m_selectedPresetIndex].used)
-                {
-                    ImGui::OpenPopup("プリセットの上書き##SuspensionUI");
-                }
-                else if (SaveSelectedPreset())
-                {
-                    m_returnToTitleRequest        = true;
-                    m_returnToTitleAfterOverwrite = false;
-                }
-            }
-            ImGui::PopStyleColor(3);
             ImGui::TextDisabled("View：開閉   十字キー：移動・調整   A：決定   B：戻る");
 
             // --- 確認ダイアログ：既存プリセットへの上書き ---
             SetNextSuspensionPopupCentered();
             if (ImGui::BeginPopupModal(
-                    "プリセットの上書き##SuspensionUI",
+                    "プリセットの上書き##SuspensionTuningPanel",
                     nullptr,
                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
             {
@@ -1076,18 +1044,13 @@ namespace Game
                                      + std::max(0.0f, (ImGui::GetContentRegionAvail().x - buttonRowWidth) * 0.5f));
                 if (ImGui::Button("上書きする", ImVec2(120.0f * uiScale, 0.0f)))
                 {
-                    if (SaveSelectedPreset() && m_returnToTitleAfterOverwrite)
-                    {
-                        m_returnToTitleRequest = true;
-                    }
-                    m_returnToTitleAfterOverwrite = false;
+                    (void)SaveSelectedPreset();
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
                 const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
                 if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || cancelByGamepad)
                 {
-                    m_returnToTitleAfterOverwrite = false;
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::EndPopup();
@@ -1096,7 +1059,7 @@ namespace Game
             // --- 確認ダイアログ：読込前の未保存変更の破棄 ---
             SetNextSuspensionPopupCentered();
             if (ImGui::BeginPopupModal(
-                    "未保存設定の破棄##SuspensionUI",
+                    "未保存設定の破棄##SuspensionTuningPanel",
                     nullptr,
                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
             {
@@ -1125,7 +1088,7 @@ namespace Game
             DrawTuningHelpPopup(uiScale);
 
             ImGui::End();
-            PopSuspensionUiStyle();
+            PopSuspensionTuningPanelStyle();
         }
     }  // namespace Object
 }  // namespace Game
