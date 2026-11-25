@@ -27,7 +27,7 @@ namespace Game
         namespace
         {
             constexpr float WHEEL_RADIUS = 0.75f;  // ホイール半径（ローカルYZ平面）
-            constexpr float WHEEL_WIDTH  = 0.9f;   // ホイール幅（ローカルX軸方向）
+            constexpr float WHEEL_WIDTH  = 0.7f;   // ホイール幅（ローカルX軸方向）
 
             // スタビライザの旋回特性用の簡略モデル。硬い側だけ横グリップを落とす。
             constexpr float ANTI_ROLL_MAX_GRIP_LOSS      = 0.45f;

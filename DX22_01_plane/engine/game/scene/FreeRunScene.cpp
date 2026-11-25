@@ -5,6 +5,7 @@
 #include <string>
 
 #include "SceneTypes.h"
+#include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/Suspension.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/Box.h"
@@ -58,11 +59,15 @@ namespace Game
                 (void)m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
             }
 
-            {
-                (void)m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
-            }
-
+            auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
+            if (ground && car)
+            {
+                if (auto surface = ground->FindComponent<Component::DesertRenderer>())
+                {
+                    car->SetTrackSurface(surface);
+                }
+            }
 
             if (auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this))
             {

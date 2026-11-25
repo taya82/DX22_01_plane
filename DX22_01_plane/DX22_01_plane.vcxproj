@@ -205,6 +205,7 @@
     <ClCompile Include="engine\game\component\Component.cpp" />
     <ClCompile Include="engine\game\component\DirectionalLight.cpp" />
     <ClCompile Include="engine\game\component\MeshRenderer.cpp" />
+    <ClCompile Include="engine\game\component\DesertRenderer.cpp" />
     <ClCompile Include="engine\game\component\OrthographicCamera.cpp" />
     <ClCompile Include="engine\game\component\PerspectiveCamera.cpp" />
     <ClCompile Include="engine\game\component\PointLight.cpp" />
@@ -336,6 +337,7 @@
     <ClInclude Include="engine\game\component\Component.h" />
     <ClInclude Include="engine\game\component\DirectionalLight.h" />
     <ClInclude Include="engine\game\component\MeshRenderer.h" />
+    <ClInclude Include="engine\game\component\DesertRenderer.h" />
     <ClInclude Include="engine\game\component\OrthographicCamera.h" />
     <ClInclude Include="engine\game\component\PerspectiveCamera.h" />
     <ClInclude Include="engine\game\component\PointLight.h" />

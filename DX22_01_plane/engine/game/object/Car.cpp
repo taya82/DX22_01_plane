@@ -7,6 +7,7 @@
 
 #include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
+#include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Suspension.h"
@@ -87,7 +88,18 @@ namespace Game
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
         Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            GameObject(layer, scene)
+            GameObject(layer, scene),
+            m_pRigidbody(nullptr),
+            m_suspensions{},
+            m_wheels{},
+            m_controlInput{},
+            m_driveState{},
+            m_driveForce(0.0f),
+            m_wheelSteeringAngle(0.0f),
+            m_launchAssistActive(false),
+            m_launchAssistElapsed(0.0f),
+            m_pTrackSurface(nullptr),
+            m_beginTrackRun(true)
         {}
 
         /// <summary>
@@ -162,6 +174,7 @@ namespace Game
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
+            m_pTrackSurface.reset();
             GameObject::OnDestroy();
         }
 
@@ -256,6 +269,11 @@ namespace Game
             // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
             // Wheelはここでは力を加えないため、コンポーネントの追加順に依存しない。
             GameObject::FixedUpdate();
+            if (m_pTrackSurface && m_pTrackSurface->IsExistence())
+            {
+                m_pTrackSurface->RecordContacts(*this, m_beginTrackRun);
+                m_beginTrackRun = false;
+            }
 
             // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
             m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
@@ -545,6 +563,7 @@ namespace Game
         /// </summary>
         void Car::ResetControls()
         {
+            m_beginTrackRun = true;
             m_controlInput = {};
             m_driveState.Reset();
             m_driveForce          = 0.0f;

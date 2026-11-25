@@ -12,6 +12,7 @@ namespace Game
 {
     namespace Component
     {
+        class DesertRenderer;
         class Rigidbody;
         class Suspension;
         class Wheel;
@@ -60,6 +61,14 @@ namespace Game
                 return CollectTuning();
             }
 
+            // --- セッター ---
+
+            void SetTrackSurface(my::observer_ptr<Component::DesertRenderer> surface)
+            {
+                m_pTrackSurface = surface;
+                m_beginTrackRun = true;
+            }
+
         protected:
             void OnAwake() override;
             void OnDestroy() override;
@@ -74,24 +83,24 @@ namespace Game
             };
 
         private:
-            // コンポーネント
+            // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
+            std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
+            std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
 
-            // 前右・後右・前左・後左。各SuspensionとWheelは同じ添字で対応する。
-            std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions = {};
-            std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels           = {};
-
+            // 操作入力と走行状態
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
+            float m_driveForce;
+            float m_wheelSteeringAngle;  // 前輪の操舵角（ラジアン）
 
-            // 駆動力の立ち上げは車側で管理する。
-            float m_driveForce = 0.0f;
+            // 発進補助
+            bool m_launchAssistActive;
+            float m_launchAssistElapsed;
 
-            // 前輪のステアリング角（ラジアン）
-            float m_wheelSteeringAngle = 0.0f;
-
-            bool m_launchAssistActive   = false;
-            float m_launchAssistElapsed = 0.0f;
+            // 砂地へのタイヤ跡の記録
+            my::observer_ptr<Component::DesertRenderer> m_pTrackSurface;
+            bool m_beginTrackRun;
 
         private:
             [[nodiscard]] bool AreWheelsReady() const;

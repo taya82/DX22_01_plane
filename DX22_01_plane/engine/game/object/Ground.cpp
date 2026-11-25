@@ -1,13 +1,11 @@
 ﻿#include "Ground.h"
 
 #include "engine/ShaderType.h"
-#include "engine/StandardVertex.h"
 #include "engine/game/component/BoxCollider.h"
+#include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/MeshCollider.h"
-#include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Transform.h"
-#include "engine/system/physics/CollisionMesh.h"
 
 // API
 #include "engine/api/MeshManagerAPI.h"
@@ -36,7 +34,7 @@ namespace Game
         {
             GameObject::OnAwake();
 
-            m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
+            m_pMeshRenderer = AddComponent<Component::DesertRenderer>();
 
             m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
             m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
@@ -62,7 +60,7 @@ namespace Game
 
             // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。
             System::Physics::CollisionMeshLoadOptions collisionOptions;
-            collisionOptions.flip = true;
+            collisionOptions.flip      = true;
             collisionOptions.unitScale = 0.01f;
 
             auto terrain = API::Physics().LoadCollisionMesh(tmpStr1, collisionOptions);
@@ -75,7 +73,7 @@ namespace Game
             rigidbody->SetUseGravity(false);
             rigidbody->SetKinematic(true);
 
-            auto collider     = AddComponent<Game::Component::MeshCollider>();
+            auto collider = AddComponent<Game::Component::MeshCollider>();
             // 頂点はゲーム単位に変換済みなので、配置倍率は1にする。
             const bool scaled = collider->SetScale({1.0f, 1.0f, 1.0f});
             collider->SetCenterOffset({0.0f, 0.0f, 0.0f});

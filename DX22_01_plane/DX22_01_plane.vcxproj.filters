@@ -423,6 +423,9 @@
     <ClCompile Include="engine\game\component\MeshRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\component\DesertRenderer.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
@@ -783,6 +786,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\MeshRenderer.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\DesertRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\SpriteRenderer.h">
