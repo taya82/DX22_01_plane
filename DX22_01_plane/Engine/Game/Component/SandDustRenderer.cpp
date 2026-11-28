@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 
 #include "Rigidbody.h"
 #include "Suspension.h"
@@ -76,6 +77,7 @@ namespace Game
         void SandDustRenderer::OnDisable()
         {
             m_wheels = {};
+            m_airborneTime.reset();
             m_particles.clear();
         }
 
@@ -123,8 +125,16 @@ namespace Game
                 const auto& particle = m_particles[i];
                 const auto& centre   = particle.position;
                 const float age      = particle.age / particle.lifetime;
-                const float radius   = particle.radius * (1.0f + 2.4f * age);
-                const float fadeIn   = (std::min)(age * 12.0f, 1.0f);
+                float radius         = particle.radius * (1.0f + 2.4f * age);
+                float fadeIn         = (std::min)(age * 12.0f, 1.0f);
+                if (particle.isLandingDust)
+                {
+                    // 接地点で見える最初のひと粒から、飛び出す間に砂煙の大きさまで広げる。
+                    constexpr float INITIAL_RADIUS = 0.10f;  // [m]
+                    constexpr float EXPANSION_TIME = 0.12f;  // [s]
+                    radius = std::lerp(INITIAL_RADIUS, radius, (std::min)(particle.age / EXPANSION_TIME, 1.0f));
+                    fadeIn = 1.0f;
+                }
                 const float opacity  = 0.62f * fadeIn * (1.0f - age) * (1.0f - age);
                 instances[i]         = {{centre.x, centre.y, centre.z, radius}, {particle.angle, opacity, 0.0f, 0.0f}};
             }
@@ -143,16 +153,34 @@ namespace Game
         }
 
         /// <summary>
-        /// 砂地に連続して接地している車輪から、車速に応じた間隔で粒子を発生させる内部関数
+        /// 着地した車輪から砂を弾き、接地中は車速に応じて砂埃を発生させる。
         /// </summary>
         void SandDustRenderer::EmitFromWheels()
         {
             if (!m_pCar || !m_pGroundBody || m_pGroundBody->IsPendingDestroy())
             {
                 m_wheels = {};
+                m_airborneTime.reset();
                 return;
             }
 
+            const auto& suspensions = m_pCar->GetSuspensions();
+            if (m_pCar->CountGroundedWheels() == 0)
+            {
+                if (m_airborneTime.has_value() || std::any_of(suspensions.begin(), suspensions.end(), [](const auto& suspension)
+                    {
+                        return suspension && suspension->GetState().wasGrounded;
+                    }))
+                {
+                    m_airborneTime = m_airborneTime.value_or(0.0f) + Utility::Timer::FIXED_DELTA_TIME;
+                }
+                m_wheels = {};
+                return;
+            }
+
+            constexpr float MIN_LANDING_AIR_TIME = 0.15f;
+            const float airborneTime = m_airborneTime.value_or(0.0f);
+            m_airborneTime.reset();  // 最初の接地ステップで消費し、後から着く車輪では再発生させない。
             const auto ground    = m_pGroundBody->GetActorHandle();
             const float speed    = m_pCar->CalculatePlanarSpeedMps();
             const float strength = std::clamp((speed - DUST_START_SPEED) / (DUST_FULL_SPEED - DUST_START_SPEED), 0.0f, 1.0f);
@@ -161,7 +189,6 @@ namespace Game
             const float rate = DUST_MAX_RATE * strength * (0.5f + 0.5f * strength);
             const float amount = rate * Utility::Timer::FIXED_DELTA_TIME;
 
-            const auto& suspensions = m_pCar->GetSuspensions();
             for (std::size_t i = 0; i < suspensions.size(); ++i)
             {
                 auto& wheel            = m_wheels[i];
@@ -173,10 +200,14 @@ namespace Game
                     continue;
                 }
 
-                // 着地・リスポーン直後は始点だけを記録し、車輪ごとに発生のタイミングをずらす。
                 const auto& contact = suspension->GetState();
                 if (!wheel.previous || !contact.wasGrounded)
                 {
+                    if (airborneTime >= MIN_LANDING_AIR_TIME)
+                    {
+                        EmitLandingDust(contact.hitPosition, contact.hitNormal, airborneTime);
+                    }
+                    // 通常の走行砂煙は次の更新から車輪ごとにタイミングをずらす。
                     wheel.remainder = static_cast<float>(i) / Game::Object::Car::WHEEL_COUNT;
                 }
                 else
@@ -190,6 +221,41 @@ namespace Game
                     }
                 }
                 wheel.previous = centre;
+            }
+        }
+
+        /// <summary>
+        /// 接地点を中心に、砂を路面に沿って放射状に弾く。
+        /// </summary>
+        void SandDustRenderer::EmitLandingDust(const DSMath::Vector3& position, const DSMath::Vector3& normal, float airborneTime)
+        {
+            if (m_materials.empty())
+            {
+                return;
+            }
+
+            const auto axis = std::abs(normal.x) < 0.8f ? DSMath::Vector3::UnitX : DSMath::Vector3::UnitZ;
+            auto tangent = normal.Cross(axis);
+            tangent.Normalize();
+            const auto bitangent = normal.Cross(tangent);
+
+            using Random = Utility::RandomGenerator;
+            constexpr int PARTICLES_PER_WHEEL = 10;
+            const float jumpScale = 1.0f + 0.65f * (std::min)(airborneTime, 1.0f);
+            const float rotation = Random::GetRandomFloat(0.0f, DirectX::XM_2PI);
+            for (int i = 0; i < PARTICLES_PER_WHEEL && m_particles.size() < MAX_PARTICLES; ++i)
+            {
+                const float angle = rotation + i * (DirectX::XM_2PI / PARTICLES_PER_WHEEL);
+                const auto outward = tangent * std::cos(angle) + bitangent * std::sin(angle);
+                Particle particle {};
+                particle.radius   = Random::GetRandomFloat(0.48f, 0.78f) * jumpScale;
+                particle.position = position;
+                // 路面に沿って大きく弾き、立ち上がる砂の高さにばらつきをつける。
+                particle.velocity = (outward * Random::GetRandomFloat(7.5f, 11.0f) + normal * Random::GetRandomFloat(1.8f, 3.8f)) * jumpScale;
+                particle.lifetime = Random::GetRandomFloat(0.70f, 0.95f);
+                particle.angle    = Random::GetRandomFloat(-DirectX::XM_PI, DirectX::XM_PI);
+                particle.isLandingDust = true;
+                m_particles.emplace_back(particle);
             }
         }
 

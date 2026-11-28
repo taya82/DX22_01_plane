@@ -79,6 +79,7 @@ namespace Game
                     if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody))
                     {
                         dust->SetOwnerCar(car);
+                        dust->BeginInitialFall();
                     }
                 }
             }

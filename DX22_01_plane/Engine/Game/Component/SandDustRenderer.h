@@ -31,6 +31,12 @@ namespace Game
             void FixedUpdate() override;
             void Draw() override;
 
+            // 空中配置の落下演出では、離地を待たずに最初の滞空時間を測る。
+            void BeginInitialFall()
+            {
+                m_airborneTime = 0.0f;
+            }
+
         public:
             // --- ゲッター ---
 
@@ -70,6 +76,7 @@ namespace Game
                 float lifetime;
                 float radius;
                 float angle;
+                bool isLandingDust = false;
             };
 
             /// <summary>
@@ -85,10 +92,12 @@ namespace Game
             my::observer_ptr<Game::Object::Car> m_pCar;
             my::observer_ptr<Rigidbody> m_pGroundBody;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;
+            std::optional<float> m_airborneTime;  // 計測中の滞空時間 [s]。未設定なら離地待ち。
             std::vector<Particle> m_particles;
 
         private:
             void EmitFromWheels();
+            void EmitLandingDust(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Vector3& normal, float airborneTime);
             void Emit(const DirectX::SimpleMath::Vector3& position,
                       const DirectX::SimpleMath::Vector3& normal,
                       const DirectX::SimpleMath::Vector3& motion,

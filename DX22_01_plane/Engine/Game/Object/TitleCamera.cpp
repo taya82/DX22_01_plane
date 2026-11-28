@@ -47,7 +47,7 @@ namespace Game
             GameObject::OnAwake();
 
             m_pCamera = AddComponent<Component::PerspectiveCamera>();
-            m_pCamera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::BACKGROUND, Core::Layer::WORLD_OBJECT});
+            m_pCamera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::BACKGROUND, Core::Layer::WORLD_OBJECT, Core::Layer::WORLD_EFFECT});
 
             m_pTransform->SetPosition(0.0f, 20.0f, -10.0f);
 

@@ -3,6 +3,8 @@
 
 #include "SceneTypes.h"
 #include "engine/game/component/PerspectiveCamera.h"
+#include "engine/game/component/Rigidbody.h"
+#include "engine/game/component/SandDustRenderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
@@ -86,7 +88,18 @@ namespace Game
                 tf->SetScale(800.0f, 200.0f, 0.0f);
             }
 
-            (void)m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
+            auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
+            if (ground && car)
+            {
+                if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
+                {
+                    if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody))
+                    {
+                        dust->SetOwnerCar(car);
+                        dust->BeginInitialFall();
+                    }
+                }
+            }
         }
 
         /// <summary>
