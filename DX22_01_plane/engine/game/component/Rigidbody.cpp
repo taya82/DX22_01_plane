@@ -18,7 +18,6 @@
     #include <unordered_set>
 
     #include "Camera.h"
-    #include "engine/game/object/MainCamera.h"
     #include "engine/system/debug/Primitive.h"
     #include "engine/system/ui/Renderer.h"
 #endif
@@ -789,7 +788,7 @@ namespace Game
                 return;
             }
 
-            const auto cam    = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
+            const auto cam    = Game::Object::GameObject::FindByName<Game::Object::GameObject>("MainCamera");
             const auto camera = cam ? cam->FindComponent<Camera>() : nullptr;
             if (!camera)
             {

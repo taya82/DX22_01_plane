@@ -11,9 +11,7 @@
 #include "Camera.h"
 #include "Rigidbody.h"
 #include "Transform.h"
-#include "engine/game/object/DefaultCamera.h"
 #include "engine/game/object/GameObject.h"
-#include "engine/game/object/MainCamera.h"
 #include "engine/system/debug/Primitive.h"
 #include "engine/system/ui/Renderer.h"
 
@@ -405,7 +403,7 @@ namespace Game
                 return;
             }
 
-            auto cam = Game::Object::GameObject::FindByName<Game::Object::MainCamera>("MainCamera");
+            auto cam = Game::Object::GameObject::FindByName<Game::Object::GameObject>("MainCamera");
             if (cam)
             {
                 auto camera = cam->FindComponent<Camera>();
