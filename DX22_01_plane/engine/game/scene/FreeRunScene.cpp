@@ -6,9 +6,11 @@
 
 #include "SceneTypes.h"
 #include "engine/game/component/DesertRenderer.h"
+#include "engine/game/component/Rigidbody.h"
+#include "engine/game/component/SandDustRenderer.h"
 #include "engine/game/component/Suspension.h"
+#include "engine/game/component/TireTrackEmitter.h"
 #include "engine/game/component/Transform.h"
-#include "engine/game/object/Box.h"
 #include "engine/game/object/Car.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
@@ -63,9 +65,21 @@ namespace Game
             auto car = m_container.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, this);
             if (ground && car)
             {
+                // 車輪の接地結果がそろった後に、それぞれの走行演出を固定更新する。
                 if (auto surface = ground->FindComponent<Component::DesertRenderer>())
                 {
-                    car->SetTrackSurface(surface);
+                    if (auto tracks = car->AddComponent<Component::TireTrackEmitter>(surface))
+                    {
+                        tracks->SetOwnerCar(car);
+                    }
+                }
+
+                if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
+                {
+                    if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody))
+                    {
+                        dust->SetOwnerCar(car);
+                    }
                 }
             }
 

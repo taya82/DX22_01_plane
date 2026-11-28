@@ -3,6 +3,7 @@
 #include <SimpleMath.h>
 #include <array>
 #include <my/observer_ptr.h>
+#include <optional>
 #include <string>
 
 #include "Component.h"
@@ -50,6 +51,7 @@ namespace Game
             System::Physics::PhysicsActorHandle groundActor;                                   // 同じ物理ステップ内で力を返す路面
             DirectX::SimpleMath::Vector3 groundVelocity = DirectX::SimpleMath::Vector3::Zero;  // 同じ物理ステップ内で力を返す路面の速度
             bool grounded                               = false;                               // 地面に接地しているかどうか
+            bool wasGrounded                            = false;                               // 前回の固定更新で接地していたか（状態リセットで解除）
             float currentLength                         = 0.0f;                                // 現在のサスペンションの長さ
             float compression                           = 0.0f;                                // サスペンションの圧縮量
             float compressionRatio                      = 0.0f;                                // ストロークに対する圧縮率（0～1）
@@ -87,6 +89,8 @@ namespace Game
             void ApplyAntiRoll(Suspension& other);
 
             [[nodiscard]] bool IsReady() const;
+
+            [[nodiscard]] std::optional<DirectX::SimpleMath::Vector3> FindTreadContactCentre(const System::Physics::PhysicsActorHandle& ground) const;
 
         public:
             // --- ゲッター ---

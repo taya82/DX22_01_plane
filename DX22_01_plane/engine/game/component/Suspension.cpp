@@ -105,7 +105,9 @@ namespace Game
         /// </summary>
         void Suspension::FixedUpdate()
         {
+            const bool wasGrounded = m_state.grounded;
             m_state               = {};
+            m_state.wasGrounded   = wasGrounded;
             m_state.currentLength = m_settings.restLength;
 
             if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy() || m_rigidbody->IsKinematic())
@@ -279,6 +281,24 @@ namespace Game
         bool Suspension::IsReady() const
         {
             return m_transform && m_rigidbody && m_rigidbody->GetActorHandle().IsValid() && m_collider && m_collider->GetOwner() == m_owner;
+        }
+
+        /// <summary>
+        /// 指定した路面に接地しているとき、タイヤの幅方向の中心を接地面に投影する。
+        /// </summary>
+        /// <param name="ground">接地相手として調べる物理アクター</param>
+        /// <returns>ワールド座標での接地中心。離地中や別の路面では値を返さない。</returns>
+        std::optional<DSMath::Vector3> Suspension::FindTreadContactCentre(const System::Physics::PhysicsActorHandle& ground) const
+        {
+            if (!m_state.grounded || !ground.IsValid() || m_state.groundActor.GetActor() != ground.GetActor())
+            {
+                return std::nullopt;
+            }
+
+            // 円柱のスイープがタイヤの端に当たった場合も、跡と砂埃の発生位置をタイヤの中央にそろえる。
+            const auto localCentre = m_collider->GetLocalMatrix().Translation();
+            const auto centre      = DSMath::Vector3::Transform(localCentre, m_transform->GetRotationQuaternion()) + m_transform->GetPosition();
+            return centre - m_state.hitNormal * (centre - m_state.hitPosition).Dot(m_state.hitNormal);
         }
 
         /// <summary>

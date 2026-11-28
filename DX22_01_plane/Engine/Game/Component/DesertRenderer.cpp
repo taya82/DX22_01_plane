@@ -2,14 +2,10 @@
 #include "DesertRenderer.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 
-#include "Rigidbody.h"
-#include "SandDustRenderer.h"
-#include "Suspension.h"
-#include "Transform.h"
-#include "WheelCollider.h"
 #include "engine/BufferWriter.h"
 #include "engine/system/render/Device.h"
 #include "engine/utility/Timer.h"
@@ -26,24 +22,10 @@ namespace Game
         /// <param name="owner">地形を所有するゲームオブジェクト</param>
         DesertRenderer::DesertRenderer(Game::Object::GameObject& owner) :
             MeshRenderer(owner),
-            m_previous {},
-            m_treadPhase {},
-            m_dustRemainder {},
             m_time(0.0),
             m_capacity(0),
             m_directoryDirty(true)
         {}
-
-        /// <summary>
-        /// 接地判定と砂埃の発生に使用するコンポーネントを取得する
-        /// </summary>
-        void DesertRenderer::OnAwake()
-        {
-            MeshRenderer::OnAwake();
-
-            m_pRigidbody        = m_owner->FindComponent<Rigidbody>();
-            m_pSandDustRenderer = m_owner->FindComponent<SandDustRenderer>();
-        }
 
         /// <summary>
         /// 物理更新に合わせて、タイヤ跡の経過時間を進める
@@ -103,89 +85,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 地形に接地している車輪の位置を記録する
-        /// </summary>
-        /// <param name="car">接地状態を参照する車両</param>
-        /// <param name="beginRun">新しい走行の開始時に前回の接地点を破棄するか</param>
-        void DesertRenderer::RecordContacts(const Game::Object::Car& car, bool beginRun)
-        {
-            if (beginRun)
-            {
-                m_previous.fill(std::nullopt);
-            }
-
-            if (!m_pRigidbody || m_pRigidbody->IsPendingDestroy())
-            {
-                m_previous.fill(std::nullopt);
-                return;
-            }
-
-            const auto actor        = m_pRigidbody->GetActorHandle().GetActor();
-            const auto transform    = car.GetTransform();
-            const auto bodyRotation = transform->GetRotationQuaternion();
-            const auto forward      = transform->GetForward();
-            const DSMath::Vector2 heading(forward.x, forward.z);
-
-            const bool emitDust  = m_pSandDustRenderer && !m_pSandDustRenderer->IsPendingDestroy() && m_pSandDustRenderer->IsActiveInHierarchy();
-            const float speed    = car.CalculatePlanarSpeedMps();
-            const float strength = std::clamp((speed - DUST_START_SPEED) / (DUST_FULL_SPEED - DUST_START_SPEED), 0.0f, 1.0f);
-            const float dustStep = DUST_MAX_RATE * strength * Utility::Timer::FIXED_DELTA_TIME;
-
-            const auto& suspensions = car.GetSuspensions();
-            for (std::size_t i = 0; i < suspensions.size(); ++i)
-            {
-                const auto& suspension = suspensions[i];
-                const auto& contact    = suspension->GetState();
-                auto& previous         = m_previous[i];
-
-                // 空中や別の物体を通った区間では、次の接地点まで線を引かない。
-                if (!actor || !contact.grounded || contact.groundActor.GetActor() != actor)
-                {
-                    previous.reset();
-                    continue;
-                }
-
-                // 接地判定はタイヤの端に当たることがあるため、車輪中心を接地面に投影し、
-                // その位置をタイヤ跡の中心とする。
-                const auto collider = suspension->GetCollider();
-                const auto centre = DSMath::Vector3::Transform(collider->GetLocalMatrix().Translation(), bodyRotation)
-                                  + transform->GetPosition();
-                const auto offset   = centre - contact.hitPosition;
-                const auto treadCentre = centre - contact.hitNormal * offset.Dot(contact.hitNormal);
-                const DSMath::Vector2 point(treadCentre.x, treadCentre.z);
-
-                // 連続して接地した2点を結ぶ。着地直後は次の更新に備えて始点だけを記録する。
-                if (previous)
-                {
-                    const float travelSign = (point - *previous).Dot(heading) < 0.0f ? -1.0f : 1.0f;
-                    Stamp(*previous, point, collider->GetWidth(), travelSign, m_treadPhase[i]);
-
-                    if (emitDust && dustStep > 0.0f)
-                    {
-                        // 固定更新をまたいで端数を残し、低速でも速度に応じた間隔で発生させる。
-                        m_dustRemainder[i] += dustStep;
-                        if (m_dustRemainder[i] >= 1.0f)
-                        {
-                            m_dustRemainder[i] -= 1.0f;
-                            const auto motion = point - *previous;
-                            m_pSandDustRenderer->Emit(treadCentre, contact.hitNormal, DSMath::Vector3(motion.x, 0.0f, motion.y), strength);
-                        }
-                    }
-                }
-                else
-                {
-                    m_treadPhase[i] = 0.0f;
-
-                    // 接地し直したときは前の区間の端数を捨て、各輪の発生タイミングをずらす。
-                    m_dustRemainder[i] = static_cast<float>(i) / Game::Object::Car::WHEEL_COUNT;
-                }
-
-                previous = point;
-            }
-        }
-
-        /// <summary>
-        /// 2つの接地点の間にタイヤ幅の帯を描き、通過した区画の押し跡を更新する内部関数
+        /// 2つの接地点の間にタイヤ幅の帯を描き、通過した区画の押し跡を更新する
         /// </summary>
         /// <param name="from">直前の接地点のワールドＸＺ座標</param>
         /// <param name="to">現在の接地点のワールドＸＺ座標</param>

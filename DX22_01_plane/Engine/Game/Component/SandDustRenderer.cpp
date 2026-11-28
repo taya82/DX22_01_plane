@@ -4,9 +4,12 @@
 #include <algorithm>
 #include <array>
 
+#include "Rigidbody.h"
+#include "Suspension.h"
 #include "engine/BufferWriter.h"
 #include "engine/Material.h"
 #include "engine/ShaderType.h"
+#include "engine/game/object/Car.h"
 #include "engine/system/render/Device.h"
 #include "engine/utility/RandomGenerator.h"
 #include "engine/utility/Timer.h"
@@ -24,9 +27,12 @@ namespace Game
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="owner">地形を所有するゲームオブジェクト</param>
-        SandDustRenderer::SandDustRenderer(Game::Object::GameObject& owner) :
-            Renderer(owner)
+        /// <param name="owner">砂埃を発生させる車両</param>
+        /// <param name="groundBody">砂地の接地判定に使う剛体</param>
+        SandDustRenderer::SandDustRenderer(Game::Object::GameObject& owner, my::observer_ptr<Rigidbody> groundBody) :
+            Renderer(owner),
+            m_pGroundBody(groundBody),
+            m_wheels {}
         {}
 
         /// <summary>
@@ -38,7 +44,7 @@ namespace Game
 
             m_renderSettings.depthReadOnly = true;
 
-            // 粒子は接地点に残るため、地形オブジェクトの原点でカリングしない。
+            // 粒子は接地点に残るため、車両の原点でカリングしない。
             SetFrustumCullingEnabled(false);
             m_particles.reserve(MAX_PARTICLES);
 
@@ -65,7 +71,16 @@ namespace Game
         }
 
         /// <summary>
-        /// 砂埃を移動し、寿命を迎えた粒子を取り除く
+        /// 再開時に古い位置から粒子が飛ばないよう、接地履歴と粒子を消去する。
+        /// </summary>
+        void SandDustRenderer::OnDisable()
+        {
+            m_wheels = {};
+            m_particles.clear();
+        }
+
+        /// <summary>
+        /// 砂埃を移動し、寿命を迎えた粒子を取り除いてから今回の接地点に粒子を追加する
         /// </summary>
         void SandDustRenderer::FixedUpdate()
         {
@@ -82,6 +97,8 @@ namespace Game
                           {
                               return particle.age >= particle.lifetime;
                           });
+
+            EmitFromWheels();
         }
 
         /// <summary>
@@ -126,7 +143,58 @@ namespace Game
         }
 
         /// <summary>
-        /// 接地点から路面に沿って砂埃を蹴り出す
+        /// 砂地に連続して接地している車輪から、車速に応じた間隔で粒子を発生させる内部関数
+        /// </summary>
+        void SandDustRenderer::EmitFromWheels()
+        {
+            if (!m_pCar || !m_pGroundBody || m_pGroundBody->IsPendingDestroy())
+            {
+                m_wheels = {};
+                return;
+            }
+
+            const auto ground    = m_pGroundBody->GetActorHandle();
+            const float speed    = m_pCar->CalculatePlanarSpeedMps();
+            const float strength = std::clamp((speed - DUST_START_SPEED) / (DUST_FULL_SPEED - DUST_START_SPEED), 0.0f, 1.0f);
+
+            // 低速では砂を少しずつ蹴り、高速になるほど単位時間あたりの発生数を大きく増やす。
+            const float rate = DUST_MAX_RATE * strength * (0.5f + 0.5f * strength);
+            const float amount = rate * Utility::Timer::FIXED_DELTA_TIME;
+
+            const auto& suspensions = m_pCar->GetSuspensions();
+            for (std::size_t i = 0; i < suspensions.size(); ++i)
+            {
+                auto& wheel            = m_wheels[i];
+                const auto& suspension = suspensions[i];
+                const auto centre      = suspension->FindTreadContactCentre(ground);
+                if (!centre)
+                {
+                    wheel.previous.reset();
+                    continue;
+                }
+
+                // 着地・リスポーン直後は始点だけを記録し、車輪ごとに発生のタイミングをずらす。
+                const auto& contact = suspension->GetState();
+                if (!wheel.previous || !contact.wasGrounded)
+                {
+                    wheel.remainder = static_cast<float>(i) / Game::Object::Car::WHEEL_COUNT;
+                }
+                else
+                {
+                    wheel.remainder += amount;
+                    if (wheel.remainder >= 1.0f)
+                    {
+                        wheel.remainder -= 1.0f;
+                        const auto motion = *centre - *wheel.previous;
+                        Emit(*centre, contact.hitNormal, DSMath::Vector3(motion.x, 0.0f, motion.z), strength);
+                    }
+                }
+                wheel.previous = centre;
+            }
+        }
+
+        /// <summary>
+        /// 接地点から路面に沿って砂埃を蹴り出す内部関数
         /// </summary>
         /// <param name="position">タイヤ跡の中心（ワールド座標）</param>
         /// <param name="normal">接地面の法線</param>
@@ -146,10 +214,11 @@ namespace Game
 
             using Random = Utility::RandomGenerator;
             Particle particle {};
-            particle.radius   = (0.22f + 0.22f * strength) * Random::GetRandomFloat(0.8f, 1.2f);
+            // 発生時の車速で粒径と寿命を決める。高速で巻き上げた砂は大きく広がり、車の後方に長く残る。
+            particle.radius   = (0.14f + 0.98f * strength) * Random::GetRandomFloat(0.8f, 1.2f);
             particle.position = position + normal * particle.radius + side * Random::GetRandomFloat(-0.14f, 0.14f);
             particle.velocity = normal * (0.45f + 0.9f * strength) - along * (0.5f + 1.8f * strength) + side * Random::GetRandomFloat(-0.65f, 0.65f);
-            particle.lifetime = Random::GetRandomFloat(0.65f, 0.9f) + 0.35f * strength;
+            particle.lifetime = Random::GetRandomFloat(0.40f, 0.55f) + 0.74f * strength;
             particle.angle    = Random::GetRandomFloat(-DirectX::XM_PI, DirectX::XM_PI);
             m_particles.emplace_back(particle);
         }

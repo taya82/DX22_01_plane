@@ -12,7 +12,6 @@ namespace Game
 {
     namespace Component
     {
-        class DesertRenderer;
         class Rigidbody;
         class Suspension;
         class Wheel;
@@ -61,14 +60,6 @@ namespace Game
                 return CollectTuning();
             }
 
-            // --- セッター ---
-
-            void SetTrackSurface(my::observer_ptr<Component::DesertRenderer> surface)
-            {
-                m_pTrackSurface = surface;
-                m_beginTrackRun = true;
-            }
-
         protected:
             void OnAwake() override;
             void OnDestroy() override;
@@ -98,10 +89,6 @@ namespace Game
             // 発進補助
             bool m_launchAssistActive;
             float m_launchAssistElapsed;
-
-            // 砂地へのタイヤ跡の記録
-            my::observer_ptr<Component::DesertRenderer> m_pTrackSurface;
-            bool m_beginTrackRun;
 
         private:
             [[nodiscard]] bool AreWheelsReady() const;

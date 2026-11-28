@@ -5,7 +5,6 @@
 #include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/MeshCollider.h"
 #include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/SandDustRenderer.h"
 #include "engine/game/component/Transform.h"
 
 // API
@@ -64,8 +63,6 @@ namespace Game
                 rigidbody->SetKinematic(true);
             }
 
-            // DesertRendererのOnAwakeで参照するコンポーネントを先に追加する。
-            AddComponent<Component::SandDustRenderer>();
             const auto desertRenderer = AddComponent<Component::DesertRenderer>();
 
             // メッシュとマテリアルをセット

@@ -210,6 +210,7 @@
     <ClCompile Include="engine\game\component\DirectionalLight.cpp" />
     <ClCompile Include="engine\game\component\MeshRenderer.cpp" />
     <ClCompile Include="engine\game\component\DesertRenderer.cpp" />
+    <ClCompile Include="engine\game\component\TireTrackEmitter.cpp" />
     <ClCompile Include="engine\game\component\SandDustRenderer.cpp" />
     <ClCompile Include="engine\game\component\OrthographicCamera.cpp" />
     <ClCompile Include="engine\game\component\PerspectiveCamera.cpp" />
@@ -331,6 +332,7 @@
     <ClInclude Include="engine\game\component\DirectionalLight.h" />
     <ClInclude Include="engine\game\component\MeshRenderer.h" />
     <ClInclude Include="engine\game\component\DesertRenderer.h" />
+    <ClInclude Include="engine\game\component\TireTrackEmitter.h" />
     <ClInclude Include="engine\game\component\SandDustRenderer.h" />
     <ClInclude Include="engine\game\component\OrthographicCamera.h" />
     <ClInclude Include="engine\game\component\PerspectiveCamera.h" />

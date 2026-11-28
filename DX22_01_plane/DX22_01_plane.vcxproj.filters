@@ -426,9 +426,6 @@
     <ClCompile Include="engine\game\component\DesertRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\component\SandDustRenderer.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\component\SpriteRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
@@ -438,17 +435,11 @@
     <ClCompile Include="engine\game\component\Rigidbody.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Rigidbody</Filter>
     </ClCompile>
-    <ClCompile Include="engine\game\component\Softbody.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
-    </ClCompile>
     <ClCompile Include="engine\game\component\Transform.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\math\Collision.cpp">
       <Filter>ソース ファイル\04_Game\Math</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\scene\StageScene.cpp">
-      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\scene\LoadScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
@@ -469,9 +460,6 @@
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\Ground.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\object\Pole.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\Box.cpp">
@@ -554,9 +542,6 @@
     </ClCompile>
     <ClCompile Include="engine\system\ui\Renderer.cpp">
       <Filter>ソース ファイル\03_System\UI</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\game\object\BackGround.cpp">
-      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\object\LoadSceneObject.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
@@ -665,6 +650,12 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\TireTrackEmitter.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\game\component\SandDustRenderer.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -794,17 +785,11 @@
     <ClInclude Include="engine\game\component\DesertRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\component\SandDustRenderer.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\component\SpriteRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\Rigidbody.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Rigidbody</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\component\Softbody.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\RigidbodyConstraints.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Rigidbody</Filter>
@@ -833,9 +818,6 @@
     <ClInclude Include="engine\game\scene\SceneTypes.h">
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="engine\game\scene\StageScene.h">
-      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
-    </ClInclude>
     <ClInclude Include="engine\game\scene\LoadScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
@@ -858,9 +840,6 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Ground.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\Pole.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Box.h">
@@ -988,9 +967,6 @@
     </ClInclude>
     <ClInclude Include="engine\system\ui\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\game\object\BackGround.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\LoadSceneObject.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
@@ -1123,6 +1099,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\TitleCamera.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\TireTrackEmitter.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\component\SandDustRenderer.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
