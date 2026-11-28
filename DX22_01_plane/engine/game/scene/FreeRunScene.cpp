@@ -114,6 +114,12 @@ namespace Game
         {
             if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
             {
+                auto panel = Object::GameObject::FindByName<Object::GameObject>("SuspensionTuningPanel");
+                if (panel)
+                {
+                    panel->Deactivation();
+                }
+
                 API::Scene().ChangeScene(TITLE_SCENE, {LOAD_SCENE});
             }
         }

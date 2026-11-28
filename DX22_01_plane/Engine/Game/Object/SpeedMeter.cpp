@@ -9,6 +9,8 @@
 #include "engine/game/component/SpriteRenderer.h"
 #include "engine/system/window/Window.h"
 
+namespace DSMath = DirectX::SimpleMath;
+
 namespace Game
 {
     namespace Object
@@ -87,9 +89,8 @@ namespace Game
             const float fraction = std::isfinite(speedKmh) ? std::clamp(speedKmh / 240.0f, 0.0f, 1.0f) : 0.0f;
 
             // 盤面の0は右下45度。素材の針は右下3.5度を向き、UI座標の時計回りは負のZ回転。
-            using DirectX::SimpleMath::Matrix;
             const float angle = DirectX::XMConvertToRadians(3.5f - (45.0f + fraction * 270.0f));
-            m_needleRenderer->SetLocalTransform(Matrix::CreateRotationZ(angle) * Matrix::CreateTranslation(0.0f, 0.0f, -0.1f));
+            m_needleRenderer->SetLocalTransform(DSMath::Matrix::CreateRotationZ(angle) * DSMath::Matrix::CreateTranslation(0.0f, 0.0f, -0.1f));
         }
     }  // namespace Object
 }  // namespace Game

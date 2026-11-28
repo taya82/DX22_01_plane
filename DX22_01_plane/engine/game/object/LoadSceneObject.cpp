@@ -13,7 +13,7 @@
 #include "engine/api/TextureManagerAPI.h"
 #include "engine/api/TimerAPI.h"
 
-namespace Math = DirectX::SimpleMath;
+namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -40,6 +40,7 @@ namespace Game
             m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
             m_pSpriteRenderer->SetMaterials({m_pSprite->GetMaterial()});
+            m_pSpriteRenderer->SetLocalTransform(DSMath::Matrix::CreateTranslation(0.0f, 0.0f, -5.0f));
 
             auto width  = System::Window::GetWidth();
             auto height = System::Window::GetHeight();
