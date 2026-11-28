@@ -59,6 +59,17 @@ namespace Game
         }
 
         /// <summary>
+        /// スプライトの描画色と不透明度を設定する
+        /// </summary>
+        void SpriteRenderer::SetColor(float r, float g, float b, float a)
+        {
+            if (m_pSprite && m_pSprite->GetMaterial())
+            {
+                m_pSprite->GetMaterial()->SetDiffuse({r, g, b, a});
+            }
+        }
+
+        /// <summary>
         /// ローカル変換行列を設定する
         /// </summary>
         /// <param name="transform">変換行列</param>

@@ -48,7 +48,7 @@ namespace Game
                 m_frame = frame;
             }
 
-            void SetColor(float r, float g, float b, float a) {}
+            void SetColor(float r, float g, float b, float a);
 
             void SetLocalTransform(const DirectX::SimpleMath::Matrix& transform);
 

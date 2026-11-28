@@ -18,18 +18,19 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
-        Animator2D::Animator2D(Game::Object::GameObject& owner) :
+        Animator2D::Animator2D(Game::Object::GameObject& owner, my::observer_ptr<SpriteRenderer> renderer) :
             Component(owner),
             m_currentTime(0.0f),
-            m_isPlaying(false)
+            m_isPlaying(false),
+            m_pRenderer(renderer)
         {}
 
         /// <summary>
-        /// ゲームオブジェクトからスプライトレンダラーを取得
+        /// 再生対象が指定されていない場合は、所有者のスプライトレンダラーを取得する
         /// </summary>
         void Animator2D::OnAwake()
         {
-            if (!m_owner)
+            if (m_pRenderer || !m_owner)
             {
                 return;
             }

@@ -22,7 +22,7 @@ namespace Game
             TYPE_INFO(Animator2D, &Component::s_typeInfo);
 
         public:
-            Animator2D(Game::Object::GameObject& owner);
+            Animator2D(Game::Object::GameObject& owner, my::observer_ptr<SpriteRenderer> renderer = nullptr);
 
             void AddClip(const Data::AnimationClip2D& clip);
             void AddClip(const std::string& name, int start, int end, float rate, bool isLoop);

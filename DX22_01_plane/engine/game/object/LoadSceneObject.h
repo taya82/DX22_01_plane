@@ -1,31 +1,21 @@
 ﻿#pragma once
 
-#include <memory>
-#include <my/observer_ptr.h>
+#include "UIObject.h"
 
-#include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
-
-namespace Graphics
-{
-    namespace Assets
-    {
-        class Sprite;
-    }
-}  // namespace Graphics
+#include <array>
 
 namespace Game
 {
     namespace Component
     {
-        class SpriteRenderer;
+        class Animator2D;
     }
 
     namespace Object
     {
-        class LoadSceneObject : public GameObject
+        class LoadSceneObject : public UIObject
         {
-            TYPE_INFO(LoadSceneObject, &GameObject::s_typeInfo);
+            TYPE_INFO(LoadSceneObject, &UIObject::s_typeInfo);
 
         public:
             LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
@@ -34,13 +24,24 @@ namespace Game
 
         protected:
             void OnAwake() override;
-            void OnDestroy() override;
 
         private:
-            std::unique_ptr<Graphics::Assets::Sprite> m_pSprite;
-            my::observer_ptr<Component::SpriteRenderer> m_pSpriteRenderer;
+            float m_fadeTime = 0.0f;
+            float m_groundScroll = 0.0f;
+            my::observer_ptr<Component::SpriteRenderer> m_desertRenderer;
+            std::array<my::observer_ptr<Component::SpriteRenderer>, 2> m_groundRenderers;
+            std::array<my::observer_ptr<Component::SpriteRenderer>, 2> m_pebbleRenderers;
+            my::observer_ptr<Component::SpriteRenderer> m_fadeRenderer;
+            my::observer_ptr<Component::SpriteRenderer> m_dustRenderer;
+            my::observer_ptr<Component::SpriteRenderer> m_carRenderer;
+            my::observer_ptr<Component::SpriteRenderer> m_travelTextRenderer;
+            my::observer_ptr<Component::Animator2D> m_dustAnimator;
+            my::observer_ptr<Component::Animator2D> m_carAnimator;
+            my::observer_ptr<Component::Animator2D> m_travelTextAnimator;
 
-            float m_fadeInTime;
+        private:
+            void StartDriving();
+            void UpdateSpriteLayout();
         };
     }  // namespace Object
 }  // namespace Game
