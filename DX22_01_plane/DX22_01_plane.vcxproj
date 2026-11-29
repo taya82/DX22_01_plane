@@ -433,6 +433,7 @@
     <ClInclude Include="Engine\Game\Core\RenderLayer.h" />
     <ClInclude Include="Engine\System\Scene\Scene.h" />
     <ClInclude Include="Engine\System\Scene\SceneFactory.h" />
+    <ClInclude Include="Engine\System\Scene\SceneLoadHandle.h" />
     <ClInclude Include="Engine\System\Scene\SceneManager.h" />
     <ClInclude Include="Engine\System\Scene\SceneStack.h" />
     <ClInclude Include="Engine\System\Thread\TaskHandle.h" />

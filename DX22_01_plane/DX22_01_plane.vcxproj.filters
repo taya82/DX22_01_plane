@@ -1106,6 +1106,9 @@
     <ClInclude Include="engine\game\component\SandDustRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\System\Scene\SceneLoadHandle.h">
+      <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="assets\shader\vs\VS_Default.hlsl">

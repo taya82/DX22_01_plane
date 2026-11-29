@@ -5,6 +5,7 @@
 #include <my/observer_ptr.h>
 #include <string_view>
 
+#include "SceneLoadHandle.h"
 #include "SceneStack.h"
 #include "engine/common/Singleton.h"
 #include "engine/system/Thread/TaskHandle.h"
@@ -47,7 +48,9 @@ namespace System
             void AddScene(std::string_view sceneName, SceneMode mode = SceneMode::Additive);
             void RemoveScene();
 
-            void ChangeScene(std::string_view sceneName, const SceneTransition& transition = {});
+            void LoadAndChangeScene(std::string_view sceneName, const SceneTransition& transition = {});
+            [[nodiscard]] SceneLoadHandle LoadScene(std::string_view sceneName, const SceneTransition& transition = {});
+            [[nodiscard]] bool ChangeLoadedScene(const SceneLoadHandle& handle);
 
             /// <summary>
             /// 指定された名前と型に一致するシーンを検索する
@@ -68,28 +71,46 @@ namespace System
             /// <returns>ロード中であれば true を返す</returns>
             [[nodiscard]] bool IsLoading() const
             {
-                return m_isLoading;
+                return m_activeLoad.GetStatus() == SceneLoadStatus::Loading;
             }
 
         private:
             using SceneTask = System::Thread::TaskHandle<std::unique_ptr<Scene>>;
 
+            enum class LoadAction
+            {
+                Add,
+                Prepare,
+                Change
+            };
+
         private:
             SceneStack m_sceneStack;
 
             // 非同期読み込み用変数
-            bool m_isLoading;
             SceneTask m_task;
-            std::function<void(std::unique_ptr<Scene>)> m_onLoadComplete;  // タスク完了時の動作を差し替え
+            SceneLoadHandle m_activeLoad;
+            std::unique_ptr<Scene> m_loadedScene;
+            LoadAction m_loadAction     = LoadAction::Prepare;
+            SceneMode m_addMode         = SceneMode::Additive;
+            bool m_transitionSceneShown = false;
+            bool m_disposed             = false;
 
         private:
             SceneManager();
             ~SceneManager();
 
             [[nodiscard]] auto SceneSetUp(std::string_view name) -> std::unique_ptr<Scene>;
+
+            [[nodiscard]] SceneLoadHandle BeginLoad(std::string_view sceneName,
+                                                    LoadAction action,
+                                                    const SceneTransition& transition,
+                                                    SceneMode addMode = SceneMode::Additive);
+
             [[nodiscard]] bool ShowTransitionScene(std::string_view transitionSceneName);
 
             void ProcessLoadCompletion();
+            void FailLoad();
         };
     }  // namespace Scene
 }  // namespace System
