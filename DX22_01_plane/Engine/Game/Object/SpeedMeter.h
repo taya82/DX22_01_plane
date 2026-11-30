@@ -20,13 +20,16 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTarget(my::observer_ptr<Car> car);
+            void SetTarget(my::observer_ptr<Car> car)
+            {
+                m_pCar = car;
+            }
 
         protected:
             void OnAwake() override;
 
         private:
-            ID m_carId = INVALID_ID;
+            my::observer_ptr<Game::Object::Car> m_pCar;
             my::observer_ptr<Component::SpriteRenderer> m_needleRenderer;
 
         private:

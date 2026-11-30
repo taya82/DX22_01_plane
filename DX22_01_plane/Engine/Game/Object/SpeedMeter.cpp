@@ -56,15 +56,6 @@ namespace Game
         }
 
         /// <summary>
-        /// ターゲットの車を設定する
-        /// </summary>
-        /// <param name="car">ターゲットの車</param>
-        void SpeedMeter::SetTarget(my::observer_ptr<Car> car)
-        {
-            m_carId = car ? car->GetId() : INVALID_ID;
-        }
-
-        /// <summary>
         /// スピードメーターの針の位置を更新する内部関数
         /// </summary>
         void SpeedMeter::UpdateSprites()
@@ -84,8 +75,7 @@ namespace Game
                 return;
             }
 
-            const auto car       = FindByID<Car>(m_carId);
-            const float speedKmh = car ? car->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
+            const float speedKmh = m_pCar ? m_pCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
             const float fraction = std::isfinite(speedKmh) ? std::clamp(speedKmh / 240.0f, 0.0f, 1.0f) : 0.0f;
 
             // 盤面の0は右下45度。素材の針は右下3.5度を向き、UI座標の時計回りは負のZ回転。
