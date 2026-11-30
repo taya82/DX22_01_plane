@@ -23,6 +23,8 @@ namespace Game
             constexpr int SUSPENSION_STYLE_COLOR_COUNT = 25;
             constexpr int SUSPENSION_STYLE_VAR_COUNT   = 13;
 
+            bool isFirstUpdate = true;
+
             /// <summary>
             /// SuspensionTuningPanelだけに適用するゲーム用の配色と余白を設定する
             /// </summary>
@@ -268,11 +270,6 @@ namespace Game
             // 複数インスタンスが存在しても登録名が衝突しないようBehaviourのIDを使用する。
             m_uiFunctionName = "サスペンション調整##SuspensionTuning" + std::to_string(GetId());
             m_drawerTabName  = "##SuspensionDrawerTab" + std::to_string(GetId());
-            System::UI::RegisterPanel(m_uiFunctionName,
-                                      [this]()
-                                      {
-                                          DrawImGui();
-                                      });
         }
 
         /// <summary>
@@ -294,6 +291,25 @@ namespace Game
 
             m_pCar.reset();
             GameObject::OnDestroy();
+        }
+
+        /// <summary>
+        /// 更新処理
+        /// </summary>
+        void SuspensionTuningPanel::Update()
+        {
+            // 初回更新時に、ImGuiLayerへ描画関数を登録する。登録後は毎フレーム呼ばれる。
+            if (isFirstUpdate)
+            {
+                isFirstUpdate = false;
+                System::UI::RegisterPanel(m_uiFunctionName,
+                                          [this]()
+                                          {
+                                              DrawImGui();
+                                          });
+            }
+
+            GameObject::Update();
         }
 
         /// <summary>
