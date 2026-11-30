@@ -46,7 +46,6 @@ namespace Game
                                           DebugDrawHierarchy();
                                       });
 #endif
-            Scene::Initialize();
         }
 
         /// <summary>
@@ -54,8 +53,6 @@ namespace Game
         /// </summary>
         void GameScene::Finalize()
         {
-            Scene::Finalize();
-
 #ifdef _DEBUG
             System::UI::UnregisterPanel(m_debugName);
 #endif

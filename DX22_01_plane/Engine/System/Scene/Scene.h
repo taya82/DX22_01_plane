@@ -52,8 +52,8 @@ namespace System
             }
 
             // メインスレッド専用。オーバーライド先でも基底クラスの処理を呼ぶこと。
-            virtual void Initialize();
-            virtual void Finalize();
+            virtual void Initialize() = 0;
+            virtual void Finalize() = 0;
 
             virtual void FixedUpdate() = 0;
             virtual void Update()      = 0;
@@ -81,13 +81,6 @@ namespace System
 
             std::deque<Object::Object::ID> m_pendingDestroy;
             bool m_isClosing;
-
-#ifdef _DEBUG
-            void UnregisterDebugPanel();
-            void DebugDrawObjects();
-            std::string m_debugObjectsName;
-            char m_debugObjectFilter[128] {};
-#endif
         };
     }  // namespace Scene
 }  // namespace System
