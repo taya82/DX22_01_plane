@@ -59,10 +59,10 @@ namespace Game
             /// </returns>
             template<typename T, typename... Args>
             requires std::is_base_of_v<GameObject, T>
-            [[nodiscard]] my::observer_ptr<T> AddGameObject(const GameObject::Name& name,
-                                                            Core::Layer layer,
-                                                            my::observer_ptr<Scene::GameScene> scene,
-                                                            Args&&... args)
+            my::observer_ptr<T> AddGameObject(const GameObject::Name& name,
+                                              Core::Layer layer,
+                                              my::observer_ptr<Scene::GameScene> scene,
+                                              Args&&... args)
             {
                 if (static_cast<size_t>(layer) >= LAYER_COUNT)
                 {
