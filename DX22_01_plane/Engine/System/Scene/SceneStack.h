@@ -40,6 +40,9 @@ namespace System
             void Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized = false);
             void Pop();
 
+            // 初期化済みのシーンを、最上段のシーンの下に入れ替える。
+            void ReplaceBelowTop(std::unique_ptr<Scene> initializedScene);
+
             void Clear();
 
             // 更新サイクル外で呼ぶ。追加待ちを含めて終了し、以後の操作を受け付けない。
@@ -93,6 +96,7 @@ namespace System
             {
                 Push,
                 Pop,
+                ReplaceBelowTop,
                 Clear,
             };
 
@@ -125,8 +129,11 @@ namespace System
             Phase m_phase = Phase::Idle;
 
         private:
+            void QueueScene(PendingOperationType type, std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);
+
             void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);
             void PopImmediate();
+            void ReplaceBelowTopImmediate(std::unique_ptr<Scene> initializedScene);
             void ClearImmediate();
 
             [[nodiscard]] my::observer_ptr<Scene> FindSceneByType(std::string_view sceneName, const my::type_info& typeInfo) const;

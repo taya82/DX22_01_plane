@@ -24,27 +24,7 @@ namespace System
         /// <param name="isInitialized">シーンが既に初期化されているかどうか</param>
         void SceneStack::Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized)
         {
-            if (!scene)
-            {
-                return;
-            }
-
-            if (m_phase == Phase::Disposed)
-            {
-                if (isInitialized)
-                {
-                    scene->Finalize();
-                }
-                scene->Close();
-                return;
-            }
-
-            PendingOperation operation;
-            operation.type        = PendingOperationType::Push;
-            operation.scene       = std::move(scene);
-            operation.mode        = mode;
-            operation.initialized = isInitialized;
-            m_pendingOperations.emplace_back(std::move(operation));
+            QueueScene(PendingOperationType::Push, std::move(scene), mode, isInitialized);
         }
 
         /// <summary>
@@ -59,6 +39,15 @@ namespace System
             PendingOperation operation;
             operation.type = PendingOperationType::Pop;
             m_pendingOperations.emplace_back(std::move(operation));
+        }
+
+        /// <summary>
+        /// 最上段のシーンを保持し、その下の全シーンを置き換える操作を予約する。
+        /// </summary>
+        /// <param name="initializedScene">置き換え先となる初期化済みのシーン</param>
+        void SceneStack::ReplaceBelowTop(std::unique_ptr<Scene> initializedScene)
+        {
+            QueueScene(PendingOperationType::ReplaceBelowTop, std::move(initializedScene), SceneMode::Additive, true);
         }
 
         /// <summary>
@@ -152,6 +141,10 @@ namespace System
                         PushImmediate(std::move(operation.scene), operation.mode, operation.initialized);
                         break;
 
+                    case PendingOperationType::ReplaceBelowTop:
+                        ReplaceBelowTopImmediate(std::move(operation.scene));
+                        break;
+
                     case PendingOperationType::Pop:
                         PopImmediate();
                         break;
@@ -226,6 +219,38 @@ namespace System
         }
 
         /// <summary>
+        /// 更新サイクルの終了時に実行するシーンの追加または置き換えを予約する。
+        /// </summary>
+        /// <param name="type">予約する操作の種類</param>
+        /// <param name="scene">スタックに配置するシーン</param>
+        /// <param name="mode">シーンを追加するときの更新モード</param>
+        /// <param name="isInitialized">シーンが既に初期化されている場合はtrue</param>
+        void SceneStack::QueueScene(PendingOperationType type, std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized)
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            if (m_phase == Phase::Disposed)
+            {
+                if (isInitialized)
+                {
+                    scene->Finalize();
+                }
+                scene->Close();
+                return;
+            }
+
+            PendingOperation operation;
+            operation.type        = type;
+            operation.scene       = std::move(scene);
+            operation.mode        = mode;
+            operation.initialized = isInitialized;
+            m_pendingOperations.emplace_back(std::move(operation));
+        }
+
+        /// <summary>
         /// シーンを即座にスタックに追加する内部関数
         /// </summary>
         /// <param name="scene">追加するシーン</param>
@@ -262,6 +287,28 @@ namespace System
             if (!m_stack.empty())
             {
                 m_stack.back().scene->Resume();
+            }
+        }
+
+        /// <summary>
+        /// 最上段のシーンを保持し、その下の全シーンを即座に置き換える。
+        /// </summary>
+        /// <param name="initializedScene">Additiveモードで配置する初期化済みのシーン</param>
+        void SceneStack::ReplaceBelowTopImmediate(std::unique_ptr<Scene> initializedScene)
+        {
+            SceneEntry top;
+            if (!m_stack.empty())
+            {
+                top = std::move(m_stack.back());
+                m_stack.pop_back();
+            }
+
+            ClearImmediate();
+            PushImmediate(std::move(initializedScene), SceneMode::Additive, true);
+
+            if (top.scene)
+            {
+                m_stack.emplace_back(std::move(top));
             }
         }
 

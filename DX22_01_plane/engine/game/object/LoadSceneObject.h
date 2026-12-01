@@ -22,6 +22,7 @@ namespace Game
 
             void Update() override;
             [[nodiscard]] bool UpdateExitFade();
+            [[nodiscard]] bool UpdateGameFadeIn();
 
         protected:
             void OnAwake() override;
@@ -29,6 +30,7 @@ namespace Game
         private:
             float m_fadeTime;
             float m_exitFadeTime;
+            float m_gameFadeInTime;
             float m_groundScroll;
             my::observer_ptr<Component::SpriteRenderer> m_desertRenderer;
             std::array<my::observer_ptr<Component::SpriteRenderer>, 2> m_groundRenderers;
@@ -43,6 +45,7 @@ namespace Game
 
         private:
             void StartDriving();
+            void SetLoadingSpritesVisible(bool visible);
             void UpdateSpriteLayout();
         };
     }  // namespace Object

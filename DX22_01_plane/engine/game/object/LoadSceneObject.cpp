@@ -35,6 +35,7 @@ namespace Game
             constexpr float REVEAL_END = DRIVING_START + REVEAL_DURATION;
             constexpr float MIN_LOADING_DURATION = 7.0f;  // ロード画面の開始から終了フェードまでの最短秒数
             constexpr float EXIT_FADE_DURATION = 1.0f;
+            constexpr float GAME_FADE_IN_DURATION = 1.0f;
             constexpr float SCROLL_SPEED = 0.22f;  // 1秒あたりに移動する画面幅
         }
 
@@ -45,6 +46,7 @@ namespace Game
             UIObject(layer, scene),
             m_fadeTime(0.0f),
             m_exitFadeTime(0.0f),
+            m_gameFadeInTime(0.0f),
             m_groundScroll(0.0f)
         {}
 
@@ -188,18 +190,32 @@ namespace Game
         }
 
         /// <summary>
+        /// 切り替え済みのゲーム画面を黒から徐々に表示する。
+        /// </summary>
+        bool LoadSceneObject::UpdateGameFadeIn()
+        {
+            if (!m_fadeRenderer)
+            {
+                return true;
+            }
+
+            if (m_gameFadeInTime == 0.0f)
+            {
+                // 背景や車が残ると、黒を薄くしてもゲーム画面が見えない。
+                SetLoadingSpritesVisible(false);
+            }
+            m_gameFadeInTime = (std::min)(m_gameFadeInTime + API::Timer().GetDeltaTime(), GAME_FADE_IN_DURATION);
+            const float alpha = 1.0f - m_gameFadeInTime / GAME_FADE_IN_DURATION;
+            m_fadeRenderer->SetColor(0.0f, 0.0f, 0.0f, alpha);
+            return m_gameFadeInTime >= GAME_FADE_IN_DURATION;
+        }
+
+        /// <summary>
         /// 暗転後の待ち時間が経過したら砂漠を表示し、車と砂埃を先頭のコマから再生する内部関数
         /// </summary>
         void LoadSceneObject::StartDriving()
         {
-            for (auto renderer : {m_desertRenderer, m_groundRenderers[0], m_groundRenderers[1],
-                                  m_pebbleRenderers[0], m_pebbleRenderers[1], m_dustRenderer, m_carRenderer, m_travelTextRenderer})
-            {
-                if (renderer)
-                {
-                    renderer->Activation();
-                }
-            }
+            SetLoadingSpritesVisible(true);
             if (m_dustAnimator)
             {
                 m_dustAnimator->Play(RUN_CLIP.clipName);
@@ -211,6 +227,29 @@ namespace Game
             if (m_travelTextAnimator)
             {
                 m_travelTextAnimator->Play(TRAVEL_TEXT_CLIP.clipName);
+            }
+        }
+
+        /// <summary>
+        /// 黒いフェード幕を除く、ロード演出の表示を切り替える。
+        /// </summary>
+        void LoadSceneObject::SetLoadingSpritesVisible(bool visible)
+        {
+            for (auto renderer : {m_desertRenderer, m_groundRenderers[0], m_groundRenderers[1],
+                                  m_pebbleRenderers[0], m_pebbleRenderers[1], m_dustRenderer, m_carRenderer, m_travelTextRenderer})
+            {
+                if (!renderer)
+                {
+                    continue;
+                }
+                if (visible)
+                {
+                    renderer->Activation();
+                }
+                else
+                {
+                    renderer->Deactivation();
+                }
             }
         }
 

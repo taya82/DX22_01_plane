@@ -45,7 +45,7 @@ namespace System
                 m_task.future = {};
             }
 
-            if (m_activeLoad.pStatus && m_activeLoad.Get() != SceneLoadStatus::Queued)
+            if (m_activeLoad.pStatus && m_activeLoad.Get() != SceneLoadStatus::Queued && m_activeLoad.Get() != SceneLoadStatus::Applied)
             {
                 *m_activeLoad.pStatus = SceneLoadStatus::Failed;
             }
@@ -111,8 +111,15 @@ namespace System
                 return false;
             }
 
-            m_sceneStack.Clear();
-            m_sceneStack.Push(std::move(m_loadedScene), SceneMode::Additive, true);
+            if (m_loadAction == LoadAction::Prepare && m_transitionSceneShown)
+            {
+                m_sceneStack.ReplaceBelowTop(std::move(m_loadedScene));
+            }
+            else
+            {
+                m_sceneStack.Clear();
+                m_sceneStack.Push(std::move(m_loadedScene), SceneMode::Additive, true);
+            }
 
             *handle.pStatus = SceneLoadStatus::Queued;
             System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene change queued");
@@ -147,6 +154,19 @@ namespace System
             m_sceneStack.EndUpdateCycle();
             if (m_activeLoad.Get() == SceneLoadStatus::Queued)
             {
+                if (m_loadAction == LoadAction::Prepare && m_transitionSceneShown)
+                {
+                    // スタックへの反映後、ロードシーンにフェードイン開始を知らせる。
+                    *m_activeLoad.pStatus = SceneLoadStatus::Applied;
+                }
+                else
+                {
+                    m_activeLoad = {};
+                }
+            }
+            else if (m_activeLoad.Get() == SceneLoadStatus::Applied && !m_transitionSceneShown)
+            {
+                // ロード画面が外れたので、次のロード要求を受け付ける。
                 m_activeLoad = {};
             }
         }
@@ -242,7 +262,8 @@ namespace System
                 return false;
             }
 
-            m_sceneStack.Push(std::move(scene), SceneMode::Overlay);
+            // ロード画面の演出中も、その下のシーンを更新する。
+            m_sceneStack.Push(std::move(scene), SceneMode::Additive);
             return true;
         }
 

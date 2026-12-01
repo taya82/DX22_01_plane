@@ -14,7 +14,8 @@ namespace System
             Loading,
             Ready,   // 初期化が完了し、切り替えを待っている
             Queued,  // スタックへの反映を予約済み
-            Failed
+            Applied, // 遷移シーンの下に切り替え先が入り、フェードインできる
+            Failed,
         };
 
         /// <summary>

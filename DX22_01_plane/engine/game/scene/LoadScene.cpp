@@ -50,10 +50,25 @@ namespace Game
         /// </summary>
         void LoadScene::OnUpdate()
         {
-            if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Ready &&
-                (!m_loadingUI || m_loadingUI->UpdateExitFade()))
+            using System::Scene::SceneLoadStatus;
+            switch (m_loadHandle.Get())
             {
-                (void)API::Scene().ChangeLoadedScene(m_loadHandle);
+                case SceneLoadStatus::Ready:
+                    if (!m_loadingUI || m_loadingUI->UpdateExitFade())
+                    {
+                        (void)API::Scene().ChangeLoadedScene(m_loadHandle);
+                    }
+                    break;
+
+                case SceneLoadStatus::Applied:
+                    if (!m_loadingUI || m_loadingUI->UpdateGameFadeIn())
+                    {
+                        API::Scene().RemoveScene();
+                    }
+                    break;
+
+                default:
+                    break;
             }
         }
     }  // namespace Scene
