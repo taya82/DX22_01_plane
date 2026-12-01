@@ -22,15 +22,16 @@ namespace System
         /// </summary>
         struct SceneLoadHandle
         {
-            [[nodiscard]] SceneLoadStatus GetStatus() const
+            std::shared_ptr<SceneLoadStatus> pStatus;
+
+            /// <summary>
+            /// 結果取得
+            /// </summary>
+            /// <returns>ロードのステータス</returns>
+            [[nodiscard]] SceneLoadStatus Get() const
             {
-                return m_status ? *m_status : SceneLoadStatus::Failed;
+                return pStatus ? *pStatus : SceneLoadStatus::Failed;
             }
-
-        private:
-            friend class SceneManager;
-
-            std::shared_ptr<SceneLoadStatus> m_status;
         };
     }  // namespace Scene
 }  // namespace System

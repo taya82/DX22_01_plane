@@ -56,7 +56,7 @@ namespace Game
         {
             if (API::Input().IsKeyTrigger(VK_RETURN))
             {
-                API::Scene().LoadAndChangeScene(TITLE_SCENE, {LOAD_SCENE});
+                (void)API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
             }
         }
     }  // namespace Scene

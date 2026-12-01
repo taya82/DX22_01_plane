@@ -36,7 +36,8 @@ namespace Game
                 (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             }
 
-            (void)m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
+            m_loadHandle = API::Scene().GetTransitionLoadHandle();
+            m_loadingUI  = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
         }
 
         /// <summary>
@@ -47,6 +48,13 @@ namespace Game
         /// <summary>
         /// ロードシーンの更新処理
         /// </summary>
-        void LoadScene::OnUpdate() {}
+        void LoadScene::OnUpdate()
+        {
+            if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Ready &&
+                (!m_loadingUI || m_loadingUI->UpdateExitFade()))
+            {
+                (void)API::Scene().ChangeLoadedScene(m_loadHandle);
+            }
+        }
     }  // namespace Scene
 }  // namespace Game

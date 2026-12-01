@@ -31,6 +31,10 @@ namespace Game
             constexpr float FADE_DURATION = 1.0f;
             constexpr float CAR_DISPLAY_DELAY = 1.0f;  // 暗転完了から車が現れ始めるまでの秒数
             constexpr float REVEAL_DURATION = 0.3f;
+            constexpr float DRIVING_START = FADE_DURATION + CAR_DISPLAY_DELAY;
+            constexpr float REVEAL_END = DRIVING_START + REVEAL_DURATION;
+            constexpr float MIN_LOADING_DURATION = 7.0f;  // ロード画面の開始から終了フェードまでの最短秒数
+            constexpr float EXIT_FADE_DURATION = 1.0f;
             constexpr float SCROLL_SPEED = 0.22f;  // 1秒あたりに移動する画面幅
         }
 
@@ -38,7 +42,10 @@ namespace Game
         /// ロード画面のUIを初期化する
         /// </summary>
         LoadSceneObject::LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            UIObject(layer, scene)
+            UIObject(layer, scene),
+            m_fadeTime(0.0f),
+            m_exitFadeTime(0.0f),
+            m_groundScroll(0.0f)
         {}
 
         /// <summary>
@@ -124,7 +131,6 @@ namespace Game
         {
             UIObject::Update();
             const float deltaTime = API::Timer().GetDeltaTime();
-            constexpr float DRIVING_START = FADE_DURATION + CAR_DISPLAY_DELAY;
             if (m_fadeTime < DRIVING_START)
             {
                 m_fadeTime = (std::min)(m_fadeTime + deltaTime, DRIVING_START);
@@ -141,7 +147,6 @@ namespace Game
             else
             {
                 m_groundScroll = std::fmod(m_groundScroll + deltaTime * SCROLL_SPEED, 1.0f);
-                constexpr float REVEAL_END = DRIVING_START + REVEAL_DURATION;
                 if (m_fadeTime < REVEAL_END)
                 {
                     m_fadeTime = (std::min)(m_fadeTime + deltaTime, REVEAL_END);
@@ -154,8 +159,32 @@ namespace Game
                         }
                     }
                 }
+                else if (m_fadeTime < MIN_LOADING_DURATION)
+                {
+                    m_fadeTime = (std::min)(m_fadeTime + deltaTime, MIN_LOADING_DURATION);
+                }
             }
             UpdateSpriteLayout();
+        }
+
+        /// <summary>
+        /// 走行演出を表示した後に画面全体を暗転させる。完全に黒く描画した次のフレームでtrueを返す
+        /// </summary>
+        bool LoadSceneObject::UpdateExitFade()
+        {
+            if (m_fadeTime < (std::max)(MIN_LOADING_DURATION, REVEAL_END))
+            {
+                return false;
+            }
+            if (!m_fadeRenderer || m_exitFadeTime >= EXIT_FADE_DURATION)
+            {
+                return true;
+            }
+
+            m_exitFadeTime = (std::min)(m_exitFadeTime + API::Timer().GetDeltaTime(), EXIT_FADE_DURATION);
+            m_fadeRenderer->Activation();
+            m_fadeRenderer->SetColor(0.0f, 0.0f, 0.0f, m_exitFadeTime / EXIT_FADE_DURATION);
+            return false;
         }
 
         /// <summary>

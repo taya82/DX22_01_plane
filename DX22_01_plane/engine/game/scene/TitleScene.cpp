@@ -127,7 +127,7 @@ namespace Game
 
             if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
             {
-                API::Scene().LoadAndChangeScene(FREE_RUN_SCENE, {LOAD_SCENE});
+                (void)API::Scene().LoadScene(FREE_RUN_SCENE, {LOAD_SCENE});
             }
         }
     }  // namespace Scene

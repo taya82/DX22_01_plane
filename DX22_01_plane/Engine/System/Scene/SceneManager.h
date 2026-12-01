@@ -42,6 +42,7 @@ namespace System
             void OnDispose();
 
             void Update(int fixedUpdateCount = 0);
+
             // スタック順に参照する。visitor実行中もシーンの寿命を保護する。
             void ForEachScene(const std::function<void(const Scene&)>& visitor) const;
 
@@ -71,7 +72,15 @@ namespace System
             /// <returns>ロード中であれば true を返す</returns>
             [[nodiscard]] bool IsLoading() const
             {
-                return m_activeLoad.GetStatus() == SceneLoadStatus::Loading;
+                return m_activeLoad.Get() == SceneLoadStatus::Loading;
+            }
+
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] SceneLoadHandle GetTransitionLoadHandle() const
+            {
+                return m_transitionSceneShown && m_loadAction == LoadAction::Prepare ? m_activeLoad : SceneLoadHandle {};
             }
 
         private:
@@ -91,10 +100,10 @@ namespace System
             SceneTask m_task;
             SceneLoadHandle m_activeLoad;
             std::unique_ptr<Scene> m_loadedScene;
-            LoadAction m_loadAction     = LoadAction::Prepare;
-            SceneMode m_addMode         = SceneMode::Additive;
-            bool m_transitionSceneShown = false;
-            bool m_disposed             = false;
+            LoadAction m_loadAction;
+            SceneMode m_addMode;
+            bool m_transitionSceneShown;
+            bool m_disposed;
 
         private:
             SceneManager();

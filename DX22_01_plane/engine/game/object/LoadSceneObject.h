@@ -21,13 +21,15 @@ namespace Game
             LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
+            [[nodiscard]] bool UpdateExitFade();
 
         protected:
             void OnAwake() override;
 
         private:
-            float m_fadeTime = 0.0f;
-            float m_groundScroll = 0.0f;
+            float m_fadeTime;
+            float m_exitFadeTime;
+            float m_groundScroll;
             my::observer_ptr<Component::SpriteRenderer> m_desertRenderer;
             std::array<my::observer_ptr<Component::SpriteRenderer>, 2> m_groundRenderers;
             std::array<my::observer_ptr<Component::SpriteRenderer>, 2> m_pebbleRenderers;

@@ -20,7 +20,12 @@ namespace System
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        SceneManager::SceneManager() = default;
+        SceneManager::SceneManager() :
+            m_loadAction(LoadAction::Prepare),
+            m_addMode(SceneMode::Additive),
+            m_transitionSceneShown(false),
+            m_disposed(false)
+        {}
 
         /// <summary>
         /// デフォルトデストラクタ
@@ -40,16 +45,18 @@ namespace System
                 m_task.future = {};
             }
 
-            if (m_activeLoad.m_status && m_activeLoad.GetStatus() != SceneLoadStatus::Queued)
+            if (m_activeLoad.pStatus && m_activeLoad.Get() != SceneLoadStatus::Queued)
             {
-                *m_activeLoad.m_status = SceneLoadStatus::Failed;
+                *m_activeLoad.pStatus = SceneLoadStatus::Failed;
             }
+
             if (m_loadedScene)
             {
                 m_loadedScene->Finalize();
                 m_loadedScene->Close();
                 m_loadedScene.reset();
             }
+
             m_activeLoad = {};
             m_sceneStack.Dispose();
             FinalizeRenderer();
@@ -99,15 +106,17 @@ namespace System
         /// <returns>今回の要求で切り替えを予約できた場合はtrue</returns>
         bool SceneManager::ChangeLoadedScene(const SceneLoadHandle& handle)
         {
-            if (m_disposed || handle.m_status != m_activeLoad.m_status || handle.GetStatus() != SceneLoadStatus::Ready)
+            if (m_disposed || handle.pStatus != m_activeLoad.pStatus || handle.Get() != SceneLoadStatus::Ready)
             {
                 return false;
             }
 
             m_sceneStack.Clear();
             m_sceneStack.Push(std::move(m_loadedScene), SceneMode::Additive, true);
-            *handle.m_status = SceneLoadStatus::Queued;
+
+            *handle.pStatus = SceneLoadStatus::Queued;
             System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene change queued");
+
             return true;
         }
 
@@ -136,7 +145,7 @@ namespace System
             m_sceneStack.LateUpdate();
 
             m_sceneStack.EndUpdateCycle();
-            if (m_activeLoad.GetStatus() == SceneLoadStatus::Queued)
+            if (m_activeLoad.Get() == SceneLoadStatus::Queued)
             {
                 m_activeLoad = {};
             }
@@ -178,16 +187,16 @@ namespace System
         /// <param name="action">準備完了後の処理。Addはシーン追加、Prepareは切り替え待ち、Changeは自動切り替え</param>
         /// <param name="transition">ロード中に表示する遷移シーンの設定</param>
         /// <param name="addMode">actionがAddのときに使用するシーンの更新モード</param>
-        /// <returns>ロード状態を確認するハンドル。要求を受け付けられなかった場合、GetStatus()はFailedを返す</returns>
+        /// <returns>ロード状態を確認するハンドル。要求を受け付けられなかった場合、Get()はFailedを返す</returns>
         /// <remarks>進行中のロード要求がある間は、新しい要求を受け付けない。</remarks>
         SceneLoadHandle SceneManager::BeginLoad(std::string_view sceneName, LoadAction action, const SceneTransition& transition, SceneMode addMode)
         {
-            if (m_disposed || m_activeLoad.m_status)
+            if (m_disposed || m_activeLoad.pStatus)
             {
                 return {};
             }
 
-            m_activeLoad.m_status  = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
+            m_activeLoad.pStatus    = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
             m_loadAction           = action;
             m_addMode              = addMode;
             m_transitionSceneShown = false;
@@ -196,14 +205,17 @@ namespace System
             try
             {
                 m_transitionSceneShown = transition.HasTransitionScene() && ShowTransitionScene(transition.transitionScene);
+                if (action == LoadAction::Prepare && transition.HasTransitionScene() && !m_transitionSceneShown)
+                {
+                    FailLoad();
+                    return handle;
+                }
+
                 System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Start loading scene: " + std::string(sceneName));
+
                 m_task = API::ThreadPool().Enqueue(
                     [this, name = std::string(sceneName), action]()
                     {
-                        if (action == LoadAction::Change)
-                        {
-                            std::this_thread::sleep_for(std::chrono::seconds(7));
-                        }
                         return SceneSetUp(name);
                     });
             }
@@ -253,30 +265,37 @@ namespace System
                     FailLoad();
                     return;
                 }
+
                 scene->Initialize();
             }
             catch (const std::exception& e)
             {
                 System::Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
+
                 if (scene)
                 {
                     scene->Finalize();
                     scene->Close();
                 }
+
                 FailLoad();
+
                 return;
             }
 
             if (m_loadAction == LoadAction::Add)
             {
                 m_sceneStack.Push(std::move(scene), m_addMode, true);
-                *m_activeLoad.m_status = SceneLoadStatus::Queued;
+
+                *m_activeLoad.pStatus = SceneLoadStatus::Queued;
                 System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene addition queued");
+
                 return;
             }
 
-            m_loadedScene = std::move(scene);
-            *m_activeLoad.m_status = SceneLoadStatus::Ready;
+            m_loadedScene        = std::move(scene);
+            *m_activeLoad.pStatus = SceneLoadStatus::Ready;
+
             if (m_loadAction == LoadAction::Change)
             {
                 (void)ChangeLoadedScene(m_activeLoad);
@@ -288,8 +307,9 @@ namespace System
         /// </summary>
         void SceneManager::FailLoad()
         {
-            *m_activeLoad.m_status = SceneLoadStatus::Failed;
-            m_activeLoad = {};
+            *m_activeLoad.pStatus = SceneLoadStatus::Failed;
+            m_activeLoad         = {};
+
             if (m_transitionSceneShown)
             {
                 RemoveScene();
