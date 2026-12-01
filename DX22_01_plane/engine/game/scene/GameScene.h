@@ -63,6 +63,9 @@ namespace Game
             // ゲームオブジェクトを格納するコンテナ
             Game::Object::GameObjectContainer m_container;
 
+        protected:
+            void OnPostInitialize();
+
         private:
             // 派生先はこれらをオーバーライドし、基底クラスで自動的に呼ばれるようにする
 

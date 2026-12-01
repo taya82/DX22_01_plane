@@ -18,7 +18,8 @@ namespace System
         /// <param name="name">シーンの名前</param>
         Scene::Scene(std::string_view name) :
             m_name(name),
-            m_isClosing(false)
+            m_isClosing(false),
+            m_isLoadedAsync(false)
         {}
 
         /// <summary>
@@ -109,6 +110,27 @@ namespace System
                 }
 
                 Object::Object::DestroyNow(object);
+            }
+        }
+
+        /// <summary>
+        /// 非同期のロード処理
+        /// </summary>
+        void Scene::LoadAsync()
+        {
+            OnLoadAsync();
+            m_isLoadedAsync = true;
+        }
+
+        /// <summary>
+        /// 非同期のロードが完了したときの処理を行う内部関数
+        /// </summary>
+        void Scene::FinishAsyncLoad()
+        {
+            if (m_isLoadedAsync)
+            {
+                OnPostInitialize();
+                m_isLoadedAsync = false;
             }
         }
     }  // namespace Scene

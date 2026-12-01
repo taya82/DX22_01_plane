@@ -53,13 +53,15 @@ namespace System
 
             // メインスレッド専用。オーバーライド先でも基底クラスの処理を呼ぶこと。
             virtual void Initialize() = 0;
-            virtual void Finalize() = 0;
+            virtual void Finalize()   = 0;
 
             virtual void FixedUpdate() = 0;
             virtual void Update()      = 0;
             virtual void LateUpdate()  = 0;
 
             virtual void Resume() = 0;
+
+            virtual void LoadAsync();
 
         public:
             // --- ゲッター ---
@@ -75,12 +77,20 @@ namespace System
                 return m_objectsByID;
             }
 
+        protected:
+            void FinishAsyncLoad();
+
+            virtual void OnLoadAsync() {}
+            virtual void OnPostInitialize() {}
+
         private:
             Name m_name;
             ObjectMap m_objectsByID;
 
             std::deque<Object::Object::ID> m_pendingDestroy;
             bool m_isClosing;
+
+            bool m_isLoadedAsync;
         };
     }  // namespace Scene
 }  // namespace System
