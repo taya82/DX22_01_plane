@@ -24,8 +24,6 @@ namespace Game
         public:
             SuspensionTuningPanel(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            void Update() override;
-
         public:
             // --- セッター ---
 
