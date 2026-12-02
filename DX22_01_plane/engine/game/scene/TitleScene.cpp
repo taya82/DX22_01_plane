@@ -4,8 +4,8 @@
 #include <cmath>
 
 #include "SceneTypes.h"
-#include "engine/AssetLoader.h"
-#include "engine/ShaderType.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/SandDustRenderer.h"

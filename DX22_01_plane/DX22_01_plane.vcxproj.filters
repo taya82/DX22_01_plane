@@ -354,9 +354,6 @@
     <ClCompile Include="engine\system\render\Device.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
-    <ClCompile Include="engine\utility\AssimpPerse.cpp">
-      <Filter>ソース ファイル\02_Utility</Filter>
-    </ClCompile>
     <ClCompile Include="engine\utility\TriangleMeshData.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
@@ -476,63 +473,6 @@
     </ClCompile>
     <ClCompile Include="engine\game\object\GameObjectContainer.cpp">
       <Filter>ソース ファイル\04_Game\Object</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\StaticMesh.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\BoxMesh.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\MeshBuffer.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\MeshContainer.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\PixelShader.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\VertexShader.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\BufferWriter.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\Shader.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\ShaderContainer.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\Texture.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\TextureContainer.cpp">
-      <Filter>ソース ファイル\05_Graphics\Resources\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\MeshAsset.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\MeshManager.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\ShaderAsset.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\ShaderManager.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\TextureAsset.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\TextureManager.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\Material.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
-    </ClCompile>
-    <ClCompile Include="engine\Sprite.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
     </ClCompile>
     <ClCompile Include="engine\game\component\Suspension.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
@@ -660,8 +600,68 @@
     <ClCompile Include="engine\game\component\SandDustRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\AssetLoader.cpp">
+    <ClCompile Include="Engine\Graphics\Resources\Texture.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\TextureContainer.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\PixelShader.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\VertexShader.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\BufferWriter.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\Shader.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\ShaderContainer.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\BoxMesh.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\StaticMesh.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\MeshBuffer.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\MeshContainer.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\AssimpPerse.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\Material.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\Sprite.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\TextureAsset.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\TextureManager.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\ShaderAsset.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\ShaderManager.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\MeshAsset.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -706,9 +706,6 @@
     </ClInclude>
     <ClInclude Include="engine\system\render\Device.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\utility\AssimpPerse.h">
-      <Filter>ヘッダー ファイル\02_Utility</Filter>
     </ClInclude>
     <ClInclude Include="engine\utility\TriangleMeshData.h">
       <Filter>ヘッダー ファイル\02_Utility</Filter>
@@ -856,102 +853,6 @@
     </ClInclude>
     <ClInclude Include="engine\game\object\SunLight.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\StaticMesh.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\BoxMesh.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\MeshBuffer.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\MeshContainer.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Mesh.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\IMesh.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\MeshID.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\VertexShader.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\PixelShader.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\BufferWriter.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Shader.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ShaderContainer.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\TextureContainer.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\TextureID.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Texture.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Subset.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\UnlitTextureVertex.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\DefaultVertex.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\LitVertex.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\SkinnedVertex.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\StandardVertex.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\MeshAsset.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\MeshManager.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ShaderAsset.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ShaderType.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ShaderID.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ShaderManager.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\TextureAsset.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\TextureManager.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Material.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\Sprite.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="engine\ModelNode.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\component\Suspension.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
@@ -1118,11 +1019,110 @@
     <ClInclude Include="Engine\System\Scene\SceneLoadHandle.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\AssetPreloadStore.h">
+    <ClInclude Include="Engine\Graphics\Resources\Texture.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\TextureContainer.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\TextureID.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\VertexShader.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\PixelShader.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader\Shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\Shader.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\ShaderContainer.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\ShaderID.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\BufferWriter.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\BoxMesh.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\StaticMesh.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\IMesh.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\Mesh.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\MeshBuffer.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\MeshContainer.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Resources\MeshID.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\ModelNode.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\Subset.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\DefaultVertex.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\LitVertex.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\SkinnedVertex.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\StandardVertex.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\UnlitTextureVertex.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\AssetLoader.h">
+    <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\AssetPreloadStore.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\Material.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\Sprite.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\TextureAsset.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\TextureManager.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\ShaderAsset.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\ShaderManager.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\ShaderType.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\MeshAsset.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Assets\MeshManager.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

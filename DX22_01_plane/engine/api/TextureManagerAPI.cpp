@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "TextureManagerAPI.h"
 
-#include "engine/Texture.h"
+#include "Engine/Graphics/Resources/Texture.h"
 
 /// <summary>
 /// テクスチャマネージャーにアクセスするAPI

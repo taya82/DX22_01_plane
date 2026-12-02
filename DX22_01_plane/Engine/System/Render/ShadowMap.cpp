@@ -7,10 +7,10 @@
 #include <wrl/client.h>
 
 #include "Device.h"
-#include "engine/AssetLoader.h"
-#include "engine/BufferWriter.h"
-#include "engine/ShaderAsset.h"
-#include "engine/ShaderType.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Graphics/Assets/ShaderAsset.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
 #include "engine/system/debug/Logger.h"
 
 // API

@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "ShaderManagerAPI.h"
 
-#include "engine/Shader.h"
+#include "Engine/Graphics/Resources/Shader.h"
 
 /// <summary>
 /// シェーダーマネージャーにアクセスするAPI

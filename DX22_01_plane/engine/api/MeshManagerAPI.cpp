@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "MeshManagerAPI.h"
 
-#include "engine/IMesh.h"
+#include "Engine/Graphics/Resources/IMesh.h"
 
 /// <summary>
 /// メッシュマネージャーにアクセスするAPI

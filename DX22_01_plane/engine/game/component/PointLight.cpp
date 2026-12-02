@@ -5,7 +5,7 @@
 #include <array>
 
 #include "Transform.h"
-#include "engine/BufferWriter.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "engine/game/object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;

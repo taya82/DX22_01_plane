@@ -14,7 +14,7 @@
 #include "RenderLight.h"
 #include "Renderable.h"
 #include "Scene.h"
-#include "engine/BufferWriter.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "engine/system/render/RadialBlur.h"
 #include "engine/system/render/ShadowMap.h"
 

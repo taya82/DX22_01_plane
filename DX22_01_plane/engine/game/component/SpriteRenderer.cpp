@@ -5,9 +5,9 @@
 #include <algorithm>
 
 #include "Transform.h"
-#include "engine/BufferWriter.h"
-#include "engine/Material.h"
-#include "engine/Sprite.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Graphics/Assets/Material.h"
+#include "Engine/Graphics/Assets/Sprite.h"
 #include "engine/system/render/Device.h"
 
 // API

@@ -2,7 +2,7 @@
 #include "OrthographicCamera.h"
 
 #include "Transform.h"
-#include "engine/BufferWriter.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "engine/system/window/Window.h"
 
 namespace DSMath = DirectX::SimpleMath;

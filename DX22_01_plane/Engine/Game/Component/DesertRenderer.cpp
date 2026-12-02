@@ -6,7 +6,7 @@
 #include <bit>
 #include <cmath>
 
-#include "engine/BufferWriter.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "engine/system/render/Device.h"
 #include "engine/utility/Timer.h"
 

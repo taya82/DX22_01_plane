@@ -6,11 +6,11 @@
 #include <cstdint>
 #include <vector>
 
-#include "engine/AssetLoader.h"
-#include "engine/BufferWriter.h"
-#include "engine/Material.h"
-#include "engine/MeshBuffer.h"
-#include "engine/ShaderType.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Graphics/Assets/Material.h"
+#include "Engine/Graphics/Resources/MeshBuffer.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
 #include "engine/system/render/Device.h"
 #include "engine/system/render/Pipeline.h"
 

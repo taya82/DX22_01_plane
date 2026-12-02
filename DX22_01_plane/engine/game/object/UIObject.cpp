@@ -3,9 +3,9 @@
 
 #include <utility>
 
-#include "engine/AssetLoader.h"
-#include "engine/ShaderType.h"
-#include "engine/Sprite.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
+#include "Engine/Graphics/Assets/Sprite.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/SpriteRenderer.h"
 #include "engine/game/component/Transform.h"

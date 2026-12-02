@@ -3,7 +3,7 @@
 
 #include <utility>
 
-#include "engine/Material.h"
+#include "Engine/Graphics/Assets/Material.h"
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"

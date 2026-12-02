@@ -8,9 +8,9 @@
 
 #include "Rigidbody.h"
 #include "Suspension.h"
-#include "engine/BufferWriter.h"
-#include "engine/Material.h"
-#include "engine/TextureAsset.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Graphics/Assets/Material.h"
+#include "Engine/Graphics/Assets/TextureAsset.h"
 #include "engine/game/object/Car.h"
 #include "engine/system/render/Device.h"
 #include "engine/utility/RandomGenerator.h"

@@ -5,7 +5,7 @@
 #include <SimpleMath.h>
 #include <memory>
 
-#include "engine/DefaultVertex.h"
+#include "Engine/Graphics/Data/DefaultVertex.h"
 
 namespace Graphics
 {

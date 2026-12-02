@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "LoadScene.h"
 
-#include "engine/AssetLoader.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/LoadSceneObject.h"
 #include "engine/game/object/UICamera.h"

@@ -6,11 +6,11 @@
 #include <cmath>
 
 #include "Transform.h"
-#include "engine/BufferWriter.h"
-#include "engine/Material.h"
-#include "engine/MeshAsset.h"
-#include "engine/ModelNode.h"
-#include "engine/Subset.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Graphics/Assets/Material.h"
+#include "Engine/Graphics/Assets/MeshAsset.h"
+#include "Engine/Graphics/Data/ModelNode.h"
+#include "Engine/Graphics/Data/Subset.h"
 #include "engine/game/object/GameObject.h"
 #include "engine/system/render/Device.h"
 
