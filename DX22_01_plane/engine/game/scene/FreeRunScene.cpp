@@ -201,9 +201,9 @@ namespace Game
 
                 if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                 {
-                    auto dustTex = Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE);
-                    if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody, dustTex))
+                    if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody))
                     {
+                        dust->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
                         dust->SetOwnerCar(car);
                         dust->BeginInitialFall();
 

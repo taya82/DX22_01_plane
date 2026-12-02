@@ -32,9 +32,7 @@ namespace Game
             TYPE_INFO(SandDustRenderer, &Renderer::s_typeInfo);
 
         public:
-            SandDustRenderer(Game::Object::GameObject& owner,
-                             my::observer_ptr<Rigidbody> groundBody,
-                             std::shared_ptr<const Graphics::Assets::TextureAsset> dustTexture);
+            SandDustRenderer(Game::Object::GameObject& owner, my::observer_ptr<Rigidbody> groundBody);
 
             void FixedUpdate() override;
             void Draw() override;
@@ -56,10 +54,9 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetOwnerCar(my::observer_ptr<Game::Object::Car> car)
-            {
-                m_pCar = car;
-            }
+            void SetDustTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
+
+            void SetOwnerCar(my::observer_ptr<Game::Object::Car> car);
 
         protected:
             void OnAwake() override;
@@ -99,7 +96,7 @@ namespace Game
         private:
             my::observer_ptr<Game::Object::Car> m_pCar;
             my::observer_ptr<Rigidbody> m_pGroundBody;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_initialDustTexture;
+            std::shared_ptr<Graphics::Assets::Material> m_dustMaterial;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;
             std::optional<float> m_airborneTime;  // 計測中の滞空時間 [s]。未設定なら離地待ち。
             std::vector<Particle> m_particles;

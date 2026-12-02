@@ -222,10 +222,10 @@ namespace Game
             {
                 if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                 {
-                    auto dustTex  = Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE);
-                    m_landingDust = m_titleCar->AddComponent<Component::SandDustRenderer>(groundBody, dustTex);
+                    m_landingDust = m_titleCar->AddComponent<Component::SandDustRenderer>(groundBody);
                     if (m_landingDust)
                     {
+                        m_landingDust->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
                         m_landingDust->SetOwnerCar(m_titleCar);
                         m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
                         m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT));

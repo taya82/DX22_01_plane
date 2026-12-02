@@ -30,13 +30,9 @@ namespace Game
         /// </summary>
         /// <param name="owner">砂埃を発生させる車両</param>
         /// <param name="groundBody">砂地の接地判定に使う剛体</param>
-        /// <param name="dustTexture">ロード済みの砂埃テクスチャ</param>
-        SandDustRenderer::SandDustRenderer(Game::Object::GameObject& owner,
-                                           my::observer_ptr<Rigidbody> groundBody,
-                                           std::shared_ptr<const Graphics::Assets::TextureAsset> dustTexture) :
+        SandDustRenderer::SandDustRenderer(Game::Object::GameObject& owner, my::observer_ptr<Rigidbody> groundBody) :
             Renderer(owner),
             m_pGroundBody(groundBody),
-            m_initialDustTexture(std::move(dustTexture)),
             m_wheels {}
         {}
 
@@ -53,21 +49,46 @@ namespace Game
             SetFrustumCullingEnabled(false);
             m_particles.reserve(MAX_PARTICLES);
 
-            const auto texture = std::move(m_initialDustTexture);
-            if (!texture)
+            Graphics::Assets::Material::Data data {};
+            data.diffuse = DSMath::Color(0.87f, 0.73f, 0.53f, 1.0f);
+
+            auto material = std::make_shared<Graphics::Assets::Material>();
+            if (material->Create(data))
+            {
+                m_dustMaterial = std::move(material);
+            }
+        }
+
+        /// <summary>
+        /// 砂埃のマテリアルにテクスチャを設定する
+        /// </summary>
+        /// <param name="texture">ロード済みの砂埃テクスチャ。nullptr で描画を解除する。</param>
+        void SandDustRenderer::SetDustTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        {
+            if (!m_dustMaterial)
             {
                 return;
             }
 
-            Graphics::Assets::Material::Data data {};
-            data.diffuse       = DSMath::Color(0.87f, 0.73f, 0.53f, 1.0f);
-            data.textureEnable = TRUE;
-
-            auto material = std::make_shared<Graphics::Assets::Material>();
-            if (material->Create(data, {texture, texture->GetName()}))
+            m_dustMaterial->SetTextureName(texture ? texture->GetName() : "");
+            m_dustMaterial->SetTexture(std::move(texture));
+            if (m_dustMaterial->IsTextureEnable())
             {
-                SetMaterials({material});
+                SetMaterials({m_dustMaterial});
             }
+            else
+            {
+                SetMaterials({});
+            }
+        }
+
+        /// <summary>
+        /// 砂埃を発生させる車両を設定する。
+        /// </summary>
+        /// <param name="car">設定する車両</param>
+        void SandDustRenderer::SetOwnerCar(my::observer_ptr<Game::Object::Car> car)
+        {
+            m_pCar = car;
         }
 
         /// <summary>
@@ -107,7 +128,7 @@ namespace Game
         /// </summary>
         void SandDustRenderer::Draw()
         {
-            if (m_particles.empty())
+            if (m_particles.empty() || m_materials.empty())
             {
                 return;
             }
