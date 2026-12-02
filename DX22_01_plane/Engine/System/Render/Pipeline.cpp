@@ -361,7 +361,7 @@ namespace System
         {
             my::observer_ptr<ID3D11DeviceContext> pContext = GetDeviceContext();
 
-            float clearColor[4] = {0.10f, 0.18f, 0.55f, 1.0f};
+            float clearColor[4] = {0.00f, 0.00f, 0.00f, 1.0f};
 
             ResetRenderTarget();
             pContext->ClearRenderTargetView(g.pRenderTargetView.Get(), clearColor);

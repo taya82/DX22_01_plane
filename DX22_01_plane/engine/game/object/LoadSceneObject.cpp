@@ -33,7 +33,7 @@ namespace Game
             constexpr float REVEAL_DURATION       = 0.3f;
             constexpr float DRIVING_START         = FADE_DURATION + CAR_DISPLAY_DELAY;
             constexpr float REVEAL_END            = DRIVING_START + REVEAL_DURATION;
-            constexpr float MIN_LOADING_DURATION  = 7.0f;  // ロード画面の開始から終了フェードまでの最短秒数
+            constexpr float MIN_LOADING_DURATION  = 5.0f;  // ロード画面の開始から終了フェードまでの最短秒数
             constexpr float EXIT_FADE_DURATION    = 1.0f;
             constexpr float GAME_FADE_IN_DURATION = 1.0f;
             constexpr float SCROLL_SPEED          = 0.22f;  // 1秒あたりに移動する画面幅

@@ -55,11 +55,11 @@ namespace System
             void RemoveScene();
 
             void LoadAndChangeScene(std::string_view sceneName, const SceneTransition& transition = {});
-            [[nodiscard]] SceneLoadHandle LoadScene(std::string_view sceneName, const SceneTransition& transition = {});
-            [[nodiscard]] bool ChangeLoadedScene(const SceneLoadHandle& handle);
+            SceneLoadHandle LoadScene(std::string_view sceneName, const SceneTransition& transition = {});
+            bool ChangeLoadedScene(const SceneLoadHandle& handle);
 
             // 初期化の予約前に遷移を取り消す。進行中のタスクは回収してから次の要求を受け付ける。
-            [[nodiscard]] bool CancelLoad(const SceneLoadHandle& handle);
+            bool CancelLoad(const SceneLoadHandle& handle);
 
             /// <summary>
             /// 指定された名前と型に一致するシーンを検索する

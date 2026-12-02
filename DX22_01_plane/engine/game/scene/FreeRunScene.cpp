@@ -248,7 +248,7 @@ namespace Game
                     panel->Deactivation();
                 }
 
-                (void)API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
+                API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
             }
         }
 

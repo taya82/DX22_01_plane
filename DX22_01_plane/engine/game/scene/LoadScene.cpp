@@ -66,7 +66,7 @@ namespace Game
                 case SceneLoadStatus::Ready:
                     if (!m_loadingUI || m_loadingUI->UpdateExitFade())
                     {
-                        (void)API::Scene().ChangeLoadedScene(m_loadHandle);
+                        API::Scene().ChangeLoadedScene(m_loadHandle);
                     }
                     break;
 

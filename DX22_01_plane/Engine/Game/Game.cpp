@@ -99,7 +99,7 @@ namespace Game
 
             s_accumulator = 0.0f;
 
-            API::Scene().AddScene(Game::Scene::TITLE_SCENE);
+            API::Scene().LoadScene(Game::Scene::TITLE_SCENE, {Game::Scene::LOAD_SCENE});
 
             return true;
         }
