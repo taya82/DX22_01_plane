@@ -17,6 +17,23 @@ namespace Graphics
 {
     namespace Assets
     {
+        namespace
+        {
+            /// <summary>
+            /// 静的メッシュのキーを生成する。
+            /// </summary>
+            /// <param name="fileName">メッシュのファイル名</param>
+            /// <param name="textureDirectory">テクスチャのディレクトリ</param>
+            /// <param name="flip">座標系を左手系に変換するかどうか</param>
+            /// <returns>生成されたキー</returns>
+            std::string MakeStaticMeshKey(const std::string& fileName, const std::string& textureDirectory, bool flip)
+            {
+                // 同じファイルでもテクスチャの場所や座標系変換の有無で内容が異なる。
+                // ファイル名の長さを含め、パス中の区切り文字による衝突も防ぐ。
+                return std::to_string(fileName.size()) + ":" + fileName + textureDirectory + (flip ? "@flip" : "@no_flip");
+            }
+        }  // namespace
+
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -25,10 +42,13 @@ namespace Graphics
         {}
 
         /// <summary>
-        /// 解放タスクの完了を待つ
+        /// 一時保持しているアセットを解放し、解放タスクの完了を待つ
         /// </summary>
         void MeshManager::OnDispose()
         {
+            // 強参照の破棄でRelease()が呼ばれるため、解放タスクのロックを取る前に行う。
+            m_preloadedAssets.Dispose();
+
             std::lock_guard<std::mutex> lock(m_releaseTasksMtx);
 
             for (auto& task : m_releaseTasks)
@@ -43,81 +63,34 @@ namespace Graphics
         }
 
         /// <summary>
-        /// メッシュのロード
+        /// メッシュをロードし、シーンの初期化完了まで一時保持する
         /// </summary>
         /// <param name="fileName">メッシュのファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
         /// <param name="flip">座標系を左手系に変換するかどうか</param>
-        /// <returns>
-        /// <para>ロードしたメッシュのアセットのポインタ</para>
-        /// <para>失敗したら nullptr を返す</para>
-        /// </returns>
-        std::shared_ptr<const MeshAsset> MeshManager::LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip)
+        /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
+        bool MeshManager::LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip)
         {
-            using StaticMesh = Graphics::Resources::StaticMesh;
-
-            // 同じファイルでも座標系変換の有無で内容が異なるため、flipもキャッシュキーへ含める。
-            const std::string cacheKey = fileName + "@" + textureDirectory + (flip ? "@flip" : "@no_flip");
-
-            {
-                std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-                // キャッシュのチェック
-                if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
+            return m_preloadedAssets.Load(
+                [&]()
                 {
-                    if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
-                    {
-                        return asset;
-                    }
-                }
-            }
+                    return FindOrLoadStaticMesh(fileName, textureDirectory, flip);
+                });
+        }
 
-            // メッシュアセット用のデータを格納する変数
-            std::vector<Graphics::Data::ModelNode> nodes;
-            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> materials;
-            Game::Math::Bounds bounds;
-
-            // メッシュのロード
-            std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result = mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds); result == false)
-            {
-                return nullptr;
-            }
-
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
-
-            // ダブルチェック
-            if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
-            {
-                if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
-                {
-                    return asset;
-                }
-
-                // 期限切れを即時クリーンアップ
-                m_meshAssets.erase(it);
-            }
-
-            m_id++;  // 新しいIDを発行
-
-            // コンテナに格納
-            m_container.AddMesh(m_id, std::move(mesh));
-
-            // アセットの作成
-            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(MeshAsset::PassKey(),
-                                                                                       m_id,
-                                                                                       cacheKey,
-                                                                                       std::move(nodes),
-                                                                                       rootNodeIndex,
-                                                                                       std::move(subsets),
-                                                                                       std::move(materials),
-                                                                                       std::move(bounds),
-                                                                                       *this);
-            m_meshAssets.emplace(cacheKey, asset);
-
-            return asset;
+        /// <summary>
+        /// ロード済みのメッシュを取得する。取得後もReleasePreloadedAssetsを呼ぶまで一時保持を継続する。
+        /// </summary>
+        /// <param name="fileName">メッシュのファイルパス</param>
+        /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
+        /// <param name="flip">座標系を左手系に変換するかどうか</param>
+        /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
+        std::shared_ptr<const MeshAsset> MeshManager::GetStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip) const
+        {
+            const auto key = MakeStaticMeshKey(fileName, textureDirectory, flip);
+            std::shared_lock lock(m_mtx);
+            const auto it = m_meshAssets.find(key);
+            return it != m_meshAssets.end() ? it->second.lock() : nullptr;
         }
 
         /// <summary>
@@ -233,6 +206,86 @@ namespace Graphics
             {
                 mesh->BindBuffer();
             }
+        }
+
+        /// <summary>
+        /// メッシュのロードを行う内部関数。キャッシュ済みのメッシュがあればそれを返す。
+        /// </summary>
+        /// <param name="fileName">メッシュのファイルパス</param>
+        /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
+        /// <param name="flip">座標系を左手系に変換するかどうか</param>
+        /// <returns>
+        /// <para>ロードしたメッシュのアセットのポインタ</para>
+        /// <para>失敗したら nullptr を返す</para>
+        /// </returns>
+        std::shared_ptr<const MeshAsset> MeshManager::FindOrLoadStaticMesh(const std::string& fileName,
+                                                                           const std::string& textureDirectory,
+                                                                           bool flip)
+        {
+            using StaticMesh = Graphics::Resources::StaticMesh;
+
+            // 同じファイルでも座標系変換の有無で内容が異なるため、flipもキャッシュキーへ含める。
+            const std::string cacheKey = MakeStaticMeshKey(fileName, textureDirectory, flip);
+
+            {
+                std::shared_lock<std::shared_mutex> lock(m_mtx);
+
+                // キャッシュのチェック
+                if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
+                {
+                    if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
+                    {
+                        return asset;
+                    }
+                }
+            }
+
+            // メッシュアセット用のデータを格納する変数
+            std::vector<Graphics::Data::ModelNode> nodes;
+            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
+            std::vector<Graphics::Data::Subset> subsets;
+            std::vector<std::shared_ptr<const Assets::Material>> materials;
+            Game::Math::Bounds bounds;
+
+            // メッシュのロード
+            std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
+            if (const bool result = mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds); result == false)
+            {
+                return nullptr;
+            }
+
+            std::unique_lock<std::shared_mutex> lock(m_mtx);
+
+            // ダブルチェック
+            if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
+            {
+                if (std::shared_ptr<const MeshAsset> asset = it->second.lock())
+                {
+                    return asset;
+                }
+
+                // 期限切れを即時クリーンアップ
+                m_meshAssets.erase(it);
+            }
+
+            m_id++;  // 新しいIDを発行
+
+            // コンテナに格納
+            m_container.AddMesh(m_id, std::move(mesh));
+
+            // アセットの作成
+            std::shared_ptr<const MeshAsset> asset = std::make_shared<const MeshAsset>(MeshAsset::PassKey(),
+                                                                                       m_id,
+                                                                                       cacheKey,
+                                                                                       std::move(nodes),
+                                                                                       rootNodeIndex,
+                                                                                       std::move(subsets),
+                                                                                       std::move(materials),
+                                                                                       std::move(bounds),
+                                                                                       *this);
+            m_meshAssets.emplace(cacheKey, asset);
+
+            return asset;
         }
     }  // namespace Assets
 }  // namespace Graphics

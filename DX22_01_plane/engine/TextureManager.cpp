@@ -22,10 +22,13 @@ namespace Graphics
         {}
 
         /// <summary>
-        /// 解放タスクの完了を待つ
+        /// 一時保持しているアセットを解放し、解放タスクの完了を待つ
         /// </summary>
         void TextureManager::OnDispose()
         {
+            // 強参照の破棄でRelease()が呼ばれるため、解放タスクのロックを取る前に行う。
+            m_preloadedAssets.Dispose();
+
             std::lock_guard<std::mutex> lock(m_releaseTasksMtx);
 
             for (auto& task : m_releaseTasks)
@@ -37,6 +40,47 @@ namespace Graphics
             }
 
             m_releaseTasks.clear();
+        }
+
+        /// <summary>
+        /// テクスチャをロードし、シーンの初期化完了まで一時保持する
+        /// </summary>
+        /// <param name="fileName">テクスチャのファイルパス</param>
+        /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
+        bool TextureManager::Preload(const std::string& fileName)
+        {
+            return m_preloadedAssets.Load([&]()
+            {
+                return Load(fileName);
+            });
+        }
+
+        /// <summary>
+        /// メモリからテクスチャをロードし、シーンの初期化完了まで一時保持する
+        /// </summary>
+        /// <param name="pData">テクスチャの先頭データ</param>
+        /// <param name="len">データの長さ</param>
+        /// <param name="cacheKey">キャッシュ用の独自キー</param>
+        /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
+        bool TextureManager::PreloadFromMemory(
+            my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey)
+        {
+            return m_preloadedAssets.Load([&]()
+            {
+                return LoadFromMemory(pData, len, cacheKey);
+            });
+        }
+
+        /// <summary>
+        /// ロード済みのテクスチャを取得する。取得後もReleasePreloadedAssetsを呼ぶまで一時保持を継続する。
+        /// </summary>
+        /// <param name="key">ファイルパス、またはメモリ読み込み時に指定したキャッシュキー</param>
+        /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
+        std::shared_ptr<const TextureAsset> TextureManager::Get(const std::string& key) const
+        {
+            std::shared_lock lock(m_mtx);
+            const auto it = m_textureAssets.find(key);
+            return it != m_textureAssets.end() ? it->second.lock() : nullptr;
         }
 
         /// <summary>

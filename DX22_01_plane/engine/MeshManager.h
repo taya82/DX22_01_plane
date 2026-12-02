@@ -4,9 +4,11 @@
 #include <mutex>
 #include <shared_mutex>
 #include <string>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
+#include "AssetPreloadStore.h"
 #include "MeshContainer.h"
 #include "MeshID.h"
 #include "common/Singleton.h"
@@ -29,10 +31,13 @@ namespace Graphics
         public:
             void OnDispose();
 
-            // メッシュをロード
-            [[nodiscard]] std::shared_ptr<const MeshAsset> LoadStaticMesh(const std::string& fileName,
-                                                                          const std::string& textureDirectory = "",
-                                                                          bool flip                           = false);
+            // メッシュをロードし、シーンの初期化完了まで一時保持する
+            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
+                                              const std::string& textureDirectory = "", bool flip = false);
+
+            // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
+            [[nodiscard]] std::shared_ptr<const MeshAsset> GetStaticMesh(
+                const std::string& fileName, const std::string& textureDirectory = "", bool flip = false) const;
 
             // 一辺1のボックスメッシュを生成
             [[nodiscard]] std::shared_ptr<const MeshAsset> CreateBoxMesh();
@@ -42,12 +47,22 @@ namespace Graphics
 
             void Bind(const std::shared_ptr<const MeshAsset>& asset) const;
 
+            /// <summary>
+            /// シーンの初期化完了後に、事前ロードしたアセットの一時保持を解除する。
+            /// </summary>
+            /// <remarks>ロード失敗・キャンセル時は、ロードタスクの終了後に呼ぶ。</remarks>
+            void ReleasePreloadedAssets()
+            {
+                m_preloadedAssets.Clear();
+            }
+
         private:
             using MeshAssetCache = std::unordered_map<std::string, std::weak_ptr<const MeshAsset>>;
 
         private:
             // メッシュの実データを格納するコンテナ
             Graphics::Resources::MeshContainer m_container;
+
             // アセットのキャッシュ
             MeshAssetCache m_meshAssets;
 
@@ -59,7 +74,13 @@ namespace Graphics
             std::vector<System::Thread::TaskHandle<void>> m_releaseTasks;
             std::mutex m_releaseTasksMtx;
 
+            // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
+            AssetPreloadStore<MeshAsset> m_preloadedAssets;
+
         private:
+            [[nodiscard]] std::shared_ptr<const MeshAsset> FindOrLoadStaticMesh(
+                const std::string& fileName, const std::string& textureDirectory, bool flip);
+
             MeshManager();
             ~MeshManager() = default;
         };

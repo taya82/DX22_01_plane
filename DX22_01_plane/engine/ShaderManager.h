@@ -1,9 +1,13 @@
 ﻿#pragma once
 
 #include <memory>
+#include <mutex>
 #include <shared_mutex>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
+#include "AssetPreloadStore.h"
 #include "ShaderContainer.h"
 #include "ShaderID.h"
 #include "common/Singleton.h"
@@ -28,21 +32,39 @@ namespace Graphics
         public:
             void OnDispose();
 
-            // シェーダーのロード
-            [[nodiscard]]
-            std::shared_ptr<const ShaderAsset> Load(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
+            // シェーダーをロードし、呼び出し元に共有ポインタを返す。
+            [[nodiscard]] std::shared_ptr<const ShaderAsset> Load(
+                ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
+
+            // シーンの初期化完了まで、ロードしたシェーダーを一時保持する。
+            [[nodiscard]] bool Preload(ShaderType type, const std::string& filePath,
+                                       const std::string& entryPoint = "main");
+
+            // 同じ種類・ファイルパス・エントリーポイントでロード済みシェーダーを取得する
+            [[nodiscard]] std::shared_ptr<const ShaderAsset> Get(
+                ShaderType type, const std::string& filePath, const std::string& entryPoint = "main") const;
 
             // シェーダーの解放依頼
             void Release(Graphics::Resources::ShaderID id, const std::string& key);
 
             void Bind(const std::shared_ptr<const ShaderAsset>& asset) const;
 
+            /// <summary>
+            /// シーンの初期化完了後に、事前ロードしたアセットの一時保持を解除する。
+            /// </summary>
+            /// <remarks>ロード失敗・キャンセル時は、ロードタスクの終了後に呼ぶ。</remarks>
+            void ReleasePreloadedAssets()
+            {
+                m_preloadedAssets.Clear();
+            }
+
         private:
             using ShaderAssetCache = std::unordered_map<std::string, std::weak_ptr<const ShaderAsset>>;
 
         private:
-            // テクスチャの実データを格納するコンテナ
+            // シェーダーの実データを格納するコンテナ
             Graphics::Resources::ShaderContainer m_container;
+
             // アセットのキャッシュ
             ShaderAssetCache m_shaderAssets;
 
@@ -54,6 +76,9 @@ namespace Graphics
             std::vector<System::Thread::TaskHandle<void>> m_releaseTasks;
             std::mutex m_releaseTasksMtx;
 
+            // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
+            AssetPreloadStore<ShaderAsset> m_preloadedAssets;
+
         private:
             ShaderManager();
             ~ShaderManager() = default;
@@ -61,57 +86,9 @@ namespace Graphics
         private:
             // シェーダーのロード（共通処理）
             template<typename T>
-            std::shared_ptr<const ShaderAsset> LoadShader(const std::string& filePath, const std::string& entryPoint)
-            {
-                // filePath と entryPoint を組み合わせたキーを使う
-                const std::string cacheKey = filePath + "@" + entryPoint;
-
-                {
-                    std::shared_lock lock(m_mtx);
-
-                    // キャッシュのチェック
-                    if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
-                    {
-                        if (std::shared_ptr<const ShaderAsset> asset = it->second.lock())
-                        {
-                            return asset;
-                        }
-                    }
-                }
-
-                // シェーダーの生成
-                std::unique_ptr<T> shader = std::make_unique<T>(typename T::PassKey());
-                if (const bool result = shader->Create(filePath, entryPoint); result == false)
-                {
-                    return nullptr;
-                }
-
-                std::unique_lock lock(m_mtx);
-
-                // ダブルチェック
-                if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
-                {
-                    if (std::shared_ptr<const ShaderAsset> asset = it->second.lock())
-                    {
-                        return asset;
-                    }
-
-                    // 期限切れを即時クリーンアップ
-                    m_shaderAssets.erase(it);
-                }
-
-                m_id++;  // 新しいIDを発行
-
-                // コンテナに格納
-                m_container.AddShader(m_id, std::move(shader));
-
-                // アセットの生成
-                std::shared_ptr<const ShaderAsset> asset =
-                    std::make_shared<const ShaderAsset>(ShaderAsset::PassKey(), m_id, cacheKey, entryPoint, *this);
-                m_shaderAssets.emplace(cacheKey, asset);
-
-                return asset;
-            }
+            std::shared_ptr<const ShaderAsset> LoadShader(const std::string& cacheKey,
+                                                          const std::string& filePath,
+                                                          const std::string& entryPoint);
         };
     }  // namespace Assets
 }  // namespace Graphics
