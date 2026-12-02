@@ -196,7 +196,7 @@ namespace Game
         /// </summary>
         void Car::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
+            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !AreWheelsReady())
             {
                 return;
             }

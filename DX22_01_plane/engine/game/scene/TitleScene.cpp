@@ -226,20 +226,13 @@ namespace Game
                 }
             }
 
-            const auto loadHandle  = API::Scene().GetTransitionLoadHandle();
-            const bool waitForFade = static_cast<bool>(loadHandle.pStatus);
-            if (waitForFade)
+            // 初回起動時も車体と影を表示し、ロード画面が外れるまで落下を止める。
+            if (m_titleCar)
             {
-                // ロード画面が外れるまで、車を初期位置に待機させる。
-                if (m_titleCar)
+                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
                 {
-                    m_titleCar->Deactivation();
+                    body->Deactivation();
                 }
-            }
-            else
-            {
-                // 初回起動は従来どおり、すぐに演出を開始する。
-                StartIntro();
             }
         }
 
@@ -294,7 +287,10 @@ namespace Game
 
             if (m_titleCar)
             {
-                m_titleCar->Activation();
+                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
+                {
+                    body->Activation();
+                }
             }
 
             if (m_landingDust)
