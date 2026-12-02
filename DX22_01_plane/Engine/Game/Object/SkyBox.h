@@ -1,8 +1,7 @@
-#pragma once
+﻿#pragma once
 
 #include <SimpleMath.h>
 #include <memory>
-#include <string>
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
@@ -13,7 +12,8 @@ namespace Graphics
     namespace Assets
     {
         class Material;
-    }
+        class TextureAsset;
+    }  // namespace Assets
 }  // namespace Graphics
 
 namespace Game
@@ -35,9 +35,10 @@ namespace Game
         public:
             explicit SkyBox(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
-            // 2:1の正距円筒図法の全天球画像。空文字でグラデーションに戻す。
-            // 読み込み失敗時は現在の画像を維持する。
-            [[nodiscard]] bool SetPanoramaTexture(const std::string& filePath);
+        public:
+            // --- セッター ---
+
+            void SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
 
         protected:
             void OnAwake() override;

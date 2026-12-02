@@ -1,12 +1,18 @@
 ﻿#pragma once
 
 #include <array>
+#include <memory>
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/data/SuspensionTuningProfile.h"
 #include "engine/game/state/CarDriveState.h"
+
+namespace Graphics::Assets
+{
+    class MeshAsset;
+}
 
 namespace Game
 {
@@ -27,7 +33,8 @@ namespace Game
             static constexpr std::size_t WHEEL_COUNT = 4;
 
         public:
-            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
 
             void Update() override;
             void FixedUpdate() override;
@@ -74,6 +81,8 @@ namespace Game
             };
 
         private:
+            std::shared_ptr<const Graphics::Assets::MeshAsset> m_initialMesh;
+
             // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;

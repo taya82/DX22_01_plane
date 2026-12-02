@@ -5,6 +5,8 @@
 
 #include "Device.h"
 #include "Pipeline.h"
+
+#include "engine/AssetLoader.h"
 #include "engine/BufferWriter.h"
 #include "engine/ShaderAsset.h"
 #include "engine/ShaderType.h"
@@ -45,8 +47,8 @@ namespace System
                 if (!g.shadersRequested)
                 {
                     g.shadersRequested = true;
-                    g.vs               = API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_RadialBlur.hlsl");
-                    g.ps               = API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_RadialBlur.hlsl");
+                    g.vs               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_RadialBlur.hlsl");
+                    g.ps               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_RadialBlur.hlsl");
                 }
 
                 if (!g.vs || !g.ps)

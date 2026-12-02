@@ -61,7 +61,7 @@ namespace System
 
             virtual void Resume() = 0;
 
-            virtual void LoadAsync();
+            [[nodiscard]] bool LoadAsync();
 
         public:
             // --- ゲッター ---
@@ -78,10 +78,7 @@ namespace System
             }
 
         protected:
-            void FinishAsyncLoad();
-
-            virtual void OnLoadAsync() {}
-            virtual void OnPostInitialize() {}
+            [[nodiscard]] virtual bool OnLoadAsync() { return true; }
 
         private:
             Name m_name;
@@ -89,8 +86,6 @@ namespace System
 
             std::deque<Object::Object::ID> m_pendingDestroy;
             bool m_isClosing;
-
-            bool m_isLoadedAsync;
         };
     }  // namespace Scene
 }  // namespace System

@@ -1,6 +1,7 @@
 ﻿#include "Ground.h"
 
-#include "engine/ShaderType.h"
+#include <utility>
+
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/MeshCollider.h"
@@ -8,9 +9,7 @@
 #include "engine/game/component/Transform.h"
 
 // API
-#include "engine/api/MeshManagerAPI.h"
 #include "engine/api/PhysicsManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -23,8 +22,11 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            GameObject(layer, scene)
+        /// <param name="mesh">ロード済みの地形描画用メッシュ</param>
+        Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                       std::shared_ptr<const Graphics::Assets::MeshAsset> mesh) :
+            GameObject(layer, scene),
+            m_initialMesh(std::move(mesh))
         {}
 
         /// <summary>
@@ -37,18 +39,10 @@ namespace Game
             m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
             m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
 
-            //3Dモデルデータ
+            //メッシュ用の3Dモデルデータ
             std::u8string modelFile = u8"assets/model/terrain/Desert.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
-            //テクスチャディレクトリ
-            std::string texDirectory = "assets/model/terrain";
-
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
-
-            if (!mesh)
-            {
-                return;
-            }
+            
 
             // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。
             System::Physics::CollisionMeshLoadOptions collisionOptions;
@@ -64,11 +58,7 @@ namespace Game
             }
 
             const auto desertRenderer = AddComponent<Component::DesertRenderer>();
-
-            // メッシュとマテリアルをセット
-            desertRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            desertRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_Desert.hlsl"));
-            desertRenderer->SetMesh(std::move(mesh));
+            desertRenderer->SetMesh(std::move(m_initialMesh));
             desertRenderer->SetCastShadow(false);
 
             if (!terrain)

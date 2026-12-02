@@ -16,9 +16,14 @@ namespace Game
         public:
             FreeRunScene();
 
+        protected:
+            [[nodiscard]] bool OnLoadAsync() override;
+
         private:
             void OnInitialize() override;
             void OnUpdate() override;
+
+            void OnResume() override;
         };
     }  // namespace Scene
 }  // namespace Game

@@ -195,6 +195,7 @@
     <ClCompile Include="engine\api\ThreadPoolAPI.cpp" />
     <ClCompile Include="engine\api\TimerAPI.cpp" />
     <ClCompile Include="engine\Application.cpp" />
+    <ClCompile Include="Engine\AssetLoader.cpp" />
     <ClCompile Include="engine\BoxMesh.cpp" />
     <ClCompile Include="engine\BufferWriter.cpp" />
     <ClCompile Include="engine\common\FixedStep.cpp" />
@@ -312,6 +313,8 @@
     <ClInclude Include="engine\api\ThreadPoolAPI.h" />
     <ClInclude Include="engine\api\TimerAPI.h" />
     <ClInclude Include="engine\Application.h" />
+    <ClInclude Include="Engine\AssetLoader.h" />
+    <ClInclude Include="Engine\AssetPreloadStore.h" />
     <ClInclude Include="engine\BoxMesh.h" />
     <ClInclude Include="engine\BufferWriter.h" />
     <ClInclude Include="engine\common\FixedStep.h" />

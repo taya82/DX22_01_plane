@@ -657,6 +657,9 @@
     <ClCompile Include="engine\game\component\SandDustRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\AssetLoader.cpp">
+      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\api\AudioManagerAPI.h">
@@ -1108,6 +1111,12 @@
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\SceneLoadHandle.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AssetPreloadStore.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\AssetLoader.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

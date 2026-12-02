@@ -3,7 +3,9 @@
 #include <functional>
 #include <memory>
 #include <my/observer_ptr.h>
+#include <optional>
 #include <string_view>
+#include <type_traits>
 
 #include "SceneLoadHandle.h"
 #include "SceneStack.h"
@@ -39,6 +41,9 @@ namespace System
             friend class Common::Singleton<SceneManager>;
 
         public:
+            using AsyncLoadCleanup = void (*)();
+
+            void OnAwake(AsyncLoadCleanup cleanup);
             void OnDispose();
 
             void Update(int fixedUpdateCount = 0);
@@ -53,12 +58,15 @@ namespace System
             [[nodiscard]] SceneLoadHandle LoadScene(std::string_view sceneName, const SceneTransition& transition = {});
             [[nodiscard]] bool ChangeLoadedScene(const SceneLoadHandle& handle);
 
+            // 初期化の予約前に遷移を取り消す。進行中のタスクは回収してから次の要求を受け付ける。
+            [[nodiscard]] bool CancelLoad(const SceneLoadHandle& handle);
+
             /// <summary>
             /// 指定された名前と型に一致するシーンを検索する
             /// </summary>
             /// <typeparam name="T">検索するシーンの型</typeparam>
             /// <param name="sceneName">検索するシーンの名前</param>
-            /// <returns>該当するシーン。存在しなければnullptr</returns>
+            /// <returns>該当するシーン。存在しない場合はnullptr</returns>
             template<typename T>
             requires std::is_base_of_v<Scene, T>
             [[nodiscard]] my::observer_ptr<T> FindScene(std::string_view sceneName) const
@@ -69,7 +77,7 @@ namespace System
             /// <summary>
             /// シーンがロード中かどうかを取得する
             /// </summary>
-            /// <returns>ロード中であれば true を返す</returns>
+            /// <returns>ロード中であればtrueを返す</returns>
             [[nodiscard]] bool IsLoading() const
             {
                 return m_activeLoad.Get() == SceneLoadStatus::Loading;
@@ -78,6 +86,9 @@ namespace System
         public:
             // --- ゲッター ---
 
+            /// <summary>
+            /// 遷移シーンが切り替えとフェードを制御するためのハンドルを取得する
+            /// </summary>
             [[nodiscard]] SceneLoadHandle GetTransitionLoadHandle() const
             {
                 return m_transitionSceneShown && m_loadAction == LoadAction::Prepare ? m_activeLoad : SceneLoadHandle {};
@@ -86,6 +97,10 @@ namespace System
         private:
             using SceneTask = System::Thread::TaskHandle<std::unique_ptr<Scene>>;
 
+        private:
+            /// <summary>
+            /// シーンの読み込みアクションを表す列挙型
+            /// </summary>
             enum class LoadAction
             {
                 Add,
@@ -93,23 +108,46 @@ namespace System
                 Change
             };
 
-        private:
-            SceneStack m_sceneStack;
+            /// <summary>
+            /// ロード要求が完了するか破棄されたときに、登録された後処理を一度だけ行う。
+            /// </summary>
+            struct AsyncLoadGuard
+            {
+                explicit AsyncLoadGuard(AsyncLoadCleanup cleanup) :
+                    cleanup(cleanup)
+                {}
+                AsyncLoadGuard(const AsyncLoadGuard&)            = delete;
+                AsyncLoadGuard& operator=(const AsyncLoadGuard&) = delete;
+                ~AsyncLoadGuard()
+                {
+                    cleanup();
+                }
 
-            // 非同期読み込み用変数
-            SceneTask m_task;
-            SceneLoadHandle m_activeLoad;
-            std::unique_ptr<Scene> m_loadedScene;
-            LoadAction m_loadAction;
-            SceneMode m_addMode;
-            bool m_transitionSceneShown;
-            bool m_disposed;
+                AsyncLoadCleanup cleanup;
+            };
+
+        private:
+            // マネージャー全体の状態
+            SceneStack m_sceneStack;                        // シーンと、フレーム末尾に反映するスタック操作を保持する。
+            bool m_disposed;                                // 終了処理の開始後は新しいロード要求を受け付けない。
+            AsyncLoadCleanup m_asyncLoadCleanup = nullptr;  // 起動時に登録し、各要求のガードに渡す後処理。
+
+            // 現在のロード要求と遷移方法
+            SceneLoadHandle m_activeLoad;  // 呼び出し元とロード状態を共有するハンドル。
+            LoadAction m_loadAction;       // 追加・切り替え待ち・自動切り替えのいずれか。
+            SceneMode m_addMode;           // Add のときにスタックへ渡す更新モード。
+            bool m_transitionSceneShown;   // ロード画面の追加を予約してから取り外すまでの状態。
+
+            // ロード開始から初期化または破棄まで、要求ごとに保持するもの
+            std::optional<AsyncLoadGuard> m_asyncLoadGuard;  // 正常時は初期化後、中止・失敗時はタスク回収後に後処理を行う。
+            SceneTask m_task;                                // ワーカーが生成したシーンをメインスレッドで受け取る。
+            std::unique_ptr<Scene> m_loadedScene;            // Ready で待機する未初期化のシーン。切り替え予約時にスタックへ渡す。
 
         private:
             SceneManager();
             ~SceneManager();
 
-            [[nodiscard]] auto SceneSetUp(std::string_view name) -> std::unique_ptr<Scene>;
+            [[nodiscard]] static auto SceneSetUp(std::string_view name) -> std::unique_ptr<Scene>;
 
             [[nodiscard]] SceneLoadHandle BeginLoad(std::string_view sceneName,
                                                     LoadAction action,

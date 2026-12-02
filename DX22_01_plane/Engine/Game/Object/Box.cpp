@@ -4,15 +4,10 @@
 #include <utility>
 
 #include "engine/Material.h"
-#include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/Transform.h"
-
-// API
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -55,16 +50,6 @@ namespace Game
 
             m_pBoxCollider = AddComponent<Component::BoxCollider>();
             m_pBoxCollider->SetSize(m_size);
-
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().CreateBoxMesh();
-            if (!mesh)
-            {
-                return;
-            }
-
-            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            m_pMeshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
-            m_pMeshRenderer->SetMesh(std::move(mesh));
 
             auto material = std::make_unique<Graphics::Assets::Material>();
             Graphics::Assets::Material::Data materialData {};

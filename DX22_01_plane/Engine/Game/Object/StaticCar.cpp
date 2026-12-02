@@ -8,15 +8,6 @@ namespace Game
     namespace Object
     {
         /// <summary>
-        /// Carと同じ構成で配置用の車を生成する。
-        /// </summary>
-        /// <param name="layer">レイヤー</param>
-        /// <param name="scene">所属しているシーン</param>
-        StaticCar::StaticCar(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            Car(layer, scene)
-        {}
-
-        /// <summary>
         /// Z軸方向の移動を凍結
         /// </summary>
         void StaticCar::OnAwake()

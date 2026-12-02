@@ -3,10 +3,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "Car.h"
-#include "engine/game/component/Transform.h"
 #include "engine/game/component/SpriteRenderer.h"
+#include "engine/game/component/Transform.h"
 #include "engine/system/window/Window.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -25,8 +26,8 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属シーン</param>
-        SpeedMeter::SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            UIObject(layer, scene)
+        SpeedMeter::SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders) :
+            UIObject(layer, scene, std::move(shaders))
         {}
 
         /// <summary>
@@ -36,12 +37,7 @@ namespace Game
         {
             UIObject::OnAwake();
 
-            SetTexture("Assets/Texture/speedometer_base.png");
-
-            if (m_needleRenderer = AddSpriteRenderer(NEEDLE))
-            {
-                SetTexture("Assets/Texture/speedometer_needle.png", NEEDLE);
-            }
+            m_needleRenderer = AddSpriteRenderer(NEEDLE);
 
             UpdateSprites();
         }
@@ -53,6 +49,27 @@ namespace Game
         {
             UIObject::Update();
             UpdateSprites();
+        }
+
+        /// <summary>
+        /// スピードメーターのテクスチャを設定する
+        /// </summary>
+        /// <param name="base">ベースのテクスチャ</param>
+        /// <param name="needle">針のテクスチャ</param>
+        void SpeedMeter::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> base,
+                                     std::shared_ptr<const Graphics::Assets::TextureAsset> needle)
+        {
+            SetTexture(std::move(base), DEFAULT_SPRITE);
+            SetTexture(std::move(needle), NEEDLE);
+        }
+
+        /// <summary>
+        /// ターゲットの車を設定する
+        /// </summary>
+        /// <param name="car">設定する車</param>
+        void SpeedMeter::SetTarget(my::observer_ptr<Car> car)
+        {
+            m_pCar = car;
         }
 
         /// <summary>

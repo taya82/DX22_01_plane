@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "engine/AssetLoader.h"
 #include "engine/BufferWriter.h"
 #include "engine/Material.h"
 #include "engine/MeshBuffer.h"
@@ -30,8 +31,8 @@ namespace System
         {
             s_data.pMtrl = std::make_shared<Graphics::Assets::Material>();
 
-            s_data.pVS = API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Default.hlsl");
-            s_data.pPS = API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_Default.hlsl");
+            s_data.pVS = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Default.hlsl");
+            s_data.pPS = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_Default.hlsl");
 
             MakeLine();
             MakeBox();

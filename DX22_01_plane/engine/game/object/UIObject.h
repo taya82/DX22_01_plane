@@ -12,7 +12,9 @@ namespace Graphics
 {
     namespace Assets
     {
+        class ShaderAsset;
         class Sprite;
+        class TextureAsset;
     }
 }  // namespace Graphics
 
@@ -30,10 +32,19 @@ namespace Game
             TYPE_INFO(UIObject, &GameObject::s_typeInfo);
 
         public:
+            /// <summary>
+            /// UIのスプライトに使用するシェーダーの構造体
+            /// </summary>
+            struct SpriteShaders
+            {
+                std::shared_ptr<const Graphics::Assets::ShaderAsset> vertex;
+                std::shared_ptr<const Graphics::Assets::ShaderAsset> pixel;
+            };
+
             inline static const std::string DEFAULT_SPRITE = "Default";
 
         public:
-            UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders);
             ~UIObject() override;
 
             void DivideSprite(int sx, int sy, const std::string& name = DEFAULT_SPRITE);
@@ -41,14 +52,14 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTexture(const std::string& texPath, const std::string& name = DEFAULT_SPRITE);
+            void SetTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture, const std::string& name = DEFAULT_SPRITE);
             void SetFrame(int frame, const std::string& name = DEFAULT_SPRITE);
 
         protected:
             void OnAwake() override;
             void OnDestroy() override;
 
-            [[nodiscard]] my::observer_ptr<Component::SpriteRenderer> AddSpriteRenderer(const std::string& name);
+            my::observer_ptr<Component::SpriteRenderer> AddSpriteRenderer(const std::string& name);
             [[nodiscard]] my::observer_ptr<Component::SpriteRenderer> FindSpriteRenderer(const std::string& name) const;
 
         private:
@@ -59,6 +70,7 @@ namespace Game
             };
 
         private:
+            SpriteShaders m_spriteShaders;
             std::unordered_map<std::string, SpriteEntry> m_sprites;
         };
     }  // namespace Object

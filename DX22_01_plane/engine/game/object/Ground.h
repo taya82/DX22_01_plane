@@ -1,18 +1,16 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
+#include <memory>
 #include <my/observer_ptr.h>
 
 #include "GameObject.h"
 #include "engine/common/TypeInfoMacro.h"
 
-namespace Graphics
+namespace Graphics::Assets
 {
-    namespace Data
-    {
-        struct StandardVertex;
-    }
-}  // namespace Graphics
+    class MeshAsset;
+}
 
 namespace Game
 {
@@ -26,10 +24,14 @@ namespace Game
             TYPE_INFO(Ground, &GameObject::s_typeInfo);
 
         public:
-            Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                   std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
 
         protected:
             void OnAwake() override;
+
+        private:
+            std::shared_ptr<const Graphics::Assets::MeshAsset> m_initialMesh;
         };
     }  // namespace Object
 }  // namespace Game

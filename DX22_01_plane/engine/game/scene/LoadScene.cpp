@@ -1,15 +1,16 @@
 ﻿//インクルード=================================================
 #include "LoadScene.h"
 
-#include "SceneTypes.h"
+#include <utility>
+
+#include "engine/AssetLoader.h"
+#include "engine/ShaderType.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/LoadSceneObject.h"
 #include "engine/game/object/UICamera.h"
 #include "engine/system/scene/SceneFactory.h"
 
 // API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
 #include "engine/api/SceneManagerAPI.h"
 
 // シーンをファクトリーに登録
@@ -19,6 +20,11 @@ namespace Game
 {
     namespace Scene
     {
+        namespace
+        {
+            Object::UIObject::SpriteShaders spriteShaders;
+        }  // namespace
+
         /// <summary>
         /// シーンの名前を初期化
         /// </summary>
@@ -31,13 +37,31 @@ namespace Game
         /// </summary>
         void LoadScene::OnInitialize()
         {
+            using Graphics::Assets::ShaderType;
+
+            // フェードの進行を遷移先のロード状態に合わせる。
+            m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
+            m_loadHandle = API::Scene().GetTransitionLoadHandle();
+
+            // ロード画面は OnLoadAsync を経由しないため、描画用アセットをここで読み込む。
+            spriteShaders.vertex = Graphics::Assets::LoadShader(ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl");
+            spriteShaders.pixel  = Graphics::Assets::LoadShader(ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl");
+
+            m_loadingUI = m_container.AddGameObject<Object::LoadSceneObject>(
+                "loadscene", Core::Layer::UI, this, std::move(spriteShaders));
+            if (!m_loadingUI)
             {
-                // UICamera
-                (void)m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
+                return;
             }
 
-            m_loadHandle = API::Scene().GetTransitionLoadHandle();
-            m_loadingUI  = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
+            m_loadingUI->SetTextures({
+                .background = Graphics::Assets::LoadTexture("Assets/Texture/whitebg.png"),
+                .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
+                .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),
+                .dust       = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingDust.png"),
+                .car        = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingCar.png"),
+                .travelText = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingTravelText.png")
+            });
         }
 
         /// <summary>

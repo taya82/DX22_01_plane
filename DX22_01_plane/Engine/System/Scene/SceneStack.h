@@ -10,6 +10,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "SceneLoadHandle.h"
 #include "engine/common/NonCopyable.h"
 
 namespace System
@@ -24,7 +25,7 @@ namespace System
         enum class SceneMode
         {
             Additive,  // 追加したシーン + 既存のシーンを更新する
-            Overlay,   // 追加したシーンのみを更新する
+            Overlay,   // 追加したシーンより下のシーンの更新を停止する
         };
 
         /// <summary>
@@ -35,13 +36,21 @@ namespace System
         {
         public:
             SceneStack();
+            ~SceneStack();
 
             // 操作を予約し、EndUpdateCycleで順次実行する。
-            void Push(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized = false);
+            // 追加するシーンは未初期化で受け取り、スタックに入れた直後に初期化する。
+            void Push(std::unique_ptr<Scene> scene, SceneMode mode, SceneLoadHandle handle = {});
             void Pop();
 
-            // 初期化済みのシーンを、最上段のシーンの下に入れ替える。
-            void ReplaceBelowTop(std::unique_ptr<Scene> initializedScene);
+            // 指定したロード要求のシーンが最上段にあるときだけ取り除く。
+            void PopIfOwnedBy(const SceneLoadHandle& handle);
+
+            // スタック全体を入れ替える。
+            void ReplaceAll(std::unique_ptr<Scene> scene, SceneLoadHandle handle = {});
+
+            // 最上段のシーンを保持し、その下を新しいシーンに入れ替える。
+            void ReplaceBelowTop(std::unique_ptr<Scene> scene, SceneLoadHandle handle = {});
 
             void Clear();
 
@@ -62,7 +71,7 @@ namespace System
             /// </summary>
             /// <typeparam name="T">検索するシーンの型</typeparam>
             /// <param name="sceneName">検索するシーンの名前</param>
-            /// <returns>該当するシーン。存在しなければnullptr</returns>
+            /// <returns>該当するシーン。存在しない場合はnullptr</returns>
             template<typename T>
             requires std::is_base_of_v<Scene, T>
             [[nodiscard]] my::observer_ptr<T> Find(std::string_view sceneName) const
@@ -87,6 +96,7 @@ namespace System
             {
                 std::unique_ptr<Scene> scene;
                 SceneMode mode = SceneMode::Additive;
+                SceneLoadHandle owner;  // このシーンを追加したロード要求
             };
 
             /// <summary>
@@ -96,6 +106,7 @@ namespace System
             {
                 Push,
                 Pop,
+                ReplaceAll,
                 ReplaceBelowTop,
                 Clear,
             };
@@ -107,8 +118,8 @@ namespace System
             {
                 PendingOperationType type;
                 std::unique_ptr<Scene> scene;
-                SceneMode mode   = SceneMode::Additive;
-                bool initialized = false;
+                SceneMode mode = SceneMode::Additive;
+                SceneLoadHandle handle;
             };
 
             /// <summary>
@@ -129,16 +140,19 @@ namespace System
             Phase m_phase = Phase::Idle;
 
         private:
-            void QueueScene(PendingOperationType type, std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);
+            void QueueScene(PendingOperationType type, std::unique_ptr<Scene> scene, SceneMode mode, SceneLoadHandle handle);
 
-            void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, bool isInitialized);
+            void ApplyOperation(PendingOperation& operation);
+            static void DiscardPending(PendingOperation& operation);
+
+            void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, const SceneLoadHandle& handle);
             void PopImmediate();
-            void ReplaceBelowTopImmediate(std::unique_ptr<Scene> initializedScene);
+            void ReplaceBelowTopImmediate(std::unique_ptr<Scene> scene, const SceneLoadHandle& handle);
             void ClearImmediate();
 
             [[nodiscard]] my::observer_ptr<Scene> FindSceneByType(std::string_view sceneName, const my::type_info& typeInfo) const;
 
-            [[nodiscard]] size_t UpdateBeginIndex() const;
+            [[nodiscard]] std::size_t UpdateBeginIndex() const;
         };
     }  // namespace Scene
 }  // namespace System

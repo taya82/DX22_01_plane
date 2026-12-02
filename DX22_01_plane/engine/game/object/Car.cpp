@@ -4,8 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <utility>
 
-#include "engine/ShaderType.h"
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
@@ -16,8 +16,6 @@
 
 // API
 #include "engine/api/InputManagerAPI.h"
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
 #include "engine/api/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -82,8 +80,11 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+        /// <param name="mesh">車輪ノードを含むロード済みの車体メッシュ</param>
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
+                 std::shared_ptr<const Graphics::Assets::MeshAsset> mesh) :
             GameObject(layer, scene),
+            m_initialMesh(std::move(mesh)),
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
@@ -104,22 +105,11 @@ namespace Game
             GameObject::OnAwake();
 
             const auto meshRenderer = AddComponent<Component::MeshRenderer>();
+            meshRenderer->SetMesh(std::move(m_initialMesh));
 
-            m_pTransform->SetPosition(2000.0f, 30.0f, 2000.0f);
+            m_pTransform->SetPosition(2000.0f, 20.0f, 2000.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
-            //3Dモデルデータ
-            std::u8string modelFile = u8"assets/model/car/tinker.fbx";
-            std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
-            //テクスチャディレクトリ
-            std::string texDirectory = "assets/model/car";
-
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().LoadStaticMesh(tmpStr1, texDirectory, true);
-
-            // メッシュとマテリアルをセット
-            meshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_Standard.hlsl"));
-            meshRenderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_PhongShading.hlsl"));
-            meshRenderer->SetMesh(std::move(mesh));
             meshRenderer->SetReceiveShadow(false);
 
             // Rigidbody (物理) 追加

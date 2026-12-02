@@ -46,8 +46,6 @@ namespace Game
                                           DebugDrawHierarchy();
                                       });
 #endif
-
-            FinishAsyncLoad();
         }
 
         /// <summary>
@@ -129,11 +127,6 @@ namespace Game
         void GameScene::Resume()
         {
             OnResume();
-        }
-
-        void GameScene::OnPostInitialize()
-        {
-            
         }
 
 #ifdef _DEBUG

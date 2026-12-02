@@ -1,16 +1,13 @@
 ﻿//インクルード=================================================
 #include "UIObject.h"
 
-#include "engine/ShaderType.h"
+#include <utility>
+
 #include "engine/Sprite.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/SpriteRenderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/core/Layer.h"
-
-// API
-#include "engine/api/ShaderManagerAPI.h"
-#include "engine/api/TextureManagerAPI.h"
 
 namespace Math = DirectX::SimpleMath;
 
@@ -23,8 +20,9 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属シーン</param>
-        UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            GameObject(layer, scene)
+        UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders) :
+            GameObject(layer, scene),
+            m_spriteShaders(std::move(shaders))
         {}
 
         /// <summary>
@@ -39,7 +37,7 @@ namespace Game
         {
             GameObject::OnAwake();
 
-            (void)AddSpriteRenderer(DEFAULT_SPRITE);
+            AddSpriteRenderer(DEFAULT_SPRITE);
         }
 
         /// <summary>
@@ -67,12 +65,11 @@ namespace Game
         /// <summary>
         /// テクスチャを設定する
         /// </summary>
-        /// <param name="texPath">テクスチャのパス</param>
-        void UIObject::SetTexture(const std::string& texPath, const std::string& name)
+        void UIObject::SetTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture, const std::string& name)
         {
             if (auto it = m_sprites.find(name); it != m_sprites.end())
             {
-                it->second.sprite->SetTexture(API::Texture().Load(texPath));
+                it->second.sprite->SetTexture(std::move(texture));
             }
         }
 
@@ -112,8 +109,8 @@ namespace Game
             auto& entry = m_sprites.emplace(name, SpriteEntry {std::move(sprite), renderer}).first->second;
 
             renderer->SetSprite(my::observer_ptr(entry.sprite));
-            renderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_UnlitTexture.hlsl"));
-            renderer->SetShader(API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_UnlitTexture.hlsl"));
+            renderer->SetShader(m_spriteShaders.vertex);
+            renderer->SetShader(m_spriteShaders.pixel);
             renderer->SetMaterials({entry.sprite->GetMaterial()});
 
             return renderer;

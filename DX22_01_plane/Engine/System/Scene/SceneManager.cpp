@@ -2,7 +2,10 @@
 #include "SceneManager.h"
 
 #include <chrono>
-#include <thread>
+#include <exception>
+#include <future>
+#include <string>
+#include <utility>
 
 #include "Renderer.h"
 #include "Scene.h"
@@ -21,10 +24,10 @@ namespace System
         /// メンバ変数の初期化
         /// </summary>
         SceneManager::SceneManager() :
+            m_disposed(false),
             m_loadAction(LoadAction::Prepare),
             m_addMode(SceneMode::Additive),
-            m_transitionSceneShown(false),
-            m_disposed(false)
+            m_transitionSceneShown(false)
         {}
 
         /// <summary>
@@ -33,32 +36,61 @@ namespace System
         SceneManager::~SceneManager() = default;
 
         /// <summary>
+        /// 非同期読み込みの後処理を設定する
+        /// </summary>
+        /// <param name="cleanup">設定する後処理</param>
+        void SceneManager::OnAwake(AsyncLoadCleanup cleanup)
+        {
+            m_asyncLoadCleanup = cleanup;
+        }
+
+        /// <summary>
         /// 全てのシーンを破棄する
         /// </summary>
         void SceneManager::OnDispose()
         {
             m_disposed = true;
+
             if (m_task.future.valid())
             {
                 m_task.Wait();
+
                 // 未反映の生成結果も、各システムが有効なうちに解放する。
-                m_task.future = {};
+                try
+                {
+                    if (auto scene = m_task.Get())
+                    {
+                        // ワーカーで生成しただけなので、Finalize()は呼ばない。
+                        scene->Close();
+                    }
+                }
+                catch (const std::exception& e)
+                {
+                    Debug::Logger::Warn(std::string("Scene creation failed: ") + e.what());
+                }
+                catch (...)
+                {
+                    Debug::Logger::Warn("Scene creation failed");
+                }
             }
 
-            if (m_activeLoad.pStatus && m_activeLoad.Get() != SceneLoadStatus::Queued && m_activeLoad.Get() != SceneLoadStatus::Applied)
+            if (m_activeLoad.pStatus && m_activeLoad.Get() != SceneLoadStatus::Applied)
             {
                 *m_activeLoad.pStatus = SceneLoadStatus::Failed;
             }
 
             if (m_loadedScene)
             {
-                m_loadedScene->Finalize();
+                // Readyで保持しているシーンも、スタックへの追加前なので未初期化。
                 m_loadedScene->Close();
                 m_loadedScene.reset();
             }
 
-            m_activeLoad = {};
+            m_activeLoad           = {};
+            m_transitionSceneShown = false;
+
             m_sceneStack.Dispose();
+            m_asyncLoadGuard.reset();
             FinalizeRenderer();
         }
 
@@ -77,6 +109,12 @@ namespace System
         /// </summary>
         void SceneManager::RemoveScene()
         {
+            if (m_transitionSceneShown && (CancelLoad(m_activeLoad) || m_activeLoad.Get() == SceneLoadStatus::Failed))
+            {
+                // Update が要求に属するロード画面だけを閉じる。
+                return;
+            }
+
             m_transitionSceneShown = false;
             m_sceneStack.Pop();
         }
@@ -92,8 +130,10 @@ namespace System
         }
 
         /// <summary>
-        /// シーンの準備を開始し、初期化後は切り替えが要求されるまで保持する
+        /// シーンの準備を開始し、生成後は切り替えが要求されるまで未初期化で保持する
         /// </summary>
+        /// <param name="sceneName">準備するシーンの名前</param>
+        /// <param name="transition">ロード中に表示する遷移シーンの設定</param>
         /// <returns>ロード状態を参照するハンドル。要求を受け付けられない場合はFailedを返す</returns>
         SceneLoadHandle SceneManager::LoadScene(std::string_view sceneName, const SceneTransition& transition)
         {
@@ -103,33 +143,56 @@ namespace System
         /// <summary>
         /// ハンドルに対応する準備済みシーンへの切り替えを予約する
         /// </summary>
+        /// <param name="handle">切り替えるシーンのロードハンドル</param>
         /// <returns>今回の要求で切り替えを予約できた場合はtrue</returns>
         bool SceneManager::ChangeLoadedScene(const SceneLoadHandle& handle)
         {
-            if (m_disposed || handle.pStatus != m_activeLoad.pStatus || handle.Get() != SceneLoadStatus::Ready)
+            if (m_disposed || !m_loadedScene || handle.pStatus != m_activeLoad.pStatus || handle.Get() != SceneLoadStatus::Ready)
             {
                 return false;
             }
 
             if (m_loadAction == LoadAction::Prepare && m_transitionSceneShown)
             {
-                m_sceneStack.ReplaceBelowTop(std::move(m_loadedScene));
+                // ロード画面を最前面に残し、その下のシーンだけを入れ替える。
+                m_sceneStack.ReplaceBelowTop(std::move(m_loadedScene), handle);
             }
             else
             {
-                m_sceneStack.Clear();
-                m_sceneStack.Push(std::move(m_loadedScene), SceneMode::Additive, true);
+                // 旧シーンの終了と新シーンの追加を一つの操作として予約する。
+                m_sceneStack.ReplaceAll(std::move(m_loadedScene), handle);
             }
 
             *handle.pStatus = SceneLoadStatus::Queued;
-            System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene change queued");
+            Debug::Logger::Log(Debug::Logger::LogColor::Green, "Scene change queued");
+            return true;
+        }
 
+        /// <summary>
+        /// ロードをキャンセルする
+        /// </summary>
+        /// <param name="handle">キャンセルするロードのハンドル</param>
+        /// <returns>キャンセルに成功したかどうか</returns>
+        bool SceneManager::CancelLoad(const SceneLoadHandle& handle)
+        {
+            if (!handle.pStatus || handle.pStatus != m_activeLoad.pStatus)
+            {
+                return false;
+            }
+            const auto status = handle.Get();
+            if (status != SceneLoadStatus::Loading && status != SceneLoadStatus::Ready)
+            {
+                return false;
+            }
+
+            FailLoad();
             return true;
         }
 
         /// <summary>
         /// シーンを更新する
         /// </summary>
+        /// <param name="fixedUpdateCount">このフレームで行う固定更新の回数</param>
         void SceneManager::Update(int fixedUpdateCount)
         {
             ProcessLoadCompletion();
@@ -151,9 +214,43 @@ namespace System
             m_sceneStack.FrameUpdate();
             m_sceneStack.LateUpdate();
 
+            // 予約された操作を反映する。新しいシーンの初期化もここで完了する。
             m_sceneStack.EndUpdateCycle();
+
+            if (!m_activeLoad.pStatus)
+            {
+                return;
+            }
+
+            if (m_activeLoad.Get() == SceneLoadStatus::Failed)
+            {
+                if (m_loadedScene)
+                {
+                    m_loadedScene->Close();
+                    m_loadedScene.reset();
+                }
+
+                if (m_transitionSceneShown)
+                {
+                    // ロード画面の初期化自体が失敗した場合、
+                    // その下に残ったタイトルシーンまで削除しないようにする。
+                    m_sceneStack.PopIfOwnedBy(m_activeLoad);
+                }
+
+                m_transitionSceneShown = false;
+                // 失敗やキャンセル後も、ワーカーの結果を回収してから後処理を行う。
+                if (!m_task.future.valid())
+                {
+                    m_asyncLoadGuard.reset();
+                    m_activeLoad = {};
+                }
+                return;
+            }
+
             if (m_activeLoad.Get() == SceneLoadStatus::Queued)
             {
+                // EndUpdateCycle で遷移先の初期化が完了した。
+                m_asyncLoadGuard.reset();
                 if (m_loadAction == LoadAction::Prepare && m_transitionSceneShown)
                 {
                     // スタックへの反映後、ロードシーンにフェードイン開始を知らせる。
@@ -161,7 +258,8 @@ namespace System
                 }
                 else
                 {
-                    m_activeLoad = {};
+                    m_transitionSceneShown = false;
+                    m_activeLoad           = {};
                 }
             }
             else if (m_activeLoad.Get() == SceneLoadStatus::Applied && !m_transitionSceneShown)
@@ -184,16 +282,22 @@ namespace System
         /// シーンの準備を行う内部関数
         /// </summary>
         /// <remarks>
-        /// 別スレッドで実行される
+        /// 別スレッドで実行される。ここではシーンの生成だけを行う。
         /// </remarks>
         /// <param name="name">準備するシーンの名前</param>
-        /// <returns>準備を完了したシーンのポインタ、失敗たら nullptr</returns>
+        /// <returns>生成したシーンのポインタ。失敗した場合はnullptr</returns>
         std::unique_ptr<Scene> SceneManager::SceneSetUp(std::string_view name)
         {
             auto scene = SceneFactory::Create(name);
             if (!scene)
             {
-                System::Debug::Logger::Warn("Failed to create scene: " + std::string(name));
+                Debug::Logger::Warn("Failed to create scene: " + std::string(name));
+                return nullptr;
+            }
+
+            // シーンの非同期対応の読み込み処理を行う
+            if (!scene->LoadAsync())
+            {
                 return nullptr;
             }
 
@@ -211,12 +315,12 @@ namespace System
         /// <remarks>進行中のロード要求がある間は、新しい要求を受け付けない。</remarks>
         SceneLoadHandle SceneManager::BeginLoad(std::string_view sceneName, LoadAction action, const SceneTransition& transition, SceneMode addMode)
         {
-            if (m_disposed || m_activeLoad.pStatus)
+            if (m_disposed || !m_asyncLoadCleanup || m_activeLoad.pStatus || m_task.future.valid())
             {
                 return {};
             }
 
-            m_activeLoad.pStatus    = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
+            m_activeLoad.pStatus   = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
             m_loadAction           = action;
             m_addMode              = addMode;
             m_transitionSceneShown = false;
@@ -224,24 +328,34 @@ namespace System
 
             try
             {
-                m_transitionSceneShown = transition.HasTransitionScene() && ShowTransitionScene(transition.transitionScene);
-                if (action == LoadAction::Prepare && transition.HasTransitionScene() && !m_transitionSceneShown)
+                if (transition.HasTransitionScene())
                 {
-                    FailLoad();
-                    return handle;
+                    m_transitionSceneShown = ShowTransitionScene(transition.transitionScene);
+
+                    if (action == LoadAction::Prepare && !m_transitionSceneShown)
+                    {
+                        FailLoad();
+                        return handle;
+                    }
                 }
 
-                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Start loading scene: " + std::string(sceneName));
+                Debug::Logger::Log(Debug::Logger::LogColor::Green, "Start loading scene: " + std::string(sceneName));
 
+                m_asyncLoadGuard.emplace(m_asyncLoadCleanup);
                 m_task = API::ThreadPool().Enqueue(
-                    [this, name = std::string(sceneName), action]()
+                    [name = std::string(sceneName)]()
                     {
                         return SceneSetUp(name);
                     });
             }
             catch (const std::exception& e)
             {
-                System::Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
+                Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
+                FailLoad();
+            }
+            catch (...)
+            {
+                Debug::Logger::Warn("Scene load failed");
                 FailLoad();
             }
 
@@ -252,69 +366,81 @@ namespace System
         /// 遷移シーンをプッシュする内部関数
         /// </summary>
         /// <param name="transitionSceneName">遷移シーンの名前</param>
-        /// <returns>遷移シーンのプッシュに成功した場合は true、それ以外は false</returns>
+        /// <returns>遷移シーンのプッシュを予約できた場合はtrue、それ以外はfalse</returns>
         bool SceneManager::ShowTransitionScene(std::string_view transitionSceneName)
         {
             auto scene = SceneFactory::Create(transitionSceneName);
             if (!scene)
             {
-                System::Debug::Logger::Warn("Failed to create transition scene: " + std::string(transitionSceneName));
+                Debug::Logger::Warn("Failed to create transition scene: " + std::string(transitionSceneName));
                 return false;
             }
 
             // ロード画面の演出中も、その下のシーンを更新する。
-            m_sceneStack.Push(std::move(scene), SceneMode::Additive);
+            m_sceneStack.Push(std::move(scene), SceneMode::Additive, m_activeLoad);
             return true;
         }
 
         /// <summary>
         /// ロード完了時の処理を行う内部関数
         /// </summary>
+        /// <remarks>
+        /// 生成結果を受け取り、追加または切り替えを予約する。
+        /// Initialize()は、予約が反映されてシーンがスタックに入った直後に呼ばれる。
+        /// </remarks>
         void SceneManager::ProcessLoadCompletion()
         {
-            if (!m_task.future.valid() || !IsLoading() || m_task.WaitFor(std::chrono::seconds(0)) != std::future_status::ready)
+            if (!m_task.future.valid() || m_task.WaitFor(std::chrono::seconds(0)) != std::future_status::ready)
             {
                 return;
             }
 
             std::unique_ptr<Scene> scene;
+
             try
             {
                 scene = m_task.Get();
-                if (!scene)
-                {
-                    FailLoad();
-                    return;
-                }
-
-                scene->Initialize();
             }
             catch (const std::exception& e)
             {
-                System::Debug::Logger::Warn(std::string("Scene load failed: ") + e.what());
+                Debug::Logger::Warn(std::string("Scene creation failed: ") + e.what());
+                FailLoad();
+                return;
+            }
+            catch (...)
+            {
+                Debug::Logger::Warn("Scene creation failed");
+                FailLoad();
+                return;
+            }
 
+            // シーンの生成中に遷移シーンが失敗した場合も、ワーカーの結果は回収する。
+            if (!IsLoading())
+            {
                 if (scene)
                 {
-                    scene->Finalize();
                     scene->Close();
                 }
+                return;
+            }
 
+            if (!scene)
+            {
                 FailLoad();
-
                 return;
             }
 
             if (m_loadAction == LoadAction::Add)
             {
-                m_sceneStack.Push(std::move(scene), m_addMode, true);
+                m_sceneStack.Push(std::move(scene), m_addMode, m_activeLoad);
 
                 *m_activeLoad.pStatus = SceneLoadStatus::Queued;
-                System::Debug::Logger::Log(System::Debug::Logger::LogColor::Green, "Scene addition queued");
-
+                Debug::Logger::Log(Debug::Logger::LogColor::Green, "Scene addition queued");
                 return;
             }
 
-            m_loadedScene        = std::move(scene);
+            // 切り替え前に新シーンのRigidbodyが有効にならないよう、未初期化で保持する。
+            m_loadedScene         = std::move(scene);
             *m_activeLoad.pStatus = SceneLoadStatus::Ready;
 
             if (m_loadAction == LoadAction::Change)
@@ -324,16 +450,13 @@ namespace System
         }
 
         /// <summary>
-        /// ロード失敗を要求元に伝え、表示していた遷移シーンを閉じる
+        /// ロード失敗を要求元に伝える。表示していた遷移シーンはUpdate()で閉じる
         /// </summary>
         void SceneManager::FailLoad()
         {
-            *m_activeLoad.pStatus = SceneLoadStatus::Failed;
-            m_activeLoad         = {};
-
-            if (m_transitionSceneShown)
+            if (m_activeLoad.pStatus)
             {
-                RemoveScene();
+                *m_activeLoad.pStatus = SceneLoadStatus::Failed;
             }
         }
     }  // namespace Scene

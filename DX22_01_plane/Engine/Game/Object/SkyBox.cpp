@@ -3,14 +3,10 @@
 
 #include <utility>
 
-#include "engine/ShaderType.h"
 #include "engine/Material.h"
+#include "engine/TextureAsset.h"
 #include "engine/game/component/MeshRenderer.h"
-
-// API
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
-#include "engine/api/TextureManagerAPI.h"
+#include "engine/system/debug/Logger.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -36,19 +32,6 @@ namespace Game
 
             m_pMeshRenderer = AddComponent<Component::MeshRenderer>();
 
-            std::shared_ptr<const Graphics::Assets::MeshAsset> mesh = API::Mesh().CreateBoxMesh();
-            if (!mesh)
-            {
-                return;
-            }
-
-            auto vs = API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_SkyBox.hlsl");
-            auto ps = API::Shader().Load(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_SkyBox.hlsl");
-            if (!vs || !ps)
-            {
-                return;
-            }
-
             auto material = std::make_shared<Graphics::Assets::Material>();
             Graphics::Assets::Material::Data data {};
             data.diffuse = DSMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -58,42 +41,29 @@ namespace Game
             }
             m_material = std::move(material);
 
-            m_pMeshRenderer->SetMesh(std::move(mesh));
             m_pMeshRenderer->SetMaterials({m_material});
-            m_pMeshRenderer->SetShader(std::move(vs));
-            m_pMeshRenderer->SetShader(std::move(ps));
             m_pMeshRenderer->SetCastShadow(false);
             m_pMeshRenderer->SetReceiveShadow(false);
             m_pMeshRenderer->SetFrustumCullingEnabled(false);
             System::Render::RenderStateSettings settings;
             settings.depthReadOnly = true;
-            settings.doubleSided = true;
+            settings.doubleSided   = true;
             m_pMeshRenderer->SetRenderSettings(settings);
         }
 
         /// <summary>
-        /// 全天球画像を設定する。空文字なら画像を解除する。
+        /// 天球画像を設定する。nullptr なら画像を解除する。
         /// </summary>
-        bool SkyBox::SetPanoramaTexture(const std::string& filePath)
+        /// <param name="texture">設定する天球画像</param>
+        void SkyBox::SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
         {
             if (!m_material)
             {
-                return false;
+                System::Debug::Logger::Warn("SkyBox::SetPanoramaTexture: Material is not initialized.");
+                return;
             }
-            if (filePath.empty())
-            {
-                m_material->SetTexture(nullptr);
-                m_material->SetTextureName("");
-                return true;
-            }
-            auto texture = API::Texture().Load(filePath);
-            if (!texture)
-            {
-                return false;
-            }
+            m_material->SetTextureName(texture ? texture->GetName() : "");
             m_material->SetTexture(std::move(texture));
-            m_material->SetTextureName(filePath);
-            return true;
         }
 
         /// <summary>

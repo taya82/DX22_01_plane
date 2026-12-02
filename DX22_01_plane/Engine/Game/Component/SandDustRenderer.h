@@ -1,11 +1,17 @@
 ﻿#pragma once
 
 #include <array>
+#include <memory>
 #include <optional>
 #include <vector>
 
 #include "Renderer.h"
 #include "engine/common/TypeInfoMacro.h"
+
+namespace Graphics::Assets
+{
+    class TextureAsset;
+}
 
 namespace Game
 {
@@ -26,7 +32,9 @@ namespace Game
             TYPE_INFO(SandDustRenderer, &Renderer::s_typeInfo);
 
         public:
-            SandDustRenderer(Game::Object::GameObject& owner, my::observer_ptr<Rigidbody> groundBody);
+            SandDustRenderer(Game::Object::GameObject& owner,
+                             my::observer_ptr<Rigidbody> groundBody,
+                             std::shared_ptr<const Graphics::Assets::TextureAsset> dustTexture);
 
             void FixedUpdate() override;
             void Draw() override;
@@ -58,11 +66,11 @@ namespace Game
             void OnDisable() override;
 
         private:
-            static constexpr float DUST_START_SPEED  = 1.0f;   // 砂埃が舞い始める車速 [m/s]
+            static constexpr float DUST_START_SPEED  = 1.0f;           // 砂埃が舞い始める車速 [m/s]
             static constexpr float DUST_FULL_SPEED   = 240.0f / 3.6f;  // 速度計の上限で発生量と粒径が最大になる [m/s]
-            static constexpr float DUST_MAX_RATE     = 48.0f;  // 1輪あたりの最大発生数 [個/s]
-            static constexpr int MAX_PARTICLES       = 256;    // VS_SandDustの定数バッファに収まる粒子数
-            static constexpr std::size_t WHEEL_COUNT = 4;      // 車輪の数
+            static constexpr float DUST_MAX_RATE     = 48.0f;          // 1輪あたりの最大発生数 [個/s]
+            static constexpr int MAX_PARTICLES       = 256;            // VS_SandDustの定数バッファに収まる粒子数
+            static constexpr std::size_t WHEEL_COUNT = 4;              // 車輪の数
 
         private:
             /// <summary>
@@ -91,6 +99,7 @@ namespace Game
         private:
             my::observer_ptr<Game::Object::Car> m_pCar;
             my::observer_ptr<Rigidbody> m_pGroundBody;
+            std::shared_ptr<const Graphics::Assets::TextureAsset> m_initialDustTexture;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;
             std::optional<float> m_airborneTime;  // 計測中の滞空時間 [s]。未設定なら離地待ち。
             std::vector<Particle> m_particles;

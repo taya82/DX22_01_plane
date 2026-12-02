@@ -7,6 +7,7 @@
 #include <wrl/client.h>
 
 #include "Device.h"
+#include "engine/AssetLoader.h"
 #include "engine/BufferWriter.h"
 #include "engine/ShaderAsset.h"
 #include "engine/ShaderType.h"
@@ -162,7 +163,7 @@ namespace System
                     return false;
                 }
 
-                g.vs = API::Shader().Load(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_ShadowProxy.hlsl");
+                g.vs = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_ShadowProxy.hlsl");
 
                 return g.vs != nullptr;
             }
