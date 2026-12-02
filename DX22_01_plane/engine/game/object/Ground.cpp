@@ -1,7 +1,5 @@
 ﻿#include "Ground.h"
 
-#include <utility>
-
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/DesertRenderer.h"
 #include "engine/game/component/MeshCollider.h"
@@ -22,11 +20,8 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        /// <param name="mesh">ロード済みの地形描画用メッシュ</param>
-        Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
-                       std::shared_ptr<const Graphics::Assets::MeshAsset> mesh) :
-            GameObject(layer, scene),
-            m_initialMesh(std::move(mesh))
+        Ground::Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            ModelObject(layer, scene)
         {}
 
         /// <summary>
@@ -34,7 +29,7 @@ namespace Game
         /// </summary>
         void Ground::OnAwake()
         {
-            GameObject::OnAwake();
+            ModelObject::OnAwake();
 
             m_pTransform->SetPosition(0.0f, 0.0f, 0.0f);
             m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
@@ -42,7 +37,6 @@ namespace Game
             //メッシュ用の3Dモデルデータ
             std::u8string modelFile = u8"assets/model/terrain/Desert.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
-            
 
             // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。
             System::Physics::CollisionMeshLoadOptions collisionOptions;
@@ -56,10 +50,6 @@ namespace Game
                 rigidbody->SetUseGravity(false);
                 rigidbody->SetKinematic(true);
             }
-
-            const auto desertRenderer = AddComponent<Component::DesertRenderer>();
-            desertRenderer->SetMesh(std::move(m_initialMesh));
-            desertRenderer->SetCastShadow(false);
 
             if (!terrain)
             {
@@ -75,6 +65,20 @@ namespace Game
             {
                 return;  // 初回設定に失敗した場合は当たり判定がない
             }
+        }
+
+        /// <summary>
+        /// タイヤ跡を描画できる砂地用のレンダラーを追加する
+        /// </summary>
+        /// <returns>地形モデルの設定先となるレンダラー</returns>
+        my::observer_ptr<Component::MeshRenderer> Ground::AddModelRenderer()
+        {
+            auto renderer = AddComponent<Component::DesertRenderer>();
+            if (renderer)
+            {
+                renderer->SetCastShadow(false);
+            }
+            return renderer.get();
         }
     }  // namespace Object
 }  // namespace Game

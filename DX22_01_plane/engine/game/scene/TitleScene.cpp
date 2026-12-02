@@ -164,11 +164,11 @@ namespace Game
             }
 
             // タイトル演出用の車
-            auto carMesh = Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true);
-            m_titleCar   = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this, carMesh);
+            m_titleCar = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this);
             if (m_titleCar)
             {
-                if (auto renderer = m_titleCar->FindComponent<Component::MeshRenderer>())
+                m_titleCar->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
+                if (auto renderer = m_titleCar->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_PHONG));
@@ -206,11 +206,11 @@ namespace Game
             }
 
             // 砂漠の地形
-            auto groundMesh = Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true);
-            auto ground     = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this, groundMesh);
+            auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
             if (ground)
             {
-                if (auto renderer = ground->FindComponent<Component::MeshRenderer>())
+                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true));
+                if (auto renderer = ground->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_DESERT));

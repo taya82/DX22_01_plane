@@ -39,7 +39,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 所有者のMeshRendererを取得し、車輪ノードの補正行列を準備する
+        /// 車体モデルを描画するレンダラーを取得する
         /// </summary>
         void WheelVisual::OnAwake()
         {
@@ -49,8 +49,15 @@ namespace Game
             }
 
             m_pMeshRenderer = m_owner->FindComponent<MeshRenderer>();
-            InitializeWheelNodes();
-            InitializeArmNodes();
+        }
+
+        /// <summary>
+        /// 現在のモデルから車輪とアームのノードおよび補正行列を取得する
+        /// </summary>
+        void WheelVisual::RefreshModelNodes()
+        {
+            RefreshWheelNodes();
+            RefreshArmNodes();
         }
 
         /// <summary>
@@ -95,7 +102,7 @@ namespace Game
         /// <summary>
         /// 車輪ノードのインデックスと、タイヤ中心への位置・サイズ補正を取得する内部関数
         /// </summary>
-        void WheelVisual::InitializeWheelNodes()
+        void WheelVisual::RefreshWheelNodes()
         {
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);
@@ -132,7 +139,7 @@ namespace Game
         /// <summary>
         /// アームの初期行列、根元の支点、車輪中心へ向かう初期角度を保存する内部関数
         /// </summary>
-        void WheelVisual::InitializeArmNodes()
+        void WheelVisual::RefreshArmNodes()
         {
             // アームのノードを未登録状態に戻す。
             m_armNodeIndices.fill(INVALID_NODE_INDEX);

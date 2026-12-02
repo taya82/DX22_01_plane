@@ -237,6 +237,7 @@
     <ClCompile Include="engine\game\object\Car.cpp" />
     <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp" />
     <ClCompile Include="engine\game\object\Ground.cpp" />
+    <ClCompile Include="engine\game\object\ModelObject.cpp" />
     <ClCompile Include="engine\game\object\LoadSceneObject.cpp" />
     <ClCompile Include="engine\game\object\MainCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
@@ -371,6 +372,7 @@
     <ClInclude Include="engine\game\object\Car.h" />
     <ClInclude Include="Engine\Game\Object\GameObjectSearch.h" />
     <ClInclude Include="engine\game\object\Ground.h" />
+    <ClInclude Include="engine\game\object\ModelObject.h" />
     <ClInclude Include="engine\game\object\LoadSceneObject.h" />
     <ClInclude Include="engine\game\object\MainCamera.h" />
     <ClInclude Include="engine\game\object\SunLight.h" />

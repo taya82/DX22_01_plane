@@ -1,16 +1,10 @@
 ﻿#pragma once
 
 #include <SimpleMath.h>
-#include <memory>
 #include <my/observer_ptr.h>
 
-#include "GameObject.h"
+#include "ModelObject.h"
 #include "engine/common/TypeInfoMacro.h"
-
-namespace Graphics::Assets
-{
-    class MeshAsset;
-}
 
 namespace Game
 {
@@ -19,19 +13,16 @@ namespace Game
         /// <summary>
         /// 地形を描画するゲームオブジェクト
         /// </summary>
-        class Ground : public GameObject
+        class Ground : public ModelObject
         {
-            TYPE_INFO(Ground, &GameObject::s_typeInfo);
+            TYPE_INFO(Ground, &ModelObject::s_typeInfo);
 
         public:
-            Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
-                   std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
+            Ground(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
         protected:
             void OnAwake() override;
-
-        private:
-            std::shared_ptr<const Graphics::Assets::MeshAsset> m_initialMesh;
+            [[nodiscard]] my::observer_ptr<Component::MeshRenderer> AddModelRenderer() override;
         };
     }  // namespace Object
 }  // namespace Game

@@ -462,6 +462,9 @@
     <ClCompile Include="engine\game\object\Ground.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="engine\game\object\ModelObject.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
     <ClCompile Include="engine\game\object\Box.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
@@ -843,6 +846,9 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Ground.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\game\object\ModelObject.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="engine\game\object\Box.h">

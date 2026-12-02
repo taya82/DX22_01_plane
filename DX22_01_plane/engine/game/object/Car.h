@@ -1,18 +1,12 @@
 ﻿#pragma once
 
 #include <array>
-#include <memory>
 #include <my/observer_ptr.h>
 
-#include "GameObject.h"
+#include "ModelObject.h"
 #include "engine/common/TypeInfoMacro.h"
 #include "engine/game/data/SuspensionTuningProfile.h"
 #include "engine/game/state/CarDriveState.h"
-
-namespace Graphics::Assets
-{
-    class MeshAsset;
-}
 
 namespace Game
 {
@@ -25,16 +19,15 @@ namespace Game
 
     namespace Object
     {
-        class Car : public GameObject
+        class Car : public ModelObject
         {
-            TYPE_INFO(Car, &GameObject::s_typeInfo);
+            TYPE_INFO(Car, &ModelObject::s_typeInfo);
 
         public:
             static constexpr std::size_t WHEEL_COUNT = 4;
 
         public:
-            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
-                std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
+            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
             void FixedUpdate() override;
@@ -71,6 +64,7 @@ namespace Game
             void OnAwake() override;
             void OnDestroy() override;
             void OnDisable() override;
+            void OnModelChanged() override;
 
         private:
             // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
@@ -81,8 +75,6 @@ namespace Game
             };
 
         private:
-            std::shared_ptr<const Graphics::Assets::MeshAsset> m_initialMesh;
-
             // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;

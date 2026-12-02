@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include <utility>
 
 #include "engine/game/component/BoxCollider.h"
 #include "engine/game/component/MeshRenderer.h"
@@ -80,11 +79,8 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        /// <param name="mesh">車輪ノードを含むロード済みの車体メッシュ</param>
-        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene,
-                 std::shared_ptr<const Graphics::Assets::MeshAsset> mesh) :
-            GameObject(layer, scene),
-            m_initialMesh(std::move(mesh)),
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            ModelObject(layer, scene),
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
@@ -102,15 +98,15 @@ namespace Game
         /// </summary>
         void Car::OnAwake()
         {
-            GameObject::OnAwake();
-
-            const auto meshRenderer = AddComponent<Component::MeshRenderer>();
-            meshRenderer->SetMesh(std::move(m_initialMesh));
+            ModelObject::OnAwake();
 
             m_pTransform->SetPosition(2000.0f, 20.0f, 2000.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
-            meshRenderer->SetReceiveShadow(false);
+            if (auto renderer = GetModelRenderer())
+            {
+                renderer->SetReceiveShadow(false);
+            }
 
             // Rigidbody (物理) 追加
             m_pRigidbody = AddComponent<Component::Rigidbody>();
@@ -150,6 +146,17 @@ namespace Game
         }
 
         /// <summary>
+        /// 車体モデルの設定後に、車輪とアームのノードを取得し直す
+        /// </summary>
+        void Car::OnModelChanged()
+        {
+            if (auto visual = FindComponent<Component::WheelVisual>())
+            {
+                visual->RefreshModelNodes();
+            }
+        }
+
+        /// <summary>
         /// 車体に所有させたコンポーネントを終了する。
         /// </summary>
         void Car::OnDestroy()
@@ -158,7 +165,7 @@ namespace Game
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
-            GameObject::OnDestroy();
+            ModelObject::OnDestroy();
         }
 
         /// <summary>

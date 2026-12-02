@@ -37,6 +37,7 @@ namespace Game
                         const NodeNames& armNodeNames = NodeNames {});
 
             void LateUpdate() override;
+            void RefreshModelNodes();
 
         protected:
             void OnAwake() override;
@@ -63,8 +64,8 @@ namespace Game
             my::observer_ptr<MeshRenderer> m_pMeshRenderer;
 
         private:
-            void InitializeWheelNodes();
-            void InitializeArmNodes();
+            void RefreshWheelNodes();
+            void RefreshArmNodes();
             void UpdateArmVisual(std::size_t index, const DirectX::SimpleMath::Vector3& wheelCenter, const DirectX::SimpleMath::Matrix& bodyMatrix);
         };
     }  // namespace Component
