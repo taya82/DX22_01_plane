@@ -33,7 +33,6 @@ namespace Game
             m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             m_loadHandle = API::Scene().GetTransitionLoadHandle();
 
-            // ロード画面は OnLoadAsync を経由しないため、描画用アセットをここで読み込む。
             m_loadingUI = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
             if (!m_loadingUI)
             {
@@ -41,7 +40,7 @@ namespace Game
             }
 
             m_loadingUI->SetTextures({
-                .background = Graphics::Assets::LoadTexture("Assets/Texture/whitebg.png"),
+                .background = Graphics::Assets::LoadTexture("Assets/Texture/white.png"),
                 .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
                 .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),
                 .dust       = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingDust.png"),

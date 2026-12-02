@@ -1,12 +1,15 @@
 ﻿//インクルード=================================================
 #include "TitleScene.h"
 
+#include <cmath>
+
 #include "SceneTypes.h"
 #include "engine/AssetLoader.h"
 #include "engine/ShaderType.h"
 #include "engine/game/component/MeshRenderer.h"
 #include "engine/game/component/Rigidbody.h"
 #include "engine/game/component/SandDustRenderer.h"
+#include "engine/game/component/SpriteRenderer.h"
 #include "engine/game/component/Transform.h"
 #include "engine/game/object/GameObjectContainer.h"
 #include "engine/game/object/Ground.h"
@@ -40,6 +43,14 @@ namespace Game
             constexpr float CAM_POS_Y = 3.15f;
             constexpr float CAM_POS_Z = 8.63f;
 
+            constexpr float LOGO_TARGET_Y            = 150.0f;
+            constexpr float START_TEXT_FADE_DELAY    = 1.0f;  // ロゴ到着からフェードイン開始までの時間（秒）
+            constexpr float START_TEXT_FADE_DURATION = 1.0f;  // フェードイン時間（秒）
+            constexpr float START_TEXT_MIN_ALPHA     = 0.0f;  // 待機中の最低不透明度（0～1）
+            constexpr float START_TEXT_MAX_ALPHA     = 1.0f;  // 待機中の最高不透明度（0～1）
+            constexpr float START_TEXT_PULSE_PERIOD  = 2.4f;  // 明滅が一巡する時間（秒）
+            constexpr float START_LOAD_DELAY         = 1.0f;  // 入力からロード開始までの時間（秒）
+
             //Carアセット
             //3Dモデルデータ
             const std::u8string CAR_MODEL = u8"assets/model/car/tinker.fbx";
@@ -61,7 +72,8 @@ namespace Game
             const std::string SAND_DUST_TEXTURE = "assets/texture/sand_dust.png";
 
             // タイトルロゴアセット
-            const std::string LOGO_TEXTURE = "assets/texture/titletext.png";
+            const std::string TITLE_TEXT = "assets/sprite/titletext.png";
+            const std::string START_TEXT = "assets/sprite/starttext.png";
 
             // シェーダーアセット
             const std::string VS_STADARD   = "assets/shader/vs/VS_Standard.hlsl";
@@ -82,6 +94,9 @@ namespace Game
             m_logoPosY(500.0f),
             m_isLogoMoving(false),
             m_logoMoveCount(0.0f),
+            m_startTextTime(-START_TEXT_FADE_DELAY),
+            m_startState(StartState::WaitingForInput),
+            m_loadWaitTime(0.0f),
             m_introStarted(false)
         {}
 
@@ -109,7 +124,7 @@ namespace Game
                 return failed(GROUND_MODEL_PATH);
             }
 
-            for (const auto& path : {SKY_BOX_TEXTURE, LOGO_TEXTURE, SAND_DUST_TEXTURE})
+            for (const auto& path : {SKY_BOX_TEXTURE, TITLE_TEXT, START_TEXT, SAND_DUST_TEXTURE})
             {
                 if (!Graphics::Assets::PreloadTexture(path))
                 {
@@ -191,11 +206,27 @@ namespace Game
             m_logo = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
             if (m_logo)
             {
-                m_logo->SetTexture(Graphics::Assets::GetLoadedTexture(LOGO_TEXTURE));
+                m_logo->SetTexture(Graphics::Assets::GetLoadedTexture(TITLE_TEXT));
 
                 auto logoTransform = m_logo->GetTransform();
                 logoTransform->SetPosition(0.0f, 500.0f, 0.0f);
                 logoTransform->SetScale(800.0f, 200.0f, 0.0f);
+            }
+
+            // スタート案内は画面中央の少し下に置き、ロゴが止まるまで透明にする。
+            auto startText = m_container.AddGameObject<Object::UIObject>("StartText", Core::Layer::UI, this);
+            if (startText)
+            {
+                startText->SetTexture(Graphics::Assets::GetLoadedTexture(START_TEXT));
+
+                auto startTransform = startText->GetTransform();
+                startTransform->SetPosition(0.0f, -150.0f, 0.0f);
+                startTransform->SetScale(289.0f, 37.0f, 1.0f);
+
+                if (m_startTextRenderer = startText->FindComponent<Component::SpriteRenderer>())
+                {
+                    m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, 0.0f);
+                }
             }
 
             // 砂漠の地形
@@ -241,12 +272,13 @@ namespace Game
         /// </summary>
         void TitleScene::OnUpdate()
         {
-            if (!m_introStarted)
+            if (!m_introStarted || m_startState == StartState::Loading)
             {
                 return;
             }
 
-            m_logoMoveCount += API::Timer().GetDeltaTime();
+            const float deltaTime = API::Timer().GetDeltaTime();
+            m_logoMoveCount += deltaTime;
             if (m_logoMoveCount >= 2.0f)
             {
                 m_isLogoMoving = true;
@@ -254,14 +286,54 @@ namespace Game
 
             if (m_isLogoMoving)
             {
-                m_logoPosY = std::max(150.0f, m_logoPosY - 500.0f * API::Timer().GetDeltaTime());
+                m_logoPosY = std::max(LOGO_TARGET_Y, m_logoPosY - 500.0f * deltaTime);
                 auto tf    = m_logo->GetTransform();
                 tf->SetPosition(0.0f, m_logoPosY, 0.0f);
             }
 
-            if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
+            if (m_startState == StartState::WaitingForLoad)
             {
-                API::Scene().LoadScene(FREE_RUN_SCENE, {LOAD_SCENE});
+                m_loadWaitTime += deltaTime;
+            }
+            else if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
+            {
+                m_startState = StartState::WaitingForLoad;
+                if (m_startTextRenderer)
+                {
+                    m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, 1.0f);
+                }
+            }
+
+            if (m_startState == StartState::WaitingForLoad)
+            {
+                if (m_loadWaitTime >= START_LOAD_DELAY)
+                {
+                    m_startState = StartState::Loading;
+                    API::Scene().LoadScene(FREE_RUN_SCENE, {LOAD_SCENE});
+                }
+                return;
+            }
+
+            if (m_startTextRenderer && m_logoPosY <= LOGO_TARGET_Y)
+            {
+                m_startTextTime += deltaTime;
+                if (m_startTextTime < 0.0f)
+                {
+                    return;
+                }
+
+                float alpha = START_TEXT_MAX_ALPHA;
+                if (m_startTextTime < START_TEXT_FADE_DURATION)
+                {
+                    alpha *= m_startTextTime / START_TEXT_FADE_DURATION;
+                }
+                else if (START_TEXT_PULSE_PERIOD > 0.0f)
+                {
+                    const float phase = (m_startTextTime - START_TEXT_FADE_DURATION) / START_TEXT_PULSE_PERIOD;
+                    const float pulse = 0.5f * (1.0f + std::cos(DirectX::XM_2PI * phase));
+                    alpha = START_TEXT_MIN_ALPHA + (START_TEXT_MAX_ALPHA - START_TEXT_MIN_ALPHA) * pulse;
+                }
+                m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
             }
         }
 

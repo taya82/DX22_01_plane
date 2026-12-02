@@ -8,6 +8,7 @@ namespace Game
     namespace Component
     {
         class SandDustRenderer;
+        class SpriteRenderer;
     }
 
     namespace Object
@@ -29,10 +30,21 @@ namespace Game
             [[nodiscard]] bool OnLoadAsync() override;
 
         private:
+            enum class StartState
+            {
+                WaitingForInput,
+                WaitingForLoad,
+                Loading
+            };
+
             float m_logoPosY;
             bool m_isLogoMoving;
             float m_logoMoveCount;
             my::observer_ptr<Object::UIObject> m_logo;
+            my::observer_ptr<Component::SpriteRenderer> m_startTextRenderer;
+            float m_startTextTime;
+            StartState m_startState;
+            float m_loadWaitTime;
 
             my::observer_ptr<Object::StaticCar> m_titleCar;
             my::observer_ptr<Component::SandDustRenderer> m_landingDust;

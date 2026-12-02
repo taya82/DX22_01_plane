@@ -63,8 +63,8 @@ namespace Game
             const std::string SAND_DUST_TEXTURE = "assets/texture/sand_dust.png";
 
             // スピードメーターの盤面と針
-            const std::string SPEED_METER_BASE_TEXTURE   = "Assets/Texture/speedometer_base.png";
-            const std::string SPEED_METER_NEEDLE_TEXTURE = "Assets/Texture/speedometer_needle.png";
+            const std::string SPEED_METER_BASE_TEXTURE   = "Assets/Sprite/speedometer_base.png";
+            const std::string SPEED_METER_NEEDLE_TEXTURE = "Assets/Sprite/speedometer_needle.png";
 
             // シェーダーアセット
             const std::string VS_STADARD   = "assets/shader/vs/VS_Standard.hlsl";
