@@ -1,5 +1,5 @@
-#include "../Common.hlsl"
-#include "../ShadowCommon.hlsl"
+#include "../Common/Common.hlsl"
+#include "../Common/ShadowCommon.hlsl"
 
 struct PS_IN
 {

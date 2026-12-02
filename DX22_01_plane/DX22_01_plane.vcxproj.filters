@@ -1174,19 +1174,17 @@
     <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="assets\shader\Common.hlsl">
-      <Filter>リソース ファイル\Shader\Common</Filter>
-    </FxCompile>
     <FxCompile Include="Assets\Shader\ps\PS_RadialBlur.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\ps\PS_Desert.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Assets\Shader\ShadowCommon.hlsl">
+    <FxCompile Include="Assets\Shader\Common\Common.hlsl">
       <Filter>リソース ファイル\Shader\Common</Filter>
-    </None>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-#include "../Common.hlsl"
+#include "../Common/Common.hlsl"
 
 struct PS_IN
 {
