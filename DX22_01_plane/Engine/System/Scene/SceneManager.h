@@ -86,12 +86,9 @@ namespace System
         public:
             // --- ゲッター ---
 
-            /// <summary>
-            /// 遷移シーンが切り替えとフェードを制御するためのハンドルを取得する
-            /// </summary>
             [[nodiscard]] SceneLoadHandle GetTransitionLoadHandle() const
             {
-                return m_transitionSceneShown && m_loadAction == LoadAction::Prepare ? m_activeLoad : SceneLoadHandle {};
+                return m_hasTransitionScene && m_loadAction == LoadAction::Prepare ? m_activeLoad : SceneLoadHandle {};
             }
 
         private:
@@ -116,27 +113,28 @@ namespace System
                 explicit AsyncLoadGuard(AsyncLoadCleanup cleanup) :
                     cleanup(cleanup)
                 {}
-                AsyncLoadGuard(const AsyncLoadGuard&)            = delete;
-                AsyncLoadGuard& operator=(const AsyncLoadGuard&) = delete;
                 ~AsyncLoadGuard()
                 {
                     cleanup();
                 }
+
+                AsyncLoadGuard(const AsyncLoadGuard&)            = delete;
+                AsyncLoadGuard& operator=(const AsyncLoadGuard&) = delete;
 
                 AsyncLoadCleanup cleanup;
             };
 
         private:
             // マネージャー全体の状態
-            SceneStack m_sceneStack;                        // シーンと、フレーム末尾に反映するスタック操作を保持する。
-            bool m_disposed;                                // 終了処理の開始後は新しいロード要求を受け付けない。
-            AsyncLoadCleanup m_asyncLoadCleanup = nullptr;  // 起動時に登録し、各要求のガードに渡す後処理。
+            SceneStack m_sceneStack;              // シーンと、フレーム末尾に反映するスタック操作を保持する。
+            bool m_disposed;                      // 終了処理の開始後は新しいロード要求を受け付けない。
+            AsyncLoadCleanup m_asyncLoadCleanup;  // 起動時に登録し、各要求のガードに渡す後処理。
 
             // 現在のロード要求と遷移方法
             SceneLoadHandle m_activeLoad;  // 呼び出し元とロード状態を共有するハンドル。
             LoadAction m_loadAction;       // 追加・切り替え待ち・自動切り替えのいずれか。
             SceneMode m_addMode;           // Add のときにスタックへ渡す更新モード。
-            bool m_transitionSceneShown;   // ロード画面の追加を予約してから取り外すまでの状態。
+            bool m_hasTransitionScene;     // ロード画面の追加を予約してから取り外すまでの状態。
 
             // ロード開始から初期化または破棄まで、要求ごとに保持するもの
             std::optional<AsyncLoadGuard> m_asyncLoadGuard;  // 正常時は初期化後、中止・失敗時はタスク回収後に後処理を行う。
@@ -147,14 +145,13 @@ namespace System
             SceneManager();
             ~SceneManager();
 
-            [[nodiscard]] static auto SceneSetUp(std::string_view name) -> std::unique_ptr<Scene>;
-
             [[nodiscard]] SceneLoadHandle BeginLoad(std::string_view sceneName,
                                                     LoadAction action,
                                                     const SceneTransition& transition,
                                                     SceneMode addMode = SceneMode::Additive);
+            void UpdateLoadStatus();
 
-            [[nodiscard]] bool ShowTransitionScene(std::string_view transitionSceneName);
+            [[nodiscard]] bool QueueTransitionScene(std::string_view transitionSceneName);
 
             void ProcessLoadCompletion();
             void FailLoad();

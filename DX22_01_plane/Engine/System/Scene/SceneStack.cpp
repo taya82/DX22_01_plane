@@ -15,7 +15,8 @@ namespace System
         /// <summary>
         /// スタックの確保
         /// </summary>
-        SceneStack::SceneStack()
+        SceneStack::SceneStack() :
+            m_phase(Phase::Idle)
         {
             m_stack.reserve(10);
         }
@@ -126,10 +127,10 @@ namespace System
             {
                 auto operation = std::move(m_pendingOperations.front());
                 m_pendingOperations.pop_front();
-                DiscardPending(operation);
+                operation.Discard();
             }
 
-            ClearImmediate();
+            ApplyClear();
         }
 
         /// <summary>
@@ -193,7 +194,7 @@ namespace System
         /// <summary>
         /// フレーム更新を行う
         /// </summary>
-        void SceneStack::FrameUpdate()
+        void SceneStack::Update()
         {
             const std::size_t begin = UpdateBeginIndex();
             for (std::size_t i = begin; i < m_stack.size(); ++i)
@@ -261,7 +262,7 @@ namespace System
 
             if (m_phase == Phase::Disposed)
             {
-                DiscardPending(operation);
+                operation.Discard();
                 return;
             }
 
@@ -278,56 +279,45 @@ namespace System
             // 旧シーンを終了する前に、後続の追加・置き換え操作を取り消す。
             if (operation.scene && operation.handle.pStatus && operation.handle.Get() == SceneLoadStatus::Failed)
             {
-                DiscardPending(operation);
+                operation.Discard();
                 return;
             }
 
             switch (operation.type)
             {
                 case PendingOperationType::Push:
-                    PushImmediate(std::move(operation.scene), operation.mode, operation.handle);
+                    ApplyPush(std::move(operation.scene), operation.mode, operation.handle);
                     break;
 
                 case PendingOperationType::Pop:
                     // 通常のPopは最上段を削除する。失敗時のPopは要求元も照合する。
-                    if (!operation.handle.pStatus || (!m_stack.empty() && m_stack.back().owner.pStatus == operation.handle.pStatus))
+                    if (m_stack.empty() || (operation.handle.pStatus && m_stack.back().owner.pStatus != operation.handle.pStatus))
                     {
-                        PopImmediate();
+                        break;
+                    }
+
+                    m_stack.back().scene->Finalize();
+                    m_stack.back().scene->Close();
+                    m_stack.pop_back();
+
+                    if (!m_stack.empty())
+                    {
+                        m_stack.back().scene->Resume();
                     }
                     break;
 
                 case PendingOperationType::ReplaceAll:
-                    ClearImmediate();
-                    PushImmediate(std::move(operation.scene), SceneMode::Additive, operation.handle);
+                    ApplyClear();
+                    ApplyPush(std::move(operation.scene), SceneMode::Additive, operation.handle);
                     break;
 
                 case PendingOperationType::ReplaceBelowTop:
-                    ReplaceBelowTopImmediate(std::move(operation.scene), operation.handle);
+                    ApplyReplaceBelowTop(std::move(operation.scene), operation.handle);
                     break;
 
                 case PendingOperationType::Clear:
-                    ClearImmediate();
+                    ApplyClear();
                     break;
-            }
-        }
-
-        /// <summary>
-        /// 追加待ちのシーンを破棄し、対応するロード要求に失敗を通知する内部関数
-        /// </summary>
-        /// <param name="operation">取り消す操作</param>
-        void SceneStack::DiscardPending(PendingOperation& operation)
-        {
-            if (!operation.scene)
-            {
-                return;
-            }
-
-            // スタックへの追加前なので、初期化済みシーン用のFinalize()は呼ばない。
-            operation.scene->Close();
-
-            if (operation.handle.pStatus)
-            {
-                *operation.handle.pStatus = SceneLoadStatus::Failed;
             }
         }
 
@@ -337,7 +327,7 @@ namespace System
         /// <param name="scene">追加する未初期化のシーン</param>
         /// <param name="mode">シーンの追加モード</param>
         /// <param name="handle">初期化に失敗した場合に通知するロードハンドル</param>
-        void SceneStack::PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, const SceneLoadHandle& handle)
+        void SceneStack::ApplyPush(std::unique_ptr<Scene> scene, SceneMode mode, const SceneLoadHandle& handle)
         {
             SceneEntry entry;
             entry.scene = std::move(scene);
@@ -377,27 +367,7 @@ namespace System
             {
                 auto operation = std::move(m_pendingOperations.back());
                 m_pendingOperations.pop_back();
-                DiscardPending(operation);
-            }
-        }
-
-        /// <summary>
-        /// シーンを即座にスタックから削除する内部関数
-        /// </summary>
-        void SceneStack::PopImmediate()
-        {
-            if (m_stack.empty())
-            {
-                return;
-            }
-
-            m_stack.back().scene->Finalize();
-            m_stack.back().scene->Close();
-            m_stack.pop_back();
-
-            if (!m_stack.empty())
-            {
-                m_stack.back().scene->Resume();
+                operation.Discard();
             }
         }
 
@@ -406,7 +376,7 @@ namespace System
         /// </summary>
         /// <param name="scene">Additiveモードで配置する未初期化のシーン</param>
         /// <param name="handle">切り替えを要求したロードハンドル</param>
-        void SceneStack::ReplaceBelowTopImmediate(std::unique_ptr<Scene> scene, const SceneLoadHandle& handle)
+        void SceneStack::ApplyReplaceBelowTop(std::unique_ptr<Scene> scene, const SceneLoadHandle& handle)
         {
             SceneEntry top;
             if (!m_stack.empty())
@@ -416,8 +386,8 @@ namespace System
             }
 
             // 旧シーンを終了し、車や地面のActorが外れてから新シーンを初期化する。
-            ClearImmediate();
-            PushImmediate(std::move(scene), SceneMode::Additive, handle);
+            ApplyClear();
+            ApplyPush(std::move(scene), SceneMode::Additive, handle);
 
             if (top.scene)
             {
@@ -429,7 +399,7 @@ namespace System
         /// <summary>
         /// スタック内の全てのシーンを即座に削除する内部関数
         /// </summary>
-        void SceneStack::ClearImmediate()
+        void SceneStack::ApplyClear()
         {
             for (auto it = m_stack.rbegin(); it != m_stack.rend(); ++it)
             {
@@ -492,6 +462,25 @@ namespace System
             }
 
             return begin;
+        }
+
+        /// <summary>
+        /// 追加待ちのシーンを閉じ、対応するロード要求に失敗を通知する。
+        /// </summary>
+        void SceneStack::PendingOperation::Discard()
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            // スタックへの追加前なので、初期化済みシーン用のFinalize()は呼ばない。
+            scene->Close();
+
+            if (handle.pStatus)
+            {
+                *handle.pStatus = SceneLoadStatus::Failed;
+            }
         }
     }  // namespace Scene
 }  // namespace System

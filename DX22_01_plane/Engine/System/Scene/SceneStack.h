@@ -42,13 +42,11 @@ namespace System
             // 追加するシーンは未初期化で受け取り、スタックに入れた直後に初期化する。
             void Push(std::unique_ptr<Scene> scene, SceneMode mode, SceneLoadHandle handle = {});
             void Pop();
-
             // 指定したロード要求のシーンが最上段にあるときだけ取り除く。
             void PopIfOwnedBy(const SceneLoadHandle& handle);
 
             // スタック全体を入れ替える。
             void ReplaceAll(std::unique_ptr<Scene> scene, SceneLoadHandle handle = {});
-
             // 最上段のシーンを保持し、その下を新しいシーンに入れ替える。
             void ReplaceBelowTop(std::unique_ptr<Scene> scene, SceneLoadHandle handle = {});
 
@@ -61,7 +59,7 @@ namespace System
             void EndUpdateCycle();
 
             void FixedUpdate();
-            void FrameUpdate();
+            void Update();
             void LateUpdate();
 
             void ForEachScene(const std::function<void(const Scene&)>& visitor) const;
@@ -120,6 +118,8 @@ namespace System
                 std::unique_ptr<Scene> scene;
                 SceneMode mode = SceneMode::Additive;
                 SceneLoadHandle handle;
+
+                void Discard();
             };
 
             /// <summary>
@@ -137,21 +137,17 @@ namespace System
             std::vector<SceneEntry> m_stack;
             std::deque<PendingOperation> m_pendingOperations;
 
-            Phase m_phase = Phase::Idle;
+            Phase m_phase;
 
         private:
             void QueueScene(PendingOperationType type, std::unique_ptr<Scene> scene, SceneMode mode, SceneLoadHandle handle);
 
             void ApplyOperation(PendingOperation& operation);
-            static void DiscardPending(PendingOperation& operation);
-
-            void PushImmediate(std::unique_ptr<Scene> scene, SceneMode mode, const SceneLoadHandle& handle);
-            void PopImmediate();
-            void ReplaceBelowTopImmediate(std::unique_ptr<Scene> scene, const SceneLoadHandle& handle);
-            void ClearImmediate();
+            void ApplyPush(std::unique_ptr<Scene> scene, SceneMode mode, const SceneLoadHandle& handle);
+            void ApplyReplaceBelowTop(std::unique_ptr<Scene> scene, const SceneLoadHandle& handle);
+            void ApplyClear();
 
             [[nodiscard]] my::observer_ptr<Scene> FindSceneByType(std::string_view sceneName, const my::type_info& typeInfo) const;
-
             [[nodiscard]] std::size_t UpdateBeginIndex() const;
         };
     }  // namespace Scene
