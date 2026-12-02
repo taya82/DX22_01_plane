@@ -4,10 +4,8 @@
 #include <cassert>
 #include <utility>
 
+#include "engine/AssetLoader.h"
 #include "engine/system/debug/Logger.h"
-
-// API
-#include "engine/api/TextureManagerAPI.h"
 
 #pragma comment(lib, "assimp-vc143-mtd.lib")
 
@@ -360,10 +358,10 @@ namespace Utility
                     {
                         std::string uniqueKey = filename + "::" + path.C_Str();
 
-                        auto texture = API::Texture().LoadFromMemory(reinterpret_cast<unsigned char*>(tex->pcData), tex->mWidth, uniqueKey);
+                        auto texture = Graphics::Assets::LoadTextureFromMemory(reinterpret_cast<unsigned char*>(tex->pcData), tex->mWidth, uniqueKey);
                         if (texture)
                         {
-                            m_textures[m] = texture;
+                            m_textures[m]    = texture;
                             mtrl.textureName = texpath;
                         }
 
@@ -372,10 +370,10 @@ namespace Utility
                     else
                     {
                         std::string texname = texturedirectory + "/" + texpath;
-                        auto texture        = API::Texture().Load(texname);
+                        auto texture        = Graphics::Assets::LoadTexture(texname);
                         if (texture)
                         {
-                            m_textures[m] = texture;
+                            m_textures[m]    = texture;
                             mtrl.textureName = texpath;
                         }
 

@@ -31,6 +31,18 @@ namespace Graphics
         {
             return API::Texture().Load(fileName);
         }
+        
+        /// <summary>
+        /// メモリからテクスチャを読み込む。ロード済みならキャッシュを再利用する。
+        /// </summary>
+        /// <param name="data">テクスチャデータ</param>
+        /// <param name="size">データのサイズ</param>
+        /// <param name="uniqueKey">一意のキー</param>
+        /// <returns>テクスチャの共有ポインタ。読み込み失敗時は nullptr</returns>
+        std::shared_ptr<const TextureAsset> LoadTextureFromMemory(const unsigned char* data, int size, const std::string& uniqueKey)
+        {
+            return API::Texture().LoadFromMemory(data, size, uniqueKey);
+        }
 
         /// <summary>
         /// テクスチャを先読みし、非同期ロードの後処理まで一時保持する。

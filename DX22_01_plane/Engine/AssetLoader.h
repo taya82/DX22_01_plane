@@ -17,6 +17,7 @@ namespace Graphics
 
         // テクスチャロード
         [[nodiscard]] std::shared_ptr<const TextureAsset> LoadTexture(const std::string& fileName);
+        [[nodiscard]] std::shared_ptr<const TextureAsset> LoadTextureFromMemory(const unsigned char* data, int size, const std::string& uniqueKey);
         [[nodiscard]] bool PreloadTexture(const std::string& fileName);
 
         // シェーダーロード
