@@ -12,7 +12,6 @@ namespace Graphics
 {
     namespace Assets
     {
-        class ShaderAsset;
         class Sprite;
         class TextureAsset;
     }
@@ -32,19 +31,10 @@ namespace Game
             TYPE_INFO(UIObject, &GameObject::s_typeInfo);
 
         public:
-            /// <summary>
-            /// UIのスプライトに使用するシェーダーの構造体
-            /// </summary>
-            struct SpriteShaders
-            {
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> vertex;
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> pixel;
-            };
-
             inline static const std::string DEFAULT_SPRITE = "Default";
 
         public:
-            UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders);
+            UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
             ~UIObject() override;
 
             void DivideSprite(int sx, int sy, const std::string& name = DEFAULT_SPRITE);
@@ -70,7 +60,6 @@ namespace Game
             };
 
         private:
-            SpriteShaders m_spriteShaders;
             std::unordered_map<std::string, SpriteEntry> m_sprites;
         };
     }  // namespace Object

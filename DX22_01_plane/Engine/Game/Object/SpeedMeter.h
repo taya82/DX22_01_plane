@@ -16,7 +16,7 @@ namespace Game
             TYPE_INFO(SpeedMeter, &UIObject::s_typeInfo);
 
         public:
-            SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders);
+            SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
 

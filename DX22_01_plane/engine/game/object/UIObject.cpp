@@ -3,6 +3,8 @@
 
 #include <utility>
 
+#include "engine/AssetLoader.h"
+#include "engine/ShaderType.h"
 #include "engine/Sprite.h"
 #include "engine/game/component/Camera.h"
 #include "engine/game/component/SpriteRenderer.h"
@@ -15,14 +17,19 @@ namespace Game
 {
     namespace Object
     {
+        namespace
+        {
+            const std::string VS_UNLIT = "assets/shader/vs/VS_UnlitTexture.hlsl";
+            const std::string PS_UNLIT = "assets/shader/ps/PS_UnlitTexture.hlsl";
+        }  // namespace
+
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属シーン</param>
-        UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders) :
-            GameObject(layer, scene),
-            m_spriteShaders(std::move(shaders))
+        UIObject::UIObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            GameObject(layer, scene)
         {}
 
         /// <summary>
@@ -97,6 +104,14 @@ namespace Game
                 return existing;
             }
 
+            using Graphics::Assets::ShaderType;
+            auto vertexShader = Graphics::Assets::LoadShader(ShaderType::Vertex, VS_UNLIT);
+            auto pixelShader  = Graphics::Assets::LoadShader(ShaderType::Pixel, PS_UNLIT);
+            if (!vertexShader || !pixelShader)
+            {
+                return nullptr;
+            }
+
             auto sprite = std::make_unique<Graphics::Assets::Sprite>();
             sprite->Create();
 
@@ -109,8 +124,8 @@ namespace Game
             auto& entry = m_sprites.emplace(name, SpriteEntry {std::move(sprite), renderer}).first->second;
 
             renderer->SetSprite(my::observer_ptr(entry.sprite));
-            renderer->SetShader(m_spriteShaders.vertex);
-            renderer->SetShader(m_spriteShaders.pixel);
+            renderer->SetShader(std::move(vertexShader));
+            renderer->SetShader(std::move(pixelShader));
             renderer->SetMaterials({entry.sprite->GetMaterial()});
 
             return renderer;

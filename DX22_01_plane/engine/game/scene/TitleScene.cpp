@@ -1,8 +1,6 @@
 ﻿//インクルード=================================================
 #include "TitleScene.h"
 
-#include <utility>
-
 #include "SceneTypes.h"
 #include "engine/AssetLoader.h"
 #include "engine/ShaderType.h"
@@ -74,8 +72,6 @@ namespace Game
             const std::string PS_PHONG     = "assets/shader/ps/PS_PhongShading.hlsl";
             const std::string PS_DESERT    = "assets/shader/ps/PS_Desert.hlsl";
             const std::string PS_SKY       = "assets/shader/ps/PS_SkyBox.hlsl";
-
-            Object::UIObject::SpriteShaders spriteShaders;
         }  // namespace
 
         /// <summary>
@@ -192,10 +188,7 @@ namespace Game
             }
 
             // タイトルロゴの初期位置と表示サイズ
-            spriteShaders.vertex = Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_UNLIT);
-            spriteShaders.pixel  = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT);
-
-            m_logo = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this, std::move(spriteShaders));
+            m_logo = m_container.AddGameObject<Object::UIObject>("text1", Core::Layer::UI, this);
             if (m_logo)
             {
                 m_logo->SetTexture(Graphics::Assets::GetLoadedTexture(LOGO_TEXTURE));

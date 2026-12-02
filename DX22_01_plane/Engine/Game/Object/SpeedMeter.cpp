@@ -26,8 +26,8 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属シーン</param>
-        SpeedMeter::SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders) :
-            UIObject(layer, scene, std::move(shaders))
+        SpeedMeter::SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            UIObject(layer, scene)
         {}
 
         /// <summary>

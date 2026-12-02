@@ -3,7 +3,6 @@
 
 #include <array>
 #include <string>
-#include <utility>
 
 #include "SceneTypes.h"
 #include "engine/AssetLoader.h"
@@ -76,8 +75,6 @@ namespace Game
             const std::string PS_PHONG     = "assets/shader/ps/PS_PhongShading.hlsl";
             const std::string PS_DESERT    = "assets/shader/ps/PS_Desert.hlsl";
             const std::string PS_SKY       = "assets/shader/ps/PS_SkyBox.hlsl";
-
-            Object::UIObject::SpriteShaders spriteShaders;
         }  // namespace
 
         /// <summary>
@@ -214,10 +211,7 @@ namespace Game
             }
 
             // 走行UI。速度計と調整パネルは同じ車を参照する。
-            spriteShaders.vertex = Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_UNLIT);
-            spriteShaders.pixel  = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT);
-
-            auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this, std::move(spriteShaders));
+            auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this);
             if (speedMeter)
             {
                 speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE), Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));

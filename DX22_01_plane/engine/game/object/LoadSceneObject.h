@@ -32,7 +32,7 @@ namespace Game
             };
 
         public:
-            LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders);
+            LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
             [[nodiscard]] bool UpdateExitFade();

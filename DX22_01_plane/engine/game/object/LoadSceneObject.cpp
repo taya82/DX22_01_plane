@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <utility>
 
 #include "engine/game/component/Animator2D.h"
 #include "engine/game/component/SpriteRenderer.h"
@@ -43,8 +42,8 @@ namespace Game
         /// <summary>
         /// ロード画面のUIを初期化する
         /// </summary>
-        LoadSceneObject::LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, SpriteShaders shaders) :
-            UIObject(layer, scene, std::move(shaders)),
+        LoadSceneObject::LoadSceneObject(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+            UIObject(layer, scene),
             m_fadeTime(0.0f),
             m_exitFadeTime(0.0f),
             m_gameFadeInTime(0.0f),
