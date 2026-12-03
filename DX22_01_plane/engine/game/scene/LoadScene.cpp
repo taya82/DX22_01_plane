@@ -39,7 +39,7 @@ namespace Game
                 return;
             }
 
-            m_loadingUI->SetTextures({.background = Graphics::Assets::LoadTexture("Assets/Texture/white.png"),
+            m_loadingUI->SetTextures({.background = Graphics::Assets::LoadTexture("Assets/Texture/White.png"),
                                       .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
                                       .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),
                                       .dust       = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingDust.png"),

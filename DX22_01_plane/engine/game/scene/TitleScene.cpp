@@ -53,23 +53,23 @@ namespace Game
 
             //Carアセット
             //3Dモデルデータ
-            const std::u8string CAR_MODEL = u8"Assets/Model/car/tinker.fbx";
+            const std::u8string CAR_MODEL = u8"Assets/Model/Car/Tinker.fbx";
             const std::string CAR_MODEL_PATH(reinterpret_cast<const char*>(CAR_MODEL.c_str()), CAR_MODEL.size());
             //テクスチャディレクトリ
-            const std::string CAR_MODEL_DIR = "Assets/Model/car";
+            const std::string CAR_MODEL_DIR = "Assets/Model/Car";
 
             //Groundアセット
             //3Dモデルデータ
-            const std::u8string GROUND_MODEL = u8"Assets/Model/terrain/Desert.fbx";
+            const std::u8string GROUND_MODEL = u8"Assets/Model/Terrain/Desert.fbx";
             const std::string GROUND_MODEL_PATH(reinterpret_cast<const char*>(GROUND_MODEL.c_str()), GROUND_MODEL.size());
             //テクスチャディレクトリ
-            const std::string GROUND_MODEL_DIR = "Assets/Model/terrain";
+            const std::string GROUND_MODEL_DIR = "Assets/Model/Terrain";
 
             // スカイボックスアセット
-            const std::string SKY_BOX_TEXTURE = "Assets/Texture/sky_box3.jpg";
+            const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
 
             // 砂埃アセット
-            const std::string SAND_DUST_TEXTURE = "Assets/Texture/sand_dust.png";
+            const std::string SAND_DUST_TEXTURE = "Assets/Texture/SandDust.png";
 
             // タイトルロゴアセット
             const std::string TITLE_TEXT = "Assets/Sprite/TitleText.png";

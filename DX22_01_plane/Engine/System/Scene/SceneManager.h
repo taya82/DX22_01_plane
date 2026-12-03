@@ -145,10 +145,10 @@ namespace System
             SceneManager();
             ~SceneManager();
 
-            [[nodiscard]] SceneLoadHandle BeginLoad(std::string_view sceneName,
-                                                    LoadAction action,
-                                                    const SceneTransition& transition,
-                                                    SceneMode addMode = SceneMode::Additive);
+            SceneLoadHandle BeginLoad(std::string_view sceneName,
+                                      LoadAction action,
+                                      const SceneTransition& transition,
+                                      SceneMode addMode = SceneMode::Additive);
             void UpdateLoadStatus();
 
             [[nodiscard]] bool QueueTransitionScene(std::string_view transitionSceneName);
