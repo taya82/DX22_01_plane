@@ -4,14 +4,14 @@
 
 #include <algorithm>
 
-#include "Transform.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Sprite.h"
-#include "engine/system/render/Device.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Render/Device.h"
+#include "Transform.h"
 
 // API
-#include "engine/api/ShaderManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

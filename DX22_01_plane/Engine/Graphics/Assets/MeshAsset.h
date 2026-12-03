@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include "Engine/Graphics/Resources/MeshID.h"
+#include "Engine/Game/Math/Bounds.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
-#include "Engine/Game/Math/Bounds.h"
+#include "Engine/Graphics/Resources/MeshID.h"
 
 namespace Graphics
 {

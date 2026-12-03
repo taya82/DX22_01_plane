@@ -4,10 +4,10 @@
 
 #include <wrl/client.h>
 
-#include "engine/system/debug/Logger.h"
-#include "engine/system/window/Window.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Window/Window.h"
 
-#pragma comment(lib, "directxtk.lib")
+#pragma comment(lib, "DirectXTK.lib")
 #pragma comment(lib, "d3d11.lib")
 
 using Microsoft::WRL::ComPtr;

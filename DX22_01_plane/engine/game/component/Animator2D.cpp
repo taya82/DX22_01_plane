@@ -3,12 +3,12 @@
 
 #include <cmath>
 
+#include "Engine/Game/Object/GameObject.h"
+#include "Engine/System/Debug/Logger.h"
 #include "SpriteRenderer.h"
-#include "engine/game/object/GameObject.h"
-#include "engine/system/Debug/Logger.h"
 
 // API
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace Game
 {

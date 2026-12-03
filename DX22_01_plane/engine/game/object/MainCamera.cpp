@@ -5,19 +5,19 @@
 #include <cfloat>
 #include <cmath>
 
-#include "engine/game/component/PerspectiveCamera.h"
-#include "engine/game/component/Transform.h"
-#include "engine/game/data/CameraSettingsIO.h"
+#include "Engine/Game/Component/PerspectiveCamera.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/CameraSettingsIO.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
 
-    #include "engine/system/ui/Renderer.h"
+    #include "Engine/System/UI/Renderer.h"
 #endif
 
 // API
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -27,13 +27,13 @@ namespace Game
     {
         namespace
         {
-            constexpr float STOP_RADIUS       = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
-            constexpr float STOP_CONFIRM_TIME = 0.15f;   // 停車を確定するまでの時間 [s]
-            constexpr float TELEPORT_DISTANCE    = 20.0f;  // リスポーンとみなす1フレームの移動距離
-            constexpr float RESET_FRAME_TIME     = 0.25f;  // 追従履歴を初期化する長いフレームの秒数
-            constexpr float STICK_DEAD_ZONE      = 0.24f;  // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
-            constexpr float STICK_RELEASE_ZONE   = 0.18f;  // 境界付近の揺れで操作開始・終了を繰り返さない
-            constexpr float MANUAL_VIEW_RESPONSE = 5.0f;   // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
+            constexpr float STOP_RADIUS          = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
+            constexpr float STOP_CONFIRM_TIME    = 0.15f;   // 停車を確定するまでの時間 [s]
+            constexpr float TELEPORT_DISTANCE    = 20.0f;   // リスポーンとみなす1フレームの移動距離
+            constexpr float RESET_FRAME_TIME     = 0.25f;   // 追従履歴を初期化する長いフレームの秒数
+            constexpr float STICK_DEAD_ZONE      = 0.24f;   // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
+            constexpr float STICK_RELEASE_ZONE   = 0.18f;   // 境界付近の揺れで操作開始・終了を繰り返さない
+            constexpr float MANUAL_VIEW_RESPONSE = 5.0f;    // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
             constexpr float MANUAL_MAX_ROTATION_SPEED_DEG = 180.0f;                 // 手動視点の最大角速度（度/秒）。下入力の即時切替は除く
             constexpr float MANUAL_ELEVATION              = DirectX::XM_PI / 9.0f;  // 上入力で最大20度高くする
 
@@ -217,7 +217,7 @@ namespace Game
             m_camera->SetLookAt(m_smoothedLookAt);
 
             const float speedKmh = m_forwardSpeed * 3.6f;
-            const float t = std::clamp((speedKmh - m_settings.blurStartKmh) / (m_settings.blurFullKmh - m_settings.blurStartKmh), 0.0f, 1.0f);
+            const float t        = std::clamp((speedKmh - m_settings.blurStartKmh) / (m_settings.blurFullKmh - m_settings.blurStartKmh), 0.0f, 1.0f);
             const float strength = t * t * (3.0f - 2.0f * t);
             m_camera->SetRadialBlurWidth(m_settings.blurMaxWidth * strength * (1.0f - m_manualBlend));
         }
@@ -315,7 +315,7 @@ namespace Game
             if (std::hypot(offsetFromOrigin.x, offsetFromOrigin.z) > STOP_RADIUS)
             {
                 m_stationaryOrigin = targetPos;
-                m_stationaryTime = 0.0f;
+                m_stationaryTime   = 0.0f;
             }
             else
             {
@@ -323,21 +323,21 @@ namespace Game
             }
             const bool stopped = m_stationaryTime >= STOP_CONFIRM_TIME;
             // 巡航時の距離は、低速域から最高速まで滑らかに変化させる。
-            const float speedKmh = stopped ? 0.0f : std::abs(m_forwardSpeed) * 3.6f;
-            const float speedRange = m_settings.fullDistanceKmh - m_settings.lowSpeedKmh;
-            const float ratio = std::clamp((speedKmh - m_settings.lowSpeedKmh) / speedRange, 0.0f, 1.0f);
+            const float speedKmh     = stopped ? 0.0f : std::abs(m_forwardSpeed) * 3.6f;
+            const float speedRange   = m_settings.fullDistanceKmh - m_settings.lowSpeedKmh;
+            const float ratio        = std::clamp((speedKmh - m_settings.lowSpeedKmh) / speedRange, 0.0f, 1.0f);
             const float cruiseTarget = m_settings.tpsDistance + ratio * (m_settings.maxDistance - m_settings.tpsDistance);
 
             // 前進速度の短期・長期の差から、車が先に出た分を連続的に加える。
             // 位置を固定する区間は設けず、等速になれば速度差は自然にゼロへ戻る。
             constexpr float CRUISE_SPEED_RESPONSE = 0.65f;  // 巡航速度が加速に追いつく速さ [1/s]
-            constexpr float LAUNCH_LAG_RATIO = 0.8f;        // 加速直後の前進量のうち距離の開きに使う割合
-            const float forwardSpeed = (std::max)(0.0f, m_forwardSpeed);
+            constexpr float LAUNCH_LAG_RATIO      = 0.8f;   // 加速直後の前進量のうち距離の開きに使う割合
+            const float forwardSpeed              = (std::max)(0.0f, m_forwardSpeed);
             m_cruiseForwardSpeed += (forwardSpeed - m_cruiseForwardSpeed) * FollowAlpha(CRUISE_SPEED_RESPONSE, dt);
 
-            const float speedGain = (std::max)(0.0f, forwardSpeed - m_cruiseForwardSpeed);
-            const float opening = LAUNCH_LAG_RATIO * speedGain / m_settings.speedResponse;
-            const float launchRange = m_settings.startFollowDistance - m_settings.tpsDistance;
+            const float speedGain    = (std::max)(0.0f, forwardSpeed - m_cruiseForwardSpeed);
+            const float opening      = LAUNCH_LAG_RATIO * speedGain / m_settings.speedResponse;
+            const float launchRange  = m_settings.startFollowDistance - m_settings.tpsDistance;
             const float launchOffset = launchRange > 0.0f ? launchRange * std::tanh(opening / launchRange) : 0.0f;
 
             // 最高速に近づくほど発進分の余白を減らし、設定した最大距離に収束させる。
@@ -529,15 +529,16 @@ namespace Game
             };
 
             const float previousStopDistance = m_settings.tpsDistance;
-            const int changeCount = countChanges();
-            m_settingsDirty       = changeCount > 0;
+            const int changeCount            = countChanges();
+            m_settingsDirty                  = changeCount > 0;
             ImGui::TextColored(m_settingsDirty ? ImVec4(1.0f, 0.75f, 0.3f, 1.0f) : ImVec4(0.4f, 0.85f, 0.6f, 1.0f),
                                m_settingsDirty ? "未保存の変更：%d 項目" : "読込・保存時からの変更なし",
                                changeCount);
             ImGui::TextDisabled("変更は走行中のカメラに即時反映されます。");
 
             const char* groups[] = {"基本の構図", "追従", "上下の揺れ", "前方の先読み", "旋回時の注視点", "詳細設定", "速度ブラー", "すべての項目"};
-            const char* descriptions[] = {"発進と同時に追従します。発進時の基準距離を広げるほど、加速した車がより前へ出ます。等速時の距離は低速時と最高速時の設定で決まります。",
+            const char* descriptions[] = {"発進と同時に追従します。発進時の基準距離を広げるほど、加速した車がより前へ出ます。等速時の距離は低速時と最"
+                                          "高速時の設定で決まります。",
                                           "値を大きくすると素早く追従し、小さくするとゆっくり追いつきます。",
                                           "減衰比を小さくすると揺れが残ります。揺れの倍率を 0 にすると上下のずれを無効にできます。",
                                           "先読み距離を増やすと車の前方を見ます。時間係数を増やすと速度による変化が大きくなります。",
@@ -657,8 +658,8 @@ namespace Game
                 {
                     // 停車中の調整はその場で表示し、次の発進もこの距離から始める。
                     const auto targetPos = m_targetTransform->GetPosition();
-                    m_followDistance   = m_settings.tpsDistance;
-                    m_distanceVelocity = 0.0f;
+                    m_followDistance     = m_settings.tpsDistance;
+                    m_distanceVelocity   = 0.0f;
                     UpdateCameraPosition(targetPos);
                 }
                 m_settingsMessage = "変更を反映しました。距離などの関連する上限値は必要に応じて補正されます。";
@@ -726,7 +727,7 @@ namespace Game
             }
 
             ImGui::TextWrapped("%s", m_settingsMessage.c_str());
-            ImGui::TextDisabled("保存先：Assets/json/MainCameraSettings.json");
+            ImGui::TextDisabled("保存先：Assets/JSON/MainCameraSettings.json");
             ImGui::End();
         }
 #endif

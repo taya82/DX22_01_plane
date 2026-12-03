@@ -12,5 +12,5 @@ came with Corporate Logo; `Teko-OFL.txt` is from Google Fonts. The adjacent
 `System::UI::RegisterFont()` API. `System::UI::GetFont()` retrieves the merged font
 by name. Renderer loads pending registrations before starting the next ImGui frame
 and releases them at shutdown. Source paths, scaling, and exclusions belong to the UI.
-Keep `Assets/font` next to the other game assets at runtime. If the files are
+Keep `Assets/Font` next to the other game assets at runtime. If the files are
 unavailable, the UI uses the existing default font.

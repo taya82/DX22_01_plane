@@ -6,8 +6,8 @@
 #include <wrl/client.h>
 
 #include "Device.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/window/Window.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Window/Window.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -267,7 +267,7 @@ namespace System
 
             // 深度判定は行うが、背景などは深度を書き込まない。
             depthStencilDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
-            hr = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateReadOnly.GetAddressOf());
+            hr                              = pDevice->CreateDepthStencilState(&depthStencilDesc, g.pDepthStateReadOnly.GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create read-only depth state");
@@ -275,10 +275,10 @@ namespace System
             }
 
             D3D11_RASTERIZER_DESC doubleSidedDesc {};
-            doubleSidedDesc.FillMode = D3D11_FILL_SOLID;
-            doubleSidedDesc.CullMode = D3D11_CULL_NONE;
+            doubleSidedDesc.FillMode        = D3D11_FILL_SOLID;
+            doubleSidedDesc.CullMode        = D3D11_CULL_NONE;
             doubleSidedDesc.DepthClipEnable = TRUE;
-            hr = pDevice->CreateRasterizerState(&doubleSidedDesc, g.pRasterizerDoubleSided.GetAddressOf());
+            hr                              = pDevice->CreateRasterizerState(&doubleSidedDesc, g.pRasterizerDoubleSided.GetAddressOf());
             if (FAILED(hr))
             {
                 System::Debug::Logger::ErrorToMessageBox("Failed to create double-sided rasterizer state");

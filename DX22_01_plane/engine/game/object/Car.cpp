@@ -5,17 +5,17 @@
 #include <cmath>
 #include <string>
 
-#include "engine/game/component/BoxCollider.h"
-#include "engine/game/component/MeshRenderer.h"
-#include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/Suspension.h"
-#include "engine/game/component/Transform.h"
-#include "engine/game/component/Wheel.h"
-#include "engine/game/component/WheelVisual.h"
+#include "Engine/Game/Component/BoxCollider.h"
+#include "Engine/Game/Component/MeshRenderer.h"
+#include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/Suspension.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Component/Wheel.h"
+#include "Engine/Game/Component/WheelVisual.h"
 
 // API
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

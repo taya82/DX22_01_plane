@@ -4,9 +4,9 @@
 #include <external/ImGui/imgui.h>
 #include <external/magic_enum/magic_enum.h>
 
-#include "engine/game/component/Transform.h"
-#include "engine/game/object/GameObject.h"
-#include "engine/system/ui/Renderer.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Object/GameObject.h"
+#include "Engine/System/UI/Renderer.h"
 
 using GameObjectContainer = Game::Object::GameObjectContainer;
 using ObjectArrays        = GameObjectContainer::ObjectArrays;

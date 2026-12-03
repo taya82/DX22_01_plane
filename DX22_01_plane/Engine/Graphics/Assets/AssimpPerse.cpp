@@ -5,7 +5,7 @@
 #include <utility>
 
 #include "AssetLoader.h"
-#include "engine/system/debug/Logger.h"
+#include "Engine/System/Debug/Logger.h"
 
 #pragma comment(lib, "assimp-vc143-mtd.lib")
 

@@ -155,11 +155,11 @@ namespace Game
             }
 
             settings.startFollowDistance = (std::max)(settings.startFollowDistance, settings.tpsDistance);
-            settings.maxDistance       = (std::max)(settings.maxDistance, settings.startFollowDistance);
-            settings.lowSpeedKmh       = (std::min)(settings.lowSpeedKmh, settings.fullDistanceKmh - 1.0f);
-            settings.lookAheadMax      = (std::max)(settings.lookAheadMax, settings.lookAheadBase);
-            settings.turnRateDeadZone  = (std::min)(settings.turnRateDeadZone, settings.turnRateLimit);
-            settings.blurFullKmh       = (std::max)(settings.blurFullKmh, settings.blurStartKmh + 1.0f);
+            settings.maxDistance         = (std::max)(settings.maxDistance, settings.startFollowDistance);
+            settings.lowSpeedKmh         = (std::min)(settings.lowSpeedKmh, settings.fullDistanceKmh - 1.0f);
+            settings.lookAheadMax        = (std::max)(settings.lookAheadMax, settings.lookAheadBase);
+            settings.turnRateDeadZone    = (std::min)(settings.turnRateDeadZone, settings.turnRateLimit);
+            settings.blurFullKmh         = (std::max)(settings.blurFullKmh, settings.blurStartKmh + 1.0f);
 
             return settings;
         }

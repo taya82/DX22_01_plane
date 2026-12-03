@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "Mesh.h"
 #include "Engine/Graphics/Data/StandardVertex.h"
+#include "Mesh.h"
 
 namespace Game
 {

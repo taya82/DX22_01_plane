@@ -4,11 +4,11 @@
 #include <array>
 #include <utility>
 
+#include "Engine/Game/Math/Bounds.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/System/Debug/Logger.h"
-#include "Engine/Game/Math/Bounds.h"
 
 namespace
 {

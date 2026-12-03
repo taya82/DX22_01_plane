@@ -3,8 +3,8 @@
 #include <cmath>
 
 #include "Collider.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/physics/PhysicsManager.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Physics/PhysicsManager.h"
 
 namespace Game
 {

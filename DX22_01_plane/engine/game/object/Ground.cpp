@@ -1,13 +1,13 @@
 ﻿#include "Ground.h"
 
-#include "engine/game/component/BoxCollider.h"
-#include "engine/game/component/DesertRenderer.h"
-#include "engine/game/component/MeshCollider.h"
-#include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/Transform.h"
+#include "Engine/Game/Component/BoxCollider.h"
+#include "Engine/Game/Component/DesertRenderer.h"
+#include "Engine/Game/Component/MeshCollider.h"
+#include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/Transform.h"
 
 // API
-#include "engine/api/PhysicsManagerAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -35,7 +35,7 @@ namespace Game
             m_pTransform->SetScale(0.01f, 0.01f, 0.01f);
 
             //メッシュ用の3Dモデルデータ
-            std::u8string modelFile = u8"assets/model/terrain/Desert.fbx";
+            std::u8string modelFile = u8"Assets/Model/terrain/Desert.fbx";
             std::string tmpStr1(reinterpret_cast<const char*>(modelFile.c_str()), modelFile.size());
 
             // ファイルの単位をCooking前に変換する。描画側の0.01倍と大きさを揃える。

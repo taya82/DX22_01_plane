@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "AssetPreloadStore.h"
+#include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/ShaderContainer.h"
 #include "Engine/Graphics/Resources/ShaderID.h"
-#include "Engine/Common/Singleton.h"
 #include "Engine/System/Thread/TaskHandle.h"
 
 namespace Graphics
@@ -33,16 +33,17 @@ namespace Graphics
             void OnDispose();
 
             // シェーダーをロードし、呼び出し元に共有ポインタを返す。
-            [[nodiscard]] std::shared_ptr<const ShaderAsset> Load(
-                ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
+            [[nodiscard]] std::shared_ptr<const ShaderAsset> Load(ShaderType type,
+                                                                  const std::string& filePath,
+                                                                  const std::string& entryPoint = "main");
 
             // シーンの初期化完了まで、ロードしたシェーダーを一時保持する。
-            [[nodiscard]] bool Preload(ShaderType type, const std::string& filePath,
-                                       const std::string& entryPoint = "main");
+            [[nodiscard]] bool Preload(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
 
             // 同じ種類・ファイルパス・エントリーポイントでロード済みシェーダーを取得する
-            [[nodiscard]] std::shared_ptr<const ShaderAsset> Get(
-                ShaderType type, const std::string& filePath, const std::string& entryPoint = "main") const;
+            [[nodiscard]] std::shared_ptr<const ShaderAsset> Get(ShaderType type,
+                                                                 const std::string& filePath,
+                                                                 const std::string& entryPoint = "main") const;
 
             // シェーダーの解放依頼
             void Release(Graphics::Resources::ShaderID id, const std::string& key);
@@ -86,9 +87,7 @@ namespace Graphics
         private:
             // シェーダーのロード（共通処理）
             template<typename T>
-            std::shared_ptr<const ShaderAsset> LoadShader(const std::string& cacheKey,
-                                                          const std::string& filePath,
-                                                          const std::string& entryPoint);
+            std::shared_ptr<const ShaderAsset> LoadShader(const std::string& cacheKey, const std::string& filePath, const std::string& entryPoint);
         };
     }  // namespace Assets
 }  // namespace Graphics

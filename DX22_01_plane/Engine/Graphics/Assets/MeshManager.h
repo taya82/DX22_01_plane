@@ -4,14 +4,13 @@
 #include <mutex>
 #include <shared_mutex>
 #include <string>
-#include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "AssetPreloadStore.h"
+#include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/MeshContainer.h"
 #include "Engine/Graphics/Resources/MeshID.h"
-#include "Engine/Common/Singleton.h"
 #include "Engine/System/Thread/TaskHandle.h"
 
 namespace Graphics
@@ -32,12 +31,12 @@ namespace Graphics
             void OnDispose();
 
             // メッシュをロードし、シーンの初期化完了まで一時保持する
-            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
-                                              const std::string& textureDirectory = "", bool flip = false);
+            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", bool flip = false);
 
             // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
-            [[nodiscard]] std::shared_ptr<const MeshAsset> GetStaticMesh(
-                const std::string& fileName, const std::string& textureDirectory = "", bool flip = false) const;
+            [[nodiscard]] std::shared_ptr<const MeshAsset> GetStaticMesh(const std::string& fileName,
+                                                                         const std::string& textureDirectory = "",
+                                                                         bool flip                           = false) const;
 
             // 一辺1のボックスメッシュを生成
             [[nodiscard]] std::shared_ptr<const MeshAsset> CreateBoxMesh();
@@ -78,8 +77,9 @@ namespace Graphics
             AssetPreloadStore<MeshAsset> m_preloadedAssets;
 
         private:
-            [[nodiscard]] std::shared_ptr<const MeshAsset> FindOrLoadStaticMesh(
-                const std::string& fileName, const std::string& textureDirectory, bool flip);
+            [[nodiscard]] std::shared_ptr<const MeshAsset> FindOrLoadStaticMesh(const std::string& fileName,
+                                                                                const std::string& textureDirectory,
+                                                                                bool flip);
 
             MeshManager();
             ~MeshManager() = default;

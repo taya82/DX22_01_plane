@@ -5,12 +5,12 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Game/Object/GameObject.h"
+#include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Transform.h"
-#include "engine/game/object/GameObject.h"
-#include "engine/system/physics/PhysXMathConversion.h"
 
 //API
-#include "engine/api/PhysicsManagerAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
@@ -18,8 +18,8 @@
     #include <unordered_set>
 
     #include "Camera.h"
-    #include "engine/system/debug/Primitive.h"
-    #include "engine/system/ui/Renderer.h"
+    #include "Engine/System/Debug/Primitive.h"
+    #include "Engine/System/UI/Renderer.h"
 #endif
 
 namespace DSMath = DirectX::SimpleMath;

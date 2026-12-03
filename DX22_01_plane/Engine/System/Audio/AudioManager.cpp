@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-#include "engine/system/debug/Logger.h"
+#include "Engine/System/Debug/Logger.h"
 
 #ifdef _XBOX  //Big-Endian
     #define fourccRIFF 'RIFF'
@@ -159,10 +159,10 @@ namespace System
             }
 
             // サウンドの読み込み
-            LoadSound("GameSceneBGM", "assets/BGM/GameSceneBGM.wav", true);
-            LoadSound("TitleSceneBGM", "assets/BGM/TitleSceneBGM.wav", true);
-            LoadSound("ResultSceneBGM", "assets/BGM/ResultSceneBGM.wav", true);
-            LoadSound("GetSE01", "assets/SE/getSE.wav", false);
+            LoadSound("GameSceneBGM", "Assets/BGM/GameSceneBGM.wav", true);
+            LoadSound("TitleSceneBGM", "Assets/BGM/TitleSceneBGM.wav", true);
+            LoadSound("ResultSceneBGM", "Assets/BGM/ResultSceneBGM.wav", true);
+            LoadSound("GetSE01", "Assets/SE/getSE.wav", false);
 
             return S_OK;
         }

@@ -6,13 +6,13 @@
 #include <cmath>
 #include <string>
 
-#include "engine/game/component/PerspectiveCamera.h"
-#include "engine/game/component/Transform.h"
-#include "engine/system/debug/Logger.h"
+#include "Engine/Game/Component/PerspectiveCamera.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/System/Debug/Logger.h"
 
 // API
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

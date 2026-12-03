@@ -1,7 +1,7 @@
 ﻿#pragma once
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {

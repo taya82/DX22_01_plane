@@ -11,12 +11,12 @@
 #include <vector>
 
 #include "CollisionMesh.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/Utility/TriangleMeshData.h"
 #include "PhysXMathConversion.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/utility/TriangleMeshData.h"
 
 // API
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace System
 {

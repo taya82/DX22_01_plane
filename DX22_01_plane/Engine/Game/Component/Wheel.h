@@ -4,7 +4,7 @@
 #include <string>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
+#include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
 {

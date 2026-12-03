@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "SunLight.h"
 
-#include "engine/game/component/DirectionalLight.h"
+#include "Engine/Game/Component/DirectionalLight.h"
 
 namespace Game
 {

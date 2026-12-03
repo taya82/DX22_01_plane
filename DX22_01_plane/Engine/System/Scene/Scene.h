@@ -6,9 +6,9 @@
 #include <string_view>
 #include <unordered_map>
 
-#include "engine/common/NonCopyable.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/object/Object.h"
+#include "Engine/Common/Noncopyable.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Object/Object.h"
 
 namespace System
 {
@@ -78,7 +78,10 @@ namespace System
             }
 
         protected:
-            [[nodiscard]] virtual bool OnLoadAsync() { return true; }
+            [[nodiscard]] virtual bool OnLoadAsync()
+            {
+                return true;
+            }
 
         private:
             Name m_name;

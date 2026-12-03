@@ -3,10 +3,10 @@
 
 #include <utility>
 
+#include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/TextureAsset.h"
-#include "engine/game/component/MeshRenderer.h"
-#include "engine/system/debug/Logger.h"
+#include "Engine/System/Debug/Logger.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

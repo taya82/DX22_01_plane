@@ -5,7 +5,7 @@
 #include <DirectXMath.h>  // DirextXの数学関連のヘッダーファイル
 #include <Xinput.h>       //XInputを使うためのヘッダーファイル
 
-#include "engine/common/Singleton.h"
+#include "Engine/Common/Singleton.h"
 
 #pragma comment(lib, "xinput.lib")  //XInputを使うために必要
 

@@ -5,8 +5,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Graphics
 {
@@ -14,7 +14,7 @@ namespace Graphics
     {
         class Sprite;
         class TextureAsset;
-    }
+    }  // namespace Assets
 }  // namespace Graphics
 
 namespace Game

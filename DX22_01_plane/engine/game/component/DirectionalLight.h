@@ -3,8 +3,8 @@
 #include <SimpleMath.h>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/scene/RenderLight.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Scene/RenderLight.h"
 
 namespace Game
 {

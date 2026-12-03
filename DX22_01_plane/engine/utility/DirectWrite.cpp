@@ -183,7 +183,7 @@ HRESULT CustomFontFileEnumerator::GetCurrentFontFile(IDWriteFontFile** fontFile)
 //=============================================================================
 // CustomFontCollectionLoader
 //-----------------------------------------------------------------------------
-// Assets/font などにある独自フォントファイルを DirectWrite に認識させるローダー。
+// Assets/Font などにある独自フォントファイルを DirectWrite に認識させるローダー。
 //=============================================================================
 // CustomFontCollectionLoader も COM オブジェクトなので QueryInterface が必要。
 HRESULT CustomFontCollectionLoader::QueryInterface(REFIID iid, void** ppvObject)
@@ -224,7 +224,7 @@ ULONG CustomFontCollectionLoader::Release()
 
 // DirectWrite から「フォント一覧を作って」と呼ばれる関数。
 // ここで CustomFontFileEnumerator を作って返すことで、
-// Assets/font などの独自フォントを DirectWrite に認識させる。
+// Assets/Font などの独自フォントを DirectWrite に認識させる。
 HRESULT CustomFontCollectionLoader::CreateEnumeratorFromKey(IDWriteFactory* factory,
                                                             void const* /*collectionKey*/,
                                                             UINT32 /*collectionKeySize*/,

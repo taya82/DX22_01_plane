@@ -9,8 +9,8 @@
 #include <type_traits>
 #include <utility>
 
-#include "engine/common/NonCopyable.h"
-#include "engine/common/TypeInfoMacro.h"
+#include "Engine/Common/Noncopyable.h"
+#include "Engine/Common/TypeInfoMacro.h"
 
 namespace System
 {

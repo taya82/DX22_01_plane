@@ -1,8 +1,9 @@
 ﻿#pragma once
 
-#include "PxUniquePtr.h"
 #include <my/observer_ptr.h>
-#include "engine/common/NonCopyable.h"
+
+#include "Engine/Common/Noncopyable.h"
+#include "PxUniquePtr.h"
 
 namespace physx
 {

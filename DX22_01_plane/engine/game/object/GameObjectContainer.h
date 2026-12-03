@@ -7,9 +7,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "Engine/Common/Noncopyable.h"
+#include "Engine/Game/Core/Layer.h"
 #include "GameObject.h"
-#include "engine/common/NonCopyable.h"
-#include "engine/game/core/Layer.h"
 
 namespace Game
 {

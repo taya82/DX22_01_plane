@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "UICamera.h"
 
-#include "engine/game/component/OrthographicCamera.h"
+#include "Engine/Game/Component/OrthographicCamera.h"
 
 namespace Game
 {

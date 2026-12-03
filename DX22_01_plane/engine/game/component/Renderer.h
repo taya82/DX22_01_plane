@@ -1,14 +1,14 @@
-#pragma once
+﻿#pragma once
 
 #include <memory>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/core/RenderLayer.h"
-#include "engine/game/math/Bounds.h"
-#include "engine/system/scene/Renderable.h"
-#include "engine/system/render/RenderState.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Core/RenderLayer.h"
+#include "Engine/Game/Math/Bounds.h"
+#include "Engine/System/Render/RenderState.h"
+#include "Engine/System/Scene/Renderable.h"
 
 namespace Graphics
 {

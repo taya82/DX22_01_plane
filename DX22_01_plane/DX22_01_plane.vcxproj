@@ -31,27 +31,27 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\ps\PS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_RadialBlur.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\ps\PS_Desert.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_Desert.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\vs\VS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_RadialBlur.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\vs\VS_SandDust.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_SandDust.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\vs\VS_ShadowProxy.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_ShadowProxy.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
@@ -193,71 +193,71 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="engine\api\AudioManagerAPI.cpp" />
-    <ClCompile Include="engine\api\InputManagerAPI.cpp" />
-    <ClCompile Include="engine\api\MeshManagerAPI.cpp" />
-    <ClCompile Include="engine\api\PhysicsManagerAPI.cpp" />
-    <ClCompile Include="engine\api\SceneManagerAPI.cpp" />
-    <ClCompile Include="engine\api\ShaderManagerAPI.cpp" />
-    <ClCompile Include="engine\api\TextureManagerAPI.cpp" />
-    <ClCompile Include="engine\api\ThreadPoolAPI.cpp" />
-    <ClCompile Include="engine\api\TimerAPI.cpp" />
-    <ClCompile Include="engine\Application.cpp" />
-    <ClCompile Include="engine\common\FixedStep.cpp" />
-    <ClCompile Include="engine\common\PathUtils.cpp" />
-    <ClCompile Include="engine\common\SingletonLocator.cpp" />
-    <ClCompile Include="engine\common\StringConversion.cpp" />
-    <ClCompile Include="engine\game\component\Animator2D.cpp" />
-    <ClCompile Include="engine\game\component\BoxCollider.cpp" />
-    <ClCompile Include="engine\game\component\MeshCollider.cpp" />
-    <ClCompile Include="engine\game\component\Camera.cpp" />
-    <ClCompile Include="engine\game\component\Collider.cpp" />
-    <ClCompile Include="engine\game\component\Component.cpp" />
-    <ClCompile Include="engine\game\component\DirectionalLight.cpp" />
-    <ClCompile Include="engine\game\component\MeshRenderer.cpp" />
-    <ClCompile Include="engine\game\component\DesertRenderer.cpp" />
-    <ClCompile Include="engine\game\component\TireTrackEmitter.cpp" />
-    <ClCompile Include="engine\game\component\SandDustRenderer.cpp" />
-    <ClCompile Include="engine\game\component\OrthographicCamera.cpp" />
-    <ClCompile Include="engine\game\component\PerspectiveCamera.cpp" />
-    <ClCompile Include="engine\game\component\PointLight.cpp" />
-    <ClCompile Include="engine\game\component\Renderer.cpp" />
-    <ClCompile Include="engine\game\component\Rigidbody.cpp" />
-    <ClCompile Include="engine\game\component\SphereCollider.cpp" />
-    <ClCompile Include="engine\game\component\SpriteRenderer.cpp" />
-    <ClCompile Include="engine\game\component\Suspension.cpp" />
-    <ClCompile Include="engine\game\component\Wheel.cpp" />
-    <ClCompile Include="engine\game\component\Transform.cpp" />
+    <ClCompile Include="Engine\API\AudioManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\InputManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\MeshManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\PhysicsManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\SceneManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\ShaderManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\TextureManagerAPI.cpp" />
+    <ClCompile Include="Engine\API\ThreadPoolAPI.cpp" />
+    <ClCompile Include="Engine\API\TimerAPI.cpp" />
+    <ClCompile Include="Engine\Application.cpp" />
+    <ClCompile Include="Engine\Common\FixedStep.cpp" />
+    <ClCompile Include="Engine\Common\PathUtils.cpp" />
+    <ClCompile Include="Engine\Common\SingletonLocator.cpp" />
+    <ClCompile Include="Engine\Common\StringConversion.cpp" />
+    <ClCompile Include="Engine\Game\Component\Animator2D.cpp" />
+    <ClCompile Include="Engine\Game\Component\BoxCollider.cpp" />
+    <ClCompile Include="Engine\Game\Component\MeshCollider.cpp" />
+    <ClCompile Include="Engine\Game\Component\Camera.cpp" />
+    <ClCompile Include="Engine\Game\Component\Collider.cpp" />
+    <ClCompile Include="Engine\Game\Component\Component.cpp" />
+    <ClCompile Include="Engine\Game\Component\DirectionalLight.cpp" />
+    <ClCompile Include="Engine\Game\Component\MeshRenderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\DesertRenderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp" />
+    <ClCompile Include="Engine\Game\Component\SandDustRenderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\OrthographicCamera.cpp" />
+    <ClCompile Include="Engine\Game\Component\PerspectiveCamera.cpp" />
+    <ClCompile Include="Engine\Game\Component\PointLight.cpp" />
+    <ClCompile Include="Engine\Game\Component\Renderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\Rigidbody.cpp" />
+    <ClCompile Include="Engine\Game\Component\SphereCollider.cpp" />
+    <ClCompile Include="Engine\Game\Component\SpriteRenderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\Suspension.cpp" />
+    <ClCompile Include="Engine\Game\Component\Wheel.cpp" />
+    <ClCompile Include="Engine\Game\Component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
-    <ClCompile Include="engine\game\data\CameraSettingsIO.cpp" />
-    <ClCompile Include="engine\game\data\SuspensionSettingsIO.cpp" />
-    <ClCompile Include="engine\game\Game.cpp" />
-    <ClCompile Include="engine\game\math\Collision.cpp" />
-    <ClCompile Include="engine\game\object\Box.cpp" />
-    <ClCompile Include="engine\game\object\DefaultCamera.cpp" />
-    <ClCompile Include="engine\game\object\GameObject.cpp" />
-    <ClCompile Include="engine\game\object\GameObjectContainer.cpp" />
-    <ClCompile Include="engine\game\object\Car.cpp" />
+    <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp" />
+    <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp" />
+    <ClCompile Include="Engine\Game\Game.cpp" />
+    <ClCompile Include="Engine\Game\Math\Collision.cpp" />
+    <ClCompile Include="Engine\Game\Object\Box.cpp" />
+    <ClCompile Include="Engine\Game\Object\DefaultCamera.cpp" />
+    <ClCompile Include="Engine\Game\Object\GameObject.cpp" />
+    <ClCompile Include="Engine\Game\Object\GameObjectContainer.cpp" />
+    <ClCompile Include="Engine\Game\Object\Car.cpp" />
     <ClCompile Include="Engine\Game\Object\GameObjectSearch.cpp" />
-    <ClCompile Include="engine\game\object\Ground.cpp" />
-    <ClCompile Include="engine\game\object\ModelObject.cpp" />
-    <ClCompile Include="engine\game\object\LoadSceneObject.cpp" />
-    <ClCompile Include="engine\game\object\MainCamera.cpp" />
+    <ClCompile Include="Engine\Game\Object\Ground.cpp" />
+    <ClCompile Include="Engine\Game\Object\ModelObject.cpp" />
+    <ClCompile Include="Engine\Game\Object\LoadSceneObject.cpp" />
+    <ClCompile Include="Engine\Game\Object\MainCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
-    <ClCompile Include="engine\game\object\SunLight.cpp" />
-    <ClCompile Include="engine\game\object\SpeedMeter.cpp" />
-    <ClCompile Include="engine\game\object\SuspensionTuningPanel.cpp" />
+    <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
+    <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
+    <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp" />
-    <ClCompile Include="engine\game\object\UICamera.cpp" />
-    <ClCompile Include="engine\game\object\UIObject.cpp" />
-    <ClCompile Include="engine\game\scene\GameScene.cpp" />
-    <ClCompile Include="engine\game\scene\FreeRunScene.cpp" />
-    <ClCompile Include="engine\game\scene\LoadScene.cpp" />
-    <ClCompile Include="engine\game\scene\ResultScene.cpp" />
-    <ClCompile Include="engine\game\scene\TitleScene.cpp" />
+    <ClCompile Include="Engine\Game\Object\UICamera.cpp" />
+    <ClCompile Include="Engine\Game\Object\UIObject.cpp" />
+    <ClCompile Include="Engine\Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\FreeRunScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\LoadScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\ResultScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\TitleScene.cpp" />
     <ClCompile Include="Engine\Game\State\CarDriveState.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\AssimpPerse.cpp" />
@@ -280,20 +280,20 @@
     <ClCompile Include="Engine\Graphics\Resources\Texture.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\TextureContainer.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\VertexShader.cpp" />
-    <ClCompile Include="engine\main.cpp" />
+    <ClCompile Include="Engine\main.cpp" />
     <ClCompile Include="Engine\System\Audio\AudioManager.cpp" />
-    <ClCompile Include="engine\system\debug\Logger.cpp" />
-    <ClCompile Include="engine\system\debug\Primitive.cpp" />
+    <ClCompile Include="Engine\System\Debug\Logger.cpp" />
+    <ClCompile Include="Engine\System\Debug\Primitive.cpp" />
     <ClCompile Include="Engine\System\Input\InputManager.cpp" />
     <ClCompile Include="Engine\System\Object\Behaviour.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsEventCallback.cpp" />
     <ClCompile Include="Engine\System\Physics\PhysicsManager.cpp" />
     <ClCompile Include="Engine\System\Physics\CollisionMesh.cpp" />
-    <ClCompile Include="engine\system\render\Pipeline.cpp" />
-    <ClCompile Include="engine\system\render\RenderState.cpp" />
+    <ClCompile Include="Engine\System\Render\Pipeline.cpp" />
+    <ClCompile Include="Engine\System\Render\RenderState.cpp" />
     <ClCompile Include="Engine\System\Render\RadialBlur.cpp" />
     <ClCompile Include="Engine\System\Render\ShadowMap.cpp" />
-    <ClCompile Include="engine\system\render\Device.cpp" />
+    <ClCompile Include="Engine\System\Render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
     <ClCompile Include="Engine\System\Scene\RenderCamera.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderable.cpp" />
@@ -304,54 +304,54 @@
     <ClCompile Include="Engine\System\Scene\SceneManager.cpp" />
     <ClCompile Include="Engine\System\Scene\SceneStack.cpp" />
     <ClCompile Include="Engine\System\Thread\ThreadPool.cpp" />
-    <ClCompile Include="engine\system\ui\Renderer.cpp" />
+    <ClCompile Include="Engine\System\UI\Renderer.cpp" />
     <ClCompile Include="Engine\System\Window\Window.cpp" />
-    <ClCompile Include="engine\utility\TriangleMeshData.cpp" />
-    <ClCompile Include="engine\utility\DirectWrite.cpp" />
-    <ClCompile Include="engine\utility\RandomGenerator.cpp" />
-    <ClCompile Include="engine\utility\Timer.cpp" />
+    <ClCompile Include="Engine\Utility\TriangleMeshData.cpp" />
+    <ClCompile Include="Engine\Utility\DirectWrite.cpp" />
+    <ClCompile Include="Engine\Utility\RandomGenerator.cpp" />
+    <ClCompile Include="Engine\Utility\Timer.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="engine\api\AudioManagerAPI.h" />
-    <ClInclude Include="engine\api\InputManagerAPI.h" />
-    <ClInclude Include="engine\api\MeshManagerAPI.h" />
-    <ClInclude Include="engine\api\PhysicsManagerAPI.h" />
-    <ClInclude Include="engine\api\SceneManagerAPI.h" />
-    <ClInclude Include="engine\api\ShaderManagerAPI.h" />
-    <ClInclude Include="engine\api\TextureManagerAPI.h" />
-    <ClInclude Include="engine\api\ThreadPoolAPI.h" />
-    <ClInclude Include="engine\api\TimerAPI.h" />
-    <ClInclude Include="engine\Application.h" />
-    <ClInclude Include="engine\common\FixedStep.h" />
-    <ClInclude Include="engine\common\ISingleton.h" />
-    <ClInclude Include="engine\common\Noncopyable.h" />
-    <ClInclude Include="engine\common\PathUtils.h" />
-    <ClInclude Include="engine\common\Singleton.h" />
-    <ClInclude Include="engine\common\SingletonLocator.h" />
-    <ClInclude Include="engine\common\StringConversion.h" />
-    <ClInclude Include="engine\common\TypeInfoMacro.h" />
-    <ClInclude Include="engine\game\component\Animator2D.h" />
-    <ClInclude Include="engine\game\component\BoxCollider.h" />
-    <ClInclude Include="engine\game\component\MeshCollider.h" />
-    <ClInclude Include="engine\game\component\Camera.h" />
-    <ClInclude Include="engine\game\component\Collider.h" />
-    <ClInclude Include="engine\game\component\Component.h" />
-    <ClInclude Include="engine\game\component\DirectionalLight.h" />
-    <ClInclude Include="engine\game\component\MeshRenderer.h" />
-    <ClInclude Include="engine\game\component\DesertRenderer.h" />
-    <ClInclude Include="engine\game\component\TireTrackEmitter.h" />
-    <ClInclude Include="engine\game\component\SandDustRenderer.h" />
-    <ClInclude Include="engine\game\component\OrthographicCamera.h" />
-    <ClInclude Include="engine\game\component\PerspectiveCamera.h" />
-    <ClInclude Include="engine\game\component\PointLight.h" />
-    <ClInclude Include="engine\game\component\Renderer.h" />
-    <ClInclude Include="engine\game\component\Rigidbody.h" />
-    <ClInclude Include="engine\game\component\RigidbodyConstraints.h" />
-    <ClInclude Include="engine\game\component\SphereCollider.h" />
-    <ClInclude Include="engine\game\component\SpriteRenderer.h" />
-    <ClInclude Include="engine\game\component\Suspension.h" />
-    <ClInclude Include="engine\game\component\Wheel.h" />
-    <ClInclude Include="engine\game\component\Transform.h" />
+    <ClInclude Include="Engine\API\AudioManagerAPI.h" />
+    <ClInclude Include="Engine\API\InputManagerAPI.h" />
+    <ClInclude Include="Engine\API\MeshManagerAPI.h" />
+    <ClInclude Include="Engine\API\PhysicsManagerAPI.h" />
+    <ClInclude Include="Engine\API\SceneManagerAPI.h" />
+    <ClInclude Include="Engine\API\ShaderManagerAPI.h" />
+    <ClInclude Include="Engine\API\TextureManagerAPI.h" />
+    <ClInclude Include="Engine\API\ThreadPoolAPI.h" />
+    <ClInclude Include="Engine\API\TimerAPI.h" />
+    <ClInclude Include="Engine\Application.h" />
+    <ClInclude Include="Engine\Common\FixedStep.h" />
+    <ClInclude Include="Engine\Common\ISingleton.h" />
+    <ClInclude Include="Engine\Common\Noncopyable.h" />
+    <ClInclude Include="Engine\Common\PathUtils.h" />
+    <ClInclude Include="Engine\Common\Singleton.h" />
+    <ClInclude Include="Engine\Common\SingletonLocator.h" />
+    <ClInclude Include="Engine\Common\StringConversion.h" />
+    <ClInclude Include="Engine\Common\TypeInfoMacro.h" />
+    <ClInclude Include="Engine\Game\Component\Animator2D.h" />
+    <ClInclude Include="Engine\Game\Component\BoxCollider.h" />
+    <ClInclude Include="Engine\Game\Component\MeshCollider.h" />
+    <ClInclude Include="Engine\Game\Component\Camera.h" />
+    <ClInclude Include="Engine\Game\Component\Collider.h" />
+    <ClInclude Include="Engine\Game\Component\Component.h" />
+    <ClInclude Include="Engine\Game\Component\DirectionalLight.h" />
+    <ClInclude Include="Engine\Game\Component\MeshRenderer.h" />
+    <ClInclude Include="Engine\Game\Component\DesertRenderer.h" />
+    <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h" />
+    <ClInclude Include="Engine\Game\Component\SandDustRenderer.h" />
+    <ClInclude Include="Engine\Game\Component\OrthographicCamera.h" />
+    <ClInclude Include="Engine\Game\Component\PerspectiveCamera.h" />
+    <ClInclude Include="Engine\Game\Component\PointLight.h" />
+    <ClInclude Include="Engine\Game\Component\Renderer.h" />
+    <ClInclude Include="Engine\Game\Component\Rigidbody.h" />
+    <ClInclude Include="Engine\Game\Component\RigidbodyConstraints.h" />
+    <ClInclude Include="Engine\Game\Component\SphereCollider.h" />
+    <ClInclude Include="Engine\Game\Component\SpriteRenderer.h" />
+    <ClInclude Include="Engine\Game\Component\Suspension.h" />
+    <ClInclude Include="Engine\Game\Component\Wheel.h" />
+    <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
@@ -392,43 +392,43 @@
     <ClInclude Include="Engine\Graphics\Resources\TextureContainer.h" />
     <ClInclude Include="Engine\Graphics\Resources\TextureID.h" />
     <ClInclude Include="Engine\Graphics\Resources\VertexShader.h" />
-    <ClInclude Include="engine\system\object\Behaviour.h" />
-    <ClInclude Include="engine\game\core\Layer.h" />
+    <ClInclude Include="Engine\System\Object\Behaviour.h" />
+    <ClInclude Include="Engine\Game\Core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
-    <ClInclude Include="engine\game\data\CameraSettings.h" />
-    <ClInclude Include="engine\game\data\CameraSettingsIO.h" />
-    <ClInclude Include="engine\game\data\SuspensionSettingsIO.h" />
-    <ClInclude Include="engine\game\data\SuspensionTuningProfile.h" />
-    <ClInclude Include="engine\game\Game.h" />
-    <ClInclude Include="engine\game\math\Bounds.h" />
-    <ClInclude Include="engine\game\math\Collision.h" />
+    <ClInclude Include="Engine\Game\Data\CameraSettings.h" />
+    <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h" />
+    <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />
+    <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h" />
+    <ClInclude Include="Engine\Game\Game.h" />
+    <ClInclude Include="Engine\Game\Math\Bounds.h" />
+    <ClInclude Include="Engine\Game\Math\Collision.h" />
     <ClInclude Include="Engine\Game\Math\RotationConversion.h" />
-    <ClInclude Include="engine\game\object\Box.h" />
-    <ClInclude Include="engine\game\object\DefaultCamera.h" />
-    <ClInclude Include="engine\game\object\GameObject.h" />
-    <ClInclude Include="engine\game\object\GameObjectContainer.h" />
-    <ClInclude Include="engine\game\object\Car.h" />
+    <ClInclude Include="Engine\Game\Object\Box.h" />
+    <ClInclude Include="Engine\Game\Object\DefaultCamera.h" />
+    <ClInclude Include="Engine\Game\Object\GameObject.h" />
+    <ClInclude Include="Engine\Game\Object\GameObjectContainer.h" />
+    <ClInclude Include="Engine\Game\Object\Car.h" />
     <ClInclude Include="Engine\Game\Object\GameObjectSearch.h" />
-    <ClInclude Include="engine\game\object\Ground.h" />
-    <ClInclude Include="engine\game\object\ModelObject.h" />
-    <ClInclude Include="engine\game\object\LoadSceneObject.h" />
-    <ClInclude Include="engine\game\object\MainCamera.h" />
-    <ClInclude Include="engine\game\object\SunLight.h" />
-    <ClInclude Include="engine\game\object\SpeedMeter.h" />
-    <ClInclude Include="engine\game\object\SuspensionTuningPanel.h" />
-    <ClInclude Include="engine\game\object\UICamera.h" />
-    <ClInclude Include="engine\game\object\UIObject.h" />
-    <ClInclude Include="engine\game\scene\GameScene.h" />
-    <ClInclude Include="engine\game\scene\FreeRunScene.h" />
-    <ClInclude Include="engine\game\scene\LoadScene.h" />
-    <ClInclude Include="engine\game\scene\ResultScene.h" />
-    <ClInclude Include="engine\game\scene\SceneTypes.h" />
-    <ClInclude Include="engine\game\scene\TitleScene.h" />
+    <ClInclude Include="Engine\Game\Object\Ground.h" />
+    <ClInclude Include="Engine\Game\Object\ModelObject.h" />
+    <ClInclude Include="Engine\Game\Object\LoadSceneObject.h" />
+    <ClInclude Include="Engine\Game\Object\MainCamera.h" />
+    <ClInclude Include="Engine\Game\Object\SunLight.h" />
+    <ClInclude Include="Engine\Game\Object\SpeedMeter.h" />
+    <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
+    <ClInclude Include="Engine\Game\Object\UICamera.h" />
+    <ClInclude Include="Engine\Game\Object\UIObject.h" />
+    <ClInclude Include="Engine\Game\Scene\GameScene.h" />
+    <ClInclude Include="Engine\Game\Scene\FreeRunScene.h" />
+    <ClInclude Include="Engine\Game\Scene\LoadScene.h" />
+    <ClInclude Include="Engine\Game\Scene\ResultScene.h" />
+    <ClInclude Include="Engine\Game\Scene\SceneTypes.h" />
+    <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
     <ClInclude Include="Engine\Game\State\CarDriveState.h" />
-    <ClInclude Include="engine\main.h" />
+    <ClInclude Include="Engine\main.h" />
     <ClInclude Include="Engine\System\Audio\AudioManager.h" />
-    <ClInclude Include="engine\system\debug\Logger.h" />
-    <ClInclude Include="engine\system\debug\Primitive.h" />
+    <ClInclude Include="Engine\System\Debug\Logger.h" />
+    <ClInclude Include="Engine\System\Debug\Primitive.h" />
     <ClInclude Include="Engine\System\Input\InputManager.h" />
     <ClInclude Include="Engine\System\Object\Object.h" />
     <ClInclude Include="Engine\System\Object\ObjectStorage.h" />
@@ -440,12 +440,12 @@
     <ClInclude Include="Engine\System\Physics\CollisionMesh.h" />
     <ClInclude Include="Engine\System\Physics\PhysXMathConversion.h" />
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h" />
-    <ClInclude Include="engine\system\render\Pipeline.h" />
-    <ClInclude Include="engine\system\render\RenderState.h" />
+    <ClInclude Include="Engine\System\Render\Pipeline.h" />
+    <ClInclude Include="Engine\System\Render\RenderState.h" />
     <ClInclude Include="Engine\System\Render\RadialBlur.h" />
     <ClInclude Include="Engine\System\Render\ShadowMap.h" />
     <ClInclude Include="Engine\System\Scene\RenderLight.h" />
-    <ClInclude Include="engine\system\render\Device.h" />
+    <ClInclude Include="Engine\System\Render\Device.h" />
     <ClInclude Include="Engine\System\Scene\Renderer.h" />
     <ClInclude Include="Engine\System\Scene\RenderLayer.h" />
     <ClInclude Include="Engine\System\Scene\RenderCamera.h" />
@@ -459,87 +459,87 @@
     <ClInclude Include="Engine\System\Scene\SceneStack.h" />
     <ClInclude Include="Engine\System\Thread\TaskHandle.h" />
     <ClInclude Include="Engine\System\Thread\ThreadPool.h" />
-    <ClInclude Include="engine\system\ui\Renderer.h" />
+    <ClInclude Include="Engine\System\UI\Renderer.h" />
     <ClInclude Include="Engine\System\Window\Window.h" />
-    <ClInclude Include="engine\utility\TriangleMeshData.h" />
-    <ClInclude Include="engine\utility\DirectWrite.h" />
-    <ClInclude Include="engine\utility\RandomGenerator.h" />
-    <ClInclude Include="engine\utility\Timer.h" />
+    <ClInclude Include="Engine\Utility\TriangleMeshData.h" />
+    <ClInclude Include="Engine\Utility\DirectWrite.h" />
+    <ClInclude Include="Engine\Utility\RandomGenerator.h" />
+    <ClInclude Include="Engine\Utility\Timer.h" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="assets\shader\ps\PS_Default.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_Default.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_GouraudShading.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_GouraudShading.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_Lit.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_Lit.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_PhongShading.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_PhongShading.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_Standard.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_Standard.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_UnlitTexture.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_UnlitTexture.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\ps\PS_SkyBox.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_SkyBox.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_Default.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_Default.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_GouraudShading.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_GouraudShading.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_Lit.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_Lit.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_Standard.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_Standard.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_UnlitTexture.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_UnlitTexture.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="assets\shader\vs\VS_SkyBox.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_SkyBox.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>

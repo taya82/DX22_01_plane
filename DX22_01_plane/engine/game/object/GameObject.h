@@ -6,11 +6,11 @@
 #include <type_traits>
 #include <vector>
 
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Component/Component.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Object/Behaviour.h"
 #include "GameObjectSearch.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/component/Component.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/object/Behaviour.h"
 
 namespace Game
 {

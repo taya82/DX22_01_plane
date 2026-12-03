@@ -5,8 +5,8 @@
 #include <optional>
 #include <vector>
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "Renderer.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Graphics::Assets
 {

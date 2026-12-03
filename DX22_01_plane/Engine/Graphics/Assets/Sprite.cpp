@@ -1,8 +1,8 @@
 ﻿//インクルード=================================================
 #include "Sprite.h"
 
-#include "Material.h"
 #include "Engine/Graphics/Data/UnlitTextureVertex.h"
+#include "Material.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

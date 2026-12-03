@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/object/Object.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Object/Object.h"
 
 namespace System
 {

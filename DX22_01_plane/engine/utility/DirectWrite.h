@@ -40,8 +40,8 @@ namespace FontList
     inline const std::vector<std::wstring>& GetDefaultFontPaths()
     {
         static const std::vector<std::wstring> kPaths = {
-            L"Assets\\font\\MelodyLine-free.otf",
-            L"Assets\\font\\NotoSansJP-Black.otf",
+            L"Assets\\Font\\MelodyLine-free.otf",
+            L"Assets\\Font\\NotoSansJP-Black.otf",
         };
         return kPaths;
     }

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "engine/common/NonCopyable.h"
+#include "Engine/Common/Noncopyable.h"
 
 namespace System
 {

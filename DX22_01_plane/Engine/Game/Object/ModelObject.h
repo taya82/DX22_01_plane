@@ -2,8 +2,8 @@
 
 #include <memory>
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Graphics::Assets
 {

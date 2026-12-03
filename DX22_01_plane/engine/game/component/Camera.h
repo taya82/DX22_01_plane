@@ -7,9 +7,9 @@
 #include <my/observer_ptr.h>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/core/Layer.h"
-#include "engine/system/scene/RenderCamera.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Core/Layer.h"
+#include "Engine/System/Scene/RenderCamera.h"
 
 namespace Game
 {

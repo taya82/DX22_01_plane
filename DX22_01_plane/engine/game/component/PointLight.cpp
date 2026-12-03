@@ -1,12 +1,12 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "PointLight.h"
 
 #include <algorithm>
 #include <array>
 
-#include "Transform.h"
+#include "Engine/Game/Object/GameObject.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
-#include "engine/game/object/GameObject.h"
+#include "Transform.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

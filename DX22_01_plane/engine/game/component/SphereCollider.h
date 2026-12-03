@@ -3,7 +3,7 @@
 #include <my/type_info.h>
 
 #include "Collider.h"
-#include "engine/common/TypeInfoMacro.h"
+#include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
 {

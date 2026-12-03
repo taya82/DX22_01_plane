@@ -6,18 +6,18 @@
 #include <cmath>
 #include <utility>
 
-#include "Rigidbody.h"
-#include "Suspension.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Game/Object/Car.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/TextureAsset.h"
-#include "engine/game/object/Car.h"
-#include "engine/system/render/Device.h"
-#include "engine/utility/RandomGenerator.h"
-#include "engine/utility/Timer.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Render/Device.h"
+#include "Engine/Utility/RandomGenerator.h"
+#include "Engine/Utility/Timer.h"
+#include "Rigidbody.h"
+#include "Suspension.h"
 
 // API
-#include "engine/api/ShaderManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

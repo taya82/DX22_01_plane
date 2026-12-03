@@ -5,9 +5,9 @@
 #include <my/observer_ptr.h>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/physics/IPhysicsEventReceiver.h"
-#include "engine/system/physics/PxUniquePtr.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Physics/IPhysicsEventReceiver.h"
+#include "Engine/System/Physics/PxUniquePtr.h"
 
 namespace physx
 {

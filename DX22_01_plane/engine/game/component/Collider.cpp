@@ -9,14 +9,14 @@
 #include <unordered_set>
 
 #include "Camera.h"
+#include "Engine/Game/Object/GameObject.h"
+#include "Engine/System/Debug/Primitive.h"
+#include "Engine/System/UI/Renderer.h"
 #include "Rigidbody.h"
 #include "Transform.h"
-#include "engine/game/object/GameObject.h"
-#include "engine/system/debug/Primitive.h"
-#include "engine/system/ui/Renderer.h"
 
 //API
-#include "engine/api/PhysicsManagerAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -204,7 +204,7 @@ namespace Game
         {
             if (isTrigger && m_type == Type::Mesh)
             {
-                return; // 三角形地形はTriggerをサポートしない。
+                return;  // 三角形地形はTriggerをサポートしない。
             }
 
             m_isTrigger = isTrigger && !m_queryOnly;
@@ -229,7 +229,7 @@ namespace Game
             {
                 return;
             }
-            m_centerOffset = offset; // Shape生成前の設定も保持する。
+            m_centerOffset = offset;  // Shape生成前の設定も保持する。
             if (m_pShape)
             {
                 auto localPose = m_pShape->getLocalPose();
@@ -482,7 +482,7 @@ namespace Game
                     // 基準の凸メッシュは幅1・半径1。Scaleが実際の幅・半径を表す。
                     // デバッグワイヤーは32角柱を包む円柱の概形を描画する。
                     const auto dimensions = geometry.convexMesh().scale.scale;
-                    scale = DSMath::Vector3(dimensions.x, dimensions.y, dimensions.z);
+                    scale                 = DSMath::Vector3(dimensions.x, dimensions.y, dimensions.z);
                     break;
                 }
 

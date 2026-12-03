@@ -2,8 +2,8 @@
 
 #include <my/observer_ptr.h>
 
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/object/Behaviour.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Object/Behaviour.h"
 
 namespace Game
 {

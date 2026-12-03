@@ -1,8 +1,8 @@
 ﻿//インクルード=================================================
 #include "Application.h"
 
-#include "game/Game.h"
-#include "system/window/Window.h"
+#include "Game/Game.h"
+#include "System/Window/Window.h"
 
 /// <summary>
 /// タイマー精度を設定

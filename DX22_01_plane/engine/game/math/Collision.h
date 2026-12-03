@@ -3,7 +3,7 @@
 //================================
 #pragma once
 
-#include <simplemath.h>
+#include <SimpleMath.h>
 
 namespace Game
 {

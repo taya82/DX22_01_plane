@@ -1,22 +1,22 @@
 ﻿//インクルード=================================================
 #include "Game.h"
 
-#include "engine/System/Debug/Logger.h"
-#include "engine/System/Debug/Primitive.h"
-#include "engine/common/FixedStep.h"
-#include "engine/common/SingletonLocator.h"
-#include "engine/game/scene/SceneTypes.h"
-#include "engine/system/render/Device.h"
-#include "engine/system/render/Pipeline.h"
-#include "engine/system/scene/Renderer.h"
-#include "engine/system/ui/Renderer.h"
-#include "engine/system/window/Window.h"
+#include "Engine/Common/FixedStep.h"
+#include "Engine/Common/SingletonLocator.h"
+#include "Engine/Game/Scene/SceneTypes.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Debug/Primitive.h"
+#include "Engine/System/Render/Device.h"
+#include "Engine/System/Render/Pipeline.h"
+#include "Engine/System/Scene/Renderer.h"
+#include "Engine/System/UI/Renderer.h"
+#include "Engine/System/Window/Window.h"
 
 // API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/SceneManagerAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace Game
 {

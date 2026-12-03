@@ -21,4 +21,4 @@ namespace System
         /// </summary>
         CollisionMesh::~CollisionMesh() = default;
     }  // namespace Physics
-}
+}  // namespace System

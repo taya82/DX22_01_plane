@@ -4,13 +4,13 @@
 #include <algorithm>
 #include <cmath>
 
-#include "engine/game/component/Animator2D.h"
-#include "engine/game/component/SpriteRenderer.h"
-#include "engine/game/data/AnimationClip2D.h"
-#include "engine/system/window/Window.h"
+#include "Engine/Game/Component/Animator2D.h"
+#include "Engine/Game/Component/SpriteRenderer.h"
+#include "Engine/Game/Data/AnimationClip2D.h"
+#include "Engine/System/Window/Window.h"
 
 // API
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

@@ -9,9 +9,9 @@
 #include <vector>
 
 #include "AssetPreloadStore.h"
+#include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/TextureContainer.h"
 #include "Engine/Graphics/Resources/TextureID.h"
-#include "Engine/Common/Singleton.h"
 #include "Engine/System/Thread/TaskHandle.h"
 
 namespace Graphics
@@ -33,13 +33,13 @@ namespace Graphics
 
             // テクスチャをロードし、その場で共有ポインタを取得する
             [[nodiscard]] std::shared_ptr<const TextureAsset> Load(const std::string& fileName);
-            [[nodiscard]] std::shared_ptr<const TextureAsset> LoadFromMemory(
-                my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
+            [[nodiscard]] std::shared_ptr<const TextureAsset> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
+                                                                             int len,
+                                                                             const std::string& cacheKey);
 
             // テクスチャを事前ロードし、シーンの初期化完了まで一時保持する
             [[nodiscard]] bool Preload(const std::string& fileName);
-            [[nodiscard]] bool PreloadFromMemory(
-                my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
+            [[nodiscard]] bool PreloadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
 
             // ファイル名またはメモリ読み込み時に指定したcacheKeyでロード済みテクスチャを取得する
             [[nodiscard]] std::shared_ptr<const TextureAsset> Get(const std::string& key) const;

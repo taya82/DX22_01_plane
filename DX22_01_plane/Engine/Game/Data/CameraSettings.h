@@ -14,9 +14,9 @@ namespace Game
             float blurStartKmh           = 60.0f;   // ブラーがかかり始める速度 [km/h]
             float blurFullKmh            = 120.0f;  // ブラーが最大になる速度 [km/h]
             float blurMaxWidth           = 0.025f;  // ブラーの最大幅（中心からの距離に対する割合）
-            float tpsDistance            = 9.5f;   // 低速走行時の水平距離
-            float startFollowDistance    = 11.0f;  // 低速からの加速でカメラと車が開く距離の目安
-            float lowSpeedKmh         = 5.0f;    // 低速時の距離を保つ速度上限 [km/h]
+            float tpsDistance            = 9.5f;    // 低速走行時の水平距離
+            float startFollowDistance    = 11.0f;   // 低速からの加速でカメラと車が開く距離の目安
+            float lowSpeedKmh            = 5.0f;    // 低速時の距離を保つ速度上限 [km/h]
             float fullDistanceKmh        = 120.0f;  // 最高速時の距離に達する基準速度 [km/h]
             float tpsHeight              = 4.0f;    // 追従基準からのカメラの高さ
             float tpsLookHeight          = 3.0f;    // 追従基準からの注視点の高さ
@@ -29,7 +29,7 @@ namespace Game
             float lookAheadBase          = 1.5f;    // 停止時の前方先読み距離
             float lookAheadTime          = 0.12f;   // 速度から先読み距離を求める係数
             float lookAheadMax           = 5.0f;    // 前方先読み距離の上限
-            float maxDistance            = 13.0f;  // 最高速時の水平距離
+            float maxDistance            = 13.0f;   // 最高速時の水平距離
             float verticalShakeGain      = 1.4f;    // 車に対する上下のずれを増幅する倍率（0以上、1で従来どおり）
             float maxVerticalOffset      = 1.5f;    // 車の高さから離れる上下幅の上限（正の値）
             float turnLookMax            = 3.5f;    // 旋回側へ注視点をずらす最大距離（0で無効）

@@ -3,13 +3,13 @@
 
 #include <utility>
 
+#include "Engine/Game/Component/Camera.h"
+#include "Engine/Game/Component/SpriteRenderer.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Core/Layer.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/Graphics/Assets/Sprite.h"
-#include "engine/game/component/Camera.h"
-#include "engine/game/component/SpriteRenderer.h"
-#include "engine/game/component/Transform.h"
-#include "engine/game/core/Layer.h"
 
 namespace Math = DirectX::SimpleMath;
 
@@ -19,8 +19,8 @@ namespace Game
     {
         namespace
         {
-            const std::string VS_UNLIT = "assets/shader/vs/VS_UnlitTexture.hlsl";
-            const std::string PS_UNLIT = "assets/shader/ps/PS_UnlitTexture.hlsl";
+            const std::string VS_UNLIT = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
+            const std::string PS_UNLIT = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
         }  // namespace
 
         /// <summary>

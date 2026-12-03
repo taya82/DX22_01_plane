@@ -1,8 +1,8 @@
 ﻿#pragma once
 
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Scene/SceneLoadHandle.h"
 #include "GameScene.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/scene/SceneLoadHandle.h"
 
 namespace Game
 {

@@ -1,7 +1,7 @@
 #pragma once
 
 #define _CRT_SECURE_NO_WARNINGS
-#include <windows.h>
+#include <Windows.h>
 
 #include <assert.h>
 #include <functional>
@@ -14,7 +14,7 @@
 
 #pragma warning(pop)
 
-#pragma comment(lib, "winmm.lib")
+#pragma comment(lib, "WinMM.Lib")
 
 constexpr uint32_t SCREEN_WIDTH  = 1280;
 constexpr uint32_t SCREEN_HEIGHT = 720;

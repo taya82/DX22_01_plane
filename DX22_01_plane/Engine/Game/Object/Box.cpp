@@ -3,11 +3,11 @@
 
 #include <utility>
 
+#include "Engine/Game/Component/BoxCollider.h"
+#include "Engine/Game/Component/MeshRenderer.h"
+#include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/Transform.h"
 #include "Engine/Graphics/Assets/Material.h"
-#include "engine/game/component/BoxCollider.h"
-#include "engine/game/component/MeshRenderer.h"
-#include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/Transform.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

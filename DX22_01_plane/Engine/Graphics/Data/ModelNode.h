@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "engine/game/math/Bounds.h"
+#include "Engine/Game/Math/Bounds.h"
 
 namespace Graphics
 {

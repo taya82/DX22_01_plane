@@ -8,13 +8,13 @@
 
 #include "Device.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/Graphics/Assets/ShaderAsset.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
-#include "engine/system/debug/Logger.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Debug/Logger.h"
 
 // API
-#include "engine/api/ShaderManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
 
 namespace System
 {
@@ -163,7 +163,7 @@ namespace System
                     return false;
                 }
 
-                g.vs = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_ShadowProxy.hlsl");
+                g.vs = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "Assets/Shader/VS/VS_ShadowProxy.hlsl");
 
                 return g.vs != nullptr;
             }

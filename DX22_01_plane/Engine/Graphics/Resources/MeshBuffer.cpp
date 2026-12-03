@@ -4,7 +4,7 @@
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Render/Device.h"
 
-#pragma comment(lib, "directxtk.lib")
+#pragma comment(lib, "DirectXTK.lib")
 #pragma comment(lib, "d3d11.lib")
 
 namespace Graphics

@@ -5,10 +5,10 @@
 #include <cmath>
 #include <utility>
 
+#include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Physics/CollisionMesh.h"
 #include "Rigidbody.h"
-#include "engine/api/PhysicsManagerAPI.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/physics/CollisionMesh.h"
 
 namespace Game
 {

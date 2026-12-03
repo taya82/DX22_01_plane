@@ -2,9 +2,9 @@
 #include "AssetLoader.h"
 
 // API
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
-#include "engine/api/TextureManagerAPI.h"
+#include "Engine/API/MeshManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
+#include "Engine/API/TextureManagerAPI.h"
 
 namespace Graphics
 {
@@ -31,7 +31,7 @@ namespace Graphics
         {
             return API::Texture().Load(fileName);
         }
-        
+
         /// <summary>
         /// メモリからテクスチャを読み込む。ロード済みならキャッシュを再利用する。
         /// </summary>

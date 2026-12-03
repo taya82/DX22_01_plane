@@ -1,14 +1,14 @@
 ﻿//インクルード=================================================
 #include "LoadScene.h"
 
+#include "Engine/Game/Object/GameObjectContainer.h"
+#include "Engine/Game/Object/LoadSceneObject.h"
+#include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
-#include "engine/game/object/GameObjectContainer.h"
-#include "engine/game/object/LoadSceneObject.h"
-#include "engine/game/object/UICamera.h"
-#include "engine/system/scene/SceneFactory.h"
+#include "Engine/System/Scene/SceneFactory.h"
 
 // API
-#include "engine/api/SceneManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::LoadScene);
@@ -39,14 +39,12 @@ namespace Game
                 return;
             }
 
-            m_loadingUI->SetTextures({
-                .background = Graphics::Assets::LoadTexture("Assets/Texture/white.png"),
-                .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
-                .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),
-                .dust       = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingDust.png"),
-                .car        = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingCar.png"),
-                .travelText = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingTravelText.png")
-            });
+            m_loadingUI->SetTextures({.background = Graphics::Assets::LoadTexture("Assets/Texture/white.png"),
+                                      .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
+                                      .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),
+                                      .dust       = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingDust.png"),
+                                      .car        = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingCar.png"),
+                                      .travelText = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingTravelText.png")});
         }
 
         /// <summary>

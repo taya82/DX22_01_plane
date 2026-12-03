@@ -2,18 +2,18 @@
 
 #include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
+#include <memory>
 #include <my/observer_ptr.h>
 #include <optional>
-#include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 
+#include "Engine/Common/Singleton.h"
 #include "IPhysicsResultReceiver.h"
 #include "PhysicsActorHandle.h"
 #include "PhysicsEventCallback.h"
 #include "PxUniquePtr.h"
-#include "engine/common/Singleton.h"
 
 namespace Utility
 {
@@ -31,7 +31,7 @@ namespace System
         /// </summary>
         struct CollisionMeshLoadOptions
         {
-            bool flip = false;
+            bool flip       = false;
             float unitScale = 1.0f;
         };
 

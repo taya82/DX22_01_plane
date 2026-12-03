@@ -3,8 +3,8 @@
 #include <SimpleMath.h>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/math/RotationConversion.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Math/RotationConversion.h"
 
 namespace Game
 {

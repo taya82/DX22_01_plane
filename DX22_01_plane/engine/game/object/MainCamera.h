@@ -4,9 +4,9 @@
 #include <string>
 #include <string_view>
 
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Data/CameraSettings.h"
 #include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/data/CameraSettings.h"
 
 namespace Game
 {

@@ -23,16 +23,16 @@ PhysicsManagerのメッシュ処理はPhysicsManager.cppにまとめています
 ## 使用例
 
 ```cpp
-#include "engine/api/PhysicsManagerAPI.h"
-#include "engine/game/component/MeshCollider.h"
-#include "engine/game/component/Rigidbody.h"
-#include "engine/system/physics/CollisionMesh.h"
+#include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/Game/Component/MeshCollider.h"
+#include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/System/Physics/CollisionMesh.h"
 
 System::Physics::CollisionMeshLoadOptions options;
 options.flip = true;
 options.unitScale = 0.01f;
 
-auto terrain = API::Physics().LoadCollisionMesh("assets/model/terrain/Desert.fbx", options);
+auto terrain = API::Physics().LoadCollisionMesh("Assets/Model/terrain/Desert.fbx", options);
 if (!terrain)
 {
     return;

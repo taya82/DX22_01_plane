@@ -4,8 +4,8 @@
 #include <unordered_map>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/data/AnimationClip2D.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Data/AnimationClip2D.h"
 
 namespace Game
 {

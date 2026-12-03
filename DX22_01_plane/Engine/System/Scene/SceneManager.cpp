@@ -7,14 +7,14 @@
 #include <string>
 #include <utility>
 
+#include "Engine/System/Debug/Logger.h"
 #include "Renderer.h"
 #include "Scene.h"
 #include "SceneFactory.h"
-#include "engine/System/Debug/Logger.h"
 
 // API
-#include "engine/api/PhysicsManagerAPI.h"
-#include "engine/api/ThreadPoolAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/API/ThreadPoolAPI.h"
 
 namespace System
 {
@@ -116,7 +116,7 @@ namespace System
                 m_loadedScene.reset();
             }
 
-            m_activeLoad           = {};
+            m_activeLoad         = {};
             m_hasTransitionScene = false;
 
             m_sceneStack.Dispose();
@@ -275,11 +275,11 @@ namespace System
                 return {};
             }
 
-            m_activeLoad.pStatus   = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
-            m_loadAction           = action;
-            m_addMode              = addMode;
+            m_activeLoad.pStatus = std::make_shared<SceneLoadStatus>(SceneLoadStatus::Loading);
+            m_loadAction         = action;
+            m_addMode            = addMode;
             m_hasTransitionScene = false;
-            const auto handle      = m_activeLoad;
+            const auto handle    = m_activeLoad;
 
             try
             {
@@ -364,7 +364,7 @@ namespace System
                 else
                 {
                     m_hasTransitionScene = false;
-                    m_activeLoad           = {};
+                    m_activeLoad         = {};
                 }
             }
             else if (m_activeLoad.Get() == SceneLoadStatus::Applied && !m_hasTransitionScene)

@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "engine/common/NonCopyable.h"
+#include "Engine/Common/Noncopyable.h"
 
 namespace Graphics
 {

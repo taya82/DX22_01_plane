@@ -3,8 +3,8 @@
 
 #include <cassert>
 
+#include "Engine/Game/Object/GameObject.h"
 #include "Transform.h"
-#include "engine/game/object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

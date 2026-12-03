@@ -10,8 +10,8 @@
 #include <type_traits>
 #include <vector>
 
+#include "Engine/Common/Noncopyable.h"
 #include "SceneLoadHandle.h"
-#include "engine/common/NonCopyable.h"
 
 namespace System
 {

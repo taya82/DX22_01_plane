@@ -6,9 +6,9 @@
 #include <utility>
 
 #include "Car.h"
-#include "engine/game/component/SpriteRenderer.h"
-#include "engine/game/component/Transform.h"
-#include "engine/system/window/Window.h"
+#include "Engine/Game/Component/SpriteRenderer.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/System/Window/Window.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

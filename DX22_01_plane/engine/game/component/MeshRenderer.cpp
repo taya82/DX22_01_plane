@@ -5,18 +5,18 @@
 #include <algorithm>
 #include <cmath>
 
-#include "Transform.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/Game/Object/GameObject.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/MeshAsset.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
-#include "engine/game/object/GameObject.h"
-#include "engine/system/render/Device.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Render/Device.h"
+#include "Transform.h"
 
 // API
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
+#include "Engine/API/MeshManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

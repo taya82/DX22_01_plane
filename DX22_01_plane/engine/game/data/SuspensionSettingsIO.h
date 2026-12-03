@@ -27,7 +27,7 @@ namespace Game
         class SuspensionSettingsIO
         {
         public:
-            static constexpr std::string_view DEFAULT_FILE_PATH = "assets/json/SuspensionSettings.json";
+            static constexpr std::string_view DEFAULT_FILE_PATH = "Assets/JSON/SuspensionSettings.json";
 
             SuspensionSettingsIO() = delete;
 

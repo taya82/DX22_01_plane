@@ -58,7 +58,10 @@ namespace Game
                 {
                     return fallback;
                 }
-                const float level = ClampFinite(json.at(key).get<float>(), 1.0f, static_cast<float>(maximumLevel), static_cast<float>(WriteLevel(fallback, maximum, maximumLevel)));
+                const float level = ClampFinite(json.at(key).get<float>(),
+                                                1.0f,
+                                                static_cast<float>(maximumLevel),
+                                                static_cast<float>(WriteLevel(fallback, maximum, maximumLevel)));
                 return (static_cast<float>(std::lround(level)) - 1.0f) / static_cast<float>(maximumLevel - 1) * maximum;
             }
 
@@ -86,10 +89,12 @@ namespace Game
                 axle.maxForce = json.value("maxForce", axle.maxForce);
                 if (version >= 4)
                 {
-                    axle.springStiffness    = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
-                    axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
-                    axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
-                    axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
+                    axle.springStiffness = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
+                    axle.compressionDamping =
+                        ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
+                    axle.reboundDamping = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
+                    axle.bumpStopMaxForce =
+                        ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
                     // 旧設定のクリアランスは読み込まない。作動開始率は物理計算内で75%固定。
                 }
             }
@@ -122,8 +127,10 @@ namespace Game
                 {
                     if (version >= 3)
                     {
-                        profile.antiRoll.frontStiffness = ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
-                        profile.antiRoll.rearStiffness  = ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
+                        profile.antiRoll.frontStiffness =
+                            ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
+                        profile.antiRoll.rearStiffness =
+                            ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
                     }
                     else
                     {
@@ -239,9 +246,9 @@ namespace Game
                     result.collection           = Sanitize(loaded);
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
-                    result.message              = result.migratedLegacyFormat
-                                                      ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタビライザーが5段階の新形式へ変換されます。"
-                                                      : "サスペンションのプリセットを読み込みました。";
+                    result.message = result.migratedLegacyFormat ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタ"
+                                                                   "ビライザーが5段階の新形式へ変換されます。"
+                                                                 : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 

@@ -1,9 +1,9 @@
 ﻿//インクルード=================================================
 #include "Object.h"
 
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Scene/Scene.h"
 #include "ObjectStorage.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/scene/Scene.h"
 
 namespace System
 {

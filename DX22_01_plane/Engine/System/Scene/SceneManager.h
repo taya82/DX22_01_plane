@@ -7,10 +7,10 @@
 #include <string_view>
 #include <type_traits>
 
+#include "Engine/Common/Singleton.h"
+#include "Engine/System/Thread/TaskHandle.h"
 #include "SceneLoadHandle.h"
 #include "SceneStack.h"
-#include "engine/common/Singleton.h"
-#include "engine/system/Thread/TaskHandle.h"
 
 namespace System
 {

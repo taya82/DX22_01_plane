@@ -7,11 +7,11 @@
 #include <utility>
 
 #include "Car.h"
-#include "engine/game/data/SuspensionSettingsIO.h"
-#include "engine/system/ui/Renderer.h"
+#include "Engine/Game/Data/SuspensionSettingsIO.h"
+#include "Engine/System/UI/Renderer.h"
 
 // API
-#include "engine/api/InputManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
 
 namespace Game
 {
@@ -223,7 +223,7 @@ namespace Game
                 }
 
                 tuning.compressionDamping = TuningLevelToPhysicsValue(level, 0.0f, 1000.0f, 5);
-                tuning.reboundDamping = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f, 5);
+                tuning.reboundDamping     = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f, 5);
                 return true;
             }
         }  // namespace
@@ -257,8 +257,8 @@ namespace Game
             // 字体・英数字の補正倍率は、このUIのデザインとして指定する。
             System::UI::RegisterFont(SUSPENSION_FONT_NAME,
                                      {
-                                         {"Assets/font/Teko-SemiBold.otf", 1.75f, {0x0080, 0xFFFF}},
-                                         {"Assets/font/Corporate-Logo-Bold-ver3.otf", 1.0f, {}},
+                                         {"Assets/Font/Teko-SemiBold.otf", 1.75f, {0x0080, 0xFFFF}},
+                                         {"Assets/Font/Corporate-Logo-Bold-ver3.otf", 1.0f, {}},
                                      });
 
             // 保存済みの設定を復元し、通常のゲーム入力から開始する。
@@ -759,10 +759,9 @@ namespace Game
                 // 中央列：値の編集と、低い値・高い値の意味を表示。
                 ImGui::TableSetColumnIndex(1);
                 // 上下移動で斜めの列が選ばれないよう、説明ボタンと操作領域の高さを揃える。
-                const float controlHeight = 36.0f * uiScale;
+                const float controlHeight  = 36.0f * uiScale;
                 const float sliderPaddingY = std::max(0.0f, (controlHeight - ImGui::GetFontSize()) * 0.5f);
-                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                                    ImVec2(ImGui::GetStyle().FramePadding.x, sliderPaddingY));
+                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, sliderPaddingY));
                 ImGui::SetNextItemWidth(-1.0f);
                 const bool valueChanged = drawValue();
                 ImGui::PopStyleVar();
@@ -839,11 +838,10 @@ namespace Game
             // --- 項目一覧：選択中の調整対象をスクロール領域に表示 ---
             ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 10.0f * uiScale);
             // 親の切替・保存ボタンと選択範囲を共有し、十字キーで一覧の外へも移動できるようにする。
-            const bool tuningChildVisible =
-                ImGui::BeginChild("##TuningPanel",
-                                  ImVec2(0.0f, -142.0f * uiScale),
-                                  ImGuiChildFlags_Borders | ImGuiChildFlags_NavFlattened,
-                                  ImGuiWindowFlags_None);
+            const bool tuningChildVisible = ImGui::BeginChild("##TuningPanel",
+                                                              ImVec2(0.0f, -142.0f * uiScale),
+                                                              ImGuiChildFlags_Borders | ImGuiChildFlags_NavFlattened,
+                                                              ImGuiWindowFlags_None);
 
             // スクロールバー・ホイール・ナビゲーションによる一覧の移動時は説明を閉じる。
             const float tuningPanelScrollY = ImGui::GetScrollY();
@@ -854,17 +852,16 @@ namespace Game
             m_tuningPanelScrollY = tuningPanelScrollY;
 
             // 左スティックの標準操作に加え、右スティックでも一覧全体をスクロールする。
-            if (tuningChildVisible && m_isDrawerOpen && !hasOpenPopup
-                && ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows))
+            if (tuningChildVisible && m_isDrawerOpen && !hasOpenPopup && ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows))
             {
-                const float scrollDirection = (ImGui::IsKeyDown(ImGuiKey_GamepadRStickDown) ? 1.0f : 0.0f)
-                                              - (ImGui::IsKeyDown(ImGuiKey_GamepadRStickUp) ? 1.0f : 0.0f);
+                const float scrollDirection =
+                    (ImGui::IsKeyDown(ImGuiKey_GamepadRStickDown) ? 1.0f : 0.0f) - (ImGui::IsKeyDown(ImGuiKey_GamepadRStickUp) ? 1.0f : 0.0f);
                 constexpr float SCROLL_SPEED = 420.0f;
                 if (scrollDirection != 0.0f)
                 {
-                    const float scrollY = std::clamp(
-                        tuningPanelScrollY + scrollDirection * SCROLL_SPEED * uiScale * ImGui::GetIO().DeltaTime,
-                        0.0f, ImGui::GetScrollMaxY());
+                    const float scrollY = std::clamp(tuningPanelScrollY + scrollDirection * SCROLL_SPEED * uiScale * ImGui::GetIO().DeltaTime,
+                                                     0.0f,
+                                                     ImGui::GetScrollMaxY());
                     if (scrollY != tuningPanelScrollY)
                     {
                         ImGui::SetScrollY(scrollY);
@@ -1041,8 +1038,7 @@ namespace Game
 
                 // ボタン2個と間隔をひとまとまりとして、内容領域の中央に配置する。
                 const float buttonRowWidth = 240.0f * uiScale + ImGui::GetStyle().ItemSpacing.x;
-                ImGui::SetCursorPosX(ImGui::GetCursorPosX()
-                                     + std::max(0.0f, (ImGui::GetContentRegionAvail().x - buttonRowWidth) * 0.5f));
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (ImGui::GetContentRegionAvail().x - buttonRowWidth) * 0.5f));
                 if (ImGui::Button("上書きする", ImVec2(120.0f * uiScale, 0.0f)))
                 {
                     (void)SaveSelectedPreset();
@@ -1069,8 +1065,7 @@ namespace Game
 
                 // 幅の異なるボタンも、間隔を含めた全体の幅で中央に揃える。
                 const float buttonRowWidth = 260.0f * uiScale + ImGui::GetStyle().ItemSpacing.x;
-                ImGui::SetCursorPosX(ImGui::GetCursorPosX()
-                                     + std::max(0.0f, (ImGui::GetContentRegionAvail().x - buttonRowWidth) * 0.5f));
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (ImGui::GetContentRegionAvail().x - buttonRowWidth) * 0.5f));
                 if (ImGui::Button("破棄して読み込む", ImVec2(140.0f * uiScale, 0.0f)))
                 {
                     (void)LoadSelectedPreset();

@@ -2,10 +2,10 @@
 #include "ShaderManager.h"
 
 #include "Engine/Graphics/Resources/PixelShader.h"
-#include "ShaderAsset.h"
-#include "ShaderType.h"
 #include "Engine/Graphics/Resources/VertexShader.h"
 #include "Engine/System/Debug/Logger.h"
+#include "ShaderAsset.h"
+#include "ShaderType.h"
 
 // API
 #include "Engine/API/ThreadPoolAPI.h"

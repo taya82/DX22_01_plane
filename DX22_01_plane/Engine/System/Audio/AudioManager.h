@@ -6,7 +6,7 @@
 #include <wrl/client.h>
 #include <xaudio2.h>
 
-#include "engine/common/Singleton.h"
+#include "Engine/Common/Singleton.h"
 
 using Microsoft::WRL::ComPtr;
 

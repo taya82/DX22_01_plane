@@ -1,8 +1,8 @@
 ﻿//インクルード=================================================
 #include "TextureManager.h"
 
-#include "Engine/System/Debug/Logger.h"
 #include "Engine/Graphics/Resources/Texture.h"
+#include "Engine/System/Debug/Logger.h"
 #include "TextureAsset.h"
 
 // API
@@ -49,10 +49,11 @@ namespace Graphics
         /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
         bool TextureManager::Preload(const std::string& fileName)
         {
-            return m_preloadedAssets.Load([&]()
-            {
-                return Load(fileName);
-            });
+            return m_preloadedAssets.Load(
+                [&]()
+                {
+                    return Load(fileName);
+                });
         }
 
         /// <summary>
@@ -62,13 +63,13 @@ namespace Graphics
         /// <param name="len">データの長さ</param>
         /// <param name="cacheKey">キャッシュ用の独自キー</param>
         /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
-        bool TextureManager::PreloadFromMemory(
-            my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey)
+        bool TextureManager::PreloadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey)
         {
-            return m_preloadedAssets.Load([&]()
-            {
-                return LoadFromMemory(pData, len, cacheKey);
-            });
+            return m_preloadedAssets.Load(
+                [&]()
+                {
+                    return LoadFromMemory(pData, len, cacheKey);
+                });
         }
 
         /// <summary>

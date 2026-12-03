@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "RenderState.h"
 
 #include "Device.h"
@@ -12,7 +12,8 @@ namespace System
         /// 描画状態のオーバーライドをスコープ内で適用するクラスのコンストラクタ
         /// </summary>
         /// <param name="settings">オーバーライドする描画状態</param>
-        RenderStateScope::RenderStateScope(const RenderStateSettings& settings) : m_settings(settings)
+        RenderStateScope::RenderStateScope(const RenderStateSettings& settings) :
+            m_settings(settings)
         {
             auto context = GetDeviceContext();
             if (m_settings.depthReadOnly)

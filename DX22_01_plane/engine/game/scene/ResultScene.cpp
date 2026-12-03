@@ -4,18 +4,18 @@
 #include <cmath>
 #include <iostream>
 
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Object/GameObjectContainer.h"
+#include "Engine/Game/Object/UICamera.h"
+#include "Engine/Game/Object/UIObject.h"
+#include "Engine/System/Scene/SceneFactory.h"
 #include "GameScene.h"
 #include "SceneTypes.h"
-#include "engine/game/component/Transform.h"
-#include "engine/game/object/GameObjectContainer.h"
-#include "engine/game/object/UICamera.h"
-#include "engine/game/object/UIObject.h"
-#include "engine/system/scene/SceneFactory.h"
 
 // API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/SceneManagerAPI.h"
+#include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::ResultScene);

@@ -3,8 +3,8 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "ModelObject.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {

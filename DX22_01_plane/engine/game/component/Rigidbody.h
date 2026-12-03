@@ -4,11 +4,11 @@
 #include <my/observer_ptr.h>
 
 #include "Component.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/System/Physics/IPhysicsResultReceiver.h"
+#include "Engine/System/Physics/PhysicsActorHandle.h"
+#include "Engine/System/Physics/PxUniquePtr.h"
 #include "RigidbodyConstraints.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/system/physics/IPhysicsResultReceiver.h"
-#include "engine/system/physics/PhysicsActorHandle.h"
-#include "engine/system/physics/PxUniquePtr.h"
 
 namespace physx
 {

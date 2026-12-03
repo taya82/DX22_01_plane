@@ -6,7 +6,7 @@
 #include "Rigidbody.h"
 
 // API
-#include "engine/api/PhysicsManagerAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 

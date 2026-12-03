@@ -4,15 +4,15 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Game/Object/GameObject.h"
 #include "Rigidbody.h"
 #include "Transform.h"
 #include "WheelCollider.h"
-#include "engine/game/object/GameObject.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
 
-    #include "engine/system/ui/Renderer.h"
+    #include "Engine/System/UI/Renderer.h"
 #endif
 
 namespace DSMath = DirectX::SimpleMath;
@@ -106,9 +106,9 @@ namespace Game
         void Suspension::FixedUpdate()
         {
             const bool wasGrounded = m_state.grounded;
-            m_state               = {};
-            m_state.wasGrounded   = wasGrounded;
-            m_state.currentLength = m_settings.restLength;
+            m_state                = {};
+            m_state.wasGrounded    = wasGrounded;
+            m_state.currentLength  = m_settings.restLength;
 
             if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy() || m_rigidbody->IsKinematic())
             {
@@ -147,8 +147,7 @@ namespace Game
                 // --- バンプストップ係数 ---
                 // ストロークの75%から作動し、終端までに0→1へ立ち上がる。
                 constexpr float BUMP_STOP_START_RATIO = 0.75f;
-                const float bump =
-                    std::clamp((m_state.compressionRatio - BUMP_STOP_START_RATIO) / (1.0f - BUMP_STOP_START_RATIO), 0.0f, 1.0f);
+                const float bump = std::clamp((m_state.compressionRatio - BUMP_STOP_START_RATIO) / (1.0f - BUMP_STOP_START_RATIO), 0.0f, 1.0f);
 
                 // --- 支持力の計算 ---
                 // ばね反力(kx) + バンプストップ反力(終端付近で急増する非線形項)

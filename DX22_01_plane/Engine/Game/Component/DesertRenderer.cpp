@@ -7,8 +7,8 @@
 #include <cmath>
 
 #include "Engine/Graphics/Resources/BufferWriter.h"
-#include "engine/system/render/Device.h"
-#include "engine/utility/Timer.h"
+#include "Engine/System/Render/Device.h"
+#include "Engine/Utility/Timer.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -48,9 +48,7 @@ namespace Game
                     for (auto& pixel : tile.pixels)
                     {
                         const float stamp = std::bit_cast<float>(pixel & 0xffffff00u) - epoch;
-                        pixel = stamp > 0
-                                  ? (std::bit_cast<std::uint32_t>(stamp) & 0xffffff00u) | (pixel & 255u)
-                                  : 0u;
+                        pixel             = stamp > 0 ? (std::bit_cast<std::uint32_t>(stamp) & 0xffffff00u) | (pixel & 255u) : 0u;
                     }
 
                     // 区画内の時刻をすべて書き換えたので、次回は区画全体を転送する。
@@ -159,24 +157,24 @@ namespace Game
                             }
 
                             // タイヤ幅を横切る方向を横軸、走行距離を縦軸とする。列を少し傾けて横溝を斜めにつなぐ。
-                            const float side = delta.Dot(across) / radius;
+                            const float side  = delta.Dot(across) / radius;
                             const float cycle = startPhase + delta.Dot(along) * (METRES_PER_PIXEL / TREAD_PITCH) - 0.19f * side;
-                            const float row = cycle - std::round(cycle);
+                            const float row   = cycle - std::round(cycle);
 
                             // 中央のブロックは、上下が平らで両端が細い六角形。上下の段で斜辺が同じ向きにつながる。
                             const float rowDistance = std::abs(row);
-                            const float flank = std::abs(side - 0.48f * row) + 0.67f * rowDistance;
-                            const float centreEdge = (0.48f - flank) * radius;
+                            const float flank       = std::abs(side - 0.48f * row) + 0.67f * rowDistance;
+                            const float centreEdge  = (0.48f - flank) * radius;
 
                             // 両肩は中央ブロックの斜辺に沿って切り欠く。二つの輪郭の隙間に砂が細く残る。
                             const float shoulderEdge = (flank - 0.68f) * radius;
-                            const float rowEdge = (0.34f - rowDistance) * (TREAD_PITCH / METRES_PER_PIXEL);
-                            const float blockEdge = (std::min)(rowEdge, (std::max)(centreEdge, shoulderEdge));
+                            const float rowEdge      = (0.34f - rowDistance) * (TREAD_PITCH / METRES_PER_PIXEL);
+                            const float blockEdge    = (std::min)(rowEdge, (std::max)(centreEdge, shoulderEdge));
 
                             // ゴムの突起が砂を深く押し、溝の下には浅い轍だけが残る。境界は1テクセル幅でぼかす。
                             const float block = std::clamp(0.5f + blockEdge, 0.0f, 1.0f);
                             const float depth = coverage * (0.16f + 0.84f * block);
-                            const auto value = static_cast<std::uint8_t>(255 * depth);
+                            const auto value  = static_cast<std::uint8_t>(255 * depth);
 
                             // 既存の跡は経過時間で薄くなる。帯の縁では、残っている跡より浅い押し跡で上書きしない。
                             auto& pixel           = tile.pixels[(y - oz) * TILE_SIZE + x - ox];

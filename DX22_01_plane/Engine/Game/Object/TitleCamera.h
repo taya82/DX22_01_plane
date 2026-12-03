@@ -3,8 +3,8 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
-#include "engine/common/TypeInfoMacro.h"
 
 namespace Game
 {
@@ -12,7 +12,7 @@ namespace Game
     {
         class PerspectiveCamera;
         class Transform;
-    }
+    }  // namespace Component
 
     namespace Object
     {
@@ -34,7 +34,7 @@ namespace Game
             /// <param name="target">着地点の水平位置と車の向きの基準となるTransform</param>
             void SetTarget(my::observer_ptr<Component::Transform> target)
             {
-                m_targetTransform = target;
+                m_targetTransform        = target;
                 m_initialPositionApplied = false;
             }
 

@@ -5,9 +5,9 @@
 #include <string>
 #include <string_view>
 
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/object/GameObjectContainer.h"
-#include "engine/system/scene/Scene.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Object/GameObjectContainer.h"
+#include "Engine/System/Scene/Scene.h"
 
 namespace Game
 {

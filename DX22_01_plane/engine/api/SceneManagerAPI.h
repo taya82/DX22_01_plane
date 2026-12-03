@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "engine/system/scene/SceneManager.h"
+#include "Engine/System/Scene/SceneManager.h"
 
 namespace API
 {

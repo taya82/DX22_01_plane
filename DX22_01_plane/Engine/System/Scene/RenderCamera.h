@@ -35,8 +35,14 @@ namespace System
             [[nodiscard]] virtual DirectX::SimpleMath::Vector3 GetShadowFocus() const = 0;
 
             // 放射方向にサンプリングする距離の割合。0 のカメラは通常描画のみ。
-            void SetRadialBlurWidth(float width) { m_radialBlurWidth = width; }
-            [[nodiscard]] float GetRadialBlurWidth() const { return m_radialBlurWidth; }
+            void SetRadialBlurWidth(float width)
+            {
+                m_radialBlurWidth = width;
+            }
+            [[nodiscard]] float GetRadialBlurWidth() const
+            {
+                return m_radialBlurWidth;
+            }
 
         private:
             // 登録先は生存中に変えない。Sceneより先に破棄する。

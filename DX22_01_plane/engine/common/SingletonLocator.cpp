@@ -4,15 +4,15 @@
 #include <thread>
 
 // API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/MeshManagerAPI.h"
-#include "engine/api/PhysicsManagerAPI.h"
-#include "engine/api/SceneManagerAPI.h"
-#include "engine/api/ShaderManagerAPI.h"
-#include "engine/api/TextureManagerAPI.h"
-#include "engine/api/ThreadPoolAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/MeshManagerAPI.h"
+#include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/ShaderManagerAPI.h"
+#include "Engine/API/TextureManagerAPI.h"
+#include "Engine/API/ThreadPoolAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace Common
 {
@@ -31,12 +31,13 @@ namespace Common
         SingletonLocator::Register(API::Shader());
         SingletonLocator::Register(API::Mesh());
         SingletonLocator::Register(API::Physics());
-        SingletonLocator::Register(API::Scene(), []
-        {
-            API::Mesh().ReleasePreloadedAssets();
-            API::Shader().ReleasePreloadedAssets();
-            API::Texture().ReleasePreloadedAssets();
-        });
+        SingletonLocator::Register(API::Scene(),
+                                   []
+                                   {
+                                       API::Mesh().ReleasePreloadedAssets();
+                                       API::Shader().ReleasePreloadedAssets();
+                                       API::Texture().ReleasePreloadedAssets();
+                                   });
     }
 
     /// <summary>

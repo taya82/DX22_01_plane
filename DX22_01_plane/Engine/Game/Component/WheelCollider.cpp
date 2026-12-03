@@ -5,10 +5,10 @@
 #include <cooking/PxCooking.h>
 #include <numbers>
 
+#include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
-#include "engine/api/PhysicsManagerAPI.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/physics/PhysXMathConversion.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -52,10 +52,9 @@ namespace Game
 
             for (size_t i = 0; i < SEGMENTS; ++i)
             {
-                const float angle = 2.0f * std::numbers::pi_v<float>
-                                    * static_cast<float>(i) / static_cast<float>(SEGMENTS);
-                const float y = std::cos(angle);
-                const float z = std::sin(angle);
+                const float angle = 2.0f * std::numbers::pi_v<float> * static_cast<float>(i) / static_cast<float>(SEGMENTS);
+                const float y     = std::cos(angle);
+                const float z     = std::sin(angle);
 
                 // 車軸の左右に同じ円周を配置する。真下にも頂点を持つ。
                 points[i]            = physx::PxVec3(-0.5f, y, z);
@@ -70,8 +69,7 @@ namespace Game
             desc.flags         = physx::PxConvexFlag::eCOMPUTE_CONVEX;
 
             physx::PxCookingParams params(physics->getTolerancesScale());
-            System::Physics::PxUniquePtr<physx::PxConvexMesh> mesh(
-                PxCreateConvexMesh(params, desc, physics->getPhysicsInsertionCallback()));
+            System::Physics::PxUniquePtr<physx::PxConvexMesh> mesh(PxCreateConvexMesh(params, desc, physics->getPhysicsInsertionCallback()));
 
             if (!mesh)
             {
@@ -136,14 +134,9 @@ namespace Game
 
             // Shapeと同じ凸メッシュで検索する。getGeometry()はコピーせず参照で扱う。
             const physx::PxGeometry& geometry = m_pShape->getGeometry();
-            const auto direction = System::Physics::ToVector3(bodyPose.q.rotate(physx::PxVec3(0, -1, 0)));
+            const auto direction              = System::Physics::ToVector3(bodyPose.q.rotate(physx::PxVec3(0, -1, 0)));
 
-            auto hit = API::Physics().Sweep(
-                geometry,
-                bodyPose * localPose,
-                direction,
-                restLength + queryLift,
-                m_pRigidbody->GetActorHandle());
+            auto hit = API::Physics().Sweep(geometry, bodyPose * localPose, direction, restLength + queryLift, m_pRigidbody->GetActorHandle());
 
             if (hit)
             {

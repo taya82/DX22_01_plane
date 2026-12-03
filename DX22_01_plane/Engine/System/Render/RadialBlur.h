@@ -7,5 +7,5 @@ namespace System
         // ラジアルブラーを適用する
         void ApplyRadialBlur(float width);
         void FinalizeRadialBlur();
-    }
-}
+    }  // namespace Render
+}  // namespace System

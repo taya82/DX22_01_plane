@@ -7,9 +7,9 @@
 #include <string>
 
 #include "Component.h"
-#include "engine/common/TypeInfoMacro.h"
-#include "engine/game/data/SuspensionTuningProfile.h"
-#include "engine/system/physics/PhysicsActorHandle.h"
+#include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Data/SuspensionTuningProfile.h"
+#include "Engine/System/Physics/PhysicsActorHandle.h"
 
 namespace Game
 {

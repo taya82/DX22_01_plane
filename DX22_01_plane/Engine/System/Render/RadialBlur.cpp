@@ -4,14 +4,13 @@
 #include <wrl/client.h>
 
 #include "Device.h"
-#include "Pipeline.h"
-
+#include "Engine/API/ShaderManagerAPI.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/Graphics/Assets/ShaderAsset.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
-#include "engine/api/ShaderManagerAPI.h"
-#include "engine/system/debug/Logger.h"
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Pipeline.h"
 
 namespace System
 {
@@ -47,8 +46,8 @@ namespace System
                 if (!g.shadersRequested)
                 {
                     g.shadersRequested = true;
-                    g.vs               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "assets/shader/vs/VS_RadialBlur.hlsl");
-                    g.ps               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "assets/shader/ps/PS_RadialBlur.hlsl");
+                    g.vs               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "Assets/Shader/VS/VS_RadialBlur.hlsl");
+                    g.ps               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "Assets/Shader/PS/PS_RadialBlur.hlsl");
                 }
 
                 if (!g.vs || !g.ps)

@@ -3,7 +3,7 @@
 
 #include <utility>
 
-#include "engine/game/component/MeshRenderer.h"
+#include "Engine/Game/Component/MeshRenderer.h"
 
 namespace Game
 {

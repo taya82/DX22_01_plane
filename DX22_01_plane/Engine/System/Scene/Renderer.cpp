@@ -9,17 +9,17 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Render/RadialBlur.h"
+#include "Engine/System/Render/ShadowMap.h"
 #include "ISceneRender.h"
 #include "RenderCamera.h"
 #include "RenderLight.h"
 #include "Renderable.h"
 #include "Scene.h"
-#include "Engine/Graphics/Resources/BufferWriter.h"
-#include "engine/system/render/RadialBlur.h"
-#include "engine/system/render/ShadowMap.h"
 
 // API
-#include "engine/api/SceneManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
 
 namespace System
 {

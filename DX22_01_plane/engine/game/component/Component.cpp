@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "Component.h"
 
-#include "engine/game/object/GameObject.h"
+#include "Engine/Game/Object/GameObject.h"
 
 namespace Game
 {

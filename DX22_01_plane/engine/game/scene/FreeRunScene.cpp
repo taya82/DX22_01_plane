@@ -4,30 +4,30 @@
 #include <array>
 #include <string>
 
-#include "SceneTypes.h"
+#include "Engine/Game/Component/DesertRenderer.h"
+#include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/SandDustRenderer.h"
+#include "Engine/Game/Component/TireTrackEmitter.h"
+#include "Engine/Game/Object/Car.h"
+#include "Engine/Game/Object/GameObjectContainer.h"
+#include "Engine/Game/Object/Ground.h"
+#include "Engine/Game/Object/MainCamera.h"
+#include "Engine/Game/Object/SkyBox.h"
+#include "Engine/Game/Object/SpeedMeter.h"
+#include "Engine/Game/Object/SunLight.h"
+#include "Engine/Game/Object/SuspensionTuningPanel.h"
+#include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
-#include "engine/game/component/DesertRenderer.h"
-#include "engine/game/component/Rigidbody.h"
-#include "engine/game/component/SandDustRenderer.h"
-#include "engine/game/component/TireTrackEmitter.h"
-#include "engine/game/object/Car.h"
-#include "engine/game/object/GameObjectContainer.h"
-#include "engine/game/object/Ground.h"
-#include "engine/game/object/MainCamera.h"
-#include "engine/game/object/SkyBox.h"
-#include "engine/game/object/SpeedMeter.h"
-#include "engine/game/object/SunLight.h"
-#include "engine/game/object/SuspensionTuningPanel.h"
-#include "engine/game/object/UICamera.h"
-#include "engine/system/debug/Logger.h"
-#include "engine/system/scene/SceneFactory.h"
+#include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Scene/SceneFactory.h"
+#include "SceneTypes.h"
 
 // API
-#include "engine/api/AudioManagerAPI.h"
-#include "engine/api/InputManagerAPI.h"
-#include "engine/api/SceneManagerAPI.h"
-#include "engine/api/TimerAPI.h"
+#include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::FreeRunScene);
@@ -44,37 +44,37 @@ namespace Game
 
             //Carアセット
             //3Dモデルデータ
-            const std::u8string CAR_MODEL = u8"assets/model/car/tinker.fbx";
+            const std::u8string CAR_MODEL = u8"Assets/Model/car/tinker.fbx";
             const std::string CAR_MODEL_PATH(reinterpret_cast<const char*>(CAR_MODEL.c_str()), CAR_MODEL.size());
             //テクスチャディレクトリ
-            const std::string CAR_MODEL_DIR = "assets/model/car";
+            const std::string CAR_MODEL_DIR = "Assets/Model/car";
 
             //Groundアセット
             //3Dモデルデータ
-            const std::u8string GROUND_MODEL = u8"assets/model/terrain/Desert.fbx";
+            const std::u8string GROUND_MODEL = u8"Assets/Model/terrain/Desert.fbx";
             const std::string GROUND_MODEL_PATH(reinterpret_cast<const char*>(GROUND_MODEL.c_str()), GROUND_MODEL.size());
             //テクスチャディレクトリ
-            const std::string GROUND_MODEL_DIR = "assets/model/terrain";
+            const std::string GROUND_MODEL_DIR = "Assets/Model/terrain";
 
             // スカイボックスアセット
-            const std::string SKY_BOX_TEXTURE = "assets/texture/sky_box3.jpg";
+            const std::string SKY_BOX_TEXTURE = "Assets/Texture/sky_box3.jpg";
 
             // 砂埃アセット
-            const std::string SAND_DUST_TEXTURE = "assets/texture/sand_dust.png";
+            const std::string SAND_DUST_TEXTURE = "Assets/Texture/sand_dust.png";
 
             // スピードメーターの盤面と針
             const std::string SPEED_METER_BASE_TEXTURE   = "Assets/Sprite/speedometer_base.png";
             const std::string SPEED_METER_NEEDLE_TEXTURE = "Assets/Sprite/speedometer_needle.png";
 
             // シェーダーアセット
-            const std::string VS_STADARD   = "assets/shader/vs/VS_Standard.hlsl";
-            const std::string VS_UNLIT     = "assets/shader/vs/VS_UnlitTexture.hlsl";
-            const std::string VS_SKY       = "assets/shader/vs/VS_SkyBox.hlsl";
-            const std::string VS_SAND_DUST = "assets/shader/vs/VS_SandDust.hlsl";
-            const std::string PS_UNLIT     = "assets/shader/ps/PS_UnlitTexture.hlsl";
-            const std::string PS_PHONG     = "assets/shader/ps/PS_PhongShading.hlsl";
-            const std::string PS_DESERT    = "assets/shader/ps/PS_Desert.hlsl";
-            const std::string PS_SKY       = "assets/shader/ps/PS_SkyBox.hlsl";
+            const std::string VS_STADARD   = "Assets/Shader/VS/VS_Standard.hlsl";
+            const std::string VS_UNLIT     = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
+            const std::string VS_SKY       = "Assets/Shader/VS/VS_SkyBox.hlsl";
+            const std::string VS_SAND_DUST = "Assets/Shader/VS/VS_SandDust.hlsl";
+            const std::string PS_UNLIT     = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
+            const std::string PS_PHONG     = "Assets/Shader/PS/PS_PhongShading.hlsl";
+            const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
+            const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
         }  // namespace
 
         /// <summary>
@@ -214,7 +214,8 @@ namespace Game
             auto speedMeter = m_container.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI, this);
             if (speedMeter)
             {
-                speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE), Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));
+                speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE),
+                                        Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));
                 speedMeter->SetTarget(car);
             }
 

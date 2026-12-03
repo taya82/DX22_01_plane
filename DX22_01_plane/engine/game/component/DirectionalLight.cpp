@@ -1,7 +1,7 @@
 ﻿//インクルード=================================================
 #include "DirectionalLight.h"
 
-#include "engine/game/object/GameObject.h"
+#include "Engine/Game/Object/GameObject.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
