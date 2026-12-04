@@ -39,10 +39,6 @@ namespace Game
     {
         namespace
         {
-            constexpr float CAM_POS_X = 1.43f;
-            constexpr float CAM_POS_Y = 3.15f;
-            constexpr float CAM_POS_Z = 8.63f;
-
             constexpr float LOGO_TARGET_Y            = 150.0f;
             constexpr float START_TEXT_FADE_DELAY    = 1.0f;  // ロゴ到着からフェードイン開始までの時間（秒）
             constexpr float START_TEXT_FADE_DURATION = 1.0f;  // フェードイン時間（秒）
@@ -53,15 +49,13 @@ namespace Game
 
             //Carアセット
             //3Dモデルデータ
-            const std::u8string CAR_MODEL = u8"Assets/Model/Car/Tinker.fbx";
-            const std::string CAR_MODEL_PATH(reinterpret_cast<const char*>(CAR_MODEL.c_str()), CAR_MODEL.size());
+            const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
             //テクスチャディレクトリ
             const std::string CAR_MODEL_DIR = "Assets/Model/Car";
 
             //Groundアセット
             //3Dモデルデータ
-            const std::u8string GROUND_MODEL = u8"Assets/Model/Terrain/Desert.fbx";
-            const std::string GROUND_MODEL_PATH(reinterpret_cast<const char*>(GROUND_MODEL.c_str()), GROUND_MODEL.size());
+            const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
             //テクスチャディレクトリ
             const std::string GROUND_MODEL_DIR = "Assets/Model/Terrain";
 

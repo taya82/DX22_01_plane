@@ -44,15 +44,13 @@ namespace Game
 
             //Carアセット
             //3Dモデルデータ
-            const std::u8string CAR_MODEL = u8"Assets/Model/Car/Tinker.fbx";
-            const std::string CAR_MODEL_PATH(reinterpret_cast<const char*>(CAR_MODEL.c_str()), CAR_MODEL.size());
+            const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
             //テクスチャディレクトリ
             const std::string CAR_MODEL_DIR = "Assets/Model/Car";
 
             //Groundアセット
             //3Dモデルデータ
-            const std::u8string GROUND_MODEL = u8"Assets/Model/Terrain/Desert.fbx";
-            const std::string GROUND_MODEL_PATH(reinterpret_cast<const char*>(GROUND_MODEL.c_str()), GROUND_MODEL.size());
+            const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
             //テクスチャディレクトリ
             const std::string GROUND_MODEL_DIR = "Assets/Model/Terrain";
 
