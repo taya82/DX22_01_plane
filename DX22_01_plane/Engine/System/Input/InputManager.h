@@ -70,10 +70,10 @@ namespace System
         /// </summary>
         enum class StickDirection
         {
-            Up,
-            Down,
-            Left,
-            Right
+            UP,
+            DOWN,
+            LEFT,
+            RIGHT
         };
 
         /// <summary>

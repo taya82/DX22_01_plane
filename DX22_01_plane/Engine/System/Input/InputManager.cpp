@@ -20,10 +20,10 @@ namespace System
             {
                 switch (direction)
                 {
-                case StickDirection::Up:    return y >=  STICK_TRIGGER_THRESHOLD;
-                case StickDirection::Down:  return y <= -STICK_TRIGGER_THRESHOLD;
-                case StickDirection::Left:  return x <= -STICK_TRIGGER_THRESHOLD;
-                case StickDirection::Right: return x >=  STICK_TRIGGER_THRESHOLD;
+                case StickDirection::UP:    return y >=  STICK_TRIGGER_THRESHOLD;
+                case StickDirection::DOWN:  return y <= -STICK_TRIGGER_THRESHOLD;
+                case StickDirection::LEFT:  return x <= -STICK_TRIGGER_THRESHOLD;
+                case StickDirection::RIGHT: return x >=  STICK_TRIGGER_THRESHOLD;
                 }
                 return false;
             }
