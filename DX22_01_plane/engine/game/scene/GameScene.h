@@ -54,6 +54,7 @@ namespace Game
 
         public:
             // --- ゲッター ---
+
             [[nodiscard]] Game::Object::GameObjectContainer& GetContainer()
             {
                 return m_container;

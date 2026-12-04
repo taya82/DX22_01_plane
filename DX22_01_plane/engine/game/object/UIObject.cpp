@@ -65,7 +65,7 @@ namespace Game
         {
             if (auto it = m_sprites.find(name); it != m_sprites.end())
             {
-                it->second.sprite->DivideSprite(sx, sy);
+                it->second.pSprite->DivideSprite(sx, sy);
             }
         }
 
@@ -76,7 +76,7 @@ namespace Game
         {
             if (auto it = m_sprites.find(name); it != m_sprites.end())
             {
-                it->second.sprite->SetTexture(std::move(texture));
+                it->second.pSprite->SetTexture(std::move(texture));
             }
         }
 
@@ -123,10 +123,10 @@ namespace Game
 
             auto& entry = m_sprites.emplace(name, SpriteEntry {std::move(sprite), renderer}).first->second;
 
-            renderer->SetSprite(my::observer_ptr(entry.sprite));
+            renderer->SetSprite(my::observer_ptr(entry.pSprite));
             renderer->SetShader(std::move(vertexShader));
             renderer->SetShader(std::move(pixelShader));
-            renderer->SetMaterials({entry.sprite->GetMaterial()});
+            renderer->SetMaterials({entry.pSprite->GetMaterial()});
 
             return renderer;
         }
@@ -139,7 +139,7 @@ namespace Game
         my::observer_ptr<Component::SpriteRenderer> UIObject::FindSpriteRenderer(const std::string& name) const
         {
             const auto it = m_sprites.find(name);
-            return it != m_sprites.end() ? it->second.renderer : nullptr;
+            return it != m_sprites.end() ? it->second.pRenderer : nullptr;
         }
     }  // namespace Object
 }  // namespace Game
