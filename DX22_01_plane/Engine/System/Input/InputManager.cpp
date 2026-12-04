@@ -5,6 +5,30 @@ namespace System
 {
     namespace Input
     {
+        namespace
+        {
+            constexpr int STICK_TRIGGER_THRESHOLD = 16384;  // 軸の最大入力の約50%
+
+            /// <summary>
+            /// スティックが指定された方向に傾いているかを判定する
+            /// </summary>
+            /// <param name="x">スティックのX軸の値</param>
+            /// <param name="y">スティックのY軸の値</param>
+            /// <param name="direction">判定する方向</param>
+            /// <returns>指定された方向に傾いているかどうか</returns>
+            bool IsStickTilted(SHORT x, SHORT y, StickDirection direction)
+            {
+                switch (direction)
+                {
+                case StickDirection::Up:    return y >=  STICK_TRIGGER_THRESHOLD;
+                case StickDirection::Down:  return y <= -STICK_TRIGGER_THRESHOLD;
+                case StickDirection::Left:  return x <= -STICK_TRIGGER_THRESHOLD;
+                case StickDirection::Right: return x >=  STICK_TRIGGER_THRESHOLD;
+                }
+                return false;
+            }
+        }  // namespace
+
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -41,7 +65,10 @@ namespace System
             BOOL hr = GetKeyboardState(keyState);
 
             //コントローラー入力を更新(XInput)
-            XInputGetState(0, &controllerState);
+            if (XInputGetState(0, &controllerState) != ERROR_SUCCESS)
+            {
+                controllerState = {};
+            }
 
             //振動継続時間をカウント
             if (VibrationTime > 0)
@@ -195,6 +222,42 @@ namespace System
             res.y = y / 32767.0f;  //-1～1
 
             return res;
+        }
+
+        /// <summary>
+        /// 左スティックが指定方向のしきい値に達した瞬間を取得する
+        /// </summary>
+        /// <param name="direction">判定する方向</param>
+        /// <returns>指定方向に傾いた瞬間かどうか</returns>
+        bool InputManager::IsLeftAnalogStickTrigger(StickDirection direction) const
+        {
+            if (m_gameplayInputBlocked)
+            {
+                return false;
+            }
+
+            const auto& current  = controllerState.Gamepad;
+            const auto& previous = controllerState_old.Gamepad;
+            return IsStickTilted(current.sThumbLX, current.sThumbLY, direction)
+                && !IsStickTilted(previous.sThumbLX, previous.sThumbLY, direction);
+        }
+
+        /// <summary>
+        /// 右スティックが指定方向のしきい値に達した瞬間を取得する
+        /// </summary>
+        /// <param name="direction">判定する方向</param>
+        /// <returns>指定方向に傾いた瞬間かどうか</returns>
+        bool InputManager::IsRightAnalogStickTrigger(StickDirection direction) const
+        {
+            if (m_gameplayInputBlocked)
+            {
+                return false;
+            }
+
+            const auto& current  = controllerState.Gamepad;
+            const auto& previous = controllerState_old.Gamepad;
+            return IsStickTilted(current.sThumbRX, current.sThumbRY, direction)
+                && !IsStickTilted(previous.sThumbRX, previous.sThumbRY, direction);
         }
 
         /// <summary>

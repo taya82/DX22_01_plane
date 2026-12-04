@@ -66,6 +66,17 @@ namespace System
     namespace Input
     {
         /// <summary>
+        /// スティックの方向を表す列挙型
+        /// </summary>
+        enum class StickDirection
+        {
+            Up,
+            Down,
+            Left,
+            Right
+        };
+
+        /// <summary>
         /// 入力検知の管理するクラス
         /// </summary>
         class InputManager : public Common::Singleton<InputManager>
@@ -90,6 +101,10 @@ namespace System
             //アナログスティック(コントローラー)
             [[nodiscard]] DirectX::XMFLOAT2 IsLeftAnalogStick(void);
             [[nodiscard]] DirectX::XMFLOAT2 IsRightAnalogStick(void);
+
+            // 指定方向へスティックを倒し始めたフレームだけ true
+            [[nodiscard]] bool IsLeftAnalogStickTrigger(StickDirection direction) const;
+            [[nodiscard]] bool IsRightAnalogStickTrigger(StickDirection direction) const;
 
             //トリガー(コントローラー)
             [[nodiscard]] float IsLeftTrigger(void);
