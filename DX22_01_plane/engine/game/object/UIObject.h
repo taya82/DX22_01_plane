@@ -53,10 +53,13 @@ namespace Game
             [[nodiscard]] my::observer_ptr<Component::SpriteRenderer> FindSpriteRenderer(const std::string& name) const;
 
         private:
+            /// <summary>
+            /// スプライトとレンダラーをまとめた構造体
+            /// </summary>
             struct SpriteEntry
             {
-                std::unique_ptr<Graphics::Assets::Sprite> sprite;
-                my::observer_ptr<Component::SpriteRenderer> renderer;
+                std::unique_ptr<Graphics::Assets::Sprite> pSprite;
+                my::observer_ptr<Component::SpriteRenderer> pRenderer;
             };
 
         private:

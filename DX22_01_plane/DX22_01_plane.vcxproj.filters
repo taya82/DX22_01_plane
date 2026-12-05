@@ -663,6 +663,12 @@
     <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\TitleLogo.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\API\AudioManagerAPI.h">
@@ -1123,6 +1129,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\StageSelectMenu.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\TitleLogo.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

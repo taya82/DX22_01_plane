@@ -1,0 +1,212 @@
+﻿//インクルード=================================================
+#include "StageSelectMenu.h"
+
+#include <algorithm>
+
+#include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
+#include "Engine/Game/Component/SpriteRenderer.h"
+#include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Scene/SceneTypes.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/System/Debug/Logger.h"
+#include "TitleLogo.h"
+
+namespace Game
+{
+    namespace Object
+    {
+        const std::array<std::string, StageSelectMenu::STAGE_COUNT> StageSelectMenu::MENU_SPRITES {"Assets/Sprite/StageSelect/FreeRun.png",
+                                                                                                   "Assets/Sprite/StageSelect/Stage01.png",
+                                                                                                   "Assets/Sprite/StageSelect/Stage02.png",
+                                                                                                   "Assets/Sprite/StageSelect/Stage03.png"};
+
+        namespace
+        {
+            constexpr float START_LOAD_DELAY = 1.0f;  // 入力からロード開始までの時間（秒）
+
+            constexpr float MENU_OPEN_DELAY = 1.00f;  // 決定入力からロゴのフェードアウト開始までの待ち時間（秒）
+            constexpr float LOGO_FADE_TIME  = 0.25f;
+            constexpr float MENU_ENTER_TIME = 0.20f;
+            constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
+            constexpr float MENU_SLIDE      = 24.0f;   // 表示時に右から移動する距離
+
+            /// <summary>
+            /// 決定ボタンが押されたかどうかを判定する
+            /// </summary>
+            /// <returns>押された場合は true、それ以外は false</returns>
+            bool ConfirmPressed()
+            {
+                return API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A);
+            }
+        }  // namespace
+
+        StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<TitleLogo> logo) :
+            UIObject(layer, scene),
+            m_state(State::Closed),
+            m_stateTime(0.0f),
+            m_selectedStage(0),
+            m_logo(logo)
+        {}
+
+        /// <summary>
+        /// 選択項目ごとのスプライトを準備し、メニューを非表示にする
+        /// </summary>
+        void StageSelectMenu::OnAwake()
+        {
+            UIObject::OnAwake();
+
+            m_pTransform->SetScale(556.0f, 594.0f, 1.0f);
+            for (int index = 0; index < STAGE_COUNT; ++index)
+            {
+                const auto& path = MENU_SPRITES[index];
+                const auto& name = index == 0 ? DEFAULT_SPRITE : path;
+                auto renderer    = AddSpriteRenderer(name);
+                if (renderer)
+                {
+                    SetTexture(Graphics::Assets::GetLoadedTexture(path), name);
+                    renderer->Deactivation();
+                    m_menuRenderers[index] = renderer;
+                }
+                else
+                {
+                    System::Debug::Logger::Warn("Failed to initialize stage selection sprite: ", path);
+                }
+            }
+            SetMenuProgress(0.0f);
+        }
+
+        /// <summary>
+        /// メニューの開閉、ステージ選択、ロード待ちを更新する
+        /// </summary>
+        void StageSelectMenu::Update()
+        {
+            UIObject::Update();
+
+            const float deltaTime = API::Timer().GetDeltaTime();
+            switch (m_state)
+            {
+                case State::Closed:
+                    if (m_logo && m_logo->IsReady() && m_menuRenderers[0] && ConfirmPressed())
+                    {
+                        m_logo->SetTransitionAlpha(1.0f);
+                        SelectStage(0);
+                        SetMenuProgress(0.0f);
+                        m_stateTime = 0.0f;
+                        m_state     = State::Opening;
+                    }
+                    break;
+
+                case State::Opening:
+                    UpdateMenuTransition(deltaTime);
+                    break;
+
+                case State::Selecting:
+                    UpdateSelection();
+                    break;
+
+                case State::WaitingForLoad:
+                    m_stateTime += deltaTime;
+                    if (m_stateTime >= START_LOAD_DELAY)
+                    {
+                        m_state = State::Loading;
+                        API::Scene().LoadScene(Scene::FREE_RUN_SCENE, {Scene::LOAD_SCENE});
+                    }
+                    break;
+
+                case State::Loading:
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// ロゴをフェードアウトしてからメニューをスライド表示する内部関数
+        /// </summary>
+        void StageSelectMenu::UpdateMenuTransition(float deltaTime)
+        {
+            m_stateTime += deltaTime;
+            const float transitionTime = m_stateTime - MENU_OPEN_DELAY;
+            if (transitionTime < 0.0f)
+            {
+                return;
+            }
+
+            const float logoProgress = std::clamp(transitionTime / LOGO_FADE_TIME, 0.0f, 1.0f);
+            m_logo->SetTransitionAlpha(1.0f - logoProgress);
+
+            const float progress = std::clamp((transitionTime - LOGO_FADE_TIME) / MENU_ENTER_TIME, 0.0f, 1.0f);
+            SetMenuProgress(progress);
+            if (progress >= 1.0f)
+            {
+                m_state = State::Selecting;
+            }
+        }
+
+        /// <summary>
+        /// 上下で選択し、フリーランを決定するとロード演出に進む内部関数
+        /// </summary>
+        void StageSelectMenu::UpdateSelection()
+        {
+            if (API::Input().IsKeyTrigger(VK_ESCAPE) || API::Input().IsButtonTrigger(XINPUT_B))
+            {
+                m_menuRenderers[m_selectedStage]->Deactivation();
+                m_logo->Restore();
+                m_state = State::Closed;
+                return;
+            }
+
+            const bool up   = API::Input().IsKeyTrigger(VK_UP) || API::Input().IsButtonTrigger(XINPUT_UP)
+                              || API::Input().IsLeftAnalogStickTrigger(System::Input::StickDirection::UP);
+            const bool down = API::Input().IsKeyTrigger(VK_DOWN) || API::Input().IsButtonTrigger(XINPUT_DOWN)
+                              || API::Input().IsLeftAnalogStickTrigger(System::Input::StickDirection::DOWN);
+            if (up != down)
+            {
+                const int next = (m_selectedStage + (down ? 1 : -1) + STAGE_COUNT) % STAGE_COUNT;
+                SelectStage(next);
+                return;
+            }
+
+            // 遷移先が決まっているフリーランだけを開始する。
+            if (m_selectedStage == 0 && ConfirmPressed())
+            {
+                m_stateTime = 0.0f;
+                m_state     = State::WaitingForLoad;
+            }
+        }
+
+        /// <summary>
+        /// 初期化時に登録したレンダラーのうち、指定された1枚だけを表示する内部関数
+        /// </summary>
+        void StageSelectMenu::SelectStage(int index)
+        {
+            auto next = m_menuRenderers[index];
+            if (!next)
+            {
+                return;
+            }
+
+            if (index != m_selectedStage)
+            {
+                m_menuRenderers[m_selectedStage]->Deactivation();
+            }
+            m_selectedStage = index;
+            next->SetColor(1.0f, 1.0f, 1.0f, 1.0f);
+            next->Activation();
+        }
+
+        /// <summary>
+        /// メニューの進行度を設定する内部関数
+        /// </summary>
+        /// <param name="progress">進行度</param>
+        void StageSelectMenu::SetMenuProgress(float progress)
+        {
+            if (m_menuRenderers[m_selectedStage])
+            {
+                const float remaining = 1.0f - progress;
+                m_pTransform->SetPosition(MENU_X + MENU_SLIDE * remaining * remaining, 0.0f, 0.0f);
+                m_menuRenderers[m_selectedStage]->SetColor(1.0f, 1.0f, 1.0f, progress);
+            }
+        }
+    }  // namespace Object
+}  // namespace Game

@@ -1,0 +1,59 @@
+﻿#pragma once
+
+#include <array>
+
+#include "UIObject.h"
+
+namespace Game
+{
+    namespace Object
+    {
+        class TitleLogo;
+
+        /// <summary>
+        /// ステージ選択メニューを表示し、選択入力を処理する
+        /// </summary>
+        class StageSelectMenu : public UIObject
+        {
+            TYPE_INFO(StageSelectMenu, &UIObject::s_typeInfo);
+
+        public:
+            static constexpr int STAGE_COUNT = 4;
+            static const std::array<std::string, STAGE_COUNT> MENU_SPRITES;
+
+        public:
+            StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<TitleLogo> logo);
+
+            void Update() override;
+
+        protected:
+            void OnAwake() override;
+
+        private:
+            /// <summary>
+            /// ステージ選択メニューの状態
+            /// </summary>
+            enum class State
+            {
+                Closed,
+                Opening,
+                Selecting,
+                WaitingForLoad,
+                Loading
+            };
+
+        private:
+            State m_state;
+            float m_stateTime;
+            int m_selectedStage;
+            my::observer_ptr<TitleLogo> m_logo;
+            std::array<my::observer_ptr<Component::SpriteRenderer>, STAGE_COUNT> m_menuRenderers {};
+
+        private:
+            void UpdateMenuTransition(float deltaTime);
+            void UpdateSelection();
+            void SelectStage(int index);
+            void SetMenuProgress(float progress);
+        };
+    }  // namespace Object
+}  // namespace Game

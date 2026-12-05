@@ -246,11 +246,13 @@
     <ClCompile Include="Engine\Game\Object\LoadSceneObject.cpp" />
     <ClCompile Include="Engine\Game\Object\MainCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
+    <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp" />
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
     <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp" />
+    <ClCompile Include="Engine\Game\Object\TitleLogo.cpp" />
     <ClCompile Include="Engine\Game\Object\UICamera.cpp" />
     <ClCompile Include="Engine\Game\Object\UIObject.cpp" />
     <ClCompile Include="Engine\Game\Scene\GameScene.cpp" />
@@ -355,8 +357,10 @@
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
+    <ClInclude Include="Engine\Game\Object\StageSelectMenu.h" />
     <ClInclude Include="Engine\Game\Object\StaticCar.h" />
     <ClInclude Include="Engine\Game\Object\TitleCamera.h" />
+    <ClInclude Include="Engine\Game\Object\TitleLogo.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetPreloadStore.h" />
