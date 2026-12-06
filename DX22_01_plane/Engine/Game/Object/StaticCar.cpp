@@ -15,6 +15,7 @@ namespace Game
             Car::OnAwake();
 
             auto rigidbody = FindComponent<Component::Rigidbody>();
+            rigidbody->AddConstraints(Component::RigidbodyConstraints::FreezePositionX);
             rigidbody->AddConstraints(Component::RigidbodyConstraints::FreezePositionZ);
         }
 

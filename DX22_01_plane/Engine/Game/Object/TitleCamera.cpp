@@ -22,7 +22,7 @@ namespace Game
     {
         namespace
         {
-            constexpr float LANDING_GROUND_Y = 17.6f;  // 着地点の地面の高さ
+            constexpr float LANDING_GROUND_Y = 12.0f;  // 着地点の地面の高さ
             constexpr float CAMERA_RIGHT     = 3.0f;   // 車の右側への距離
             constexpr float CAMERA_FRONT     = 8.0f;   // 車の前方への距離（小さいほど車が大きく映る）
             constexpr float CAMERA_HEIGHT    = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
