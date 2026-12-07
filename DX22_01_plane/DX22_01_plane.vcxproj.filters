@@ -483,7 +483,16 @@
     <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp">
       <Filter>ソース ファイル\04_Game\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\TimeAttackScene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\Stage02Scene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\Stage03Scene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Scene\FreeRunScene.cpp">
@@ -902,7 +911,16 @@
     <ClInclude Include="Engine\Game\Scene\DrivingCourse.h">
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\TimeAttackScene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Scene\Stage01Scene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\Stage02Scene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\Stage03Scene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Scene\FreeRunScene.h">

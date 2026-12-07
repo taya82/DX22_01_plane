@@ -28,7 +28,18 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 発進時は俯瞰から実際の追従位置へ降り、ゴール後は沿道から車の周囲へ回り込む
+        /// スタート演出を初期化する
+        /// </summary>
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属しているシーン</param>
+        /// <param name="startShot">カウントダウン中に使用するカット</param>
+        TimeAttackCamera::TimeAttackCamera(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, StartShot startShot) :
+            MainCamera(layer, scene),
+            m_startShot(startShot)
+        {}
+
+        /// <summary>
+        /// 発進時はステージごとのカットから追従位置へ移り、ゴール後は沿道から車の周囲へ回り込む
         /// </summary>
         void TimeAttackCamera::LateUpdate()
         {
@@ -39,9 +50,9 @@ namespace Game
             {
                 return;
             }
-            const auto target = car->GetPosition();
             if (m_finishTime >= 0.0f)
             {
+                const auto target  = car->GetPosition();
                 const float travel = (std::max)(0.0f, m_finishTime - 0.75f);
                 const float angle  = m_finishYaw + 0.85f + travel * 0.18f;
                 const DSMath::Vector3 orbit(std::sin(angle) * 14.0f, 5.5f, std::cos(angle) * 14.0f);
@@ -51,18 +62,58 @@ namespace Game
             }
             else if (m_startProgress < 1.0f)
             {
-                const auto overview = target + car->GetRight() * 18.0f - car->GetForward() * 7.0f + DSMath::Vector3::UnitY * 11.0f;
-                const float blend   = EaseInOut(m_startProgress);
-                m_pTransform->SetPosition(DSMath::Vector3::Lerp(overview, m_pTransform->GetPosition(), blend));
-                camera->SetLookAt(DSMath::Vector3::Lerp(target + DSMath::Vector3::UnitY * 1.5f, camera->GetLookAt(), blend));
-                camera->SetRadialBlurWidth(0.0f);
+                UpdateStartShot(*car, *camera);
             }
         }
 
         /// <summary>
-        /// 発進時の俯瞰から追従位置へ降りる演出の進行度を設定する
+        /// 車の向きを基準にスタートの構図を決め、GOに合わせて通常の追従位置と注視点に戻す
         /// </summary>
-        /// <param name="progress">演出の進行度（0で俯瞰、1で通常の追従位置。範囲外は0～1に丸める）</param>
+        /// <param name="car">追従する車のトランスフォーム</param>
+        /// <param name="camera">注視点を設定するカメラ</param>
+        void TimeAttackCamera::UpdateStartShot(const Component::Transform& car, Component::PerspectiveCamera& camera)
+        {
+            const auto target  = car.GetPosition();
+            const auto right   = car.GetRight();
+            const auto forward = car.GetForward();
+            const auto& up     = DSMath::Vector3::UnitY;
+            const float blend  = EaseInOut(m_startProgress);
+
+            DSMath::Vector3 position;
+            DSMath::Vector3 lookAt;
+            switch (m_startShot)
+            {
+                case StartShot::Overview:
+                    position = target + right * 18.0f - forward * 7.0f + up * 11.0f;
+                    lookAt   = target + up * 1.5f;
+                    break;
+
+                case StartShot::WheelSide:
+                    position = target + right * 9.0f + forward * (5.0f - 12.0f * blend) + up * 1.8f;
+                    lookAt   = target + forward * (2.0f - 4.0f * blend) + up * 1.2f;
+                    break;
+
+                case StartShot::DuneFlyback:
+                {
+                    // 着地時の車体の傾きが、遠くの砂丘を映す構図に伝わらないようにする。
+                    const float yaw = DirectX::XMConvertToRadians(car.GetRotation().y);
+                    const DSMath::Vector3 heading(std::sin(yaw), 0.0f, std::cos(yaw));
+                    const DSMath::Vector3 side(heading.z, 0.0f, -heading.x);
+                    position = target + heading * 82.0f - side * 12.0f + up * 29.0f;
+                    lookAt   = target + heading * 160.0f + up * 4.0f;
+                    break;
+                }
+            }
+
+            m_pTransform->SetPosition(DSMath::Vector3::Lerp(position, m_pTransform->GetPosition(), blend));
+            camera.SetLookAt(DSMath::Vector3::Lerp(lookAt, camera.GetLookAt(), blend));
+            camera.SetRadialBlurWidth(0.0f);
+        }
+
+        /// <summary>
+        /// カウントダウンに合わせてスタート演出の進行度を設定する
+        /// </summary>
+        /// <param name="progress">演出の進行度（0で開始時の構図、1で通常の追従位置）</param>
         void TimeAttackCamera::SetStartProgress(float progress)
         {
             m_startProgress = std::clamp(progress, 0.0f, 1.0f);

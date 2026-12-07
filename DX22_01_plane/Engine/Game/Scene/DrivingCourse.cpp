@@ -110,8 +110,9 @@ namespace Game
             /// </summary>
             /// <param name="scene">オブジェクトを登録するシーン</param>
             /// <param name="startPosition">開始位置</param>
+            /// <param name="startYaw">開始時の車の向き（度）</param>
             /// <returns>砂漠の走行に共通するオブジェクト</returns>
-            Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition)
+            Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition, float startYaw)
             {
                 using Graphics::Assets::ShaderType;
 
@@ -144,7 +145,7 @@ namespace Game
                 }
 
                 // 操作する車
-                auto car = scene.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, startPosition);
+                auto car = scene.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, startPosition, startYaw);
                 if (car)
                 {
                     car->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));

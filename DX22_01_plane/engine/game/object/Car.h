@@ -31,7 +31,8 @@ namespace Game
         public:
             Car(Core::Layer layer,
                 my::observer_ptr<Scene::GameScene> scene,
-                const DirectX::SimpleMath::Vector3& startPosition = DEFAULT_START_POSITION);
+                const DirectX::SimpleMath::Vector3& startPosition = DEFAULT_START_POSITION,
+                float startYaw                                    = 0.0f);
 
             void Update() override;
             void FixedUpdate() override;
@@ -83,6 +84,7 @@ namespace Game
 
         private:
             DirectX::SimpleMath::Vector3 m_startPosition;
+            DirectX::SimpleMath::Quaternion m_startRotation;
 
             // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;

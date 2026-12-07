@@ -1,28 +1,10 @@
 ﻿//インクルード=================================================
 #include "Stage01Scene.h"
 
-#include <algorithm>
 #include <array>
-#include <stdexcept>
-#include <string_view>
-#include <utility>
 
-#include "Engine/Game/Data/SuspensionSettingsIO.h"
-#include "Engine/Game/Object/Car.h"
-#include "Engine/Game/Object/Goal.h"
-#include "Engine/Game/Object/ResultUI.h"
-#include "Engine/Game/Object/SpeedMeter.h"
-#include "Engine/Game/Object/StageManager.h"
-#include "Engine/Game/Object/TimeAttackCamera.h"
-#include "Engine/Game/Object/TimeAttackDisplay.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
-
-// API
-#include "Engine/API/AudioManagerAPI.h"
-#include "Engine/API/InputManagerAPI.h"
-#include "Engine/API/SceneManagerAPI.h"
-#include "Engine/API/TimerAPI.h"
 
 REGISTER_SCENE(Game::Scene::Stage01Scene);
 
@@ -33,10 +15,9 @@ namespace Game
         namespace
         {
             constexpr char STAGE_LABEL[] = "STAGE 01";
-            constexpr float COUNTDOWN    = DrivingCourse::COUNTDOWN_SECONDS;
-            constexpr float FINISH_SHOT  = 2.5f;
-
             constexpr DirectX::SimpleMath::Vector3 START_POSITION {-645.0f, 373.83f, -245.0f};
+            constexpr float START_YAW = 0.0f;
+            constexpr auto START_SHOT = Object::TimeAttackCamera::StartShot::Overview;
 
             // 台地を北へ登り、右回りで折り返して南側のゴールへ向かう。
             const std::array<Object::CheckPoint::Placement, 20> CHECK_POINTS {{
@@ -56,176 +37,10 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// シーンの名前を初期化
+        /// ステージの配置とスタート演出を設定する
         /// </summary>
         Stage01Scene::Stage01Scene() :
-            GameScene(STAGE01_SCENE)
+            TimeAttackScene(STAGE01_SCENE, {STAGE_LABEL, START_POSITION, START_YAW, CHECK_POINTS, GOAL, START_SHOT})
         {}
-
-        /// <summary>
-        /// 非同期でロードする必要のあるアセットを読み込む
-        /// </summary>
-        /// <returns>ロードに成功したかどうか</returns>
-        bool Stage01Scene::OnLoadAsync()
-        {
-            return DrivingCourse::LoadAssets(GetName()) && Object::CheckPoint::LoadAssets();
-        }
-
-        /// <summary>
-        /// 走行環境を準備し、車とコース順のゲートを進行管理に渡す
-        /// </summary>
-        void Stage01Scene::OnInitialize()
-        {
-            API::Audio().StopAll();
-
-            m_course = DrivingCourse::Create(*this, START_POSITION);
-            if (!m_course.car || !m_course.speedMeter)
-            {
-                throw std::runtime_error("Failed to initialize Stage01 driving course");
-            }
-
-            const auto settings = Data::SuspensionSettingsIO::Load();
-            m_course.car->ApplyTuningProfile(settings.collection.presets[settings.collection.activePresetIndex].profile);
-            m_course.car->SetControlsEnabled(false);
-
-            std::vector<my::observer_ptr<Object::CheckPoint>> gates;
-            for (const auto& placement : CHECK_POINTS)
-            {
-                const auto name = "CheckPoint" + std::to_string(gates.size() + 1);
-                auto gate       = AddGameObject<Object::CheckPoint>(name, Core::Layer::WORLD_OBJECT, placement);
-                if (!gate)
-                {
-                    throw std::runtime_error("Failed to initialize " + name);
-                }
-                gates.emplace_back(gate);
-            }
-
-            const auto goal = AddGameObject<Object::Goal>("Goal", Core::Layer::WORLD_OBJECT, GOAL);
-            if (!goal)
-            {
-                throw std::runtime_error("Failed to initialize Stage01 goal");
-            }
-
-            const auto target = m_course.car->GetTransform();
-            m_manager         = AddGameObject<Object::StageManager>("StageManager", Core::Layer::SYSTEM, target, std::move(gates), goal);
-            m_camera          = AddGameObject<Object::TimeAttackCamera>("MainCamera", Core::Layer::SYSTEM);
-            if (!m_manager || !m_camera)
-            {
-                throw std::runtime_error("Failed to initialize Stage01 race");
-            }
-            m_camera->SetTarget(target);
-
-            m_display = AddGameObject<Object::TimeAttackDisplay>("TimeAttackDisplay", Core::Layer::UI, STAGE_LABEL, *m_manager);
-            if (!m_display)
-            {
-                throw std::runtime_error("Failed to initialize time attack display");
-            }
-            m_display->SetCountdown(COUNTDOWN);
-        }
-
-        /// <summary>
-        /// ロード画面が外れてからカウントダウンし、GOと同時に操作と計測を有効にする
-        /// </summary>
-        void Stage01Scene::OnUpdate()
-        {
-            if (API::Scene().GetTransitionLoadHandle().pStatus)
-            {
-                return;
-            }
-
-            using State    = Object::StageManager::State;
-            const float dt = API::Timer().GetDeltaTime();
-
-            if (m_manager->GetState() == State::Finished)
-            {
-                UpdateFinish(dt);
-                return;
-            }
-
-            if (API::Input().IsKeyTrigger(VK_BACK) || API::Input().IsButtonTrigger(XINPUT_B))
-            {
-                API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
-                return;
-            }
-            if (API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y))
-            {
-                API::Scene().LoadScene(STAGE01_SCENE, {LOAD_SCENE});
-                return;
-            }
-
-            if (m_manager->GetState() == State::Ready)
-            {
-                m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
-                m_display->SetCountdown(COUNTDOWN - m_startTime);
-                m_camera->SetStartProgress(m_startTime / COUNTDOWN);
-                if (m_startTime >= COUNTDOWN)
-                {
-                    m_course.car->SetControlsEnabled(true);
-                    m_manager->StartRace();
-                }
-            }
-        }
-
-        /// <summary>
-        /// ゴール後は車を制動し、沿道のカットを見せてから結果を重ねる
-        /// </summary>
-        /// <param name="dt">デルタタイム</param>
-        void Stage01Scene::UpdateFinish(float dt)
-        {
-            if (m_finishTime == 0.0f)
-            {
-                m_course.car->SetControlsEnabled(false);
-                m_course.speedMeter->Deactivation();
-            }
-
-            m_finishTime += dt;
-            m_camera->SetFinishTime(m_finishTime);
-
-            if (m_resultUI)
-            {
-                UpdateResultInput();
-                return;
-            }
-
-            // 沿道のカットを見せた後、走行HUDを確定タイムの表示に切り替える。
-            if (m_finishTime >= FINISH_SHOT)
-            {
-                m_resultUI = AddGameObject<Object::ResultUI>("ResultUI", Core::Layer::UI, STAGE_LABEL, m_manager->GetTime());
-                if (m_resultUI)
-                {
-                    m_display->Deactivation();
-                    API::Audio().StopAll();
-                }
-            }
-        }
-
-        /// <summary>
-        /// リザルト表示中の決定入力を受け取り、リトライまたはタイトルへの遷移を開始する
-        /// </summary>
-        void Stage01Scene::UpdateResultInput()
-        {
-            // 遷移が失敗してこのシーンに戻った場合も、結果を表示して再入力を受け付ける。
-            m_resultUI->Activation();
-
-            std::string_view destination;
-            if (API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y))
-            {
-                destination = STAGE01_SCENE;
-            }
-            else if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
-            {
-                destination = TITLE_SCENE;
-            }
-            else
-            {
-                return;
-            }
-
-            const auto load = API::Scene().LoadScene(destination, {LOAD_SCENE});
-            if (load.Get() != System::Scene::SceneLoadStatus::Failed)
-            {
-                m_resultUI->Deactivation();
-            }
-        }
     }  // namespace Scene
 }  // namespace Game

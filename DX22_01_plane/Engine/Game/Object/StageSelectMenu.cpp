@@ -24,7 +24,10 @@ namespace Game
 
         namespace
         {
-            constexpr std::array<std::string_view, StageSelectMenu::STAGE_COUNT> DESTINATIONS {Scene::FREE_RUN_SCENE, Scene::STAGE01_SCENE, {}, {}};
+            constexpr std::array<std::string_view, StageSelectMenu::STAGE_COUNT> DESTINATIONS {Scene::FREE_RUN_SCENE,
+                                                                                               Scene::STAGE01_SCENE,
+                                                                                               Scene::STAGE02_SCENE,
+                                                                                               Scene::STAGE03_SCENE};
 
             constexpr float START_LOAD_DELAY = 1.0f;  // 入力からロード開始までの時間（秒）
 

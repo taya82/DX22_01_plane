@@ -79,9 +79,12 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const DSMath::Vector3& startPosition) :
+        /// <param name="startPosition">開始位置</param>
+        /// <param name="startYaw">開始時の車の向き（度）</param>
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const DSMath::Vector3& startPosition, float startYaw) :
             ModelObject(layer, scene),
             m_startPosition(startPosition),
+            m_startRotation(DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(startYaw))),
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
@@ -102,6 +105,7 @@ namespace Game
             ModelObject::OnAwake();
 
             m_pTransform->SetPosition(m_startPosition);
+            m_pTransform->SetRotation(m_startRotation);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             if (auto renderer = GetModelRenderer())
@@ -572,7 +576,7 @@ namespace Game
             {
                 return;
             }
-            m_pRigidbody->SetPose(m_startPosition, DSMath::Quaternion::Identity);
+            m_pRigidbody->SetPose(m_startPosition, m_startRotation);
             m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
             m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)

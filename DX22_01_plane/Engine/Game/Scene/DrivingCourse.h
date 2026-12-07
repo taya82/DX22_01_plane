@@ -33,7 +33,7 @@ namespace Game
             };
 
             [[nodiscard]] bool LoadAssets(const std::string& sceneName);
-            [[nodiscard]] Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition);
+            [[nodiscard]] Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition, float startYaw = 0.0f);
         }  // namespace DrivingCourse
     }  // namespace Scene
 }  // namespace Game

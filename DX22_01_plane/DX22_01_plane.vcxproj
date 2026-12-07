@@ -268,7 +268,10 @@
     <ClCompile Include="Engine\Game\Object\UIObject.cpp" />
     <ClCompile Include="Engine\Game\Scene\GameScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp" />
+    <ClCompile Include="Engine\Game\Scene\TimeAttackScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\Stage02Scene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\Stage03Scene.cpp" />
     <ClCompile Include="Engine\Game\Scene\FreeRunScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\LoadScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\ResultScene.cpp" />
@@ -444,7 +447,10 @@
     <ClInclude Include="Engine\Game\Object\UIObject.h" />
     <ClInclude Include="Engine\Game\Scene\GameScene.h" />
     <ClInclude Include="Engine\Game\Scene\DrivingCourse.h" />
+    <ClInclude Include="Engine\Game\Scene\TimeAttackScene.h" />
     <ClInclude Include="Engine\Game\Scene\Stage01Scene.h" />
+    <ClInclude Include="Engine\Game\Scene\Stage02Scene.h" />
+    <ClInclude Include="Engine\Game\Scene\Stage03Scene.h" />
     <ClInclude Include="Engine\Game\Scene\FreeRunScene.h" />
     <ClInclude Include="Engine\Game\Scene\LoadScene.h" />
     <ClInclude Include="Engine\Game\Scene\ResultScene.h" />
