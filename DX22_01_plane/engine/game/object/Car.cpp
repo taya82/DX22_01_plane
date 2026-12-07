@@ -79,8 +79,9 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const DSMath::Vector3& startPosition) :
             ModelObject(layer, scene),
+            m_startPosition(startPosition),
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
@@ -100,7 +101,7 @@ namespace Game
         {
             ModelObject::OnAwake();
 
-            m_pTransform->SetPosition(2000.0f, 20.0f, 2000.0f);
+            m_pTransform->SetPosition(m_startPosition);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             if (auto renderer = GetModelRenderer())
@@ -183,11 +184,6 @@ namespace Game
         {
             ReadControlInput();
 
-            if (API::Input().IsKeyTrigger(VK_O))
-            {
-                ResetVehiclePose();
-            }
-
             GameObject::Update();
         }
 
@@ -204,7 +200,7 @@ namespace Game
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
             // Update後にUIが入力を遮断した場合も、この物理ステップから無入力にする。
-            const ControlInput input = API::Input().IsGameplayInputBlocked() ? ControlInput {} : m_controlInput;
+            const ControlInput input = !m_controlsEnabled || API::Input().IsGameplayInputBlocked() ? ControlInput {} : m_controlInput;
 
             const float forwardSpeed = m_pRigidbody->GetVelocity().Dot(m_pTransform->GetForward());
             const auto previousState = m_driveState.GetState();
@@ -241,7 +237,7 @@ namespace Game
             constexpr float BRAKE_FORCE       = 3000.0f;
 
             const float maxSpeed = m_driveState.GetState() == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
-            const float brake    = m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
+            const float brake    = !m_controlsEnabled || m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
 
             // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
             const float speedLimit        = (std::max)(maxSpeed, 0.01f);
@@ -482,12 +478,24 @@ namespace Game
         }
 
         /// <summary>
+        /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける
+        /// </summary>
+        void Car::SetControlsEnabled(bool enabled)
+        {
+            m_controlsEnabled = enabled;
+            if (!enabled)
+            {
+                ResetControls();
+            }
+        }
+
+        /// <summary>
         /// 操作入力を収集する内部関数
         /// </summary>
         void Car::ReadControlInput()
         {
             m_controlInput = {};
-            if (API::Input().IsGameplayInputBlocked())
+            if (!m_controlsEnabled || API::Input().IsGameplayInputBlocked())
             {
                 return;
             }
@@ -555,7 +563,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 車体と車輪を初期位置へ戻す内部関数
+        /// フリーランで車体と車輪の姿勢をリセットする
         /// </summary>
         void Car::ResetVehiclePose()
         {
@@ -564,7 +572,7 @@ namespace Game
             {
                 return;
             }
-            m_pRigidbody->SetPose({0.0f, 15.0f, 0.0f}, m_pTransform->GetRotationQuaternion());
+            m_pRigidbody->SetPose(m_startPosition, DSMath::Quaternion::Identity);
             m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
             m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)

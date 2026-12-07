@@ -31,6 +31,12 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_Car.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_RadialBlur.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
@@ -246,16 +252,23 @@
     <ClCompile Include="Engine\Game\Object\LoadSceneObject.cpp" />
     <ClCompile Include="Engine\Game\Object\MainCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
+    <ClCompile Include="Engine\Game\Object\CheckPoint.cpp" />
+    <ClCompile Include="Engine\Game\Object\StageManager.cpp" />
+    <ClCompile Include="Engine\Game\Object\TimeAttackCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp" />
     <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
     <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
+    <ClCompile Include="Engine\Game\Object\ResultUI.cpp" />
+    <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleLogo.cpp" />
     <ClCompile Include="Engine\Game\Object\UICamera.cpp" />
     <ClCompile Include="Engine\Game\Object\UIObject.cpp" />
     <ClCompile Include="Engine\Game\Scene\GameScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp" />
+    <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp" />
     <ClCompile Include="Engine\Game\Scene\FreeRunScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\LoadScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\ResultScene.cpp" />
@@ -357,6 +370,10 @@
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
+    <ClInclude Include="Engine\Game\Object\CheckPoint.h" />
+    <ClInclude Include="Engine\Game\Object\Goal.h" />
+    <ClInclude Include="Engine\Game\Object\StageManager.h" />
+    <ClInclude Include="Engine\Game\Object\TimeAttackCamera.h" />
     <ClInclude Include="Engine\Game\Object\StageSelectMenu.h" />
     <ClInclude Include="Engine\Game\Object\StaticCar.h" />
     <ClInclude Include="Engine\Game\Object\TitleCamera.h" />
@@ -420,9 +437,14 @@
     <ClInclude Include="Engine\Game\Object\SunLight.h" />
     <ClInclude Include="Engine\Game\Object\SpeedMeter.h" />
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
+    <ClInclude Include="Engine\Game\Object\ResultUI.h" />
+    <ClInclude Include="Engine\Game\Object\TimeAttackCanvas.h" />
+    <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h" />
     <ClInclude Include="Engine\Game\Object\UICamera.h" />
     <ClInclude Include="Engine\Game\Object\UIObject.h" />
     <ClInclude Include="Engine\Game\Scene\GameScene.h" />
+    <ClInclude Include="Engine\Game\Scene\DrivingCourse.h" />
+    <ClInclude Include="Engine\Game\Scene\Stage01Scene.h" />
     <ClInclude Include="Engine\Game\Scene\FreeRunScene.h" />
     <ClInclude Include="Engine\Game\Scene\LoadScene.h" />
     <ClInclude Include="Engine\Game\Scene\ResultScene.h" />
@@ -496,6 +518,12 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_Standard.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_CourseGate.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>

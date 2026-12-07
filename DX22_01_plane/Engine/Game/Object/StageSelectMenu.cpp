@@ -24,6 +24,8 @@ namespace Game
 
         namespace
         {
+            constexpr std::array<std::string_view, StageSelectMenu::STAGE_COUNT> DESTINATIONS {Scene::FREE_RUN_SCENE, Scene::STAGE01_SCENE, {}, {}};
+
             constexpr float START_LOAD_DELAY = 1.0f;  // 入力からロード開始までの時間（秒）
 
             constexpr float MENU_OPEN_DELAY = 1.00f;  // 決定入力からロゴのフェードアウト開始までの待ち時間（秒）
@@ -42,6 +44,12 @@ namespace Game
             }
         }  // namespace
 
+        /// <summary>
+        /// メンバ変数の初期化
+        /// </summary>
+        /// <param name="layer">レイヤー</param>
+        /// <param name="scene">所属しているシーン</param>
+        /// <param name="logo">タイトルロゴ</param>
         StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<TitleLogo> logo) :
             UIObject(layer, scene),
             m_state(State::Closed),
@@ -111,11 +119,15 @@ namespace Game
                     if (m_stateTime >= START_LOAD_DELAY)
                     {
                         m_state = State::Loading;
-                        API::Scene().LoadScene(Scene::FREE_RUN_SCENE, {Scene::LOAD_SCENE});
+                        m_loadHandle = API::Scene().LoadScene(DESTINATIONS[m_selectedStage], {Scene::LOAD_SCENE});
                     }
                     break;
 
                 case State::Loading:
+                    if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Failed)
+                    {
+                        m_state = State::Selecting;
+                    }
                     break;
             }
         }
@@ -144,7 +156,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 上下で選択し、フリーランを決定するとロード演出に進む内部関数
+        /// 上下で選択し、実装済みのステージを決定するとロード演出に進む内部関数
         /// </summary>
         void StageSelectMenu::UpdateSelection()
         {
@@ -167,8 +179,8 @@ namespace Game
                 return;
             }
 
-            // 遷移先が決まっているフリーランだけを開始する。
-            if (m_selectedStage == 0 && ConfirmPressed())
+            // 遷移先を登録済みの項目だけ開始できる。
+            if (!DESTINATIONS[m_selectedStage].empty() && ConfirmPressed())
             {
                 m_stateTime = 0.0f;
                 m_state     = State::WaitingForLoad;

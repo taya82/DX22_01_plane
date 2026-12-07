@@ -2,6 +2,7 @@
 
 #include <array>
 
+#include "Engine/System/Scene/SceneLoadHandle.h"
 #include "UIObject.h"
 
 namespace Game
@@ -43,6 +44,7 @@ namespace Game
             };
 
         private:
+            System::Scene::SceneLoadHandle m_loadHandle;
             State m_state;
             float m_stateTime;
             int m_selectedStage;

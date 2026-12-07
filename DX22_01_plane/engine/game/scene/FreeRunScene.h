@@ -7,6 +7,14 @@
 
 namespace Game
 {
+    namespace Object
+    {
+        class Car;
+        class TimeAttackCamera;
+        class TimeAttackDisplay;
+        class SuspensionTuningPanel;
+    }  // namespace Object
+
     namespace Scene
     {
         class FreeRunScene : public GameScene
@@ -20,10 +28,15 @@ namespace Game
             [[nodiscard]] bool OnLoadAsync() override;
 
         private:
+            my::observer_ptr<Object::Car> m_car;
+            my::observer_ptr<Object::TimeAttackCamera> m_camera;
+            my::observer_ptr<Object::TimeAttackDisplay> m_display;
+            my::observer_ptr<Object::SuspensionTuningPanel> m_panel;
+            float m_startTime = 0.0f;
+
+        private:
             void OnInitialize() override;
             void OnUpdate() override;
-
-            void OnResume() override;
         };
     }  // namespace Scene
 }  // namespace Game

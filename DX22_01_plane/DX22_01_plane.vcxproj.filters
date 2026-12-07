@@ -480,6 +480,12 @@
     <ClCompile Include="Engine\Game\Component\Wheel.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp">
+      <Filter>ソース ファイル\04_Game\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Scene\FreeRunScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
@@ -493,6 +499,12 @@
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\ResultUI.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\UIObject.cpp">
@@ -662,6 +674,15 @@
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\CheckPoint.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\StageManager.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\TimeAttackCamera.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
@@ -878,6 +899,12 @@
     <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\DrivingCourse.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\Stage01Scene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Scene\FreeRunScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
@@ -891,6 +918,15 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\ResultUI.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\TimeAttackCanvas.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\UIObject.h">
@@ -1130,6 +1166,18 @@
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Object\CheckPoint.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\Goal.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\StageManager.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\TimeAttackCamera.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Object\StageSelectMenu.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
@@ -1171,6 +1219,9 @@
     <FxCompile Include="Assets\Shader\PS\PS_Standard.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_CourseGate.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_UnlitTexture.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
@@ -1197,6 +1248,9 @@
     </FxCompile>
     <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">
       <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_Car.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
   </ItemGroup>
 </Project>

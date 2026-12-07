@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <SimpleMath.h>
 #include <array>
 #include <my/observer_ptr.h>
 
@@ -25,12 +26,18 @@ namespace Game
 
         public:
             static constexpr std::size_t WHEEL_COUNT = 4;
+            static constexpr DirectX::SimpleMath::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
 
         public:
-            Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            Car(Core::Layer layer,
+                my::observer_ptr<Scene::GameScene> scene,
+                const DirectX::SimpleMath::Vector3& startPosition = DEFAULT_START_POSITION);
 
             void Update() override;
             void FixedUpdate() override;
+
+            void SetControlsEnabled(bool enabled);
+            void ResetVehiclePose();
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
@@ -75,12 +82,15 @@ namespace Game
             };
 
         private:
+            DirectX::SimpleMath::Vector3 m_startPosition;
+
             // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
 
             // 操作入力と走行状態
+            bool m_controlsEnabled = true;
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
             float m_driveForce;
@@ -103,7 +113,6 @@ namespace Game
 
             void ReadControlInput();
             void ResetControls();
-            void ResetVehiclePose();
         };
     }  // namespace Object
 }  // namespace Game
