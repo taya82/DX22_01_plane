@@ -67,6 +67,7 @@ namespace Game
             bool m_followInitialized;
             DirectX::SimpleMath::Vector3 m_previousTargetPosition;
             float m_forwardSpeed;
+            float m_groundSpeedKmh;      // 視野角に使う平滑化した水平速度 [km/h]
             float m_followDirection;
             float m_directionVelocity;
             float m_cruiseForwardSpeed;  // 発進時の遅れを計算するための前進速度 [m/s]

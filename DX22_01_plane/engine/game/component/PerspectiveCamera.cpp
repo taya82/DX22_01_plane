@@ -1,6 +1,9 @@
 ﻿//インクルード=================================================
 #include "PerspectiveCamera.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Window/Window.h"
 #include "Transform.h"
@@ -33,7 +36,7 @@ namespace Game
 
             m_viewMatrix = DirectX::XMMatrixLookAtLH(m_pTransform->GetPosition(), m_lookAt, up);  //左手系
 
-            constexpr float fieldOfView = DirectX::XMConvertToRadians(55.0f);  // 視野角
+            const float fieldOfView = DirectX::XMConvertToRadians(m_verticalFovDeg);
 
             float aspectRatio = static_cast<float>(System::Window::GetWidth()) / static_cast<float>(System::Window::GetHeight());  // アスペクト比
             float nearPlane   = 1.0f;                                                                                              // ニアクリップ
@@ -58,6 +61,17 @@ namespace Game
             // ビュー行列の逆行列を使って、ワールド空間へ変換
             DSMath::Matrix viewInverse = m_viewMatrix.Invert();
             m_frustum.Transform(m_frustum, viewInverse);
+        }
+
+        /// <summary>
+        /// 透視投影に使う垂直視野角を度単位で設定する
+        /// </summary>
+        void PerspectiveCamera::SetVerticalFovDegrees(float degrees)
+        {
+            if (std::isfinite(degrees))
+            {
+                m_verticalFovDeg = std::clamp(degrees, 1.0f, 179.0f);
+            }
         }
     }  // namespace Component
 }  // namespace Game

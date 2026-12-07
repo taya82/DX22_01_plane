@@ -27,6 +27,8 @@ namespace Game
     {
         namespace
         {
+            constexpr float HIGH_SPEED_FOV_DEG   = 70.0f;   // 高速走行時の垂直視野角 [度]
+            constexpr float FULL_FOV_SPEED_KMH   = 100.0f;  // 視野角が最大になる水平速度 [km/h]
             constexpr float SLOPE_RESPONSE       = 4.0f;    // 車体の前後の傾きに追従する速さ [1/s]
             constexpr float MAX_SLOPE_DEG        = 60.0f;   // 急な姿勢変化で視点が回りすぎないための上限 [度]
             constexpr float STOP_RADIUS          = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
@@ -86,6 +88,7 @@ namespace Game
             m_followInitialized(false),
             m_previousTargetPosition(),
             m_forwardSpeed(0.0f),
+            m_groundSpeedKmh(0.0f),
             m_followDirection(0.0f),
             m_directionVelocity(0.0f),
             m_cruiseForwardSpeed(0.0f),
@@ -174,6 +177,10 @@ namespace Game
             }
             else if (m_camera)
             {
+                if (!m_targetTransform)
+                {
+                    m_camera->SetVerticalFovDegrees(Component::PerspectiveCamera::DEFAULT_VERTICAL_FOV_DEG);
+                }
                 m_camera->SetRadialBlurWidth(0.0f);
             }
 
@@ -211,6 +218,12 @@ namespace Game
             m_previousTargetPosition = targetPos;
             m_camera->SetLookAt(m_smoothedLookAt);
 
+            // 発進時と最高速付近では画角の変化を緩やかにする。
+            constexpr float baseFov = Component::PerspectiveCamera::DEFAULT_VERTICAL_FOV_DEG;
+            const float fovRatio = std::clamp(m_groundSpeedKmh / FULL_FOV_SPEED_KMH, 0.0f, 1.0f);
+            const float fovBlend = fovRatio * fovRatio * (3.0f - 2.0f * fovRatio);
+            m_camera->SetVerticalFovDegrees(baseFov + (HIGH_SPEED_FOV_DEG - baseFov) * fovBlend);
+
             const float speedKmh = m_forwardSpeed * 3.6f;
             const float t        = std::clamp((speedKmh - m_settings.blurStartKmh) / (m_settings.blurFullKmh - m_settings.blurStartKmh), 0.0f, 1.0f);
             const float strength = t * t * (3.0f - 2.0f * t);
@@ -226,6 +239,7 @@ namespace Game
         {
             m_followDirection         = direction;
             m_forwardSpeed            = 0.0f;
+            m_groundSpeedKmh          = 0.0f;
             m_stationaryOrigin        = targetPos;
             m_stationaryTime          = STOP_CONFIRM_TIME;
             m_directionVelocity       = 0.0f;
@@ -261,7 +275,12 @@ namespace Game
             const DSMath::Vector3 vehicleForward(std::sin(direction), 0.0f, std::cos(direction));
             const auto displacement  = targetPos - m_previousTargetPosition;
             const float forwardSpeed = displacement.Dot(vehicleForward) / dt;
-            m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * FollowAlpha(m_settings.speedResponse, dt);
+            const float speedAlpha   = FollowAlpha(m_settings.speedResponse, dt);
+            m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * speedAlpha;
+
+            // 横滑りや後退も車速に含め、段差やジャンプによる上下移動は除く。
+            const float groundSpeedKmh = std::hypot(displacement.x, displacement.z) / dt * 3.6f;
+            m_groundSpeedKmh += (groundSpeedKmh - m_groundSpeedKmh) * speedAlpha;
 
             // ±180度をまたぐときも短い方向へ回り込む。
             const float directionDelta = std::atan2(std::sin(direction - m_followDirection), std::cos(direction - m_followDirection));

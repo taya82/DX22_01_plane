@@ -28,6 +28,7 @@ namespace Game
             constexpr float CAMERA_HEIGHT    = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
             constexpr float LOOK_AT_HEIGHT   = 3.0f;   // 注視点を高めにして車を下へ、空を広く映す
             constexpr float LOOK_AT_RIGHT    = 4.0f;   // 注視点を画面右へずらし、車を画面左に配置する
+            constexpr float FOV              = 55.0f;  // 視野角
         }  // namespace
 
         /// <summary>
@@ -48,6 +49,7 @@ namespace Game
 
             m_pCamera = AddComponent<Component::PerspectiveCamera>();
             m_pCamera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::BACKGROUND, Core::Layer::WORLD_OBJECT, Core::Layer::WORLD_EFFECT});
+            m_pCamera->SetVerticalFovDegrees(FOV);
 
             m_pTransform->SetPosition(0.0f, 20.0f, -10.0f);
 
