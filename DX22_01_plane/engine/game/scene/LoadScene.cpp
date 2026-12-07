@@ -6,6 +6,7 @@
 #include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/System/Scene/SceneFactory.h"
+#include "SceneTypes.h"
 
 // API
 #include "Engine/API/SceneManagerAPI.h"
@@ -21,7 +22,7 @@ namespace Game
         /// シーンの名前を初期化
         /// </summary>
         LoadScene::LoadScene() :
-            GameScene("LoadScene")
+            GameScene(LOAD_SCENE)
         {}
 
         /// <summary>
