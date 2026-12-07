@@ -28,6 +28,8 @@
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::TitleScene);
 
+using Graphics::Assets::ShaderType;
+
 namespace Game
 {
     namespace Scene
@@ -58,7 +60,7 @@ namespace Game
             const std::string VS_SKY       = "Assets/Shader/VS/VS_SkyBox.hlsl";
             const std::string VS_SAND_DUST = "Assets/Shader/VS/VS_SandDust.hlsl";
             const std::string PS_UNLIT     = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
-            const std::string PS_PHONG     = "Assets/Shader/PS/PS_PhongShading.hlsl";
+            const std::string PS_CAR       = "Assets/Shader/PS/PS_Car.hlsl";
             const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
             const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
         }  // namespace
@@ -77,8 +79,6 @@ namespace Game
         /// <returns>ロードに成功したかどうか</returns>
         bool TitleScene::OnLoadAsync()
         {
-            using Graphics::Assets::ShaderType;
-
             const auto failed = [this](const std::string& path)
             {
                 System::Debug::Logger::Warn("Failed to preload required asset in ", GetName(), ": ", path);
@@ -119,7 +119,7 @@ namespace Game
                 }
             }
 
-            for (const auto& path : {PS_UNLIT, PS_PHONG, PS_DESERT, PS_SKY})
+            for (const auto& path : {PS_CAR, PS_UNLIT, PS_DESERT, PS_SKY})
             {
                 if (!Graphics::Assets::PreloadShader(ShaderType::Pixel, path))
                 {
@@ -135,8 +135,6 @@ namespace Game
         /// </summary>
         void TitleScene::OnInitialize()
         {
-            using Graphics::Assets::ShaderType;
-
             API::Audio().StopAll();
 
             // 背景の全天球画像を設定する。
@@ -161,7 +159,7 @@ namespace Game
                 if (auto renderer = m_titleCar->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
-                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_PHONG));
+                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                 }
             }
 
