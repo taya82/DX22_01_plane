@@ -43,6 +43,19 @@ namespace Game
             void OnAwake() override;
             void OnDestroy() override;
 
+        protected:
+            // --- ゲッター ---
+
+            [[nodiscard]] my::observer_ptr<Component::Transform> GetFollowTarget() const
+            {
+                return m_targetTransform;
+            }
+
+            [[nodiscard]] my::observer_ptr<Component::PerspectiveCamera> GetPerspectiveCamera() const
+            {
+                return m_camera;
+            }
+
         private:
             Data::CameraSettings m_settings;
             std::string m_settingsMessage;
@@ -73,7 +86,8 @@ namespace Game
             float m_turnLookOffset;
             float m_turnLookVelocity;
 
-            // カメラ位置と注視点で共通の高さを使い、上下追従のずれによる仰角変化を防ぐ。
+            // カメラ位置と注視点で共通の縦勾配と基準高さを使う。
+            float m_followSlope;  // 車の前方が上を向くときに正となる追従角 [rad]
             float m_followHeight;
             float m_verticalSpringHeight;    // 上下ばねの内部位置（出力制限前）
             float m_verticalSpringVelocity;  // 上下ばねの変化速度
@@ -106,6 +120,7 @@ namespace Game
             void UpdateManualView(float dt);
             void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
             void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
+            DirectX::SimpleMath::Vector3 GetSlopeOffset(float right, float up, float forward) const;
 
 #ifdef _DEBUG
             void DrawSettingsImGui();

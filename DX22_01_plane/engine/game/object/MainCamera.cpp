@@ -27,6 +27,8 @@ namespace Game
     {
         namespace
         {
+            constexpr float SLOPE_RESPONSE       = 4.0f;    // 車体の前後の傾きに追従する速さ [1/s]
+            constexpr float MAX_SLOPE_DEG        = 60.0f;   // 急な姿勢変化で視点が回りすぎないための上限 [度]
             constexpr float STOP_RADIUS          = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
             constexpr float STOP_CONFIRM_TIME    = 0.15f;   // 停車を確定するまでの時間 [s]
             constexpr float TELEPORT_DISTANCE    = 20.0f;   // リスポーンとみなす1フレームの移動距離
@@ -36,6 +38,8 @@ namespace Game
             constexpr float MANUAL_VIEW_RESPONSE = 5.0f;    // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
             constexpr float MANUAL_MAX_ROTATION_SPEED_DEG = 180.0f;                 // 手動視点の最大角速度（度/秒）。下入力の即時切替は除く
             constexpr float MANUAL_ELEVATION              = DirectX::XM_PI / 9.0f;  // 上入力で最大20度高くする
+            constexpr float UPHILL_ELEVATION_RATIO        = 0.5f;                   // 上り坂の傾きに対して、視点を追加で持ち上げる角度の割合
+            constexpr float UPHILL_MAX_ELEVATION          = DirectX::XM_PI / 12.0f;  // 上り坂で追加する仰角の上限（15度）
 
             /// <summary>
             /// 指数関数による補間率を計算する
@@ -66,22 +70,6 @@ namespace Game
                 velocity           = (velocity - response * step) * decay;
             }
 
-            /// <summary>
-            /// ターゲットの後方へ規定距離、上方へ規定高さだけ離れたTPSカメラの位置を計算する
-            /// </summary>
-            /// <param name="targetPos">追従対象のワールド座標</param>
-            /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
-            /// <returns>TPSカメラの理想的なワールド座標</returns>
-            DSMath::Vector3 CalculationTPSIdealPosition(const DSMath::Vector3& targetPos, float direction, const Data::CameraSettings& settings)
-            {
-                const auto forward = DSMath::Vector3(std::sin(direction), 0.0f, std::cos(direction));
-
-                DSMath::Vector3 pos = targetPos;
-                pos -= forward * settings.tpsDistance;
-                pos.y += settings.tpsHeight;
-
-                return pos;
-            }
         }  // namespace
 
         /// <summary>
@@ -112,6 +100,7 @@ namespace Game
             m_turnRate(0.0f),
             m_turnLookOffset(0.0f),
             m_turnLookVelocity(0.0f),
+            m_followSlope(0.0f),
             m_followHeight(0.0f),
             m_verticalSpringHeight(0.0f),
             m_verticalSpringVelocity(0.0f),
@@ -199,14 +188,20 @@ namespace Game
         {
             const auto targetPos    = m_targetTransform->GetPosition();
             const float direction   = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
+            // 車体の前方ベクトルから縦勾配を推定する。停車中や後退中も同じ符号になる。
+            const auto forward     = m_targetTransform->GetForward();
+            const float limit      = DirectX::XMConvertToRadians(MAX_SLOPE_DEG);
+            const float slope      = std::clamp(std::atan2(forward.y, std::hypot(forward.x, forward.z)), -limit, limit);
             const auto displacement = targetPos - m_previousTargetPosition;
             if (!m_followInitialized || dt > RESET_FRAME_TIME || displacement.LengthSquared() > TELEPORT_DISTANCE * TELEPORT_DISTANCE)
             {
                 ResetFollowCamera(targetPos, direction);
+                m_followSlope = slope;
             }
             else
             {
                 UpdateFollowState(targetPos, direction, dt);
+                m_followSlope += (slope - m_followSlope) * FollowAlpha(SLOPE_RESPONSE, dt);
             }
 
             UpdateManualView((std::min)(dt, RESET_FRAME_TIME));
@@ -223,7 +218,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 追従履歴を初期化し、カメラをターゲットの後方へ即座に配置する内部関数
+        /// ターゲットの現在位置と向きを基準に追従履歴を初期化する
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
         /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
@@ -252,10 +247,6 @@ namespace Game
             m_previousStickYaw        = 0.0f;
             m_manualTargetYaw         = 0.0f;
             m_stickActive             = false;
-            const DSMath::Vector3 forward(std::sin(direction), 0.0f, std::cos(direction));
-            m_smoothedLookAt = targetPos + forward * m_settings.lookAheadBase;
-            m_smoothedLookAt.y += m_settings.tpsLookHeight;
-            m_pTransform->SetPosition(CalculationTPSIdealPosition(targetPos, direction, m_settings));
             m_followInitialized = true;
         }
 
@@ -460,14 +451,19 @@ namespace Game
         /// <param name="targetPos">追従対象のワールド座標</param>
         void MainCamera::UpdateCameraPosition(const DSMath::Vector3& targetPos)
         {
+            // 上り坂では前方の路面が視界に入りにくいため、傾きに応じて視点を持ち上げる。
+            // m_followSlope は既に滑らかに追従しているので、平地や下り坂（0以下）では追加しない。
+            const float uphillElevation = (std::min)(UPHILL_MAX_ELEVATION, UPHILL_ELEVATION_RATIO * (std::max)(0.0f, m_followSlope));
+            const float elevation       = m_manualElevation + uphillElevation;
+
             // 右入力で正の角度を加え、車の後ろから見て左側へ回り込む。
-            const float direction = m_followDirection + m_manualYaw;
-            const DSMath::Vector3 forward(std::sin(direction), 0.0f, std::cos(direction));
             const float height   = m_settings.tpsHeight - m_settings.tpsLookHeight;
-            const float distance = m_followDistance * std::cos(m_manualElevation) - height * std::sin(m_manualElevation);
-            auto pos             = targetPos - forward * distance;
-            pos.y = m_followHeight + m_settings.tpsLookHeight + m_followDistance * std::sin(m_manualElevation) + height * std::cos(m_manualElevation);
-            m_pTransform->SetPosition(pos);
+            const float distance = m_followDistance * std::cos(elevation) - height * std::sin(elevation);
+            const float up       = m_settings.tpsLookHeight + m_followDistance * std::sin(elevation) + height * std::cos(elevation);
+
+            const DSMath::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
+            const auto offset = GetSlopeOffset(-distance * std::sin(m_manualYaw), up, -distance * std::cos(m_manualYaw));
+            m_pTransform->SetPosition(origin + offset);
         }
 
         /// <summary>
@@ -477,19 +473,27 @@ namespace Game
         /// <param name="dt">前フレームからの経過時間（秒）</param>
         void MainCamera::UpdateLookAt(const DSMath::Vector3& targetPos, float dt)
         {
-            const DSMath::Vector3 forward(std::sin(m_followDirection), 0.0f, std::cos(m_followDirection));
             const float targetLookAhead =
                 std::clamp(m_settings.lookAheadBase + m_forwardSpeed * m_settings.lookAheadTime, 0.0f, m_settings.lookAheadMax);
             SmoothFollow(targetLookAhead, m_settings.lookResponse, dt, m_lookAhead, m_lookAheadVelocity);
-            // 車と同じ移動基準を使い、旋回時に注視点だけが外側へ取り残されるのを防ぐ。
-            const DSMath::Vector3 right(std::cos(m_followDirection), 0.0f, -std::sin(m_followDirection));
-            // 右旋回は右を見ることで車を画面左へ、左旋回はその逆へ寄せる。
-            m_smoothedLookAt = targetPos + forward * m_lookAhead + right * m_turnLookOffset;
-            // 手動操作中は車を中心に見る。通常視点へ戻る際は先読みと旋回演出も復帰する。
-            m_smoothedLookAt = targetPos + (m_smoothedLookAt - targetPos) * (1.0f - m_manualBlend);
+            // カメラと同じ基準で先読み点を配置する。手動視点では先読みと旋回の横ずれを弱める。
+            const float blend = 1.0f - m_manualBlend;
+            const DSMath::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
+            m_smoothedLookAt = origin + GetSlopeOffset(m_turnLookOffset * blend, m_settings.tpsLookHeight, m_lookAhead * blend);
+        }
 
-            // 高さを別々に補間せず、上下動による視線の傾きの変化を抑える。
-            m_smoothedLookAt.y = m_followHeight + m_settings.tpsLookHeight;
+        /// <summary>
+        /// 平地での右・上・前方向のオフセットを、車の前後の傾きに合わせて回転する。
+        /// </summary>
+        DSMath::Vector3 MainCamera::GetSlopeOffset(float right, float up, float forward) const
+        {
+            const float sinSlope   = std::sin(m_followSlope);
+            const float cosSlope   = std::cos(m_followSlope);
+            const float horizontal = forward * cosSlope - up * sinSlope;
+            const float height     = forward * sinSlope + up * cosSlope;
+            const float sinYaw     = std::sin(m_followDirection);
+            const float cosYaw     = std::cos(m_followDirection);
+            return {right * cosYaw + horizontal * sinYaw, height, horizontal * cosYaw - right * sinYaw};
         }
 
 #ifdef _DEBUG
