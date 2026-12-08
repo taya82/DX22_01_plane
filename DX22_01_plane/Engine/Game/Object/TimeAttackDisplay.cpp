@@ -27,7 +27,7 @@ namespace Game
             void DrawSignal(const Canvas& ui, std::string_view signal)
             {
                 const ImVec2 center(ui.view->GetCenter().x, ui.view->Pos.y + ui.view->Size.y * 0.25f);
-                ui.Text(center, 94, GOLD, signal, true);
+                ui.Text(center, 94, ACCENT, signal, true);
             }
 
             /// <summary>
@@ -56,11 +56,12 @@ namespace Game
                 {
                     return;
                 }
-                ui.draw->AddRectFilled(ui.Point(28, 24), ui.Point(260, 149), INK, 5.0f * ui.scale);
-                ui.draw->AddRectFilled(ui.Point(28, 24), ui.Point(32, 149), CYAN);
-                ui.Text(ui.Point(48, 32), 23, CYAN, stage);
-                ui.Text(ui.Point(48, 54), 48, WHITE, FormatTime(race.GetTime()));
-                ui.Text(ui.Point(48, 112), 23, WHITE, std::format("CHECKPOINT    {} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
+                ui.DrawCard(28, 24, 264, 159);
+                ui.Text(ui.Point(48, 34), 23, HEADING, stage);
+                ui.DrawSeparator(48, 244, 62);
+                ui.DrawTime(ui.Point(48, 64), 48, WHITE, race.GetTime());
+                ui.Text(ui.Point(48, 122), 23, MUTED, "CHECKPOINT");
+                ui.Text(ui.Point(176, 122), 23, WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
 
                 if (race.GetState() == State::Finished)
                 {

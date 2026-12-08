@@ -68,13 +68,13 @@ namespace Game
                 return;
             }
             const float bottom = ui.view->Size.y / ui.scale - 32.0f;
-            ui.draw->AddRectFilled(ui.Point(32, bottom - 228), ui.Point(440, bottom), INK, 6.0f * ui.scale);
-            ui.draw->AddRectFilled(ui.Point(32, bottom - 228), ui.Point(440, bottom - 224), GOLD);
-            ui.Text(ui.Point(58, bottom - 209), 26, GOLD, std::format("{}   /   RESULT", m_stageLabel));
-            ui.Text(ui.Point(58, bottom - 169), 24, WHITE, "FINISH TIME");
-            ui.Text(ui.Point(56, bottom - 147), 76, WHITE, FormatTime(m_resultTime));
-            ui.draw->AddLine(ui.Point(58, bottom - 58), ui.Point(414, bottom - 58), IM_COL32(146, 156, 151, 160));
-            ui.Text(ui.Point(58, bottom - 42), 23, WHITE, "R / Y    RETRY       ENTER / A    TITLE");
+            ui.DrawCard(32, bottom - 228, 440, bottom);
+            ui.Text(ui.Point(58, bottom - 209), 26, HEADING, std::format("{}   /   RESULT", m_stageLabel));
+            ui.DrawSeparator(58, 414, bottom - 177);
+            ui.Text(ui.Point(58, bottom - 169), 24, MUTED, "FINISH TIME");
+            ui.DrawTime(ui.Point(56, bottom - 147), 76, WHITE, m_resultTime);
+            ui.DrawSeparator(58, 414, bottom - 58);
+            ui.Text(ui.Point(58, bottom - 42), 23, MUTED, "R / Y    RETRY       ENTER / A    TITLE");
         }
     }  // namespace Object
 }  // namespace Game
