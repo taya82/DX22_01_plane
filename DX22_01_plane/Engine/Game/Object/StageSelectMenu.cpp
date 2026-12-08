@@ -28,7 +28,7 @@ namespace Game
                                                                                                Scene::STAGE02_SCENE,
                                                                                                Scene::STAGE03_SCENE};
 
-            constexpr float START_LOAD_DELAY = 1.0f;  // 入力からロード開始までの時間（秒）
+            constexpr float START_LOAD_DELAY = 1.5f;  // 入力からロード開始までの時間（秒）
 
             constexpr float MENU_ENTER_TIME = 0.20f;
             constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
@@ -104,19 +104,16 @@ namespace Game
                     UpdateSelection();
                     break;
 
-                case State::WaitingForLoad:
+                case State::Loading:
                     m_stateTime += deltaTime;
                     if (m_stateTime >= START_LOAD_DELAY)
                     {
-                        m_state = State::Loading;
                         m_loadHandle = API::Scene().LoadScene(DESTINATIONS[m_selectedStage], {Scene::LOAD_SCENE});
-                    }
-                    break;
 
-                case State::Loading:
-                    if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Failed)
-                    {
-                        m_state = State::Selecting;
+                        if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Failed)
+                        {
+                            m_state = State::Selecting;
+                        }
                     }
                     break;
             }
@@ -191,7 +188,7 @@ namespace Game
             if (!DESTINATIONS[m_selectedStage].empty() && ConfirmPressed())
             {
                 m_stateTime = 0.0f;
-                m_state     = State::WaitingForLoad;
+                m_state     = State::Loading;
             }
         }
 

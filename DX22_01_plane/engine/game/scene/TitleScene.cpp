@@ -3,9 +3,11 @@
 
 #include <string>
 
+#include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
+#include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Object/GameObjectContainer.h"
 #include "Engine/Game/Object/Ground.h"
@@ -236,6 +238,14 @@ namespace Game
                         m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT));
                     }
                 }
+
+                if (auto surface = ground->FindComponent<Component::DesertRenderer>())
+                {
+                    if (auto tracks = m_titleCar->AddComponent<Component::TireTrackEmitter>(surface))
+                    {
+                        tracks->SetOwnerCar(m_titleCar);
+                    }
+                }
             }
 
             // 初回起動時も車体と影を表示し、ロード画面が外れるまで落下を止める。
@@ -253,7 +263,7 @@ namespace Game
         /// </summary>
         void TitleScene::OnUpdate()
         {
-            if (!m_logo || !m_menu)
+            if (!m_titleCar || !m_logo || !m_menu)
             {
                 return;
             }
@@ -265,6 +275,17 @@ namespace Game
             else if (m_logo->IsHidden())
             {
                 m_menu->Open();
+            }
+
+            if (m_menu->GetState() == Object::StageSelectMenu::State::Loading)
+            {
+                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
+                {
+                    body->RemoveConstraints(Component::RigidbodyConstraints::FreezePositionX);
+                    body->RemoveConstraints(Component::RigidbodyConstraints::FreezePositionZ);
+                }
+                m_titleCar->SetControlsEnabled(true);
+                m_titleCar->SetAutoForward(true);
             }
         }
 

@@ -338,6 +338,29 @@ namespace Game
         }
 
         /// <summary>
+        /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける
+        /// </summary>
+        /// <param name="enabled">制御を有効にするかどうか</param>
+        void Car::SetControlsEnabled(bool enabled)
+        {
+            m_controlsEnabled = enabled;
+            if (!enabled)
+            {
+                ResetControls();
+            }
+        }
+
+        /// <summary>
+        /// 演出などのため、Wキーを押し続けているのと同じ前進入力を与える。
+        /// 通常の入力と同じく、操作が有効で、ゲームプレイ入力が遮断されていないときだけ反映される
+        /// </summary>
+        /// <param name="enabled">前進入力を与えるかどうか</param>
+        void Car::SetAutoForward(bool enabled)
+        {
+            m_autoForward = enabled;
+        }
+
+        /// <summary>
         /// 全ての車輪が準備完了しているかどうかを確認する内部関数
         /// </summary>
         /// <returns>全ての車輪が準備完了している場合はtrue、それ以外の場合はfalse</returns>
@@ -482,18 +505,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける
-        /// </summary>
-        void Car::SetControlsEnabled(bool enabled)
-        {
-            m_controlsEnabled = enabled;
-            if (!enabled)
-            {
-                ResetControls();
-            }
-        }
-
-        /// <summary>
         /// 操作入力を収集する内部関数
         /// </summary>
         void Car::ReadControlInput()
@@ -509,7 +520,7 @@ namespace Game
             constexpr float STICK_DEAD_ZONE   = 0.2f;
             auto& input                       = API::Input();
 
-            const bool forward = input.IsKeyPress(VK_W) || input.IsRightTrigger() > TRIGGER_THRESHOLD;
+            const bool forward = m_autoForward || input.IsKeyPress(VK_W) || input.IsRightTrigger() > TRIGGER_THRESHOLD;
             const bool reverse = input.IsKeyPress(VK_S) || input.IsLeftTrigger() > TRIGGER_THRESHOLD;
 
             // 前進と後退の同時入力では、従来のW/Sと同じく前進を優先する。

@@ -18,8 +18,6 @@ namespace Game
             using Car::Car;
 
             void OnAwake() override;
-
-            void Update() override;
         };
     }  // namespace Object
 }  // namespace Game

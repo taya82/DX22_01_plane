@@ -23,6 +23,18 @@ namespace Game
             static const std::array<std::string, STAGE_COUNT> MENU_SPRITES;
 
         public:
+            /// <summary>
+            /// ステージ選択メニューの状態
+            /// </summary>
+            enum class State
+            {
+                Closed,
+                Opening,
+                Selecting,
+                Loading
+            };
+
+        public:
             StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
@@ -30,6 +42,13 @@ namespace Game
             void Close();
 
         public:
+            // --- ゲッター ---
+
+            [[nodiscard]] State GetState() const
+            {
+                return m_state;
+            }
+
             // --- セッター ---
 
             // キャンセル入力で呼ばれる。メニューを閉じるかどうかは呼び出し側が決める。
@@ -40,19 +59,6 @@ namespace Game
 
         protected:
             void OnAwake() override;
-
-        private:
-            /// <summary>
-            /// ステージ選択メニューの状態
-            /// </summary>
-            enum class State
-            {
-                Closed,
-                Opening,
-                Selecting,
-                WaitingForLoad,
-                Loading
-            };
 
         private:
             System::Scene::SceneLoadHandle m_loadHandle;

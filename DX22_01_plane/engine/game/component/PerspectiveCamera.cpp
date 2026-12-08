@@ -39,7 +39,7 @@ namespace Game
             const float fieldOfView = DirectX::XMConvertToRadians(m_verticalFovDeg);
 
             float aspectRatio = static_cast<float>(System::Window::GetWidth()) / static_cast<float>(System::Window::GetHeight());  // アスペクト比
-            float nearPlane   = 1.0f;                                                                                              // ニアクリップ
+            float nearPlane   = 0.5f;                                                                                              // ニアクリップ
             float farPlane    = 5000.0f;                                                                                           // ファークリップ
 
             //プロジェクション行列の生成

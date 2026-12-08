@@ -37,7 +37,6 @@ namespace Game
             void Update() override;
             void FixedUpdate() override;
 
-            void SetControlsEnabled(bool enabled);
             void ResetVehiclePose();
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
@@ -68,6 +67,12 @@ namespace Game
                 return CollectTuning();
             }
 
+            // --- セッター ---
+
+            void SetControlsEnabled(bool enabled);
+
+            void SetAutoForward(bool enabled);
+
         protected:
             void OnAwake() override;
             void OnDestroy() override;
@@ -93,6 +98,7 @@ namespace Game
 
             // 操作入力と走行状態
             bool m_controlsEnabled = true;
+            bool m_autoForward     = false;  // Wキーを押し続けているのと同じ前進入力を与える
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
             float m_driveForce;
