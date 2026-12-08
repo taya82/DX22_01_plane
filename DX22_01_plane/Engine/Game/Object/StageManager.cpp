@@ -31,12 +31,12 @@ namespace Game
         {}
 
         /// <summary>
-        /// 初期化処理
+        /// 最初の2個のゲートだけを表示する
         /// </summary>
         void StageManager::OnAwake()
         {
             GameObject::OnAwake();
-            GetNextGate().SetHighlighted(true);
+            RefreshGates();
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace Game
             }
 
             constexpr double dt = Utility::Timer::FIXED_DELTA_TIME;
-            auto& gate          = GetNextGate();
+            auto& gate          = GetGate(m_nextIndex);
             if (const auto crossing = gate.FindCrossing(*previous, position))
             {
                 if (m_nextIndex == m_checkPoints.size())
@@ -69,9 +69,8 @@ namespace Game
                     return;
                 }
 
-                gate.SetHighlighted(false);
                 ++m_nextIndex;
-                GetNextGate().SetHighlighted(true);
+                RefreshGates();
             }
             m_time += dt;
         }
@@ -88,16 +87,30 @@ namespace Game
         }
 
         /// <summary>
-        /// 通過済みの個数を添字に使い、最後のチェックポイントを過ぎたらゴールを返す内部関数
+        /// 通過順の添字からゲートを返し、最後のチェックポイントの次をゴールとして扱う内部関数
         /// </summary>
-        /// <returns>次のチェックポイントまたはゴール</returns>
-        CheckPoint& StageManager::GetNextGate() const
+        /// <param name="index">通過順の添字（0からチェックポイントの個数まで）</param>
+        /// <returns>チェックポイントまたはゴール</returns>
+        CheckPoint& StageManager::GetGate(std::size_t index) const
         {
-            if (m_nextIndex == m_checkPoints.size())
+            if (index == m_checkPoints.size())
             {
                 return *m_goal;
             }
-            return *m_checkPoints[m_nextIndex];
+            return *m_checkPoints[index];
+        }
+
+        /// <summary>
+        /// 次とその次のゲートだけを表示し、次に通過するゲートを明るくする内部関数
+        /// </summary>
+        void StageManager::RefreshGates()
+        {
+            for (std::size_t index = 0; index <= m_checkPoints.size(); ++index)
+            {
+                auto& gate = GetGate(index);
+                gate.SetVisible(index == m_nextIndex || index == m_nextIndex + 1);
+                gate.SetHighlighted(index == m_nextIndex);
+            }
         }
     }  // namespace Object
 }  // namespace Game

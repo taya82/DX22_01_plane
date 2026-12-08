@@ -941,9 +941,6 @@
     <ClInclude Include="Engine\Game\Object\ResultUI.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Object\TimeAttackCanvas.h">
-      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
@@ -1201,6 +1198,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\TitleLogo.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

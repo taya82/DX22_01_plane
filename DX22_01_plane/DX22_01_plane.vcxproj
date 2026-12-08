@@ -372,6 +372,7 @@
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
+    <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\CheckPoint.h" />
     <ClInclude Include="Engine\Game\Object\Goal.h" />
@@ -441,7 +442,6 @@
     <ClInclude Include="Engine\Game\Object\SpeedMeter.h" />
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
     <ClInclude Include="Engine\Game\Object\ResultUI.h" />
-    <ClInclude Include="Engine\Game\Object\TimeAttackCanvas.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h" />
     <ClInclude Include="Engine\Game\Object\UICamera.h" />
     <ClInclude Include="Engine\Game\Object\UIObject.h" />

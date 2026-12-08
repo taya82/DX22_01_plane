@@ -77,7 +77,8 @@ namespace Game
             std::optional<DirectX::SimpleMath::Vector3> m_previousPosition;
 
         private:
-            [[nodiscard]] CheckPoint& GetNextGate() const;
+            [[nodiscard]] CheckPoint& GetGate(std::size_t index) const;
+            void RefreshGates();
         };
     }  // namespace Object
 }  // namespace Game

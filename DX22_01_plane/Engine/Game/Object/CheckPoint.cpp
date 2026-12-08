@@ -106,5 +106,21 @@ namespace Game
             const auto color = highlighted ? GetHighlightColor() : DSMath::Color(0.35f, 0.41f, 0.45f, 1.0f);
             m_renderer->SetColor(color.x, color.y, color.z, color.w);
         }
+
+        /// <summary>
+        /// ゲートの表示を切り替える。非表示の間はゲートの描画も更新も止まる
+        /// </summary>
+        /// <param name="visible">表示するかどうか</param>
+        void CheckPoint::SetVisible(bool visible)
+        {
+            if (visible)
+            {
+                Activation();
+            }
+            else
+            {
+                Deactivation();
+            }
+        }
     }  // namespace Object
 }  // namespace Game

@@ -43,6 +43,7 @@ namespace Game
             // --- セッター ---
 
             void SetHighlighted(bool highlighted);
+            void SetVisible(bool visible);
 
         protected:
             void OnAwake() override;
