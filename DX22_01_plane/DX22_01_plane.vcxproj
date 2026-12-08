@@ -268,6 +268,7 @@
     <ClCompile Include="Engine\Game\Object\UIObject.cpp" />
     <ClCompile Include="Engine\Game\Scene\GameScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp" />
+    <ClCompile Include="Engine\Game\Scene\StageSelectScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\TimeAttackScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage02Scene.cpp" />
@@ -382,6 +383,7 @@
     <ClInclude Include="Engine\Game\Object\StaticCar.h" />
     <ClInclude Include="Engine\Game\Object\TitleCamera.h" />
     <ClInclude Include="Engine\Game\Object\TitleLogo.h" />
+    <ClInclude Include="Engine\Game\Scene\StageSelectScene.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetPreloadStore.h" />

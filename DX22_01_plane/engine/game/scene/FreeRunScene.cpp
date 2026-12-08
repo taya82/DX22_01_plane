@@ -99,7 +99,7 @@ namespace Game
             {
                 m_panel->Deactivation();
 
-                API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
+                API::Scene().LoadScene(STAGE_SELECT_SCENE, {LOAD_SCENE});
                 return;
             }
 

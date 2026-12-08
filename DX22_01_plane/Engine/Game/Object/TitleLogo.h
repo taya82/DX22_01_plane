@@ -21,10 +21,12 @@ namespace Game
             void Update() override;
 
             void StartIntro();
-            void SetTransitionAlpha(float alpha);
+            void FadeOut();
             void Restore();
+            void Hide();
 
             [[nodiscard]] bool IsReady() const;
+            [[nodiscard]] bool IsHidden() const;
 
         protected:
             void OnAwake() override;
@@ -38,7 +40,8 @@ namespace Game
                 Waiting,
                 Intro,
                 Ready,
-                Transition
+                FadingOut,
+                Hidden
             };
 
         private:
@@ -46,11 +49,14 @@ namespace Game
             float m_logoPosY;
             float m_introTime;
             float m_startTextTime;
+            float m_fadeTime;
             my::observer_ptr<Component::SpriteRenderer> m_logoRenderer;
             my::observer_ptr<Component::SpriteRenderer> m_startTextRenderer;
 
         private:
             void UpdateLogoPosition();
+            void UpdateFadeOut(float deltaTime);
+            void SetAlpha(float alpha);
         };
     }  // namespace Object
 }  // namespace Game

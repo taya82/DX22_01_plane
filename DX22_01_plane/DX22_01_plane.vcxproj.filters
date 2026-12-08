@@ -699,6 +699,9 @@
     <ClCompile Include="Engine\Game\Object\TitleLogo.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\StageSelectScene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\API\AudioManagerAPI.h">
@@ -1201,6 +1204,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\StageSelectScene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

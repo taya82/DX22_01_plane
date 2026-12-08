@@ -26,6 +26,8 @@ namespace Game
             constexpr float START_TEXT_MIN_ALPHA     = 0.0f;  // 待機中の最低不透明度（0～1）
             constexpr float START_TEXT_MAX_ALPHA     = 1.0f;  // 待機中の最高不透明度（0～1）
             constexpr float START_TEXT_PULSE_PERIOD  = 2.4f;  // 明滅が一巡する時間（秒）
+            constexpr float FADE_OUT_DELAY           = 1.0f;  // FadeOutの呼び出しからフェードアウト開始までの待ち時間（秒）
+            constexpr float FADE_OUT_DURATION        = 0.25f;  // フェードアウト時間（秒）
         }  // namespace
 
         /// <summary>
@@ -38,7 +40,8 @@ namespace Game
             m_state(State::Waiting),
             m_logoPosY(LOGO_START_Y),
             m_introTime(0.0f),
-            m_startTextTime(-START_TEXT_FADE_DELAY)
+            m_startTextTime(-START_TEXT_FADE_DELAY),
+            m_fadeTime(0.0f)
         {}
 
         /// <summary>
@@ -68,6 +71,11 @@ namespace Game
         void TitleLogo::Update()
         {
             UIObject::Update();
+            if (m_state == State::FadingOut)
+            {
+                UpdateFadeOut(API::Timer().GetDeltaTime());
+                return;
+            }
             if (m_state != State::Intro && m_state != State::Ready)
             {
                 return;
@@ -127,20 +135,18 @@ namespace Game
         }
 
         /// <summary>
-        /// メニューへの切り替え中は明滅を止め、両方の不透明度を揃える
+        /// 明滅を止めて不透明に揃え、待機のあとロゴとスタート案内をまとめて消す。準備完了のときだけ受け付ける
         /// </summary>
-        /// <param name="alpha">不透明度</param>
-        void TitleLogo::SetTransitionAlpha(float alpha)
+        void TitleLogo::FadeOut()
         {
-            m_state = State::Transition;
-            if (m_logoRenderer)
+            if (m_state != State::Ready)
             {
-                m_logoRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
+                return;
             }
-            if (m_startTextRenderer)
-            {
-                m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
-            }
+
+            SetAlpha(1.0f);
+            m_fadeTime = 0.0f;
+            m_state    = State::FadingOut;
         }
 
         /// <summary>
@@ -148,9 +154,20 @@ namespace Game
         /// </summary>
         void TitleLogo::Restore()
         {
-            SetTransitionAlpha(1.0f);
+            SetAlpha(1.0f);
             m_startTextTime = START_TEXT_FADE_DURATION;
             m_state         = State::Ready;
+        }
+
+        /// <summary>
+        /// 降下の演出を飛ばし、ロゴを表示位置に置いたまま消した状態にする。以後はRestoreで表示できる
+        /// </summary>
+        void TitleLogo::Hide()
+        {
+            m_logoPosY = LOGO_TARGET_Y;
+            UpdateLogoPosition();
+            SetAlpha(0.0f);
+            m_state = State::Hidden;
         }
 
         /// <summary>
@@ -163,6 +180,15 @@ namespace Game
         }
 
         /// <summary>
+        /// フェードアウトが完了し、ロゴが消えているかどうかを返す
+        /// </summary>
+        /// <returns>消えている場合は true</returns>
+        bool TitleLogo::IsHidden() const
+        {
+            return m_state == State::Hidden;
+        }
+
+        /// <summary>
         /// ロゴの位置を更新する
         /// </summary>
         void TitleLogo::UpdateLogoPosition()
@@ -171,6 +197,37 @@ namespace Game
             {
                 m_logoRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(800.0f, 200.0f, 1.0f)
                                                   * DSMath::Matrix::CreateTranslation(0.0f, m_logoPosY, 0.0f));
+            }
+        }
+
+        /// <summary>
+        /// 待機後に不透明度を下げ、消えきったら非表示状態にする内部関数
+        /// </summary>
+        /// <param name="deltaTime">経過時間（秒）</param>
+        void TitleLogo::UpdateFadeOut(float deltaTime)
+        {
+            m_fadeTime += deltaTime;
+            const float progress = std::clamp((m_fadeTime - FADE_OUT_DELAY) / FADE_OUT_DURATION, 0.0f, 1.0f);
+            SetAlpha(1.0f - progress);
+            if (progress >= 1.0f)
+            {
+                m_state = State::Hidden;
+            }
+        }
+
+        /// <summary>
+        /// ロゴとスタート案内の不透明度を揃える内部関数
+        /// </summary>
+        /// <param name="alpha">不透明度</param>
+        void TitleLogo::SetAlpha(float alpha)
+        {
+            if (m_logoRenderer)
+            {
+                m_logoRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
+            }
+            if (m_startTextRenderer)
+            {
+                m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
             }
         }
     }  // namespace Object

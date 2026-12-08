@@ -24,6 +24,7 @@
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/InputManagerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::TitleScene);
@@ -63,13 +64,32 @@ namespace Game
             const std::string PS_CAR       = "Assets/Shader/PS/PS_Car.hlsl";
             const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
             const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
+
+            /// <summary>
+            /// 決定ボタンが押されたかどうかを判定する
+            /// </summary>
+            /// <returns>押された場合は true、それ以外は false</returns>
+            bool ConfirmPressed()
+            {
+                return API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A);
+            }
         }  // namespace
 
         /// <summary>
-        /// シーンの名前を初期化
+        /// ロゴの演出から始まるタイトルシーンとして初期化する
         /// </summary>
         TitleScene::TitleScene() :
-            GameScene(TITLE_SCENE),
+            TitleScene(TITLE_SCENE, StartScreen::Logo)
+        {}
+
+        /// <summary>
+        /// シーンの名前と、最初に表示する画面を初期化
+        /// </summary>
+        /// <param name="sceneName">シーンの名前</param>
+        /// <param name="startScreen">最初に表示する画面</param>
+        TitleScene::TitleScene(std::string_view sceneName, StartScreen startScreen) :
+            GameScene(sceneName),
+            m_startScreen(startScreen),
             m_introStarted(false)
         {}
 
@@ -180,7 +200,15 @@ namespace Game
             }
 
             m_logo = m_container.AddGameObject<Object::TitleLogo>("TitleLogo", Core::Layer::UI, this);
-            m_container.AddGameObject<Object::StageSelectMenu>("StageSelectMenu", Core::Layer::UI, this, m_logo);
+            m_menu = m_container.AddGameObject<Object::StageSelectMenu>("StageSelectMenu", Core::Layer::UI, this);
+            if (m_menu)
+            {
+                m_menu->SetOnCancel(
+                    [this]()
+                    {
+                        ReturnToLogo();
+                    });
+            }
 
             // 砂漠の地形
             auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
@@ -221,6 +249,26 @@ namespace Game
         }
 
         /// <summary>
+        /// ロゴで決定入力があればロゴを消し、消えたらステージ選択メニューを開く
+        /// </summary>
+        void TitleScene::OnUpdate()
+        {
+            if (!m_logo || !m_menu)
+            {
+                return;
+            }
+
+            if (m_logo->IsReady() && ConfirmPressed())
+            {
+                m_logo->FadeOut();
+            }
+            else if (m_logo->IsHidden())
+            {
+                m_menu->Open();
+            }
+        }
+
+        /// <summary>
         /// ロード画面が取り除かれたら、タイトル演出を開始する。
         /// </summary>
         void TitleScene::OnResume()
@@ -229,7 +277,8 @@ namespace Game
         }
 
         /// <summary>
-        /// 車の落下、着地の砂埃、ロゴの表示待ちを開始する内部関数
+        /// 車の落下と着地の砂埃を始め、最初の画面へ進める内部関数。
+        /// ロゴから始める場合はロゴを降下させ、ステージ選択から始める場合はロゴを消す（メニューはOnUpdateが開く）
         /// </summary>
         void TitleScene::StartIntro()
         {
@@ -242,7 +291,14 @@ namespace Game
 
             if (m_logo)
             {
-                m_logo->StartIntro();
+                if (m_startScreen == StartScreen::Logo)
+                {
+                    m_logo->StartIntro();
+                }
+                else
+                {
+                    m_logo->Hide();
+                }
             }
 
             if (m_titleCar)
@@ -256,6 +312,22 @@ namespace Game
             if (m_landingDust)
             {
                 m_landingDust->BeginInitialFall();
+            }
+        }
+
+        /// <summary>
+        /// ステージ選択メニューを閉じ、タイトルロゴを元の表示に戻す内部関数
+        /// </summary>
+        void TitleScene::ReturnToLogo()
+        {
+            if (m_menu)
+            {
+                m_menu->Close();
+            }
+
+            if (m_logo)
+            {
+                m_logo->Restore();
             }
         }
     }  // namespace Scene

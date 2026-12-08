@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include <array>
+#include <functional>
+#include <utility>
 
 #include "Engine/System/Scene/SceneLoadHandle.h"
 #include "UIObject.h"
@@ -9,8 +11,6 @@ namespace Game
 {
     namespace Object
     {
-        class TitleLogo;
-
         /// <summary>
         /// ステージ選択メニューを表示し、選択入力を処理する
         /// </summary>
@@ -23,9 +23,20 @@ namespace Game
             static const std::array<std::string, STAGE_COUNT> MENU_SPRITES;
 
         public:
-            StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<TitleLogo> logo);
+            StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
+            void Open();
+            void Close();
+
+        public:
+            // --- セッター ---
+
+            // キャンセル入力で呼ばれる。メニューを閉じるかどうかは呼び出し側が決める。
+            void SetOnCancel(std::function<void()> onCancel)
+            {
+                m_onCancel = std::move(onCancel);
+            }
 
         protected:
             void OnAwake() override;
@@ -48,7 +59,7 @@ namespace Game
             State m_state;
             float m_stateTime;
             int m_selectedStage;
-            my::observer_ptr<TitleLogo> m_logo;
+            std::function<void()> m_onCancel;
             std::array<my::observer_ptr<Component::SpriteRenderer>, STAGE_COUNT> m_menuRenderers {};
 
         private:

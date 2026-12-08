@@ -11,7 +11,6 @@
 #include "Engine/Game/Scene/SceneTypes.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/System/Debug/Logger.h"
-#include "TitleLogo.h"
 
 namespace Game
 {
@@ -31,8 +30,6 @@ namespace Game
 
             constexpr float START_LOAD_DELAY = 1.0f;  // 入力からロード開始までの時間（秒）
 
-            constexpr float MENU_OPEN_DELAY = 1.00f;  // 決定入力からロゴのフェードアウト開始までの待ち時間（秒）
-            constexpr float LOGO_FADE_TIME  = 0.25f;
             constexpr float MENU_ENTER_TIME = 0.20f;
             constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
             constexpr float MENU_SLIDE      = 24.0f;   // 表示時に右から移動する距離
@@ -52,13 +49,11 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        /// <param name="logo">タイトルロゴ</param>
-        StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, my::observer_ptr<TitleLogo> logo) :
+        StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             UIObject(layer, scene),
             m_state(State::Closed),
             m_stateTime(0.0f),
-            m_selectedStage(0),
-            m_logo(logo)
+            m_selectedStage(0)
         {}
 
         /// <summary>
@@ -99,14 +94,6 @@ namespace Game
             switch (m_state)
             {
                 case State::Closed:
-                    if (m_logo && m_logo->IsReady() && m_menuRenderers[0] && ConfirmPressed())
-                    {
-                        m_logo->SetTransitionAlpha(1.0f);
-                        SelectStage(0);
-                        SetMenuProgress(0.0f);
-                        m_stateTime = 0.0f;
-                        m_state     = State::Opening;
-                    }
                     break;
 
                 case State::Opening:
@@ -136,21 +123,38 @@ namespace Game
         }
 
         /// <summary>
-        /// ロゴをフェードアウトしてからメニューをスライド表示する内部関数
+        /// 閉じているメニューを、先頭の項目を選んだ状態でスライド表示し始める
+        /// </summary>
+        void StageSelectMenu::Open()
+        {
+            if (m_state == State::Closed && m_menuRenderers[0])
+            {
+                SelectStage(0);
+                SetMenuProgress(0.0f);
+                m_stateTime = 0.0f;
+                m_state     = State::Opening;
+            }
+        }
+
+        /// <summary>
+        /// 項目の選択中であれば、メニューを閉じる
+        /// </summary>
+        void StageSelectMenu::Close()
+        {
+            if (m_state == State::Selecting)
+            {
+                m_menuRenderers[m_selectedStage]->Deactivation();
+                m_state = State::Closed;
+            }
+        }
+
+        /// <summary>
+        /// メニューをスライド表示する内部関数
         /// </summary>
         void StageSelectMenu::UpdateMenuTransition(float deltaTime)
         {
             m_stateTime += deltaTime;
-            const float transitionTime = m_stateTime - MENU_OPEN_DELAY;
-            if (transitionTime < 0.0f)
-            {
-                return;
-            }
-
-            const float logoProgress = std::clamp(transitionTime / LOGO_FADE_TIME, 0.0f, 1.0f);
-            m_logo->SetTransitionAlpha(1.0f - logoProgress);
-
-            const float progress = std::clamp((transitionTime - LOGO_FADE_TIME) / MENU_ENTER_TIME, 0.0f, 1.0f);
+            const float progress = std::clamp(m_stateTime / MENU_ENTER_TIME, 0.0f, 1.0f);
             SetMenuProgress(progress);
             if (progress >= 1.0f)
             {
@@ -165,9 +169,10 @@ namespace Game
         {
             if (API::Input().IsKeyTrigger(VK_ESCAPE) || API::Input().IsButtonTrigger(XINPUT_B))
             {
-                m_menuRenderers[m_selectedStage]->Deactivation();
-                m_logo->Restore();
-                m_state = State::Closed;
+                if (m_onCancel)
+                {
+                    m_onCancel();
+                }
                 return;
             }
 
