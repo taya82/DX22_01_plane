@@ -81,7 +81,7 @@ namespace Game
                 float lifetime;
                 float radius;
                 float angle;
-                bool isLandingDust = false;
+                bool expandsFromContact = false;  // 着地・発進時は接地点から素早く膨らむ。
             };
 
             /// <summary>
@@ -99,15 +99,26 @@ namespace Game
             std::shared_ptr<Graphics::Assets::Material> m_dustMaterial;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;
             std::optional<float> m_airborneTime;  // 計測中の滞空時間 [s]。未設定なら離地待ち。
+            std::optional<float> m_previousSpeed;  // 直前の接地ステップの車速 [m/s]
+            float m_launchAcceleration = 0.0f;     // 路面の細かな振動を除いた加速度 [m/s²]
+            float m_launchTimeLeft     = 0.0f;     // 発進砂煙を追加する残り時間 [s]
+            bool m_launchArmed         = true;     // 次の急加速で噴き上げられるか
             std::vector<Particle> m_particles;
 
         private:
             void EmitFromWheels();
+            void EmitLaunchDust(const DirectX::SimpleMath::Vector3& position,
+                                const DirectX::SimpleMath::Vector3& normal,
+                                const DirectX::SimpleMath::Vector3& driveDirection,
+                                int count);
             void EmitLandingDust(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Vector3& normal, float airborneTime);
             void Emit(const DirectX::SimpleMath::Vector3& position,
                       const DirectX::SimpleMath::Vector3& normal,
                       const DirectX::SimpleMath::Vector3& motion,
                       float strength);
+
+            void ResetLaunchDust();
+            int UpdateLaunchDustCount(float speed, bool isDriving);
         };
     }  // namespace Component
 }  // namespace Game
