@@ -14,8 +14,11 @@
 #include "Engine/Game/Object/ResultUI.h"
 #include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/StageManager.h"
+#include "Engine/Game/Object/StageSelectMenu.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/System/Debug/Logger.h"
 #include "SceneTypes.h"
 
 // API
@@ -50,6 +53,14 @@ namespace Game
         /// <returns>ロードに成功したかどうか</returns>
         bool TimeAttackScene::OnLoadAsync()
         {
+            for (const auto& path : Object::StageSelectMenu::RESULT_MENU_SPRITES)
+            {
+                if (!Graphics::Assets::PreloadTexture(path))
+                {
+                    System::Debug::Logger::Warn("Failed to preload required asset in ", GetName(), ": ", path);
+                    return false;
+                }
+            }
             return DrivingCourse::LoadAssets(GetName()) && Object::CheckPoint::LoadAssets();
         }
 
@@ -104,6 +115,17 @@ namespace Game
                 throw std::runtime_error("Failed to initialize time attack display");
             }
             m_display->SetCountdown(COUNTDOWN);
+
+            m_menu = AddGameObject<Object::StageSelectMenu>("StageSelectMenu", Core::Layer::UI, Object::StageSelectMenu::Screen::Result);
+            if (!m_menu)
+            {
+                throw std::runtime_error("Failed to initialize result stage selection");
+            }
+            m_menu->SetOnCancel(
+                []()
+                {
+                    (void)API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
+                });
         }
 
         /// <summary>
@@ -184,31 +206,33 @@ namespace Game
         }
 
         /// <summary>
-        /// リザルト表示中の決定入力を受け取り、リトライまたはタイトルへの遷移を開始する
+        /// 確定タイムの表示中にリトライするか、ステージ選択メニューを開く
         /// </summary>
         void TimeAttackScene::UpdateResultInput()
         {
-            // 遷移が失敗してこのシーンに戻った場合も、結果を表示して再入力を受け付ける。
-            m_resultUI->Activation();
-
-            std::string_view destination;
-            if (API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y))
-            {
-                destination = GetName();
-            }
-            else if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
-            {
-                destination = TITLE_SCENE;
-            }
-            else
+            if (m_menu->GetState() != Object::StageSelectMenu::State::Closed)
             {
                 return;
             }
 
-            const auto load = API::Scene().LoadScene(destination, {LOAD_SCENE});
-            if (load.Get() != System::Scene::SceneLoadStatus::Failed)
+            // 遷移が失敗してこのシーンに戻った場合も、結果を表示して再入力を受け付ける。
+            m_resultUI->Activation();
+
+            if (API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y))
             {
-                m_resultUI->Deactivation();
+                const auto load = API::Scene().LoadScene(GetName(), {LOAD_SCENE});
+                if (load.Get() != System::Scene::SceneLoadStatus::Failed)
+                {
+                    m_resultUI->Deactivation();
+                }
+            }
+            else if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
+            {
+                m_menu->Open();
+                if (m_menu->GetState() == Object::StageSelectMenu::State::Opening)
+                {
+                    m_resultUI->Deactivation();
+                }
             }
         }
     }  // namespace Scene

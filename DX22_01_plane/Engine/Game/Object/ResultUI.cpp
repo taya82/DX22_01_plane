@@ -2,6 +2,7 @@
 #include "ResultUI.h"
 
 #include <format>
+#include <string_view>
 #include <utility>
 
 #include "Engine/Game/Data/TimeAttackCanvas.h"
@@ -57,7 +58,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 車が見えるよう、確定タイムとリトライ・タイトルの操作案内を画面左下にまとめる
+        /// 車が見えるよう、確定タイムとリトライ・ネクストの操作案内を画面左下にまとめる
         /// </summary>
         void ResultUI::Draw() const
         {
@@ -74,7 +75,22 @@ namespace Game
             ui.Text(ui.Point(58, bottom - 169), 24, MUTED, "FINISH TIME");
             ui.DrawTime(ui.Point(56, bottom - 147), 76, WHITE, m_resultTime);
             ui.DrawSeparator(58, 414, bottom - 58);
-            ui.Text(ui.Point(58, bottom - 42), 23, MUTED, "R / Y    RETRY       ENTER / A    TITLE");
+
+            // Tekoの英大文字を全角コロンと同じ高さに拡大し、下端を揃える。
+            constexpr float LABEL_SIZE = 43.0f;
+            constexpr float COLON_SIZE = 30.0f;
+            ImVec2 cursor       = ui.Point(58, bottom - 45);
+            const float labelY  = cursor.y - 10.0f * ui.scale;
+            const auto drawPart = [&](std::string_view text, float size, float y)
+            {
+                ui.Text({cursor.x, y}, size, MUTED, text);
+                cursor.x += ui.TextWidth(size, text);
+            };
+            drawPart("Y", LABEL_SIZE, labelY);
+            drawPart("：", COLON_SIZE, cursor.y);
+            drawPart("RETRY   A", LABEL_SIZE, labelY);
+            drawPart("：", COLON_SIZE, cursor.y);
+            drawPart("NEXT", LABEL_SIZE, labelY);
         }
     }  // namespace Object
 }  // namespace Game

@@ -21,8 +21,15 @@ namespace Game
         public:
             static constexpr int STAGE_COUNT = 4;
             static const std::array<std::string, STAGE_COUNT> MENU_SPRITES;
+            static const std::array<std::string, STAGE_COUNT> RESULT_MENU_SPRITES;
 
         public:
+            enum class Screen
+            {
+                Title,
+                Result
+            };
+
             /// <summary>
             /// ステージ選択メニューの状態
             /// </summary>
@@ -35,7 +42,7 @@ namespace Game
             };
 
         public:
-            StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, Screen screen = Screen::Title);
 
             void Update() override;
             void Open();
@@ -62,6 +69,7 @@ namespace Game
 
         private:
             System::Scene::SceneLoadHandle m_loadHandle;
+            Screen m_screen;
             State m_state;
             float m_stateTime;
             int m_selectedStage;

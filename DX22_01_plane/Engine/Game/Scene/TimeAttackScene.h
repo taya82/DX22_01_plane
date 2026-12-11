@@ -14,6 +14,7 @@ namespace Game
     {
         class ResultUI;
         class StageManager;
+        class StageSelectMenu;
         class TimeAttackDisplay;
     }  // namespace Object
 
@@ -52,6 +53,7 @@ namespace Game
             my::observer_ptr<Object::TimeAttackCamera> m_camera;
             my::observer_ptr<Object::TimeAttackDisplay> m_display;
             my::observer_ptr<Object::ResultUI> m_resultUI;
+            my::observer_ptr<Object::StageSelectMenu> m_menu;
             float m_startTime  = 0.0f;
             float m_finishTime = 0.0f;
 

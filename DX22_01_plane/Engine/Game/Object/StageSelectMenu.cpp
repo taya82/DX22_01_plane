@@ -20,6 +20,11 @@ namespace Game
                                                                                                    "Assets/Sprite/StageSelect/Stage01.png",
                                                                                                    "Assets/Sprite/StageSelect/Stage02.png",
                                                                                                    "Assets/Sprite/StageSelect/Stage03.png"};
+        const std::array<std::string, StageSelectMenu::STAGE_COUNT> StageSelectMenu::RESULT_MENU_SPRITES {
+            "Assets/Sprite/StageSelectInResult/FreeRun.png",
+            "Assets/Sprite/StageSelectInResult/Stage01.png",
+            "Assets/Sprite/StageSelectInResult/Stage02.png",
+            "Assets/Sprite/StageSelectInResult/Stage03.png"};
 
         namespace
         {
@@ -49,8 +54,10 @@ namespace Game
         /// </summary>
         /// <param name="layer">レイヤー</param>
         /// <param name="scene">所属しているシーン</param>
-        StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
+        /// <param name="screen">メニューを表示する画面</param>
+        StageSelectMenu::StageSelectMenu(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, Screen screen) :
             UIObject(layer, scene),
+            m_screen(screen),
             m_state(State::Closed),
             m_stateTime(0.0f),
             m_selectedStage(0)
@@ -64,9 +71,10 @@ namespace Game
             UIObject::OnAwake();
 
             m_pTransform->SetScale(556.0f, 594.0f, 1.0f);
+            const auto& sprites = m_screen == Screen::Result ? RESULT_MENU_SPRITES : MENU_SPRITES;
             for (int index = 0; index < STAGE_COUNT; ++index)
             {
-                const auto& path = MENU_SPRITES[index];
+                const auto& path = sprites[index];
                 const auto& name = index == 0 ? DEFAULT_SPRITE : path;
                 auto renderer    = AddSpriteRenderer(name);
                 if (renderer)
@@ -106,13 +114,17 @@ namespace Game
 
                 case State::Loading:
                     m_stateTime += deltaTime;
-                    if (m_stateTime >= START_LOAD_DELAY)
+                    if (m_screen == Screen::Result || m_stateTime >= START_LOAD_DELAY)
                     {
-                        m_loadHandle = API::Scene().LoadScene(DESTINATIONS[m_selectedStage], {Scene::LOAD_SCENE});
+                        if (!m_loadHandle.pStatus)
+                        {
+                            m_loadHandle = API::Scene().LoadScene(DESTINATIONS[m_selectedStage], {Scene::LOAD_SCENE});
+                        }
 
                         if (m_loadHandle.Get() == System::Scene::SceneLoadStatus::Failed)
                         {
-                            m_state = State::Selecting;
+                            m_loadHandle = {};
+                            m_state      = State::Selecting;
                         }
                     }
                     break;
@@ -164,7 +176,7 @@ namespace Game
         /// </summary>
         void StageSelectMenu::UpdateSelection()
         {
-            if (API::Input().IsKeyTrigger(VK_ESCAPE) || API::Input().IsButtonTrigger(XINPUT_B))
+            if (API::Input().IsKeyTrigger(VK_BACK) || API::Input().IsButtonTrigger(XINPUT_B))
             {
                 if (m_onCancel)
                 {
