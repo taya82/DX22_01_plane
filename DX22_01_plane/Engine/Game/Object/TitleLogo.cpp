@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
@@ -84,20 +85,18 @@ namespace Game
             const float deltaTime = API::Timer().GetDeltaTime();
             if (m_state == State::Intro)
             {
+                m_introTime += deltaTime;
+                if (m_introTime < 2.0f)
+                {
+                    return;
+                }
+
+                m_logoPosY = (std::max)(LOGO_TARGET_Y, m_logoPosY - 500.0f * deltaTime);
+                UpdateLogoPosition();
                 if (m_logoPosY <= LOGO_TARGET_Y)
                 {
                     m_state = State::Ready;
-                }
-                else
-                {
-                    m_introTime += deltaTime;
-                    if (m_introTime < 2.0f)
-                    {
-                        return;
-                    }
-
-                    m_logoPosY = (std::max)(LOGO_TARGET_Y, m_logoPosY - 500.0f * deltaTime);
-                    UpdateLogoPosition();
+                    API::Audio().Play("TitleBGM");
                 }
             }
 

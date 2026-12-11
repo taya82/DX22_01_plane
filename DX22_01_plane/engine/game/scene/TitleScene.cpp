@@ -5,6 +5,7 @@
 
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshRenderer.h"
+#include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
@@ -43,6 +44,7 @@ namespace Game
         {
             constexpr DirectX::SimpleMath::Vector3 LANDING_POSITION {2000.0f, 12.0f, 2000.0f};
             constexpr float DROP_HEIGHT = 18.0f;  // 着地点から落下開始位置までの高さ [m]
+            constexpr float BGM_FADE_SECONDS = 2.0f;
 
             //Carアセット
             //3Dモデルデータ
@@ -200,6 +202,7 @@ namespace Game
             if (cam && m_titleCar)
             {
                 cam->SetTarget(m_titleCar, LANDING_POSITION, m_startScreen == StartScreen::Logo);
+                m_titleCamera = cam->FindComponent<Component::PerspectiveCamera>();
             }
 
             m_logo = m_container.AddGameObject<Object::TitleLogo>("TitleLogo", Core::Layer::UI, this);
@@ -293,6 +296,16 @@ namespace Game
                 m_titleCar->SetControlsEnabled(true);
                 m_titleCar->SetAutoForward(true);
             }
+
+            if (!m_bgmFadeStarted && m_titleCar->HasLaunched() && m_titleCamera)
+            {
+                const auto renderer = m_titleCar->GetModelRenderer();
+                if (renderer && !m_titleCamera->Intersects(renderer->GetRenderBounds()))
+                {
+                    API::Audio().FadeOut("TitleBGM", BGM_FADE_SECONDS);
+                    m_bgmFadeStarted = true;
+                }
+            }
         }
 
         /// <summary>
@@ -320,6 +333,7 @@ namespace Game
                 if (m_logo)
                 {
                     m_logo->Hide();
+                    API::Audio().Play("TitleBGM");
                 }
                 return;
             }

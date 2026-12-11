@@ -9,6 +9,7 @@ namespace Game
 {
     namespace Component
     {
+        class PerspectiveCamera;
         class SandDustRenderer;
     }  // namespace Component
 
@@ -47,9 +48,11 @@ namespace Game
             my::observer_ptr<Object::TitleLogo> m_logo;
             my::observer_ptr<Object::StageSelectMenu> m_menu;
             my::observer_ptr<Object::TitleCar> m_titleCar;
+            my::observer_ptr<Component::PerspectiveCamera> m_titleCamera;
             my::observer_ptr<Component::SandDustRenderer> m_landingDust;
             StartScreen m_startScreen;
             bool m_introStarted;
+            bool m_bgmFadeStarted = false;
 
         private:
             void OnInitialize() override;
