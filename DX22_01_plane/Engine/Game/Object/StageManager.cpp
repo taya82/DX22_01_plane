@@ -31,7 +31,7 @@ namespace Game
         {}
 
         /// <summary>
-        /// 最初の2個のゲートだけを表示する
+        /// カウントダウン中はすべてのゲートを隠す
         /// </summary>
         void StageManager::OnAwake()
         {
@@ -83,6 +83,7 @@ namespace Game
             if (m_state == State::Ready)
             {
                 m_state = State::Running;
+                RefreshGates();
             }
         }
 
@@ -101,14 +102,14 @@ namespace Game
         }
 
         /// <summary>
-        /// 次とその次のゲートだけを表示し、次に通過するゲートを明るくする内部関数
+        /// レース開始後は次とその次のゲートだけを表示し、次に通過するゲートを明るくする
         /// </summary>
         void StageManager::RefreshGates()
         {
             for (std::size_t index = 0; index <= m_checkPoints.size(); ++index)
             {
                 auto& gate = GetGate(index);
-                gate.SetVisible(index == m_nextIndex || index == m_nextIndex + 1);
+                gate.SetVisible(m_state != State::Ready && (index == m_nextIndex || index == m_nextIndex + 1));
                 gate.SetHighlighted(index == m_nextIndex);
             }
         }
