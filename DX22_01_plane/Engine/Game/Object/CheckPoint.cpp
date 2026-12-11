@@ -111,6 +111,14 @@ namespace Game
         }
 
         /// <summary>
+        /// 通過済みのチェックポイントを赤色にする
+        /// </summary>
+        void CheckPoint::MarkPassed()
+        {
+            m_renderer->SetColor(1.0f, 0.0f, 0.0f, 1.0f);
+        }
+
+        /// <summary>
         /// ゲートの表示を切り替える。非表示の間はゲートの描画も更新も止まる
         /// </summary>
         /// <param name="visible">表示するかどうか</param>

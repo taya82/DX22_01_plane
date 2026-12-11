@@ -69,6 +69,7 @@ namespace Game
                     return;
                 }
 
+                gate.MarkPassed();
                 ++m_nextIndex;
                 RefreshGates();
             }
@@ -102,11 +103,11 @@ namespace Game
         }
 
         /// <summary>
-        /// レース開始後は次とその次のゲートだけを表示し、次に通過するゲートを明るくする
+        /// 未通過のゲートのうち、レース開始後は次の2つを表示し、先頭を明るくする
         /// </summary>
         void StageManager::RefreshGates()
         {
-            for (std::size_t index = 0; index <= m_checkPoints.size(); ++index)
+            for (std::size_t index = m_nextIndex; index <= m_checkPoints.size(); ++index)
             {
                 auto& gate = GetGate(index);
                 gate.SetVisible(m_state != State::Ready && (index == m_nextIndex || index == m_nextIndex + 1));
