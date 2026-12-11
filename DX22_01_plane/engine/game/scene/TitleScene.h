@@ -15,7 +15,7 @@ namespace Game
     namespace Object
     {
         class StageSelectMenu;
-        class StaticCar;
+        class TitleCar;
         class TitleLogo;
     }  // namespace Object
 
@@ -46,7 +46,7 @@ namespace Game
         private:
             my::observer_ptr<Object::TitleLogo> m_logo;
             my::observer_ptr<Object::StageSelectMenu> m_menu;
-            my::observer_ptr<Object::StaticCar> m_titleCar;
+            my::observer_ptr<Object::TitleCar> m_titleCar;
             my::observer_ptr<Component::SandDustRenderer> m_landingDust;
             StartScreen m_startScreen;
             bool m_introStarted;

@@ -229,7 +229,8 @@ namespace Game
 
             using DriveState      = Game::State::CarDriveState::State;
             const auto driveState = m_pCar->GetDriveState();
-            const int launchCount = UpdateLaunchDustCount(speed, driveState == DriveState::Forward || driveState == DriveState::Reverse);
+            const int launchCount =
+                UpdateLaunchDustCount(speed, driveState == DriveState::Forward || driveState == DriveState::Reverse, m_pCar->IsWheelSpinning());
             DSMath::Vector3 driveDirection = DSMath::Vector3::Zero;
             if (launchCount > 0)
             {
@@ -286,8 +287,10 @@ namespace Game
         /// <summary>
         /// 接地点から駆動方向の後ろへ砂を蹴り、横に広がる濃い砂煙を残す。
         /// </summary>
-        void SandDustRenderer::EmitLaunchDust(const DSMath::Vector3& position, const DSMath::Vector3& normal,
-                                              const DSMath::Vector3& driveDirection, int count)
+        void SandDustRenderer::EmitLaunchDust(const DSMath::Vector3& position,
+                                              const DSMath::Vector3& normal,
+                                              const DSMath::Vector3& driveDirection,
+                                              int count)
         {
             if (m_materials.empty() || m_particles.size() >= MAX_PARTICLES)
             {
@@ -298,7 +301,7 @@ namespace Game
             if (along.LengthSquared() < 1.0e-6f)
             {
                 const auto axis = std::abs(normal.x) < 0.8f ? DSMath::Vector3::UnitX : DSMath::Vector3::UnitZ;
-                along = normal.Cross(axis);
+                along           = normal.Cross(axis);
             }
             along.Normalize();
             const auto side = normal.Cross(along);
@@ -307,10 +310,9 @@ namespace Game
             for (int i = 0; i < count && m_particles.size() < MAX_PARTICLES; ++i)
             {
                 Particle particle {};
-                particle.position = position + side * Random::GetRandomFloat(-0.35f, 0.35f);
-                particle.velocity = -along * Random::GetRandomFloat(6.0f, 14.0f)
-                                    + side * Random::GetRandomFloat(-6.0f, 6.0f)
-                                    + normal * Random::GetRandomFloat(2.5f, 7.0f);
+                particle.position           = position + side * Random::GetRandomFloat(-0.35f, 0.35f);
+                particle.velocity           = -along * Random::GetRandomFloat(6.0f, 14.0f) + side * Random::GetRandomFloat(-6.0f, 6.0f)
+                                              + normal * Random::GetRandomFloat(2.5f, 7.0f);
                 particle.radius             = Random::GetRandomFloat(0.85f, 1.65f);
                 particle.lifetime           = Random::GetRandomFloat(1.25f, 1.85f);
                 particle.angle              = Random::GetRandomFloat(-DirectX::XM_PI, DirectX::XM_PI);
@@ -346,9 +348,9 @@ namespace Game
                 particle.radius   = Random::GetRandomFloat(0.48f, 0.78f) * jumpScale;
                 particle.position = position;
                 // 路面に沿って大きく弾き、立ち上がる砂の高さにばらつきをつける。
-                particle.velocity      = (outward * Random::GetRandomFloat(7.5f, 11.0f) + normal * Random::GetRandomFloat(1.8f, 3.8f)) * jumpScale;
-                particle.lifetime      = Random::GetRandomFloat(0.70f, 0.95f);
-                particle.angle         = Random::GetRandomFloat(-DirectX::XM_PI, DirectX::XM_PI);
+                particle.velocity = (outward * Random::GetRandomFloat(7.5f, 11.0f) + normal * Random::GetRandomFloat(1.8f, 3.8f)) * jumpScale;
+                particle.lifetime = Random::GetRandomFloat(0.70f, 0.95f);
+                particle.angle    = Random::GetRandomFloat(-DirectX::XM_PI, DirectX::XM_PI);
                 particle.expandsFromContact = true;
                 m_particles.emplace_back(particle);
             }
@@ -396,9 +398,13 @@ namespace Game
         }
 
         /// <summary>
-        /// 駆動中の車速の伸びから急加速を検出し、この固定ステップで各輪から出す個数を返す。
+        /// 駆動中の車速の伸びから急加速を検出し、この固定ステップで各輪から出す個数を返す内部関数
         /// </summary>
-        int SandDustRenderer::UpdateLaunchDustCount(float speed, bool isDriving)
+        /// <param name="speed">現在の車速 [m/s]</param>
+        /// <param name="isDriving">駆動中かどうか</param>
+        /// <param name="isWheelSpinning">車輪が空転しているかどうか</param>
+        /// <returns>この固定ステップで出す個数</returns>
+        int SandDustRenderer::UpdateLaunchDustCount(float speed, bool isDriving, bool isWheelSpinning)
         {
             constexpr float DT        = Utility::Timer::FIXED_DELTA_TIME;
             const float previousSpeed = m_previousSpeed.value_or(speed);
@@ -418,11 +424,11 @@ namespace Game
             int count = 0;
             if (m_launchTimeLeft <= 0.0f)
             {
-                if (m_launchAcceleration <= LAUNCH_REARM_ACCEL)
+                if (m_launchAcceleration <= LAUNCH_REARM_ACCEL && !isWheelSpinning)
                 {
                     m_launchArmed = true;
                 }
-                if (!m_launchArmed || previousSpeed > LAUNCH_MAX_SPEED || m_launchAcceleration < LAUNCH_ACCELERATION)
+                if (!m_launchArmed || previousSpeed > LAUNCH_MAX_SPEED || (!isWheelSpinning && m_launchAcceleration < LAUNCH_ACCELERATION))
                 {
                     return 0;
                 }

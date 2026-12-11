@@ -28,7 +28,7 @@ namespace Game
                                                                                                Scene::STAGE02_SCENE,
                                                                                                Scene::STAGE03_SCENE};
 
-            constexpr float START_LOAD_DELAY = 1.5f;  // 入力からロード開始までの時間（秒）
+            constexpr float START_LOAD_DELAY = 3.5f;  // 入力からロード開始までの時間（秒）
 
             constexpr float MENU_ENTER_TIME = 0.20f;
             constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標

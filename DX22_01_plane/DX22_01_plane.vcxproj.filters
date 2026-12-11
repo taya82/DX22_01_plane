@@ -606,7 +606,7 @@
     <ClCompile Include="Engine\System\Scene\RenderLight.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Object\StaticCar.cpp">
+    <ClCompile Include="Engine\Game\Object\TitleCar.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp">
@@ -1061,7 +1061,7 @@
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h">
       <Filter>ヘッダー ファイル\03_System\Physics</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Object\StaticCar.h">
+    <ClInclude Include="Engine\Game\Object\TitleCar.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\SkyBox.h">

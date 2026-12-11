@@ -13,9 +13,9 @@
 #include "Engine/Game/Object/Ground.h"
 #include "Engine/Game/Object/SkyBox.h"
 #include "Engine/Game/Object/StageSelectMenu.h"
-#include "Engine/Game/Object/StaticCar.h"
 #include "Engine/Game/Object/SunLight.h"
 #include "Engine/Game/Object/TitleCamera.h"
+#include "Engine/Game/Object/TitleCar.h"
 #include "Engine/Game/Object/TitleLogo.h"
 #include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
@@ -27,6 +27,7 @@
 // API
 #include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 // シーンをファクトリーに登録
 REGISTER_SCENE(Game::Scene::TitleScene);
@@ -174,7 +175,7 @@ namespace Game
             }
 
             // タイトル演出用の車
-            m_titleCar = m_container.AddGameObject<Object::StaticCar>("Car", Core::Layer::WORLD_OBJECT, this);
+            m_titleCar = m_container.AddGameObject<Object::TitleCar>("Car", Core::Layer::WORLD_OBJECT, this);
             if (m_titleCar)
             {
                 m_titleCar->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
@@ -279,11 +280,6 @@ namespace Game
 
             if (m_menu->GetState() == Object::StageSelectMenu::State::Loading)
             {
-                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
-                {
-                    body->RemoveConstraints(Component::RigidbodyConstraints::FreezePositionX);
-                    body->RemoveConstraints(Component::RigidbodyConstraints::FreezePositionZ);
-                }
                 m_titleCar->SetControlsEnabled(true);
                 m_titleCar->SetAutoForward(true);
             }

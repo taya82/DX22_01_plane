@@ -118,7 +118,7 @@ namespace Game
                       float strength);
 
             void ResetLaunchDust();
-            int UpdateLaunchDustCount(float speed, bool isDriving);
+            int UpdateLaunchDustCount(float speed, bool isDriving, bool isWheelSpinning);
         };
     }  // namespace Component
 }  // namespace Game

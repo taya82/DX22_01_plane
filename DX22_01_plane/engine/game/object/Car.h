@@ -44,10 +44,15 @@ namespace Game
             std::size_t CountGroundedWheels() const;
             [[nodiscard]] float CalculatePlanarSpeedMps() const;
 
+            [[nodiscard]] virtual bool IsWheelSpinning() const
+            {
+                return false;
+            }
+
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] State::CarDriveState::State GetDriveState() const
+            [[nodiscard]] virtual State::CarDriveState::State GetDriveState() const
             {
                 return m_driveState.GetState();
             }
@@ -70,8 +75,6 @@ namespace Game
             // --- セッター ---
 
             void SetControlsEnabled(bool enabled);
-
-            void SetAutoForward(bool enabled);
 
         protected:
             void OnAwake() override;
@@ -98,7 +101,6 @@ namespace Game
 
             // 操作入力と走行状態
             bool m_controlsEnabled = true;
-            bool m_autoForward     = false;  // Wキーを押し続けているのと同じ前進入力を与える
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
             float m_driveForce;

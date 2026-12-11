@@ -256,7 +256,7 @@
     <ClCompile Include="Engine\Game\Object\StageManager.cpp" />
     <ClCompile Include="Engine\Game\Object\TimeAttackCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp" />
-    <ClCompile Include="Engine\Game\Object\StaticCar.cpp" />
+    <ClCompile Include="Engine\Game\Object\TitleCar.cpp" />
     <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
@@ -380,7 +380,7 @@
     <ClInclude Include="Engine\Game\Object\StageManager.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackCamera.h" />
     <ClInclude Include="Engine\Game\Object\StageSelectMenu.h" />
-    <ClInclude Include="Engine\Game\Object\StaticCar.h" />
+    <ClInclude Include="Engine\Game\Object\TitleCar.h" />
     <ClInclude Include="Engine\Game\Object\TitleCamera.h" />
     <ClInclude Include="Engine\Game\Object\TitleLogo.h" />
     <ClInclude Include="Engine\Game\Scene\StageSelectScene.h" />
