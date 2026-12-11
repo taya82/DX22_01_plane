@@ -69,7 +69,7 @@ namespace Game
                     return;
                 }
 
-                gate.MarkPassed();
+                gate.MarkPassed((position - *previous) / Utility::Timer::FIXED_DELTA_TIME);
                 ++m_nextIndex;
                 RefreshGates();
             }
@@ -86,6 +86,15 @@ namespace Game
                 m_state = State::Running;
                 RefreshGates();
             }
+        }
+
+        /// <summary>
+        /// 走行HUDを直前に通ったゲートの光と同期させる
+        /// </summary>
+        /// <returns>通過演出の進行度。最初のゲートを通るまでは終了値の1</returns>
+        float StageManager::GetLastPassEffectProgress() const
+        {
+            return m_nextIndex == 0 ? 1.0f : m_checkPoints[m_nextIndex - 1]->GetPassEffectProgress();
         }
 
         /// <summary>

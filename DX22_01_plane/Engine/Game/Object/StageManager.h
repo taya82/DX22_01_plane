@@ -63,6 +63,7 @@ namespace Game
             {
                 return m_checkPoints.size();
             }
+            [[nodiscard]] float GetLastPassEffectProgress() const;
 
         protected:
             void OnAwake() override;
