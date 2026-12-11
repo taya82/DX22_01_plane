@@ -9,6 +9,9 @@
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
+using System::Input::InputContext;
+using System::Input::StickDirection;
+
 namespace Game
 {
     namespace Object
@@ -72,7 +75,7 @@ namespace Game
             {
                 ImGui::SetWindowFontScale(uiScale);
                 const bool pressed  = ImGui::Button("ステージ選択に戻る：MENU");
-                const bool shortcut = ImGui::IsKeyPressed(ImGuiKey_M, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false);
+                const bool shortcut = API::Input().IsKeyTrigger(VK_M, InputContext::UI) || API::Input().IsButtonTrigger(XINPUT_START, InputContext::UI);
                 if ((pressed || shortcut) && !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
                 {
                     // タイムアタックと同じ保存データを参照し、調整中のスロットと区別する。
@@ -107,12 +110,21 @@ namespace Game
             ImGui::Separator();
             ImGui::TextUnformatted("ステージ選択に戻りますか？");
 
+            // ボタンの並びに合わせ、左スティックを倒した側へフォーカスを移す。
+            const bool left  = API::Input().IsLeftAnalogStickTrigger(StickDirection::LEFT, InputContext::UI);
+            const bool right = API::Input().IsLeftAnalogStickTrigger(StickDirection::RIGHT, InputContext::UI);
+            if (left || right)
+            {
+                ImGui::SetKeyboardFocusHere(right ? 1 : 0);
+                ImGui::SetNavCursorVisible(true);
+            }
+
             const ImVec2 buttonSize(120.0f * uiScale, 0.0f);
             const bool confirmed = ImGui::Button("OK", buttonSize);
             ImGui::SetItemDefaultFocus();
             ImGui::SameLine();
-            const bool cancelled = ImGui::Button("キャンセル", buttonSize) || ImGui::IsKeyReleased(ImGuiKey_GamepadFaceRight)
-                                   || ImGui::IsKeyPressed(ImGuiKey_Backspace, false);
+            const bool cancelled = ImGui::Button("キャンセル", buttonSize) || API::Input().IsButtonRelease(XINPUT_B, InputContext::UI)
+                                   || API::Input().IsKeyTrigger(VK_BACK, InputContext::UI);
             if (confirmed || cancelled)
             {
                 ImGui::CloseCurrentPopup();

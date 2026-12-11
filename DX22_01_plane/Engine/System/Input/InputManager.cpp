@@ -113,10 +113,11 @@ namespace System
         /// キー入力の取得（トリガー）
         /// </summary>
         /// <param name="key">取得するキーのコード</param>
+        /// <param name="context">入力を使用する操作の種類</param>
         /// <returns>キーが押し始めたかどうか</returns>
-        bool InputManager::IsKeyTrigger(int key)
+        bool InputManager::IsKeyTrigger(int key, InputContext context)
         {
-            if (m_gameplayInputBlocked)
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
             {
                 return false;
             }
@@ -158,10 +159,11 @@ namespace System
         /// ボタン入力の取得（トリガー）
         /// </summary>
         /// <param name="btn">取得するボタンのコード</param>
+        /// <param name="context">入力を使用する操作の種類</param>
         /// <returns>ボタンが押し始めたかどうか</returns>
-        bool InputManager::IsButtonTrigger(WORD btn)
+        bool InputManager::IsButtonTrigger(WORD btn, InputContext context)
         {
-            if (m_gameplayInputBlocked)
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
             {
                 return false;
             }
@@ -173,10 +175,11 @@ namespace System
         /// ボタン入力の取得（リリース）
         /// </summary>
         /// <param name="btn">取得するボタンのコード</param>
+        /// <param name="context">入力を使用する操作の種類</param>
         /// <returns>ボタンが押し終わったかどうか</returns>
-        bool InputManager::IsButtonRelease(WORD btn)
+        bool InputManager::IsButtonRelease(WORD btn, InputContext context)
         {
-            if (m_gameplayInputBlocked)
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
             {
                 return false;
             }
@@ -187,10 +190,11 @@ namespace System
         /// <summary>
         /// 左アナログスティックの入力の取得
         /// </summary>
+        /// <param name="context">入力を使用する操作の種類</param>
         /// <returns>左アナログスティックの入力値</returns>
-        DirectX::XMFLOAT2 InputManager::IsLeftAnalogStick(void)
+        DirectX::XMFLOAT2 InputManager::IsLeftAnalogStick(InputContext context)
         {
-            if (m_gameplayInputBlocked)
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
             {
                 return {};
             }
@@ -228,10 +232,11 @@ namespace System
         /// 左スティックが指定方向のしきい値に達した瞬間を取得する
         /// </summary>
         /// <param name="direction">判定する方向</param>
+        /// <param name="context">入力を使用する操作の種類</param>
         /// <returns>指定方向に傾いた瞬間かどうか</returns>
-        bool InputManager::IsLeftAnalogStickTrigger(StickDirection direction) const
+        bool InputManager::IsLeftAnalogStickTrigger(StickDirection direction, InputContext context) const
         {
-            if (m_gameplayInputBlocked)
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
             {
                 return false;
             }

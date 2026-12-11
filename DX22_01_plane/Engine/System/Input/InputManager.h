@@ -77,6 +77,15 @@ namespace System
         };
 
         /// <summary>
+        /// ゲームプレイ入力を止めている間も、UIは操作を受け付ける
+        /// </summary>
+        enum class InputContext
+        {
+            Gameplay,
+            UI
+        };
+
+        /// <summary>
         /// 入力検知の管理するクラス
         /// </summary>
         class InputManager : public Common::Singleton<InputManager>
@@ -90,20 +99,20 @@ namespace System
 
             //キー入力
             [[nodiscard]] bool IsKeyPress(int key);    //プレス(押している間ずっと)
-            [[nodiscard]] bool IsKeyTrigger(int key);  //トリガー(押し始めた時)
+            [[nodiscard]] bool IsKeyTrigger(int key, InputContext context = InputContext::Gameplay);  //トリガー(押し始めた時)
             [[nodiscard]] bool IsKeyRelease(int key);  //リリース(押し終わった時)
 
             //ボタン入力(コントローラー)
             [[nodiscard]] bool IsButtonPress(WORD btn);    //プレス(押している間ずっと)
-            [[nodiscard]] bool IsButtonTrigger(WORD btn);  //トリガー(押し始めた時)
-            [[nodiscard]] bool IsButtonRelease(WORD btn);  //リリース(押し終わった時)
+            [[nodiscard]] bool IsButtonTrigger(WORD btn, InputContext context = InputContext::Gameplay);  //トリガー(押し始めた時)
+            [[nodiscard]] bool IsButtonRelease(WORD btn, InputContext context = InputContext::Gameplay);  //リリース(押し終わった時)
 
             //アナログスティック(コントローラー)
-            [[nodiscard]] DirectX::XMFLOAT2 IsLeftAnalogStick(void);
+            [[nodiscard]] DirectX::XMFLOAT2 IsLeftAnalogStick(InputContext context = InputContext::Gameplay);
             [[nodiscard]] DirectX::XMFLOAT2 IsRightAnalogStick(void);
 
             // 指定方向へスティックを倒し始めたフレームだけ true
-            [[nodiscard]] bool IsLeftAnalogStickTrigger(StickDirection direction) const;
+            [[nodiscard]] bool IsLeftAnalogStickTrigger(StickDirection direction, InputContext context = InputContext::Gameplay) const;
             [[nodiscard]] bool IsRightAnalogStickTrigger(StickDirection direction) const;
 
             //トリガー(コントローラー)

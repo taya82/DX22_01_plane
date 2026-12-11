@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cstddef>
+#include <external/ImGui/imgui.h>
 #include <my/observer_ptr.h>
 #include <string>
 
@@ -68,6 +69,8 @@ namespace Game
             bool m_isDrawerOpen;
             bool m_focusDrawerOnNextFrame;
             float m_drawerOpenAmount;
+            ImGuiKey m_stickDirection = ImGuiKey_None;
+            double m_nextStickRepeat  = 0.0;
 
             TuningHelpItem m_selectedHelpItem;
             float m_helpButtonCenterX;
@@ -81,6 +84,7 @@ namespace Game
 
         private:
             void DrawImGui();
+            void UpdateStickNavigation();
             void DrawTuningHelpPopup(float uiScale);
 
             void ApplySettings();

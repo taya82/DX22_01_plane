@@ -15,6 +15,8 @@
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
+using System::Input::InputContext;
+
 namespace Game
 {
     namespace Object
@@ -197,7 +199,8 @@ namespace Game
         /// </summary>
         void SuspensionTuningPanel::SetDrawerOpen(bool open)
         {
-            m_isDrawerOpen = open;
+            m_isDrawerOpen   = open;
+            m_stickDirection = ImGuiKey_None;
             if (!open)
             {
                 m_selectedHelpItem = TuningHelpItem::NONE;
@@ -396,6 +399,46 @@ namespace Game
         }
 
         /// <summary>
+        /// 左スティックの主方向を十字キーの1回分の操作に変換し、長押し中は繰り返す
+        /// </summary>
+        void SuspensionTuningPanel::UpdateStickNavigation()
+        {
+            if (!ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows | ImGuiFocusedFlags_NoPopupHierarchy))
+            {
+                return;
+            }
+
+            constexpr float threshold = 0.5f;
+            const auto stick          = API::Input().IsLeftAnalogStick(InputContext::UI);
+            ImGuiKey direction        = ImGuiKey_None;
+            if (std::abs(stick.x) >= threshold && std::abs(stick.x) >= std::abs(stick.y))
+            {
+                direction = stick.x < 0.0f ? ImGuiKey_GamepadDpadLeft : ImGuiKey_GamepadDpadRight;
+            }
+            else if (std::abs(stick.y) >= threshold)
+            {
+                direction = stick.y < 0.0f ? ImGuiKey_GamepadDpadDown : ImGuiKey_GamepadDpadUp;
+            }
+
+            const bool changed = direction != m_stickDirection;
+            m_stickDirection   = direction;
+            const double now   = ImGui::GetTime();
+            if (direction == ImGuiKey_None || (!changed && now < m_nextStickRepeat))
+            {
+                return;
+            }
+
+            // 項目移動も編集中のスライダーも、既存の十字キー操作と同じ経路で処理する。
+            auto& io          = ImGui::GetIO();
+            m_nextStickRepeat = now + (changed ? io.KeyRepeatDelay : io.KeyRepeatRate);
+            if (!ImGui::IsKeyDown(direction))
+            {
+                io.AddKeyEvent(direction, true);
+                io.AddKeyEvent(direction, false);
+            }
+        }
+
+        /// <summary>
         /// サスペンション調整・プリセット保存用のImGuiウィンドウを描画する
         /// </summary>
         void SuspensionTuningPanel::DrawImGui()
@@ -408,20 +451,20 @@ namespace Game
             // --- 入力処理：確認ダイアログを優先し、説明とドロワーを閉じる ---
             const bool hasOpenPopup = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
             const bool hadHelp      = m_selectedHelpItem != TuningHelpItem::NONE;
+            const bool backPressed  = API::Input().IsButtonTrigger(XINPUT_B, InputContext::UI);
             if (!hasOpenPopup && hadHelp
-                && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)
-                    || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)))
+                && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || API::Input().IsKeyTrigger(VK_ESCAPE, InputContext::UI) || backPressed))
             {
                 m_selectedHelpItem = TuningHelpItem::NONE;
             }
 
             // View／Backボタンは、タブにフォーカスがなくても開閉に使える。
-            if (!hasOpenPopup && ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false))
+            if (!hasOpenPopup && API::Input().IsButtonTrigger(XINPUT_BACK, InputContext::UI))
             {
                 SetDrawerOpen(!m_isDrawerOpen);
             }
 
-            if (!hasOpenPopup && !hadHelp && m_isDrawerOpen && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false))
+            if (!hasOpenPopup && !hadHelp && m_isDrawerOpen && backPressed)
             {
                 SetDrawerOpen(false);
             }
@@ -919,7 +962,11 @@ namespace Game
             ImGui::EndDisabled();
             ImGui::PopFont();
 
-            ImGui::TextDisabled("View：開閉   十字キー：移動・調整   A：決定   B：戻る");
+            ImGui::TextDisabled("View：開閉   左スティック／十字キー：移動・調整   A：決定   B：戻る");
+            if (m_isDrawerOpen && !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
+            {
+                UpdateStickNavigation();
+            }
 
             // --- 確認ダイアログ：既存プリセットへの上書き ---
             FreeRunPanelStyle::SetNextPopupCentered();
@@ -940,11 +987,11 @@ namespace Game
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
-                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || cancelByGamepad)
+                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || backPressed)
                 {
                     ImGui::CloseCurrentPopup();
                 }
+                UpdateStickNavigation();
                 ImGui::EndPopup();
             }
 
@@ -967,11 +1014,11 @@ namespace Game
                     ImGui::CloseCurrentPopup();
                 }
                 ImGui::SameLine();
-                const bool cancelByGamepad = ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
-                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || cancelByGamepad)
+                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || backPressed)
                 {
                     ImGui::CloseCurrentPopup();
                 }
+                UpdateStickNavigation();
                 ImGui::EndPopup();
             }
 
