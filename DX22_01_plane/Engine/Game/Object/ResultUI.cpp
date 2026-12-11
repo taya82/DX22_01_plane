@@ -70,10 +70,10 @@ namespace Game
             }
             const float bottom = ui.view->Size.y / ui.scale - 32.0f;
             ui.DrawCard(32, bottom - 228, 440, bottom);
-            ui.Text(ui.Point(58, bottom - 209), 26, HEADING, std::format("{}   /   RESULT", m_stageLabel));
+            ui.Text(ui.Point(58, bottom - 212), 32, HEADING, std::format("{}   /   RESULT", m_stageLabel));
             ui.DrawSeparator(58, 414, bottom - 177);
-            ui.Text(ui.Point(58, bottom - 169), 24, MUTED, "FINISH TIME");
-            ui.DrawTime(ui.Point(56, bottom - 147), 76, WHITE, m_resultTime);
+            ui.Text(ui.Point(58, bottom - 171), 30, MUTED, "FINISH TIME");
+            ui.DrawTime(ui.Point(56, bottom - 150), 90, WHITE, m_resultTime);
             ui.DrawSeparator(58, 414, bottom - 58);
 
             // Tekoの英大文字を全角コロンと同じ高さに拡大し、下端を揃える。
