@@ -9,6 +9,7 @@
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Object/GameObjectContainer.h"
 #include "Engine/Game/Object/Ground.h"
 #include "Engine/Game/Object/SkyBox.h"
@@ -182,6 +183,8 @@ namespace Game
             if (m_titleCar)
             {
                 m_titleCar->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
+                const auto settings = Data::SuspensionSettingsIO::Load();
+                m_titleCar->ApplyTuningProfile(settings.collection.presets[settings.collection.activePresetIndex].profile);
                 if (auto renderer = m_titleCar->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
