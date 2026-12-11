@@ -12,6 +12,7 @@
 #include "Engine/Game/Object/SkyBox.h"
 #include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/SunLight.h"
+#include "Engine/Game/Object/TimeAttackDisplay.h"
 #include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
@@ -78,7 +79,8 @@ namespace Game
                     return failed(GROUND_MODEL_PATH);
                 }
 
-                for (const auto& path : {SKY_BOX_TEXTURE, SPEED_METER_BASE_TEXTURE, SPEED_METER_NEEDLE_TEXTURE, SAND_DUST_TEXTURE})
+                for (const auto& path : {SKY_BOX_TEXTURE, SPEED_METER_BASE_TEXTURE, SPEED_METER_NEEDLE_TEXTURE, SAND_DUST_TEXTURE,
+                                         Object::TimeAttackDisplay::COUNTDOWN_TEXTURE, Object::TimeAttackDisplay::GO_TEXTURE})
                 {
                     if (!Graphics::Assets::PreloadTexture(path))
                     {

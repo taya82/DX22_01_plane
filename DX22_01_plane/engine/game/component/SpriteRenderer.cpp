@@ -92,7 +92,10 @@ namespace Game
             using BufferWriter = Graphics::Resources::BufferWriter;
 
             // UVの更新
-            UpdateUVCoord();
+            if (m_frame >= 0)
+            {
+                UpdateUVCoord();
+            }
 
             // --- ワールドの行列と逆転置行列を定数バッファに書き込む ---
             const DSMath::Matrix world = m_localTransform * m_pTransform->GetWorldMatrix();
@@ -121,6 +124,15 @@ namespace Game
                     mtrl->Bind();
                 }
             }
+        }
+
+        /// <summary>
+        /// スプライトシート内の任意の矩形をUV変換に設定する
+        /// </summary>
+        void SpriteRenderer::SetUVRect(float u, float v, float width, float height)
+        {
+            m_frame = -1;
+            m_uvMatrix = (DSMath::Matrix::CreateScale(width, height, 1.0f) * DSMath::Matrix::CreateTranslation(u, v, 0.0f)).Transpose();
         }
 
         /// <summary>

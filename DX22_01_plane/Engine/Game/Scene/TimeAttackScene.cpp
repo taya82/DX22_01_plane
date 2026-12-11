@@ -61,7 +61,8 @@ namespace Game
                     return false;
                 }
             }
-            return DrivingCourse::LoadAssets(GetName()) && Object::CheckPoint::LoadAssets();
+            return DrivingCourse::LoadAssets(GetName()) && Object::CheckPoint::LoadAssets()
+                   && Graphics::Assets::PreloadTexture(Object::TimeAttackDisplay::FINISH_TEXTURE);
         }
 
         /// <summary>

@@ -45,8 +45,11 @@ namespace Game
 
             void SetFrame(int frame)
             {
-                m_frame = frame;
+                m_frame = frame < 0 ? 0 : frame;
             }
+
+            // 正規化UVで指定した矩形を描画する。SetFrameで等分割のコマ表示に戻る。
+            void SetUVRect(float u, float v, float width, float height);
 
             void SetColor(float r, float g, float b, float a);
 
@@ -59,7 +62,7 @@ namespace Game
             // スプライト情報
             my::observer_ptr<const Graphics::Assets::Sprite> m_pSprite;
 
-            // 表示するフレーム
+            // 表示するフレーム。負値はSetUVRectで指定した矩形を使う。
             int m_frame;
             DirectX::SimpleMath::Matrix m_localTransform;
 
