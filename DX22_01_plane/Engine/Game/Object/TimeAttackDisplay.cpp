@@ -10,6 +10,7 @@
 
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/TextureAsset.h"
@@ -41,7 +42,7 @@ namespace Game
             {
                 constexpr ImU32 GOLD = IM_COL32(255, 204, 104, 255);
 
-                const ImVec2 origin  = ui.Point(176, 122);
+                const ImVec2 origin  = ui.Point(148, 98);
                 const float progress = race.GetLastPassEffectProgress();
                 if (progress >= 1.0f)
                 {
@@ -221,16 +222,20 @@ namespace Game
                 return;
             }
             // ポーズ中は計測表示もゲーム画面と一緒に暗くする。
-            const Canvas ui {.draw = ImGui::GetBackgroundDrawList(ImGui::GetMainViewport())};
+            auto* viewport     = ImGui::GetMainViewport();
+            const float margin = FreeRunPanelStyle::HUD_MARGIN * FreeRunPanelStyle::CalculateScale(*viewport);
+            const Canvas ui {.view   = viewport,
+                             .origin = {viewport->WorkPos.x + margin, viewport->WorkPos.y + margin},
+                             .draw   = ImGui::GetBackgroundDrawList(viewport)};
             if (ui.scale <= 0.0f)
             {
                 return;
             }
-            ui.DrawCard(28, 24, 264, 159);
-            ui.Text(ui.Point(48, 34), 23, HEADING, m_stageLabel);
-            ui.DrawSeparator(48, 244, 62);
-            ui.DrawTime(ui.Point(48, 64), 48, WHITE, m_race->GetTime());
-            ui.Text(ui.Point(48, 122), CHECKPOINT_FONT_SIZE, MUTED, "CHECKPOINT");
+            ui.DrawCard(0, 0, 236, 135);
+            ui.Text(ui.Point(20, 10), 23, HEADING, m_stageLabel);
+            ui.DrawSeparator(20, 216, 38);
+            ui.DrawTime(ui.Point(20, 40), 48, WHITE, m_race->GetTime());
+            ui.Text(ui.Point(20, 98), CHECKPOINT_FONT_SIZE, MUTED, "CHECKPOINT");
             DrawCheckPointCount(ui, *m_race);
         }
     }  // namespace Object

@@ -62,6 +62,7 @@ namespace Game
             struct Canvas
             {
                 ImGuiViewport* view = ImGui::GetMainViewport();
+                ImVec2 origin       = view->Pos;
                 ImDrawList* draw    = ImGui::GetForegroundDrawList(view);
                 ImFont* font        = System::UI::GetFont(FONT_NAME);
                 float scale         = (std::min)(view->Size.x / 1280.0f, view->Size.y / 720.0f);
@@ -74,7 +75,7 @@ namespace Game
                 /// <returns>変換された位置</returns>
                 ImVec2 Point(float x, float y) const
                 {
-                    return {view->Pos.x + x * scale, view->Pos.y + y * scale};
+                    return {origin.x + x * scale, origin.y + y * scale};
                 }
 
                 /// <summary>

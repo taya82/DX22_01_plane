@@ -59,7 +59,7 @@ namespace Game
 
             const auto* viewport = ImGui::GetMainViewport();
             const float uiScale  = FreeRunPanelStyle::CalculateScale(*viewport);
-            const float margin   = 16.0f * uiScale;
+            const float margin   = FreeRunPanelStyle::HUD_MARGIN * uiScale;
             FreeRunPanelStyle::PushStyle(uiScale);
             ImGui::SetNextWindowViewport(viewport->ID);
             ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - margin, viewport->WorkPos.y + margin),
