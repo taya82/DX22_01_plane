@@ -104,19 +104,18 @@ namespace Game
                 return;
             }
 
-            if (m_display->IsStarted())
-            {
-                m_course.speedMeter->Activation();
-                m_panel->Activation();
-                m_course.car->SetControlsEnabled(true);
-            }
-
             const float dt = API::Timer().GetDeltaTime();
             if (m_startTime < COUNTDOWN)
             {
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
                 m_camera->SetStartProgress(m_startTime / COUNTDOWN);
+                if (m_startTime >= COUNTDOWN)
+                {
+                    m_course.speedMeter->Activation();
+                    m_panel->Activation();
+                    m_course.car->SetControlsEnabled(true);
+                }
             }
             else if (m_display->IsActive())
             {
