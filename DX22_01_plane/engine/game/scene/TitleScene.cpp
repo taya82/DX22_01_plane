@@ -40,6 +40,9 @@ namespace Game
     {
         namespace
         {
+            constexpr DirectX::SimpleMath::Vector3 LANDING_POSITION {2000.0f, 12.0f, 2000.0f};
+            constexpr float DROP_HEIGHT = 18.0f;  // 着地点から落下開始位置までの高さ [m]
+
             //Carアセット
             //3Dモデルデータ
             const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
@@ -186,20 +189,14 @@ namespace Game
                 }
             }
 
-            // タイトルカメラと照明を準備し、車を落下開始位置に配置する。
+            // 落下と走り込みのどちらも、同じ着地点を映す。
             auto cam = m_container.AddGameObject<Object::TitleCamera>("MainCamera", Core::Layer::SYSTEM, this);
             m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             m_container.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT, this);
 
             if (cam && m_titleCar)
             {
-                auto carTransform = m_titleCar->GetTransform();
-                cam->SetTarget(m_titleCar);
-
-                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
-                {
-                    body->SetPose({2000.0f, 30.0f, 2000.0f}, carTransform->GetRotationQuaternion());
-                }
+                cam->SetTarget(m_titleCar, LANDING_POSITION, m_startScreen == StartScreen::Logo);
             }
 
             m_logo = m_container.AddGameObject<Object::TitleLogo>("TitleLogo", Core::Layer::UI, this);
@@ -252,11 +249,18 @@ namespace Game
                 }
             }
 
-            // 初回起動時も車体と影を表示し、ロード画面が外れるまで落下を止める。
+            // 復帰時は地形の準備後、ロード画面が明ける最初の物理更新から走り込む。
             if (m_titleCar)
             {
-                if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
+                if (m_startScreen == StartScreen::StageSelect)
                 {
+                    m_titleCar->StartDriveIn(LANDING_POSITION);
+                    m_container.Refresh();
+                }
+                else if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
+                {
+                    // タイトルではロード画面が外れるまで落下を止める。
+                    body->MovePosition(LANDING_POSITION + DirectX::SimpleMath::Vector3::UnitY * DROP_HEIGHT);
                     body->Deactivation();
                 }
             }
@@ -276,7 +280,7 @@ namespace Game
             {
                 m_logo->FadeOut();
             }
-            else if (m_logo->IsHidden())
+            else if (m_logo->IsHidden() && !m_titleCar->IsDrivingIn())
             {
                 m_menu->Open();
             }
@@ -297,8 +301,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 車の落下と着地の砂埃を始め、最初の画面へ進める内部関数。
-        /// ロゴから始める場合はロゴを降下させ、ステージ選択から始める場合はロゴを消す（メニューはOnUpdateが開く）
+        /// 復帰時はロゴを隠し、タイトルではロゴと車の落下演出を開始する。
         /// </summary>
         void TitleScene::StartIntro()
         {
@@ -309,16 +312,18 @@ namespace Game
 
             m_introStarted = true;
 
-            if (m_logo)
+            if (m_startScreen == StartScreen::StageSelect)
             {
-                if (m_startScreen == StartScreen::Logo)
-                {
-                    m_logo->StartIntro();
-                }
-                else
+                if (m_logo)
                 {
                     m_logo->Hide();
                 }
+                return;
+            }
+
+            if (m_logo)
+            {
+                m_logo->StartIntro();
             }
 
             if (m_titleCar)

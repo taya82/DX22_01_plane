@@ -23,7 +23,6 @@ namespace Game
     {
         namespace
         {
-            constexpr float LANDING_GROUND_Y = 12.0f;  // 着地点の地面の高さ
             constexpr float CAMERA_RIGHT     = 3.0f;   // 車の右側への距離
             constexpr float CAMERA_FRONT     = 8.0f;   // 車の前方への距離（小さいほど車が大きく映る）
             constexpr float CAMERA_HEIGHT    = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
@@ -98,44 +97,46 @@ namespace Game
         }
 
         /// <summary>
-        /// タイトルの構図を決め、車の着地と発進に合わせてカメラを動かす。
+        /// 車の登場位置にかかわらず、着地点の右前方からタイトルの構図を決める。
+        /// </summary>
+        /// <param name="target">演出の対象車</param>
+        /// <param name="landingPosition">タイトルでの着地点</param>
+        /// <param name="playLanding">最初の接地でカメラを揺らすかどうか</param>
+        void TitleCamera::SetTarget(my::observer_ptr<TitleCar> target, const DSMath::Vector3& landingPosition, bool playLanding)
+        {
+            m_targetCar   = target;
+            m_landingTime = playLanding ? 0.0f : LANDING_DROP_TIME + LANDING_RETURN_TIME;
+            m_launchTime  = 0.0f;
+            if (!m_targetCar)
+            {
+                return;
+            }
+
+            const float direction = DirectX::XMConvertToRadians(m_targetCar->GetTransform()->GetRotation().y);
+            const DSMath::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
+            const DSMath::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
+            const auto cameraPosition = landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
+            // 車へ向く視線に対する画面右方向。車自身の右方向とは異なる。
+            auto horizontalView = landingPosition - cameraPosition;
+            horizontalView.y    = 0.0f;
+            horizontalView.Normalize();
+            const DSMath::Vector3 screenRight(horizontalView.z, 0.0f, -horizontalView.x);
+            const auto lookAt = landingPosition + DSMath::Vector3::UnitY * LOOK_AT_HEIGHT + screenRight * LOOK_AT_RIGHT;
+            m_pTransform->SetPosition(cameraPosition);
+
+            // 初期構図の角度を操作用にも反映し、操作開始時の向きの飛びを防ぐ。
+            const auto viewDirection = lookAt - cameraPosition;
+            m_yaw                    = std::atan2(viewDirection.x, viewDirection.z);
+            m_pitch = std::atan2(viewDirection.y, std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
+            UpdateLookDirection();
+            m_pCamera->SetLookAt(lookAt);
+        }
+
+        /// <summary>
+        /// 車の着地と発進に合わせてカメラを動かす。
         /// </summary>
         void TitleCamera::Update()
         {
-            // 車の水平位置と向きを初回だけ参照し、着地点を右前方から映す。
-            // 落下開始時の車の高さは使用せず、落下中もカメラと注視点を固定する。
-            if (!m_initialPositionApplied && m_targetCar)
-            {
-                const auto carTransform = m_targetCar->GetTransform();
-                auto landingPosition    = carTransform->GetPosition();
-                landingPosition.y       = LANDING_GROUND_Y;
-
-                const float direction = DirectX::XMConvertToRadians(carTransform->GetRotation().y);
-                const DSMath::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
-                const DSMath::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
-                const auto cameraPosition =
-                    landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
-                // 車へ向く視線に対する画面右方向。車自身の右方向とは異なる。
-                auto horizontalView = landingPosition - cameraPosition;
-                horizontalView.y    = 0.0f;
-                if (horizontalView.LengthSquared() <= 1.0e-6f)
-                {
-                    horizontalView = -carForward;
-                }
-                horizontalView.Normalize();
-                const DSMath::Vector3 screenRight(horizontalView.z, 0.0f, -horizontalView.x);
-                const auto lookAt = landingPosition + DSMath::Vector3::UnitY * LOOK_AT_HEIGHT + screenRight * LOOK_AT_RIGHT;
-                m_pTransform->SetPosition(cameraPosition);
-
-                // 初期構図の角度を操作用にも反映し、操作開始時の向きの飛びを防ぐ。
-                const auto viewDirection = lookAt - cameraPosition;
-                m_yaw                    = std::atan2(viewDirection.x, viewDirection.z);
-                m_pitch = std::atan2(viewDirection.y, std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
-                UpdateLookDirection();
-                m_pCamera->SetLookAt(lookAt);
-                m_initialPositionApplied = true;
-            }
-
             const float deltaTime = API::Timer().GetDeltaTime();
             if (m_targetCar)
             {

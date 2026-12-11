@@ -26,14 +26,22 @@ namespace Game
 
             void FixedUpdate() override;
 
+            void StartDriveIn(const DirectX::SimpleMath::Vector3& stopPosition);
+
+            [[nodiscard]] bool IsDrivingIn() const
+            {
+                return m_driveInTimeLeft > 0.0f;
+            }
+
             [[nodiscard]] bool IsWheelSpinning() const override;
+
+            [[nodiscard]] bool HasLaunched() const;
 
         public:
             // --- ゲッター ---
 
             [[nodiscard]] float GetWheelspinProgress() const;
 
-            [[nodiscard]] bool HasLaunched() const;
 
             [[nodiscard]] State::CarDriveState::State GetDriveState() const override;
 
@@ -43,10 +51,13 @@ namespace Game
 
         private:
             my::observer_ptr<Component::Rigidbody> m_pBody;
+            DirectX::SimpleMath::Vector3 m_stopPosition;
+            float m_driveInTimeLeft    = 0.0f;
             bool m_autoForward         = false;
             float m_groundedLaunchTime = 0.0f;
 
         private:
+            void UpdateDriveIn(float deltaTime);
             void UpdatePositionConstraints();
         };
     }  // namespace Object

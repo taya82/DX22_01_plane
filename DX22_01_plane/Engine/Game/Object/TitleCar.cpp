@@ -9,6 +9,7 @@
 #include "Engine/Game/Component/Suspension.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
+#include "Engine/Game/Component/WheelCollider.h"
 
 namespace Game
 {
@@ -16,6 +17,8 @@ namespace Game
     {
         namespace
         {
+            constexpr float DRIVE_IN_DISTANCE   = 18.0f;   // 着地点の後方から走り込む距離 [m]
+            constexpr float DRIVE_IN_TIME       = 2.0f;    // 停車までの時間 [秒]
             constexpr float WHEELSPIN_TIME      = 0.8f;    // 接地してからグリップが戻るまで [秒]
             constexpr float WHEELSPIN_GRIP      = 0.002f;  // 空転中の前後剛性の倍率
             constexpr float WHEELSPIN_SPEED     = 12.0f;   // 空転中のタイヤ周速の目安 [m/s]
@@ -37,11 +40,12 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤを空転させながらわずかに前進し、グリップが戻った瞬間に加速する。
+        /// 登場時は着地点まで走り込み、ステージ決定時はタイヤを空転させてから発進する。
         /// </summary>
         void TitleCar::FixedUpdate()
         {
-            if (!m_autoForward)
+            const bool drivingIn = IsDrivingIn();
+            if (!drivingIn && !m_autoForward)
             {
                 Car::FixedUpdate();
                 return;
@@ -50,6 +54,12 @@ namespace Game
             if (!m_pBody || !m_pBody->IsActiveInHierarchy() || !m_pTransform)
             {
                 return;
+            }
+
+            const float dt = Utility::Timer::FIXED_DELTA_TIME;
+            if (drivingIn)
+            {
+                UpdateDriveIn(dt);
             }
 
             const auto& wheels      = GetWheels();
@@ -67,7 +77,12 @@ namespace Game
             suspensions[2]->ApplyAntiRoll(*suspensions[0]);
             suspensions[3]->ApplyAntiRoll(*suspensions[1]);
 
-            const float dt         = Utility::Timer::FIXED_DELTA_TIME;
+            if (drivingIn)
+            {
+                Component::Wheel::SimulateVehicle(*this, dt);
+                return;
+            }
+
             const bool grounded    = CountGroundedWheels() > 0;
             const bool spinning    = m_groundedLaunchTime < WHEELSPIN_TIME;
             const float wheelSpeed = spinning ? WHEELSPIN_SPEED : LAUNCH_SPEED;
@@ -110,6 +125,48 @@ namespace Game
         }
 
         /// <summary>
+        /// 車の向きを保ったまま着地点の後方へ配置し、走り込みを始める。
+        /// </summary>
+        /// <param name="stopPosition">タイトルでの着地点</param>
+        void TitleCar::StartDriveIn(const DirectX::SimpleMath::Vector3& stopPosition)
+        {
+            if (!m_pBody || !m_pTransform)
+            {
+                return;
+            }
+
+            m_stopPosition    = stopPosition;
+            m_driveInTimeLeft = DRIVE_IN_TIME;
+            auto position     = stopPosition - m_pTransform->GetForward() * DRIVE_IN_DISTANCE;
+            m_pBody->MovePosition(position);
+
+            // 各タイヤの下を調べ、最初のタイヤが路面に触れる高さから走り出す。
+            constexpr float probeHeight = 30.0f;
+            float heightOffset          = -probeHeight;
+            for (const auto& suspension : GetSuspensions())
+            {
+                if (!suspension || !suspension->GetCollider())
+                {
+                    continue;
+                }
+                const auto& settings = suspension->GetSettings();
+                const auto anchor    = settings.localAnchor + DirectX::SimpleMath::Vector3::UnitY * probeHeight;
+                if (auto hit = suspension->GetCollider()->SweepGround(anchor, probeHeight * 2.0f))
+                {
+                    heightOffset = (std::max)(heightOffset, probeHeight + settings.restLength - hit->distance);
+                }
+            }
+            if (heightOffset > -probeHeight)
+            {
+                position.y += heightOffset;
+                m_pBody->MovePosition(position);
+            }
+
+            m_pBody->AddConstraints(Component::RigidbodyConstraints::FreezeRotation);
+            UpdatePositionConstraints();
+        }
+
+        /// <summary>
         /// 接地直後の空転演出中かどうかを返す。
         /// </summary>
         /// <returns>空転演出中かどうか</returns>
@@ -119,21 +176,21 @@ namespace Game
         }
 
         /// <summary>
-        /// 自動前進中にタイヤが接地して空転した時間から、空転の進行度を求める。
-        /// </summary>
-        /// <returns>空転開始を0、グリップの回復を1とする進行度</returns>
-        float TitleCar::GetWheelspinProgress() const
-        {
-            return std::clamp(m_groundedLaunchTime / WHEELSPIN_TIME, 0.0f, 1.0f);
-        }
-
-        /// <summary>
         /// 自動前進の空転区間を終えたかどうかを返す。
         /// </summary>
         /// <returns>グリップが戻って発進したかどうか</returns>
         bool TitleCar::HasLaunched() const
         {
             return m_autoForward && m_groundedLaunchTime >= WHEELSPIN_TIME;
+        }
+
+        /// <summary>
+        /// 自動前進中にタイヤが接地して空転した時間から、空転の進行度を求める。
+        /// </summary>
+        /// <returns>空転開始を0、グリップの回復を1とする進行度</returns>
+        float TitleCar::GetWheelspinProgress() const
+        {
+            return std::clamp(m_groundedLaunchTime / WHEELSPIN_TIME, 0.0f, 1.0f);
         }
 
         /// <summary>
@@ -166,6 +223,31 @@ namespace Game
         }
 
         /// <summary>
+        /// 残り時間の二乗に合わせて距離を縮め、着地点で水平移動を固定する内部関数
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔 [秒]</param>
+        void TitleCar::UpdateDriveIn(float deltaTime)
+        {
+            m_driveInTimeLeft     = (std::max)(m_driveInTimeLeft - deltaTime, 0.0f);
+            const float remaining = m_driveInTimeLeft / DRIVE_IN_TIME;
+            const auto position   = m_pTransform->GetPosition();
+            auto target           = m_stopPosition - m_pTransform->GetForward() * (DRIVE_IN_DISTANCE * remaining * remaining);
+            target.y              = position.y;
+
+            auto velocity = (target - position) / deltaTime;
+            velocity.y    = m_pBody->GetVelocity().y;
+            if (!IsDrivingIn())
+            {
+                m_pBody->MovePosition(target);
+                velocity.x = 0.0f;
+                velocity.z = 0.0f;
+                m_pBody->RemoveConstraints(Component::RigidbodyConstraints::FreezeRotation);
+                UpdatePositionConstraints();
+            }
+            m_pBody->SetVelocity(velocity);
+        }
+
+        /// <summary>
         /// 位置制約を更新する内部関数
         /// </summary>
         void TitleCar::UpdatePositionConstraints()
@@ -176,7 +258,7 @@ namespace Game
             }
 
             using Constraints = Component::RigidbodyConstraints;
-            if (m_autoForward)
+            if (IsDrivingIn() || m_autoForward)
             {
                 m_pBody->RemoveConstraints(Constraints::FreezePositionX);
                 m_pBody->RemoveConstraints(Constraints::FreezePositionZ);

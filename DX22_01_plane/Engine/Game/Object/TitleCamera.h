@@ -29,17 +29,7 @@ namespace Game
 
             void Update() override;
 
-            /// <summary>
-            /// タイトル演出の対象車を設定し、次回の更新で着地点の右前方にカメラを配置する。
-            /// </summary>
-            /// <param name="target">着地と発進を映す車</param>
-            void SetTarget(my::observer_ptr<TitleCar> target)
-            {
-                m_targetCar              = target;
-                m_initialPositionApplied = false;
-                m_landingTime            = 0.0f;
-                m_launchTime             = 0.0f;
-            }
+            void SetTarget(my::observer_ptr<TitleCar> target, const DirectX::SimpleMath::Vector3& landingPosition, bool playLanding);
 
         protected:
             void OnAwake() override;
@@ -57,9 +47,8 @@ namespace Game
             my::observer_ptr<Component::PerspectiveCamera> m_pCamera;
 
             my::observer_ptr<TitleCar> m_targetCar;
-            bool m_initialPositionApplied = false;
-            float m_landingTime           = 0.0f;
-            float m_launchTime            = 0.0f;
+            float m_landingTime = 0.0f;
+            float m_launchTime  = 0.0f;
 
             bool m_wasWindowActive = false;
 
