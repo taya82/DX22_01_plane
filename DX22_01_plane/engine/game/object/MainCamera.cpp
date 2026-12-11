@@ -211,7 +211,10 @@ namespace Game
                 m_followSlope += (slope - m_followSlope) * FollowAlpha(SLOPE_RESPONSE, dt);
             }
 
-            UpdateManualView((std::min)(dt, RESET_FRAME_TIME));
+            if (IsManualViewEnabled())
+            {
+                UpdateManualView((std::min)(dt, RESET_FRAME_TIME));
+            }
             UpdateCameraPosition(targetPos);
             UpdateLookAt(targetPos, (std::min)(dt, RESET_FRAME_TIME));
 

@@ -46,6 +46,11 @@ namespace Game
         protected:
             // --- ゲッター ---
 
+            [[nodiscard]] virtual bool IsManualViewEnabled() const
+            {
+                return true;
+            }
+
             [[nodiscard]] my::observer_ptr<Component::Transform> GetFollowTarget() const
             {
                 return m_targetTransform;

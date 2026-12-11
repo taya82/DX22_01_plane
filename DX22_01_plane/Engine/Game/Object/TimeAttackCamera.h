@@ -35,6 +35,14 @@ namespace Game
 
             void SetFinishTime(float seconds);
 
+        protected:
+            // --- ゲッター ---
+
+            [[nodiscard]] bool IsManualViewEnabled() const override
+            {
+                return m_startProgress >= 1.0f;
+            }
+
         private:
             void UpdateStartShot(const Component::Transform& car, Component::PerspectiveCamera& camera);
 
