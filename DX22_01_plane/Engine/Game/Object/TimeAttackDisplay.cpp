@@ -220,7 +220,8 @@ namespace Game
             {
                 return;
             }
-            const Canvas ui;
+            // ポーズ中は計測表示もゲーム画面と一緒に暗くする。
+            const Canvas ui {.draw = ImGui::GetBackgroundDrawList(ImGui::GetMainViewport())};
             if (ui.scale <= 0.0f)
             {
                 return;

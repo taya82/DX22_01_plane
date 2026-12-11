@@ -260,6 +260,8 @@
     <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
     <ClCompile Include="Engine\Game\Object\FreeRunReturnPanel.cpp" />
+    <ClCompile Include="Engine\Game\Object\PauseButton.cpp" />
+    <ClCompile Include="Engine\Game\Object\PausePanel.cpp" />
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\ResultUI.cpp" />
     <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp" />
@@ -271,6 +273,7 @@
     <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp" />
     <ClCompile Include="Engine\Game\Scene\StageSelectScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\TimeAttackScene.cpp" />
+    <ClCompile Include="Engine\Game\Scene\PauseScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage02Scene.cpp" />
     <ClCompile Include="Engine\Game\Scene\Stage03Scene.cpp" />
@@ -445,6 +448,8 @@
     <ClInclude Include="Engine\Game\Object\SunLight.h" />
     <ClInclude Include="Engine\Game\Object\SpeedMeter.h" />
     <ClInclude Include="Engine\Game\Object\FreeRunReturnPanel.h" />
+    <ClInclude Include="Engine\Game\Object\PauseButton.h" />
+    <ClInclude Include="Engine\Game\Object\PausePanel.h" />
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
     <ClInclude Include="Engine\Game\Object\ResultUI.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h" />
@@ -453,6 +458,7 @@
     <ClInclude Include="Engine\Game\Scene\GameScene.h" />
     <ClInclude Include="Engine\Game\Scene\DrivingCourse.h" />
     <ClInclude Include="Engine\Game\Scene\TimeAttackScene.h" />
+    <ClInclude Include="Engine\Game\Scene\PauseScene.h" />
     <ClInclude Include="Engine\Game\Scene\Stage01Scene.h" />
     <ClInclude Include="Engine\Game\Scene\Stage02Scene.h" />
     <ClInclude Include="Engine\Game\Scene\Stage03Scene.h" />

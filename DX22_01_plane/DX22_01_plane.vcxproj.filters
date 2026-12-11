@@ -486,6 +486,9 @@
     <ClCompile Include="Engine\Game\Scene\TimeAttackScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Scene\PauseScene.cpp">
+      <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Scene\Stage01Scene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
@@ -508,6 +511,12 @@
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\FreeRunReturnPanel.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\PauseButton.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Object\PausePanel.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp">
@@ -920,6 +929,9 @@
     <ClInclude Include="Engine\Game\Scene\TimeAttackScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\PauseScene.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Scene\Stage01Scene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
@@ -942,6 +954,12 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\FreeRunReturnPanel.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\PauseButton.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Object\PausePanel.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h">

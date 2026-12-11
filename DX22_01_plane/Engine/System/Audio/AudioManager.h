@@ -41,6 +41,7 @@ namespace System
             // 音量制御 (0.0f ～ 1.0f)
             void SetMasterVolume(float volume);
             void SetVolume(const std::string& key, float volume);
+            [[nodiscard]] float GetVolume(const std::string& key) const;
 
             // フェードアウト関数
             void FadeOutMaster(float time);

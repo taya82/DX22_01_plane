@@ -11,6 +11,7 @@
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Goal.h"
+#include "Engine/Game/Object/PauseButton.h"
 #include "Engine/Game/Object/ResultUI.h"
 #include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/StageManager.h"
@@ -33,10 +34,10 @@ namespace Game
     {
         namespace
         {
-            constexpr float COUNTDOWN   = DrivingCourse::COUNTDOWN_SECONDS;
-            constexpr float FINISH_SHOT = 2.5f;
-            constexpr float STAGE_BGM_FADE_SECONDS = 2.5f;
-            constexpr float RESULT_BGM_FADE_SECONDS = 1.0f;
+            constexpr float COUNTDOWN                   = DrivingCourse::COUNTDOWN_SECONDS;
+            constexpr float FINISH_SHOT                 = 2.5f;
+            constexpr float STAGE_BGM_FADE_SECONDS      = 2.5f;
+            constexpr float TRANSITION_BGM_FADE_SECONDS = 1.0f;
         }  // namespace
 
         /// <summary>
@@ -48,6 +49,15 @@ namespace Game
             GameScene(name),
             m_layout(layout)
         {}
+
+        /// <summary>
+        /// ポーズの追加が完了するまでにゴールしていないか確認する
+        /// </summary>
+        /// <returns>タイム計測中かどうか</returns>
+        bool TimeAttackScene::IsRunning() const
+        {
+            return m_manager && m_manager->GetState() == Object::StageManager::State::Running;
+        }
 
         /// <summary>
         /// 非同期でロードする必要のあるアセットを読み込む
@@ -119,6 +129,13 @@ namespace Game
             }
             m_display->SetCountdown(COUNTDOWN);
 
+            m_pauseButton = AddGameObject<Object::PauseButton>("PauseButton", Core::Layer::UI);
+            if (!m_pauseButton)
+            {
+                throw std::runtime_error("Failed to initialize pause button");
+            }
+            m_pauseButton->Deactivation();
+
             m_menu = AddGameObject<Object::StageSelectMenu>("StageSelectMenu", Core::Layer::UI, Object::StageSelectMenu::Screen::Result);
             if (!m_menu)
             {
@@ -154,14 +171,23 @@ namespace Game
                 return;
             }
 
-            if (API::Input().IsKeyTrigger(VK_BACK) || API::Input().IsButtonTrigger(XINPUT_B))
+            // ロード失敗で走行に戻った場合は、停止したステージBGMを再開する。
+            if (IsRunning() && !m_stageBgmPlaying)
             {
-                API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
-                return;
+                API::Audio().Play("StageBGM");
+                m_stageBgmPlaying = true;
             }
-            if (API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y))
+
+            const bool title = API::Input().IsKeyTrigger(VK_BACK) || API::Input().IsButtonTrigger(XINPUT_B);
+            const bool retry = API::Input().IsKeyTrigger(VK_R) || API::Input().IsButtonTrigger(XINPUT_Y);
+            if (title || retry)
             {
-                API::Scene().LoadScene(GetName(), {LOAD_SCENE});
+                const auto load = API::Scene().LoadScene(title ? TITLE_SCENE : std::string_view(GetName()), {LOAD_SCENE});
+                if (m_stageBgmPlaying && load.Get() != System::Scene::SceneLoadStatus::Failed)
+                {
+                    API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
+                    m_stageBgmPlaying = false;
+                }
                 return;
             }
 
@@ -173,6 +199,7 @@ namespace Game
                 if (m_startTime >= COUNTDOWN)
                 {
                     m_course.speedMeter->Activation();
+                    m_pauseButton->Activation();
                     m_course.car->SetControlsEnabled(true);
                     m_manager->StartRace();
                     API::Audio().Play("StageBGM");
@@ -196,6 +223,7 @@ namespace Game
                 }
                 m_course.car->SetControlsEnabled(false);
                 m_course.speedMeter->Deactivation();
+                m_pauseButton->Deactivation();
             }
 
             m_finishTime += dt;
@@ -273,7 +301,7 @@ namespace Game
         {
             if (!m_resultBgmFading)
             {
-                API::Audio().FadeOut("ResultBGM", RESULT_BGM_FADE_SECONDS);
+                API::Audio().FadeOut("ResultBGM", TRANSITION_BGM_FADE_SECONDS);
                 m_resultBgmFading = true;
             }
         }

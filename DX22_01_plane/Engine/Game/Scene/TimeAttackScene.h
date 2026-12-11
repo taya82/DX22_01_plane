@@ -12,6 +12,7 @@ namespace Game
 {
     namespace Object
     {
+        class PauseButton;
         class ResultUI;
         class StageManager;
         class StageSelectMenu;
@@ -26,6 +27,9 @@ namespace Game
         class TimeAttackScene : public GameScene
         {
             TYPE_INFO(TimeAttackScene, &GameScene::s_typeInfo);
+
+        public:
+            [[nodiscard]] bool IsRunning() const;
 
         protected:
             /// <summary>
@@ -52,6 +56,7 @@ namespace Game
             my::observer_ptr<Object::StageManager> m_manager;
             my::observer_ptr<Object::TimeAttackCamera> m_camera;
             my::observer_ptr<Object::TimeAttackDisplay> m_display;
+            my::observer_ptr<Object::PauseButton> m_pauseButton;
             my::observer_ptr<Object::ResultUI> m_resultUI;
             my::observer_ptr<Object::StageSelectMenu> m_menu;
             float m_startTime  = 0.0f;

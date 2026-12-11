@@ -449,6 +449,17 @@ namespace System
         }
 
         /// <summary>
+        /// サウンドに設定されている個別音量を取得する
+        /// </summary>
+        /// <param name="key">サウンドのキー</param>
+        /// <returns>個別音量。未登録の場合は0</returns>
+        float AudioManager::GetVolume(const std::string& key) const
+        {
+            const auto it = m_soundMap.find(key);
+            return it != m_soundMap.end() ? it->second.volume : 0.0f;
+        }
+
+        /// <summary>
         /// マスターフェードアウト
         /// </summary>
         /// <param name="time">フェードアウトにかける時間</param>
