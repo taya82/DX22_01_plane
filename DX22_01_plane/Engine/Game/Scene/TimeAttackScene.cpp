@@ -187,6 +187,7 @@ namespace Game
 
             m_finishTime += dt;
             m_camera->SetFinishTime(m_finishTime);
+            m_display->SetFinishProgress(std::clamp(m_finishTime / FINISH_SHOT, 0.0f, 1.0f));
 
             if (m_resultUI)
             {

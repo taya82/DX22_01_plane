@@ -47,6 +47,11 @@ namespace Game
                 m_isStarted = remaining <= 0.0f;
             }
 
+            void SetFinishProgress(float progress)
+            {
+                m_finishProgress = progress;
+            }
+
         protected:
             void OnAwake() override;
             void OnEnable() override;
@@ -61,6 +66,7 @@ namespace Game
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_goTexture;
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_finishTexture;
             float m_countdown = 0.0f;
+            float m_finishProgress = 0.0f;
             bool m_isStarted = false;
 
             void DrawRaceHUD() const;

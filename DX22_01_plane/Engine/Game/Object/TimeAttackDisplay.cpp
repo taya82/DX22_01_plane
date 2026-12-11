@@ -97,22 +97,50 @@ namespace Game
             const float textureWidth = static_cast<float>(texture->GetWidth());
             float sourceWidth = textureWidth;
             float sourceX     = 0.0f;
+            float phase       = 0.0f;
             if (texture == m_countdownTexture)
             {
                 // 縁取りの間にある透明ピクセルの中心を、各数字の切り出し境界にする。
                 constexpr std::array<float, 4> edges {7.5f, 56.5f, 103.5f, 145.5f};
-                const int frame = 3 - std::clamp(static_cast<int>(std::ceil(m_countdown)), 1, 3);
+                const int digit = std::clamp(static_cast<int>(std::ceil(m_countdown)), 1, 3);
+                const int frame = 3 - digit;
                 sourceX         = edges[frame];
                 sourceWidth     = edges[frame + 1] - sourceX;
+                phase           = static_cast<float>(digit) - m_countdown;
+            }
+            else if (texture == m_goTexture)
+            {
+                const float elapsed = m_race ? static_cast<float>(m_race->GetTime()) : -m_countdown;
+                phase = elapsed / GO_SECONDS;
             }
             m_signalRenderer->SetUVRect(sourceX / textureWidth, 0.0f, sourceWidth / textureWidth, 1.0f);
             const float width  = static_cast<float>(System::Window::GetWidth());
             const float height = static_cast<float>(System::Window::GetHeight());
             const float scale  = (std::min)(width / 1280.0f, height / 720.0f);
             constexpr float SIGNAL_MAGNIFICATION = 2.0f;
-            const float signalScale = scale * SIGNAL_MAGNIFICATION;
+            float signalScale = scale * SIGNAL_MAGNIFICATION;
+            float x           = 0.0f;
+            float alpha       = 1.0f;
+            if (texture == m_finishTexture)
+            {
+                // ゴールカットの間、中央を軸に勢いよく拡大し、徐々に減速する。
+                const float remaining = 1.0f - m_finishProgress;
+                signalScale *= std::lerp(0.55f, 1.0f, 1.0f - remaining * remaining);
+            }
+            else
+            {
+                // 左から減速して中央で静止し、右へ加速しながら消える。
+                constexpr float ENTER_END  = 0.24f;
+                constexpr float EXIT_START = 0.64f;
+                constexpr float EXIT_END   = 0.92f;
+                const float entering = 1.0f - std::clamp(phase / ENTER_END, 0.0f, 1.0f);
+                const float exiting  = std::clamp((phase - EXIT_START) / (EXIT_END - EXIT_START), 0.0f, 1.0f);
+                x     = (exiting * exiting - entering * entering) * width * 0.35f;
+                alpha = 1.0f - entering - exiting;
+            }
             m_pTransform->SetScale(sourceWidth * signalScale, texture->GetHeight() * signalScale, 1.0f);
-            m_pTransform->SetPosition(0.0f, height * 0.25f - texture->GetHeight() * scale * 0.5f, 0.0f);
+            m_pTransform->SetPosition(x, height * 0.25f - texture->GetHeight() * scale * 0.5f, 0.0f);
+            m_signalRenderer->SetColor(1.0f, 1.0f, 1.0f, alpha);
             SetTexture(std::move(texture));
             m_signalRenderer->Activation();
         }
