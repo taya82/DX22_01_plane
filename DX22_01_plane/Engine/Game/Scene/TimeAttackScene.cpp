@@ -175,12 +175,9 @@ namespace Game
                     m_course.speedMeter->Activation();
                     m_course.car->SetControlsEnabled(true);
                     m_manager->StartRace();
+                    API::Audio().Play("StageBGM");
+                    m_stageBgmPlaying = true;
                 }
-            }
-            else if (!m_stageBgmPlaying && m_manager->GetTime() >= Object::TimeAttackDisplay::GO_SECONDS)
-            {
-                API::Audio().Play("StageBGM");
-                m_stageBgmPlaying = true;
             }
         }
 
@@ -269,6 +266,9 @@ namespace Game
             }
         }
 
+        /// <summary>
+        /// リザルトのBGMをフェードアウトする
+        /// </summary>
         void TimeAttackScene::FadeOutResultBgm()
         {
             if (!m_resultBgmFading)

@@ -116,6 +116,7 @@ namespace Game
                     m_panel->Activation();
                     m_returnPanel->Activation();
                     m_course.car->SetControlsEnabled(true);
+                    API::Audio().Play("FreeRunBGM");
                 }
             }
             else if (m_display->IsActive())
@@ -125,7 +126,6 @@ namespace Game
                 if (m_startTime >= COUNTDOWN + Object::TimeAttackDisplay::GO_SECONDS)
                 {
                     m_display->Deactivation();
-                    API::Audio().Play("FreeRunBGM");
                 }
             }
         }
