@@ -194,7 +194,7 @@ namespace Game
             if (cam && m_titleCar)
             {
                 auto carTransform = m_titleCar->GetTransform();
-                cam->SetTarget(carTransform);
+                cam->SetTarget(m_titleCar);
 
                 if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
                 {

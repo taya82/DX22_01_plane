@@ -31,6 +31,10 @@ namespace Game
         public:
             // --- ゲッター ---
 
+            [[nodiscard]] float GetWheelspinProgress() const;
+
+            [[nodiscard]] bool HasLaunched() const;
+
             [[nodiscard]] State::CarDriveState::State GetDriveState() const override;
 
             // --- セッター ---

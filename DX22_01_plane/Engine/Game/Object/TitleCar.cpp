@@ -119,6 +119,24 @@ namespace Game
         }
 
         /// <summary>
+        /// 自動前進中にタイヤが接地して空転した時間から、空転の進行度を求める。
+        /// </summary>
+        /// <returns>空転開始を0、グリップの回復を1とする進行度</returns>
+        float TitleCar::GetWheelspinProgress() const
+        {
+            return std::clamp(m_groundedLaunchTime / WHEELSPIN_TIME, 0.0f, 1.0f);
+        }
+
+        /// <summary>
+        /// 自動前進の空転区間を終えたかどうかを返す。
+        /// </summary>
+        /// <returns>グリップが戻って発進したかどうか</returns>
+        bool TitleCar::HasLaunched() const
+        {
+            return m_autoForward && m_groundedLaunchTime >= WHEELSPIN_TIME;
+        }
+
+        /// <summary>
         /// 自動前進中は前進入力を常にオンにするかどうかを返す。
         /// </summary>
         /// <returns>オンにするかどうか</returns>
