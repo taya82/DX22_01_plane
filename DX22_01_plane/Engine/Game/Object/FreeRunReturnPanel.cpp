@@ -6,6 +6,7 @@
 #include "Engine/Game/Scene/SceneTypes.h"
 
 // API
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
@@ -19,6 +20,7 @@ namespace Game
         namespace
         {
             constexpr const char* RETURN_POPUP = "ステージ選択に戻る##FreeRunReturn";
+            constexpr float BGM_FADE_SECONDS = 1.0f;
         }  // namespace
 
         /// <summary>
@@ -131,6 +133,7 @@ namespace Game
                 ReleaseGameplayInput();
                 if (confirmed)
                 {
+                    API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
                     API::Scene().LoadScene(Scene::STAGE_SELECT_SCENE, {Scene::LOAD_SCENE});
                 }
             }

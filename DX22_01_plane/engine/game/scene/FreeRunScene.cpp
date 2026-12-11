@@ -125,6 +125,7 @@ namespace Game
                 if (m_startTime >= COUNTDOWN + Object::TimeAttackDisplay::GO_SECONDS)
                 {
                     m_display->Deactivation();
+                    API::Audio().Play("FreeRunBGM");
                 }
             }
         }
