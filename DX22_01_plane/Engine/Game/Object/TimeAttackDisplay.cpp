@@ -56,18 +56,22 @@ namespace Game
                 {
                     return;
                 }
-                ui.DrawCard(28, 24, 264, 159);
-                ui.Text(ui.Point(48, 34), 23, HEADING, stage);
-                ui.DrawSeparator(48, 244, 62);
-                ui.DrawTime(ui.Point(48, 64), 48, WHITE, race.GetTime());
-                ui.Text(ui.Point(48, 122), 23, MUTED, "CHECKPOINT");
-                ui.Text(ui.Point(176, 122), 23, WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
+                const auto state = race.GetState();
+                if (state == State::Running)
+                {
+                    ui.DrawCard(28, 24, 264, 159);
+                    ui.Text(ui.Point(48, 34), 23, HEADING, stage);
+                    ui.DrawSeparator(48, 244, 62);
+                    ui.DrawTime(ui.Point(48, 64), 48, WHITE, race.GetTime());
+                    ui.Text(ui.Point(48, 122), 23, MUTED, "CHECKPOINT");
+                    ui.Text(ui.Point(176, 122), 23, WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
+                }
 
-                if (race.GetState() == State::Finished)
+                if (state == State::Finished)
                 {
                     DrawSignal(ui, "FINISH");
                 }
-                else if (race.GetState() == State::Ready || race.GetTime() < TimeAttackDisplay::GO_SECONDS)
+                else if (state == State::Ready || race.GetTime() < TimeAttackDisplay::GO_SECONDS)
                 {
                     DrawCountdown(countdown);
                 }
