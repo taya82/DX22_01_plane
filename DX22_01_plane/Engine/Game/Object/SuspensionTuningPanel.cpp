@@ -7,11 +7,13 @@
 #include <utility>
 
 #include "Car.h"
+#include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/System/UI/Renderer.h"
 
 // API
 #include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
 
 namespace Game
 {
@@ -19,108 +21,6 @@ namespace Game
     {
         namespace
         {
-            constexpr const char* SUSPENSION_FONT_NAME = "SuspensionTuningPanel";
-            constexpr int SUSPENSION_STYLE_COLOR_COUNT = 25;
-            constexpr int SUSPENSION_STYLE_VAR_COUNT   = 13;
-
-            /// <summary>
-            /// SuspensionTuningPanelだけに適用するゲーム用の配色と余白を設定する
-            /// </summary>
-            /// <param name="uiScale">UIのスケール</param>
-            void PushSuspensionTuningPanelStyle(float uiScale)
-            {
-                ImGui::PushFont(System::UI::GetFont(SUSPENSION_FONT_NAME), 16.0f);
-
-                // 背景・枠・文字の基本色。
-                ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.24f, 0.25f, 0.27f, 0.98f));
-                ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.30f, 0.31f, 0.33f, 0.98f));
-                ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.27f, 0.28f, 0.30f, 0.99f));
-                ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.62f, 0.42f, 0.25f, 0.90f));
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.94f, 0.94f, 0.95f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_TextDisabled, ImVec4(0.66f, 0.67f, 0.70f, 1.00f));
-
-                // ボタン・スライダー・選択項目の操作状態ごとの色。
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.37f, 0.38f, 0.40f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.59f, 0.25f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.91f, 0.40f, 0.08f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.35f, 0.36f, 0.38f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.51f, 0.43f, 0.36f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.65f, 0.45f, 0.29f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_SliderGrab, ImVec4(0.95f, 0.48f, 0.10f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(1.00f, 0.66f, 0.24f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.53f, 0.41f, 0.31f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.96f, 0.58f, 0.22f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.91f, 0.40f, 0.08f, 1.00f));
-
-                // ナビゲーション・一覧・モーダルの補助色。
-                ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(1.00f, 0.43f, 0.05f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(0.48f, 0.49f, 0.51f, 0.90f));
-                ImGui::PushStyleColor(ImGuiCol_TableRowBg, ImVec4(0.27f, 0.28f, 0.30f, 0.78f));
-                ImGui::PushStyleColor(ImGuiCol_TableRowBgAlt, ImVec4(0.33f, 0.34f, 0.36f, 0.78f));
-                ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, ImVec4(0.05f, 0.05f, 0.06f, 0.72f));
-                ImGui::PushStyleColor(ImGuiCol_TitleBg, ImVec4(0.70f, 0.27f, 0.04f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.92f, 0.41f, 0.07f, 1.00f));
-                ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, ImVec4(0.56f, 0.23f, 0.06f, 1.00f));
-
-                // ウィンドウの余白・角丸・枠線。
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.0f * uiScale, 16.0f * uiScale));
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f * uiScale);
-
-                const float borderThickness = 3.5f * uiScale;
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, borderThickness);
-                ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, borderThickness);
-                ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, borderThickness);
-
-                // 各コントロールの余白と角丸。
-                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f * uiScale, 7.0f * uiScale));
-                ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(9.0f * uiScale, 8.0f * uiScale));
-                ImGui::PushStyleVar(ImGuiStyleVar_ItemInnerSpacing, ImVec2(7.0f * uiScale, 5.0f * uiScale));
-                // --- 項目一覧：選択中の調整対象をスクロール領域に表示 ---
-                ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 10.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 12.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 6.0f * uiScale);
-                ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 8.0f * uiScale);
-            }
-
-            /// <summary>
-            /// SuspensionTuningPanelだけに適用するゲーム用の配色と余白を解除する
-            /// </summary>
-            void PopSuspensionTuningPanelStyle()
-            {
-                ImGui::PopStyleVar(SUSPENSION_STYLE_VAR_COUNT);
-                ImGui::PopStyleColor(SUSPENSION_STYLE_COLOR_COUNT);
-                ImGui::PopFont();
-            }
-
-            /// <summary>
-            /// 次に描画するポップアップをメインウィンドウの中央へ固定する
-            /// </summary>
-            void SetNextSuspensionPopupCentered()
-            {
-                const ImGuiViewport* viewport = ImGui::GetMainViewport();
-                const ImVec2 center(viewport->WorkPos.x + viewport->WorkSize.x * 0.5f, viewport->WorkPos.y + viewport->WorkSize.y * 0.5f);
-                ImGui::SetNextWindowViewport(viewport->ID);
-                ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-            }
-
-            /// <summary>
-            ///  ゲームの標準解像度1280x720を基準に、現在のウィンドウへ収まるUI倍率を求める
-            /// </summary>
-            /// <param name="viewport">対象のビューポート</param>
-            /// <returns>計算されたUIスケール</returns>
-            [[nodiscard]] float CalculateSuspensionTuningPanelScale(const ImGuiViewport& viewport)
-            {
-                constexpr float REFERENCE_WIDTH  = 1280.0f;
-                constexpr float REFERENCE_HEIGHT = 720.0f;
-                constexpr float MINIMUM_SCALE    = 0.65f;
-                constexpr float MAXIMUM_SCALE    = 2.00f;
-
-                const float widthScale  = viewport.WorkSize.x / REFERENCE_WIDTH;
-                const float heightScale = viewport.WorkSize.y / REFERENCE_HEIGHT;
-                return std::clamp(std::min(widthScale, heightScale), MINIMUM_SCALE, MAXIMUM_SCALE);
-            }
-
             /// <summary>
             /// 物理計算用の連続値を、プレイヤー向けの指定段階数へ変換する
             /// </summary>
@@ -254,12 +154,7 @@ namespace Game
         {
             GameObject::OnAwake();
 
-            // 字体・英数字の補正倍率は、このUIのデザインとして指定する。
-            System::UI::RegisterFont(SUSPENSION_FONT_NAME,
-                                     {
-                                         {"Assets/Font/Teko-SemiBold.otf", 1.75f, {0x0080, 0xFFFF}},
-                                         {"Assets/Font/Corporate-Logo-Bold-ver3.otf", 1.0f, {}},
-                                     });
+            FreeRunPanelStyle::RegisterFont();
 
             // 保存済みの設定を復元し、通常のゲーム入力から開始する。
             LoadSettings();
@@ -505,7 +400,7 @@ namespace Game
         /// </summary>
         void SuspensionTuningPanel::DrawImGui()
         {
-            if (!IsExistence() || !IsActive() || !m_pCar)
+            if (!IsExistence() || !IsActive() || !m_pCar || API::Scene().GetTransitionLoadHandle().pStatus)
             {
                 return;
             }
@@ -535,7 +430,7 @@ namespace Game
             constexpr float ANIMATION_SPEED = 5.0f;
 
             ImGuiViewport* viewport      = ImGui::GetMainViewport();
-            const float uiScale          = CalculateSuspensionTuningPanelScale(*viewport);
+            const float uiScale          = FreeRunPanelStyle::CalculateScale(*viewport);
             const float drawerBaseWidth  = 520.0f * uiScale;
             const float drawerBaseHeight = 760.0f * uiScale;
             const float tabWidth         = 64.0f * uiScale;
@@ -562,7 +457,7 @@ namespace Game
             const float drawerY      = viewport->WorkPos.y + (viewport->WorkSize.y - drawerHeight) * 0.5f;
             const float tabY         = viewport->WorkPos.y + (viewport->WorkSize.y - tabHeight) * 0.5f;
 
-            PushSuspensionTuningPanelStyle(uiScale);
+            FreeRunPanelStyle::PushStyle(uiScale);
 
             // パネルと一緒に動く開閉タブ。閉じている間も画面右端にこの部分だけが残る。
             ImGui::SetNextWindowViewport(viewport->ID);
@@ -608,7 +503,7 @@ namespace Game
             // 完全に格納された後は、画面外の本体ウィンドウを生成しない。
             if (m_drawerOpenAmount <= 0.0f)
             {
-                PopSuspensionTuningPanelStyle();
+                FreeRunPanelStyle::PopStyle();
                 return;
             }
 
@@ -629,7 +524,7 @@ namespace Game
             if (!ImGui::Begin(m_uiFunctionName.c_str(), nullptr, drawerFlags))
             {
                 ImGui::End();
-                PopSuspensionTuningPanelStyle();
+                FreeRunPanelStyle::PopStyle();
                 return;
             }
             ImGui::SetWindowFontScale(uiScale);
@@ -988,7 +883,7 @@ namespace Game
             const float presetActionTextWidth =
                 std::max(ImGui::CalcTextSize("選択中プリセットへ保存").x, ImGui::CalcTextSize("選択中プリセットを読込").x);
             const float presetActionTextScale = std::min(0.875f, std::max(1.0f, actionWidth - 20.0f * uiScale) / presetActionTextWidth);
-            ImGui::PushFont(System::UI::GetFont(SUSPENSION_FONT_NAME), 16.0f * presetActionTextScale);
+            ImGui::PushFont(System::UI::GetFont(FreeRunPanelStyle::FONT_NAME), 16.0f * presetActionTextScale);
             if (ImGui::Button("初期設定に戻す", ImVec2(actionWidth, 36.0f * uiScale)))
             {
                 m_tuningProfile     = Data::SuspensionSettingsIO::GetDefaultProfile();
@@ -1027,7 +922,7 @@ namespace Game
             ImGui::TextDisabled("View：開閉   十字キー：移動・調整   A：決定   B：戻る");
 
             // --- 確認ダイアログ：既存プリセットへの上書き ---
-            SetNextSuspensionPopupCentered();
+            FreeRunPanelStyle::SetNextPopupCentered();
             if (ImGui::BeginPopupModal(
                     "プリセットの上書き##SuspensionTuningPanel",
                     nullptr,
@@ -1054,7 +949,7 @@ namespace Game
             }
 
             // --- 確認ダイアログ：読込前の未保存変更の破棄 ---
-            SetNextSuspensionPopupCentered();
+            FreeRunPanelStyle::SetNextPopupCentered();
             if (ImGui::BeginPopupModal(
                     "未保存設定の破棄##SuspensionTuningPanel",
                     nullptr,
@@ -1084,7 +979,7 @@ namespace Game
             DrawTuningHelpPopup(uiScale);
 
             ImGui::End();
-            PopSuspensionTuningPanelStyle();
+            FreeRunPanelStyle::PopStyle();
         }
     }  // namespace Object
 }  // namespace Game

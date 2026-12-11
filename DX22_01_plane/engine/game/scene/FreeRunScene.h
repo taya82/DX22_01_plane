@@ -11,6 +11,7 @@ namespace Game
     namespace Object
     {
         class Car;
+        class FreeRunReturnPanel;
         class TimeAttackCamera;
         class TimeAttackDisplay;
         class SuspensionTuningPanel;
@@ -32,6 +33,7 @@ namespace Game
             my::observer_ptr<Object::TimeAttackCamera> m_camera;
             my::observer_ptr<Object::TimeAttackDisplay> m_display;
             my::observer_ptr<Object::SuspensionTuningPanel> m_panel;
+            my::observer_ptr<Object::FreeRunReturnPanel> m_returnPanel;
             DrivingCourse::Objects m_course;
             float m_startTime = 0.0f;
 

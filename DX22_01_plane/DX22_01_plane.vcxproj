@@ -259,6 +259,7 @@
     <ClCompile Include="Engine\Game\Object\TitleCar.cpp" />
     <ClCompile Include="Engine\Game\Object\SunLight.cpp" />
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp" />
+    <ClCompile Include="Engine\Game\Object\FreeRunReturnPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\ResultUI.cpp" />
     <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp" />
@@ -373,6 +374,7 @@
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
+    <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h" />
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\CheckPoint.h" />
@@ -442,6 +444,7 @@
     <ClInclude Include="Engine\Game\Object\MainCamera.h" />
     <ClInclude Include="Engine\Game\Object\SunLight.h" />
     <ClInclude Include="Engine\Game\Object\SpeedMeter.h" />
+    <ClInclude Include="Engine\Game\Object\FreeRunReturnPanel.h" />
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
     <ClInclude Include="Engine\Game\Object\ResultUI.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h" />

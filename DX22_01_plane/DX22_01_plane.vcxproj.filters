@@ -507,6 +507,9 @@
     <ClCompile Include="Engine\Game\Object\SpeedMeter.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\FreeRunReturnPanel.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
@@ -938,6 +941,9 @@
     <ClInclude Include="Engine\Game\Object\SpeedMeter.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Object\FreeRunReturnPanel.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
@@ -1201,6 +1207,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\TitleLogo.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>

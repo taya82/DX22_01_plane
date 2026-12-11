@@ -6,6 +6,7 @@
 
 #include "DrivingCourse.h"
 #include "Engine/Game/Object/Car.h"
+#include "Engine/Game/Object/FreeRunReturnPanel.h"
 #include "Engine/Game/Object/SuspensionTuningPanel.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
@@ -51,7 +52,7 @@ namespace Game
         }
 
         /// <summary>
-        /// フリー走行に必要なコース、車、サスペンション調整UIを初期化する
+        /// フリー走行に必要なコース、車、サスペンション調整と復帰確認のUIを初期化する
         /// </summary>
         void FreeRunScene::OnInitialize()
         {
@@ -79,10 +80,17 @@ namespace Game
                 throw std::runtime_error("Failed to initialize free run countdown");
             }
             m_display->SetCountdown(COUNTDOWN);
+
+            m_returnPanel = AddGameObject<Object::FreeRunReturnPanel>("FreeRunReturnPanel", Core::Layer::UI);
+            if (!m_returnPanel)
+            {
+                throw std::runtime_error("Failed to initialize free run return panel");
+            }
+            m_returnPanel->Deactivation();
         }
 
         /// <summary>
-        /// シーン遷移を処理する
+        /// 車のリセット入力と走行開始のカウントダウンを処理する
         /// </summary>
         void FreeRunScene::OnUpdate()
         {
@@ -96,14 +104,6 @@ namespace Game
                 m_course.car->ResetVehiclePose();
             }
 
-            if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
-            {
-                m_panel->Deactivation();
-
-                API::Scene().LoadScene(STAGE_SELECT_SCENE, {LOAD_SCENE});
-                return;
-            }
-
             const float dt = API::Timer().GetDeltaTime();
             if (m_startTime < COUNTDOWN)
             {
@@ -114,6 +114,7 @@ namespace Game
                 {
                     m_course.speedMeter->Activation();
                     m_panel->Activation();
+                    m_returnPanel->Activation();
                     m_course.car->SetControlsEnabled(true);
                 }
             }
