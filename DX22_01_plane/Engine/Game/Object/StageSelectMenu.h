@@ -24,6 +24,9 @@ namespace Game
             static const std::array<std::string, STAGE_COUNT> RESULT_MENU_SPRITES;
 
         public:
+            /// <summary>
+            /// ステージ選択メニューの表示画面
+            /// </summary>
             enum class Screen
             {
                 Title,
