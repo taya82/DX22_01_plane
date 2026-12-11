@@ -20,6 +20,8 @@ namespace Game
             const std::string VS_GATE          = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
             const std::string PS_GATE          = "Assets/Shader/PS/PS_CourseGate.hlsl";
             constexpr float OUTER_RADIUS_RATIO = 1.12f;  // PS_CourseGateの外周に合わせる
+            constexpr float RADIAL_MARGIN      = 2.0f;   // 開口部の円弧に対する通過判定の余裕 [m]
+            constexpr float BASE_MARGIN        = 1.0f;   // ゲート下辺より低くても通過できる距離 [m]
         }  // namespace
 
         /// <summary>
@@ -71,7 +73,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 手前から奥へ横切った交点が半円内なら、その物理ステップ内での通過割合を返す
+        /// 手前から奥へ横切った交点が余裕を含む判定範囲内なら、その物理ステップ内での通過割合を返す
         /// </summary>
         /// <param name="from">始点</param>
         /// <param name="to">終点</param>
@@ -90,7 +92,8 @@ namespace Game
             const float fraction = -start / (end - start);
             const auto hit       = DSMath::Vector3::Lerp(from, to, fraction) - center;
             const float x        = hit.Dot(m_pTransform->GetRight());
-            if (hit.y < 0.0f || x * x + hit.y * hit.y > m_placement.radius * m_placement.radius)
+            const float radius   = m_placement.radius + RADIAL_MARGIN;
+            if (hit.y < -BASE_MARGIN || x * x + hit.y * hit.y > radius * radius)
             {
                 return std::nullopt;
             }
