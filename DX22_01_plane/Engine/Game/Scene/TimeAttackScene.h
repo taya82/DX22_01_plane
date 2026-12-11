@@ -56,12 +56,15 @@ namespace Game
             my::observer_ptr<Object::StageSelectMenu> m_menu;
             float m_startTime  = 0.0f;
             float m_finishTime = 0.0f;
+            bool m_stageBgmPlaying = false;
+            bool m_resultBgmFading = false;
 
         private:
             void OnInitialize() override;
             void OnUpdate() override;
             void UpdateFinish(float dt);
             void UpdateResultInput();
+            void FadeOutResultBgm();
         };
     }  // namespace Scene
 }  // namespace Game

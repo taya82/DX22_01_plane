@@ -35,6 +35,8 @@ namespace Game
         {
             constexpr float COUNTDOWN   = DrivingCourse::COUNTDOWN_SECONDS;
             constexpr float FINISH_SHOT = 2.5f;
+            constexpr float STAGE_BGM_FADE_SECONDS = 2.5f;
+            constexpr float RESULT_BGM_FADE_SECONDS = 1.0f;
         }  // namespace
 
         /// <summary>
@@ -123,9 +125,13 @@ namespace Game
                 throw std::runtime_error("Failed to initialize result stage selection");
             }
             m_menu->SetOnCancel(
-                []()
+                [this]()
                 {
-                    (void)API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
+                    const auto load = API::Scene().LoadScene(TITLE_SCENE, {LOAD_SCENE});
+                    if (load.Get() != System::Scene::SceneLoadStatus::Failed)
+                    {
+                        FadeOutResultBgm();
+                    }
                 });
         }
 
@@ -171,6 +177,11 @@ namespace Game
                     m_manager->StartRace();
                 }
             }
+            else if (!m_stageBgmPlaying && m_manager->GetTime() >= Object::TimeAttackDisplay::GO_SECONDS)
+            {
+                API::Audio().Play("StageBGM");
+                m_stageBgmPlaying = true;
+            }
         }
 
         /// <summary>
@@ -181,6 +192,11 @@ namespace Game
         {
             if (m_finishTime == 0.0f)
             {
+                if (m_stageBgmPlaying)
+                {
+                    API::Audio().FadeOut("StageBGM", STAGE_BGM_FADE_SECONDS);
+                    m_stageBgmPlaying = false;
+                }
                 m_course.car->SetControlsEnabled(false);
                 m_course.speedMeter->Deactivation();
             }
@@ -203,6 +219,7 @@ namespace Game
                 {
                     m_display->Deactivation();
                     API::Audio().StopAll();
+                    API::Audio().Play("ResultBGM");
                 }
             }
         }
@@ -212,7 +229,20 @@ namespace Game
         /// </summary>
         void TimeAttackScene::UpdateResultInput()
         {
-            if (m_menu->GetState() != Object::StageSelectMenu::State::Closed)
+            using MenuState = Object::StageSelectMenu::State;
+            const auto state = m_menu->GetState();
+            if (state == MenuState::Loading)
+            {
+                FadeOutResultBgm();
+                return;
+            }
+            // ロード失敗でリザルトや選択メニューに戻った場合は、BGMも再開する。
+            if (m_resultBgmFading)
+            {
+                API::Audio().Play("ResultBGM");
+                m_resultBgmFading = false;
+            }
+            if (state != MenuState::Closed)
             {
                 return;
             }
@@ -225,6 +255,7 @@ namespace Game
                 const auto load = API::Scene().LoadScene(GetName(), {LOAD_SCENE});
                 if (load.Get() != System::Scene::SceneLoadStatus::Failed)
                 {
+                    FadeOutResultBgm();
                     m_resultUI->Deactivation();
                 }
             }
@@ -235,6 +266,15 @@ namespace Game
                 {
                     m_resultUI->Deactivation();
                 }
+            }
+        }
+
+        void TimeAttackScene::FadeOutResultBgm()
+        {
+            if (!m_resultBgmFading)
+            {
+                API::Audio().FadeOut("ResultBGM", RESULT_BGM_FADE_SECONDS);
+                m_resultBgmFading = true;
             }
         }
     }  // namespace Scene
