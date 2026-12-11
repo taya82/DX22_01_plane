@@ -136,16 +136,18 @@ namespace Game
                 return;
             }
 
+            if (m_display->IsStarted())
+            {
+                m_course.speedMeter->Activation();
+                m_course.car->SetControlsEnabled(true);
+                m_manager->StartRace();
+            }
+
             if (m_manager->GetState() == State::Ready)
             {
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
                 m_camera->SetStartProgress(m_startTime / COUNTDOWN);
-                if (m_startTime >= COUNTDOWN)
-                {
-                    m_course.car->SetControlsEnabled(true);
-                    m_manager->StartRace();
-                }
             }
         }
 

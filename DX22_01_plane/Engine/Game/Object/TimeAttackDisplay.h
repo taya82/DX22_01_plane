@@ -25,6 +25,14 @@ namespace Game
             using GameObject::GameObject;
             TimeAttackDisplay(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, std::string stageLabel, const StageManager& race);
 
+            /// <summary>
+            /// GOの表示開始から次のカウントダウンまでtrueを返す。
+            /// </summary>
+            bool IsStarted() const
+            {
+                return m_isStarted;
+            }
+
         public:
             // --- セッター ---
 
@@ -32,6 +40,7 @@ namespace Game
             void SetCountdown(float remaining)
             {
                 m_countdown = remaining;
+                m_isStarted = remaining <= 0.0f;
             }
 
         protected:
@@ -44,6 +53,7 @@ namespace Game
             std::string m_stageLabel;
             my::observer_ptr<const StageManager> m_race;  // 同じシーンの走行中だけ参照する
             float m_countdown = 0.0f;
+            bool m_isStarted = false;
 
             void Draw() const;
         };

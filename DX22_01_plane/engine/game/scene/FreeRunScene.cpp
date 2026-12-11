@@ -9,6 +9,7 @@
 #include "Engine/Game/Object/SuspensionTuningPanel.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
+#include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
 
@@ -55,20 +56,20 @@ namespace Game
         void FreeRunScene::OnInitialize()
         {
             API::Audio().StopAll();
-            m_car = DrivingCourse::Create(*this, START_POSITION).car;
+            m_course = DrivingCourse::Create(*this, START_POSITION);
             m_camera = AddGameObject<Object::TimeAttackCamera>("TimeAttackCamera", Core::Layer::SYSTEM);
-            if (!m_car || !m_camera)
+            if (!m_course.car || !m_camera)
             {
                 throw std::runtime_error("Failed to initialize free run start");
             }
             m_startTime = 0.0f;
-            m_car->SetControlsEnabled(false);
-            m_camera->SetTarget(m_car->GetTransform());
+            m_course.car->SetControlsEnabled(false);
+            m_camera->SetTarget(m_course.car->GetTransform());
 
             m_panel = m_container.AddGameObject<Object::SuspensionTuningPanel>("SuspensionTuningPanel", Core::Layer::UI, this);
             if (m_panel)
             {
-                m_panel->SetTarget(m_car);
+                m_panel->SetTarget(m_course.car);
                 m_panel->Deactivation();
             }
 
@@ -90,9 +91,9 @@ namespace Game
                 return;
             }
 
-            if (m_car && API::Input().IsKeyTrigger(VK_O))
+            if (m_course.car && API::Input().IsKeyTrigger(VK_O))
             {
-                m_car->ResetVehiclePose();
+                m_course.car->ResetVehiclePose();
             }
 
             if (API::Input().IsKeyTrigger(VK_RETURN) || API::Input().IsButtonTrigger(XINPUT_A))
@@ -103,18 +104,19 @@ namespace Game
                 return;
             }
 
+            if (m_display->IsStarted())
+            {
+                m_course.speedMeter->Activation();
+                m_panel->Activation();
+                m_course.car->SetControlsEnabled(true);
+            }
+
             const float dt = API::Timer().GetDeltaTime();
             if (m_startTime < COUNTDOWN)
             {
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
                 m_camera->SetStartProgress(m_startTime / COUNTDOWN);
-                if (m_startTime >= COUNTDOWN)
-                {
-                    m_car->SetControlsEnabled(true);
-
-                    m_panel->Activation();
-                }
             }
             else if (m_display->IsActive())
             {

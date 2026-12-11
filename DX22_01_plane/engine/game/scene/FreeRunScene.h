@@ -2,6 +2,7 @@
 
 #include <my/observer_ptr.h>
 
+#include "DrivingCourse.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "GameScene.h"
 
@@ -28,10 +29,10 @@ namespace Game
             [[nodiscard]] bool OnLoadAsync() override;
 
         private:
-            my::observer_ptr<Object::Car> m_car;
             my::observer_ptr<Object::TimeAttackCamera> m_camera;
             my::observer_ptr<Object::TimeAttackDisplay> m_display;
             my::observer_ptr<Object::SuspensionTuningPanel> m_panel;
+            DrivingCourse::Objects m_course;
             float m_startTime = 0.0f;
 
         private:

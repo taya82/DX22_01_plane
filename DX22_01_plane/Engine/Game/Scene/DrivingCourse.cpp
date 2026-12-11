@@ -188,6 +188,7 @@ namespace Game
                     speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE),
                                             Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));
                     speedMeter->SetTarget(car);
+                    speedMeter->Deactivation();
                 }
 
                 scene.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
