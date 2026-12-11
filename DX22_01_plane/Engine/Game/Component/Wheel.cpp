@@ -29,6 +29,8 @@ namespace Game
             constexpr float WHEEL_RADIUS = 0.75f;  // ホイール半径（ローカルYZ平面）
             constexpr float WHEEL_WIDTH  = 0.7f;   // ホイール幅（ローカルX軸方向）
 
+            constexpr float LAUNCH_MAX_GRIP_SCALE = 3.0f;  // 前進の発進補助中に使える前後グリップの最大倍率
+
             // スタビライザの旋回特性用の簡略モデル。硬い側だけ横グリップを落とす。
             constexpr float ANTI_ROLL_MAX_GRIP_LOSS      = 0.45f;
             constexpr float ANTI_ROLL_BALANCE_FLOOR      = 1000.0f;  // 微小な硬さの差が過大に効くのを防ぐ
@@ -205,7 +207,8 @@ namespace Game
         /// </summary>
         /// <param name="vehicle">接地・アンチロール計算済みの車体</param>
         /// <param name="deltaTime">固定更新間隔 [秒]</param>
-        void Wheel::SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime)
+        /// <param name="assistAcceleration">全輪に配分する発進補助の要求加速度 [m/s^2]。前進が正</param>
+        void Wheel::SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime, float assistAcceleration)
         {
             const auto wheels = vehicle.FindComponents<Wheel>();
 
@@ -215,11 +218,16 @@ namespace Game
                 wheel->m_state.antiRollGripScale = wheel->CalculateAntiRollGripScale();
             }
 
-            // 代表の1輪から全接地輪の設定を集約する。先頭の車輪が未準備でも他輪を使える。
+            // 車体の要求加速度を力に換算し、通常の駆動力と同じく全輪に均等配分する。
+            float assistForce = 0.0f;
             for (const auto wheel : wheels)
             {
                 if (wheel->IsReady())
                 {
+                    if (std::isfinite(assistAcceleration))
+                    {
+                        assistForce = wheel->m_rigidbody->GetMass() * assistAcceleration / static_cast<float>(wheels.size());
+                    }
                     wheel->ApplyVehicleLateralCorrection(deltaTime);
                     break;
                 }
@@ -228,7 +236,7 @@ namespace Game
             // 全輪が同じ補正後の速度を参照するよう、補正と各輪の更新を分離する。
             for (const auto wheel : wheels)
             {
-                wheel->Simulate(deltaTime);
+                wheel->Simulate(deltaTime, assistForce);
             }
         }
 
@@ -236,7 +244,8 @@ namespace Game
         /// サスペンションが計算した支持力と、このタイヤの摩擦力を適用する。
         /// </summary>
         /// <param name="deltaTime">デルタタイム [秒]</param>
-        void Wheel::Simulate(float deltaTime)
+        /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
+        void Wheel::Simulate(float deltaTime, float assistForce)
         {
             // 状態をリセットする
             m_state.longitudinalSlip = m_state.longitudinalForce = m_state.lateralForce = 0.0f;
@@ -262,10 +271,10 @@ namespace Game
             }
 
             // タイヤの回転速度を駆動・制動トルクから求め、接地していれば摩擦力を加える
-            float angularVelocity = CalculateInputRotation(deltaTime);
+            float angularVelocity = CalculateInputRotation(deltaTime, assistForce);
             if (contact.grounded)
             {
-                ApplyTireFriction(deltaTime, angularVelocity);
+                ApplyTireFriction(deltaTime, angularVelocity, assistForce);
             }
 
             // タイヤの回転角度を更新する
@@ -573,7 +582,8 @@ namespace Game
         /// </summary>
         /// <param name="deltaTime">経過時間 [s]</param>
         /// <param name="angularVelocity">タイヤの角速度 [rad/s]</param>
-        void Wheel::ApplyTireFriction(float deltaTime, float& angularVelocity)
+        /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
+        void Wheel::ApplyTireFriction(float deltaTime, float& angularVelocity, float assistForce)
         {
             const auto& contact = m_suspension->GetState();
             const float radius  = GetCollider()->GetRadius();
@@ -601,9 +611,10 @@ namespace Game
             float lateral      = solveFriction(m_settings.lateralStiffness, -velocity.Dot(right), responseBounds.y);
 
             // 前後力と横力は摩擦楕円を分け合う。スタビライザは横方向の限界だけを下げる。
-            // 直進の駆動・制動限界は維持し、前後輪の滑りやすさで旋回特性を作る。
+            // 発進補助中は前進方向の軸を広げる。横力と制動力には通常の摩擦限界を使う。
             const float frictionLimit = GetCollider()->GetDynamicfriction() * contact.normalLoad;
-            const float magnitude     = std::hypot(longitudinal, lateral / m_state.antiRollGripScale);
+            const float launchScale   = longitudinal > 0.0f ? CalculateLaunchGripScale(assistForce, frictionLimit) : 1.0f;
+            const float magnitude     = std::hypot(longitudinal / launchScale, lateral / m_state.antiRollGripScale);
             if (magnitude > frictionLimit && magnitude > 0.0f)
             {
                 const float scale = frictionLimit / magnitude;
@@ -708,11 +719,28 @@ namespace Game
         }
 
         /// <summary>
+        /// 前進の発進補助に必要な分だけ、接地輪の前後グリップ倍率を上げる。
+        /// </summary>
+        /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
+        /// <param name="frictionLimit">通常の荷重と動摩擦係数から求めた摩擦限界 [N]</param>
+        /// <returns>前進方向のグリップ倍率</returns>
+        float Wheel::CalculateLaunchGripScale(float assistForce, float frictionLimit) const
+        {
+            if (assistForce <= 0.0f || m_driveForce <= 0.0f || m_brakeForce > 0.0f || frictionLimit <= 0.0f)
+            {
+                return 1.0f;
+            }
+
+            return 1.0f + (std::min)(assistForce / frictionLimit, LAUNCH_MAX_GRIP_SCALE - 1.0f);
+        }
+
+        /// <summary>
         /// 駆動・制動トルクによる回転速度を求める内部関数
         /// </summary>
         /// <param name="deltaTime">経過時間 [s]</param>
+        /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
         /// <returns>タイヤの角速度 [rad/s]</returns>
-        float Wheel::CalculateInputRotation(float deltaTime) const
+        float Wheel::CalculateInputRotation(float deltaTime, float assistForce) const
         {
             const float radius    = GetCollider()->GetRadius();
             const float direction = m_driveForce >= 0.0f ? 1.0f : -1.0f;
@@ -721,7 +749,18 @@ namespace Game
             // (m_maxSpeed以下ではfade=1、m_maxSpeed+1以上でfade=0、その間は線形補間)
             const float fade = std::clamp(m_maxSpeed + 1.0f - m_state.angularVelocity * radius * direction, 0.0f, 1.0f);
 
-            const float driveTorque = m_driveForce * radius * fade;
+            // 発進補助は接地中の駆動輪だけに加える。荷重の抜けた車輪を補助で空転させない。
+            float driveForce    = m_driveForce;
+            const auto& contact = m_suspension->GetState();
+            if (contact.grounded && m_brakeForce == 0.0f && assistForce * m_driveForce > 0.0f)
+            {
+                const float frictionLimit = GetCollider()->GetDynamicfriction() * contact.normalLoad;
+                const float gripForce     = frictionLimit * CalculateLaunchGripScale(assistForce, frictionLimit);
+                const float remaining     = (std::max)(gripForce - std::abs(m_driveForce), 0.0f);
+                driveForce += direction * (std::min)(std::abs(assistForce), remaining);
+            }
+
+            const float driveTorque = driveForce * radius * fade;
 
             // 駆動トルクによる角速度の変化を適用する
             float angularVelocity = m_state.angularVelocity + driveTorque * deltaTime / m_settings.tireInertia;

@@ -61,7 +61,7 @@ namespace Game
             // 発進補助。徐々に立ち上げ、速度の上昇に合わせて弱める。
             constexpr float LAUNCH_START_SPEED  = 10.0f;   // 補助を開始できる速度 (m/s)
             constexpr float LAUNCH_END_SPEED    = 20.0f;   // 補助が終了する速度 (m/s)
-            constexpr float LAUNCH_ACCELERATION = 400.0f;  // 車体へ加える最大の加速度 (m/s^2)
+            constexpr float LAUNCH_ACCELERATION = 400.0f;  // タイヤに要求する最大の補助加速度 [m/s^2]
             constexpr float LAUNCH_RAMP_TIME    = 2.8f;    // 補助の立ち上がり時間 (秒)
 
             // 車輪の位置と名前を定義
@@ -268,8 +268,9 @@ namespace Game
             m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
             m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
 
-            // Wheel側で横速度を補正してから、全輪の力と回転を更新する。
-            Component::Wheel::SimulateVehicle(*this, dt);
+            // 発進補助を含む駆動力は、各輪の回転と接地摩擦を通じて車体に伝える。
+            const float assistAcceleration = CalculateLaunchAssistAcceleration(dt, speedLimit);
+            Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
 
 #ifdef _DEBUG
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
@@ -277,8 +278,6 @@ namespace Game
                 m_suspensions[i]->RecordTelemetry();
             }
 #endif
-
-            ApplyLaunchAssist(dt, speedLimit);
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (CountGroundedWheels() == 0)
@@ -446,22 +445,23 @@ namespace Game
         }
 
         /// <summary>
-        /// 発進中だけ車体に補助的な力を加える内部関数
+        /// 発進補助の経過時間を更新し、駆動方向に応じた補助加速度を求める
         /// </summary>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         /// <param name="maxSpeed">現在の駆動方向の上限速度 [m/s]</param>
-        void Car::ApplyLaunchAssist(float deltaTime, float maxSpeed)
+        /// <returns>前進を正とする補助加速度 [m/s^2]</returns>
+        float Car::CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed)
         {
             // 補助の開始・入力解除による終了は、FixedUpdateの走行状態切り替えで管理する。
             if (!m_launchAssistActive)
             {
-                return;
+                return 0.0f;
             }
 
-            if (CountGroundedWheels() != 4)
+            if (CountGroundedWheels() == 0)
             {
-                // 空中ではステアリングによる姿勢変更や回転の抑制を行わない。
-                return;
+                // 空中では発進補助の経過時間を進めない。
+                return 0.0f;
             }
 
             // 横滑り・上下移動も含む車体の速さで、補助の終了を判定する。
@@ -471,7 +471,7 @@ namespace Game
             {
                 // 一度終了したら、押し続けたまま減速しても補助を再開しない。
                 m_launchAssistActive = false;
-                return;
+                return 0.0f;
             }
 
             // 経過時間を0～1へ変換し、Smoothstep（t*t*(3-2*t)）で補助を滑らかに立ち上げる。
@@ -487,11 +487,7 @@ namespace Game
             const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
             const float driveDirection = isForward ? 1.0f : -1.0f;
             // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
-            const float acceleration = driveDirection * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
-            const auto forward       = m_pTransform->GetForward();
-
-            // ACCELERATIONには加速度（m/s^2）を渡す。時間積分は物理側が行うのでdeltaTimeは掛けない。
-            m_pRigidbody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
+            return driveDirection * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
         }
 
         /// <summary>

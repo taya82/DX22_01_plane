@@ -52,7 +52,7 @@ namespace Game
 
             // 全輪の接地・アンチロール確定後に車体につき1回呼ぶ。
             // 横速度を1回補正してから、同じ車体に属する全Wheelの力と回転を更新する。
-            static void SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime);
+            static void SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime, float assistAcceleration = 0.0f);
 
             void ApplySettings(const WheelSettings& settings);
 
@@ -108,20 +108,21 @@ namespace Game
             const bool m_isFront;
 
         private:
-            void Simulate(float deltaTime);
+            void Simulate(float deltaTime, float assistForce);
             void ApplyVehicleLateralCorrection(float deltaTime);
 
             bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward, DirectX::SimpleMath::Vector3& right) const;
             DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(const DirectX::SimpleMath::Vector3& forward,
                                                                          const DirectX::SimpleMath::Vector3& right) const;
 
+            [[nodiscard]] float CalculateLaunchGripScale(float assistForce, float frictionLimit) const;
             [[nodiscard]] float CalculateAntiRollGripScale() const;
 
         public:
             void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);
-            void ApplyTireFriction(float deltaTime, float& angularVelocity);
+            void ApplyTireFriction(float deltaTime, float& angularVelocity, float assistForce = 0.0f);
 
-            float CalculateInputRotation(float deltaTime) const;
+            float CalculateInputRotation(float deltaTime, float assistForce = 0.0f) const;
 
 #ifdef _DEBUG
             std::string m_debugFunctionName;

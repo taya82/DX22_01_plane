@@ -52,7 +52,7 @@ namespace Game
                 return;
             }
 
-            const auto& wheels = GetWheels();
+            const auto& wheels      = GetWheels();
             const auto& suspensions = GetSuspensions();
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -67,9 +67,19 @@ namespace Game
             suspensions[2]->ApplyAntiRoll(*suspensions[0]);
             suspensions[3]->ApplyAntiRoll(*suspensions[1]);
 
-            const float dt = Utility::Timer::FIXED_DELTA_TIME;
-            const bool spinning = m_groundedLaunchTime < WHEELSPIN_TIME;
+            const float dt         = Utility::Timer::FIXED_DELTA_TIME;
+            const bool grounded    = CountGroundedWheels() > 0;
+            const bool spinning    = m_groundedLaunchTime < WHEELSPIN_TIME;
             const float wheelSpeed = spinning ? WHEELSPIN_SPEED : LAUNCH_SPEED;
+
+            // 空転中は通常の駆動力だけを与え、グリップ回復後に発進補助を加える。
+            float assistAcceleration = 0.0f;
+            if (grounded && !spinning)
+            {
+                const float forwardSpeed = m_pBody->GetVelocity().Dot(m_pTransform->GetForward());
+                assistAcceleration       = std::clamp((LAUNCH_SPEED - forwardSpeed) / dt, 0.0f, LAUNCH_ACCELERATION);
+            }
+
             std::array<float, WHEEL_COUNT> originalStiffness {};
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -82,7 +92,7 @@ namespace Game
                 wheels[i]->SetDriveForces(DRIVE_FORCE / WHEEL_COUNT, 0.0f, wheelSpeed);
             }
 
-            Component::Wheel::SimulateVehicle(*this, dt);
+            Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
 
             if (spinning)
             {
@@ -93,24 +103,9 @@ namespace Game
                 }
             }
 
-            if (CountGroundedWheels() == 0)
-            {
-                return;
-            }
-
-            if (spinning)
+            if (grounded && spinning)
             {
                 m_groundedLaunchTime += dt;
-                return;
-            }
-
-            // グリップ回復後は車体の前方へ加速。目標速度に達したら補助を切る。
-            const auto forward = m_pTransform->GetForward();
-            const float forwardSpeed = m_pBody->GetVelocity().Dot(forward);
-            const float acceleration = std::clamp((LAUNCH_SPEED - forwardSpeed) / dt, 0.0f, LAUNCH_ACCELERATION);
-            if (acceleration > 0.0f)
-            {
-                m_pBody->AddForce(forward * acceleration, Component::ForceMode::ACCELERATION);
             }
         }
 
