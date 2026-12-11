@@ -30,6 +30,8 @@ namespace Game
 
         namespace
         {
+            constexpr float CHECKPOINT_FONT_SIZE = 28.0f;
+
             /// <summary>
             /// 通過数だけを中央から少し弾ませ、数字の上を金色の光が左から右へ横切る
             /// </summary>
@@ -37,26 +39,25 @@ namespace Game
             /// <param name="race">通過数と演出の進行度を管理するステージ</param>
             void DrawCheckPointCount(const TimeAttackCanvas::Canvas& ui, const StageManager& race)
             {
-                constexpr float FONT_SIZE = 23.0f;
-                constexpr ImU32 GOLD      = IM_COL32(255, 204, 104, 255);
+                constexpr ImU32 GOLD = IM_COL32(255, 204, 104, 255);
 
                 const ImVec2 origin  = ui.Point(176, 122);
                 const float progress = race.GetLastPassEffectProgress();
                 if (progress >= 1.0f)
                 {
-                    ui.Text(origin, FONT_SIZE, TimeAttackCanvas::WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
+                    ui.Text(origin, CHECKPOINT_FONT_SIZE, TimeAttackCanvas::WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
                     return;
                 }
 
                 const std::string count = std::to_string(race.GetPassedCount());
-                const float width       = ui.TextWidth(FONT_SIZE, count);
+                const float width       = ui.TextWidth(CHECKPOINT_FONT_SIZE, count);
                 const float pulse       = 4.0f * progress * (1.0f - progress);
-                const float size        = FONT_SIZE + 5.0f * pulse;
+                const float size        = CHECKPOINT_FONT_SIZE + 5.0f * pulse;
                 const float scaledWidth = ui.TextWidth(size, count);
-                const ImVec2 pos        = {origin.x + (width - scaledWidth) * 0.5f, origin.y - (size - FONT_SIZE) * ui.scale * 0.5f};
+                const ImVec2 pos        = {origin.x + (width - scaledWidth) * 0.5f, origin.y - (size - CHECKPOINT_FONT_SIZE) * ui.scale * 0.5f};
 
                 ui.Text(pos, size, TimeAttackCanvas::WHITE, count);
-                ui.Text({origin.x + width, origin.y}, FONT_SIZE, TimeAttackCanvas::WHITE, std::format(" / {}", race.GetCheckPointCount()));
+                ui.Text({origin.x + width, origin.y}, CHECKPOINT_FONT_SIZE, TimeAttackCanvas::WHITE, std::format(" / {}", race.GetCheckPointCount()));
 
                 const float band = scaledWidth * 0.45f;
                 const float edge = pos.x + (scaledWidth + band) * progress;
@@ -228,7 +229,7 @@ namespace Game
             ui.Text(ui.Point(48, 34), 23, HEADING, m_stageLabel);
             ui.DrawSeparator(48, 244, 62);
             ui.DrawTime(ui.Point(48, 64), 48, WHITE, m_race->GetTime());
-            ui.Text(ui.Point(48, 122), 23, MUTED, "CHECKPOINT");
+            ui.Text(ui.Point(48, 122), CHECKPOINT_FONT_SIZE, MUTED, "CHECKPOINT");
             DrawCheckPointCount(ui, *m_race);
         }
     }  // namespace Object
