@@ -27,7 +27,7 @@ namespace Game
             constexpr float START_TEXT_MAX_ALPHA     = 1.0f;  // 待機中の最高不透明度（0～1）
             constexpr float START_TEXT_PULSE_PERIOD  = 2.4f;  // 明滅が一巡する時間（秒）
             constexpr float FADE_OUT_DELAY           = 1.0f;  // FadeOutの呼び出しからフェードアウト開始までの待ち時間（秒）
-            constexpr float FADE_OUT_DURATION        = 0.25f;  // フェードアウト時間（秒）
+            constexpr float FADE_DURATION            = 0.25f;  // ロゴとスタート案内のフェード時間（秒）
         }  // namespace
 
         /// <summary>
@@ -71,9 +71,9 @@ namespace Game
         void TitleLogo::Update()
         {
             UIObject::Update();
-            if (m_state == State::FadingOut)
+            if (m_state == State::FadingOut || m_state == State::FadingIn)
             {
-                UpdateFadeOut(API::Timer().GetDeltaTime());
+                UpdateFade(API::Timer().GetDeltaTime());
                 return;
             }
             if (m_state != State::Intro && m_state != State::Ready)
@@ -150,17 +150,19 @@ namespace Game
         }
 
         /// <summary>
-        /// タイトルロゴを元の状態に戻す
+        /// 非表示のロゴとスタート案内をフェードインさせる
         /// </summary>
-        void TitleLogo::Restore()
+        void TitleLogo::FadeIn()
         {
-            SetAlpha(1.0f);
-            m_startTextTime = START_TEXT_FADE_DURATION;
-            m_state         = State::Ready;
+            if (m_state == State::Hidden)
+            {
+                m_fadeTime = 0.0f;
+                m_state    = State::FadingIn;
+            }
         }
 
         /// <summary>
-        /// 降下の演出を飛ばし、ロゴを表示位置に置いたまま消した状態にする。以後はRestoreで表示できる
+        /// 降下の演出を飛ばし、ロゴを表示位置に置いたまま消した状態にする。以後はFadeInで表示できる
         /// </summary>
         void TitleLogo::Hide()
         {
@@ -201,17 +203,27 @@ namespace Game
         }
 
         /// <summary>
-        /// 待機後に不透明度を下げ、消えきったら非表示状態にする内部関数
+        /// ロゴとスタート案内のフェードを進め、再表示後は案内の明滅を再開する内部関数
         /// </summary>
         /// <param name="deltaTime">経過時間（秒）</param>
-        void TitleLogo::UpdateFadeOut(float deltaTime)
+        void TitleLogo::UpdateFade(float deltaTime)
         {
             m_fadeTime += deltaTime;
-            const float progress = std::clamp((m_fadeTime - FADE_OUT_DELAY) / FADE_OUT_DURATION, 0.0f, 1.0f);
-            SetAlpha(1.0f - progress);
+            const bool fadingOut = m_state == State::FadingOut;
+            const float delay    = fadingOut ? FADE_OUT_DELAY : 0.0f;
+            const float progress = std::clamp((m_fadeTime - delay) / FADE_DURATION, 0.0f, 1.0f);
+            SetAlpha(fadingOut ? 1.0f - progress : progress);
             if (progress >= 1.0f)
             {
-                m_state = State::Hidden;
+                if (fadingOut)
+                {
+                    m_state = State::Hidden;
+                }
+                else
+                {
+                    m_startTextTime = START_TEXT_FADE_DURATION;
+                    m_state         = State::Ready;
+                }
             }
         }
 

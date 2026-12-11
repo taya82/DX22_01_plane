@@ -57,7 +57,6 @@ namespace Game
             void OnResume() override;
 
             void StartIntro();
-            void ReturnToLogo();
         };
     }  // namespace Scene
 }  // namespace Game

@@ -35,7 +35,7 @@ namespace Game
 
             constexpr float START_LOAD_DELAY = 3.5f;  // 入力からロード開始までの時間（秒）
 
-            constexpr float MENU_ENTER_TIME = 0.20f;
+            constexpr float MENU_FADE_TIME  = 0.20f;   // メニューの開閉にかける時間（秒）
             constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
             constexpr float MENU_SLIDE      = 24.0f;   // 表示時に右から移動する距離
 
@@ -105,6 +105,7 @@ namespace Game
                     break;
 
                 case State::Opening:
+                case State::Closing:
                     UpdateMenuTransition(deltaTime);
                     break;
 
@@ -146,28 +147,33 @@ namespace Game
         }
 
         /// <summary>
-        /// 項目の選択中であれば、メニューを閉じる
-        /// </summary>
-        void StageSelectMenu::Close()
-        {
-            if (m_state == State::Selecting)
-            {
-                m_menuRenderers[m_selectedStage]->Deactivation();
-                m_state = State::Closed;
-            }
-        }
-
-        /// <summary>
-        /// メニューをスライド表示する内部関数
+        /// メニューをスライド表示し、閉じるときはフェードアウト後にキャンセルを通知する
         /// </summary>
         void StageSelectMenu::UpdateMenuTransition(float deltaTime)
         {
             m_stateTime += deltaTime;
-            const float progress = std::clamp(m_stateTime / MENU_ENTER_TIME, 0.0f, 1.0f);
-            SetMenuProgress(progress);
-            if (progress >= 1.0f)
+            const float progress = std::clamp(m_stateTime / MENU_FADE_TIME, 0.0f, 1.0f);
+            if (m_state == State::Opening)
             {
-                m_state = State::Selecting;
+                SetMenuProgress(progress);
+                if (progress >= 1.0f)
+                {
+                    m_state = State::Selecting;
+                }
+            }
+            else
+            {
+                auto renderer = m_menuRenderers[m_selectedStage];
+                renderer->SetColor(1.0f, 1.0f, 1.0f, 1.0f - progress);
+                if (progress >= 1.0f)
+                {
+                    renderer->Deactivation();
+                    m_state = State::Closed;
+                    if (m_onCancel)
+                    {
+                        m_onCancel();
+                    }
+                }
             }
         }
 
@@ -180,7 +186,15 @@ namespace Game
             {
                 if (m_onCancel)
                 {
-                    m_onCancel();
+                    if (m_screen == Screen::Title)
+                    {
+                        m_stateTime = 0.0f;
+                        m_state     = State::Closing;
+                    }
+                    else
+                    {
+                        m_onCancel();
+                    }
                 }
                 return;
             }

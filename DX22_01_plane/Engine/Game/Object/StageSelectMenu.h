@@ -38,6 +38,7 @@ namespace Game
                 Closed,
                 Opening,
                 Selecting,
+                Closing,
                 Loading
             };
 
@@ -46,7 +47,6 @@ namespace Game
 
             void Update() override;
             void Open();
-            void Close();
 
         public:
             // --- ゲッター ---
@@ -58,7 +58,7 @@ namespace Game
 
             // --- セッター ---
 
-            // キャンセル入力で呼ばれる。メニューを閉じるかどうかは呼び出し側が決める。
+            // タイトルではメニューが消えた後、リザルトではキャンセル入力時に呼ばれる。
             void SetOnCancel(std::function<void()> onCancel)
             {
                 m_onCancel = std::move(onCancel);

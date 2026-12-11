@@ -22,7 +22,7 @@ namespace Game
 
             void StartIntro();
             void FadeOut();
-            void Restore();
+            void FadeIn();
             void Hide();
 
             [[nodiscard]] bool IsReady() const;
@@ -41,7 +41,8 @@ namespace Game
                 Intro,
                 Ready,
                 FadingOut,
-                Hidden
+                Hidden,
+                FadingIn
             };
 
         private:
@@ -55,7 +56,7 @@ namespace Game
 
         private:
             void UpdateLogoPosition();
-            void UpdateFadeOut(float deltaTime);
+            void UpdateFade(float deltaTime);
             void SetAlpha(float alpha);
         };
     }  // namespace Object

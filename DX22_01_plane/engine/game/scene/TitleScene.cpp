@@ -209,7 +209,10 @@ namespace Game
                 m_menu->SetOnCancel(
                     [this]()
                     {
-                        ReturnToLogo();
+                        if (m_logo)
+                        {
+                            m_logo->FadeIn();
+                        }
                     });
             }
 
@@ -332,20 +335,5 @@ namespace Game
             }
         }
 
-        /// <summary>
-        /// ステージ選択メニューを閉じ、タイトルロゴを元の表示に戻す内部関数
-        /// </summary>
-        void TitleScene::ReturnToLogo()
-        {
-            if (m_menu)
-            {
-                m_menu->Close();
-            }
-
-            if (m_logo)
-            {
-                m_logo->Restore();
-            }
-        }
     }  // namespace Scene
 }  // namespace Game
