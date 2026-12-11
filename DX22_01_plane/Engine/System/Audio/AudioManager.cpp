@@ -159,9 +159,10 @@ namespace System
             }
 
             // サウンドの読み込み
-            LoadSound("GameSceneBGM", "Assets/BGM/GameSceneBGM.wav", true);
-            LoadSound("TitleSceneBGM", "Assets/BGM/TitleSceneBGM.wav", true);
-            LoadSound("ResultSceneBGM", "Assets/BGM/ResultSceneBGM.wav", true);
+            LoadSound("TitleBGM", "Assets/BGM/TitleBGM.wav", true);
+            LoadSound("ResultBGM", "Assets/BGM/ResultBGM.wav", true);
+            LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true);
+            LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true);
             LoadSound("GetSE01", "Assets/SE/getSE.wav", false);
 
             return S_OK;
