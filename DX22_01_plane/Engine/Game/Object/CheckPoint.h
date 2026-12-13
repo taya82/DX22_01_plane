@@ -67,7 +67,7 @@ namespace Game
 
             virtual DirectX::SimpleMath::Color GetHighlightColor() const
             {
-                return {0.12f, 0.94f, 1.0f, 1.0f};
+                return {1.0f, 1.0f, 1.0f, 1.0f};
             }
 
         private:

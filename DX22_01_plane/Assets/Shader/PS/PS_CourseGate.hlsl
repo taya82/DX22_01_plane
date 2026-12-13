@@ -82,7 +82,7 @@ float4 GoalMain(PS_IN input) : SV_Target
     return DrawGate(input, true);
 }
 
-// アーチごとに白い縁をぱっと点灯させ、次のアーチが出る間に消していく。
+// アーチごとに青い縁をぱっと点灯させ、次のアーチが出る間に消していく。
 float4 WaveMain(PS_IN input) : SV_Target
 {
     const float2 p = float2(input.tex.x * 2.0f - 1.0f, 1.0f - input.tex.y) * 1.12f;

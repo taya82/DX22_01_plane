@@ -23,6 +23,7 @@ namespace Game
         {
             const std::string VS_GATE          = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
             const std::string PS_GATE          = "Assets/Shader/PS/PS_CourseGate.hlsl";
+            constexpr DSMath::Vector3 PASS_BLUE {0.12f, 0.94f, 1.0f};  // 通過済みのゲートと前方のアーチの共通色
             constexpr float OUTER_RADIUS_RATIO = 1.12f;  // PS_CourseGateの外周に合わせる
             constexpr float RADIAL_MARGIN      = 3.0f;   // 開口部の円弧に対する通過判定の余裕 [m]
             constexpr float BASE_MARGIN        = 1.5f;   // ゲート下辺より低くても通過できる距離 [m]
@@ -96,7 +97,7 @@ namespace Game
             if (m_passElapsed < WAVE_DURATION)
             {
                 m_passElapsed = (std::min)(WAVE_DURATION, m_passElapsed + API::Timer().GetDeltaTime());
-                m_renderer->SetColor(1.0f, 0.0f, 0.0f, GetPassEffectProgress());
+                m_renderer->SetColor(PASS_BLUE.x, PASS_BLUE.y, PASS_BLUE.z, GetPassEffectProgress());
                 UpdatePassWave();
             }
         }
@@ -131,7 +132,7 @@ namespace Game
                 auto offset          = m_passVelocity * m_passElapsed + m_waveDirection * lead;
                 offset.y += outer * 0.5f;
                 arch.renderer->SetLocalTransform(DSMath::Matrix::CreateScale(outer * 2.0f, outer, 1.0f) * DSMath::Matrix::CreateTranslation(offset));
-                arch.material->SetEmission({1.0f, 1.0f, 1.0f, progress});
+                arch.material->SetEmission({PASS_BLUE.x, PASS_BLUE.y, PASS_BLUE.z, progress});
                 arch.renderer->Activation();
             }
         }
@@ -186,7 +187,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 通過したゲートを赤くして、両端の光と進行方向へ広がる波を同時に出す
+        /// 通過したゲートを青くして、両端の白い光と前方の青いアーチを同時に出す
         /// </summary>
         /// <param name="carVelocity">通過時の車の速度（ワールド座標）[m/s]</param>
         void CheckPoint::MarkPassed(const DSMath::Vector3& carVelocity)
@@ -198,7 +199,7 @@ namespace Game
                 m_passVelocity.Normalize(m_waveDirection);
             }
             m_passElapsed = 0.0f;
-            m_renderer->SetColor(1.0f, 0.0f, 0.0f, GetPassEffectProgress());
+            m_renderer->SetColor(PASS_BLUE.x, PASS_BLUE.y, PASS_BLUE.z, GetPassEffectProgress());
             UpdatePassWave();
         }
 
