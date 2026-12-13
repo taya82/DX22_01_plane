@@ -345,6 +345,7 @@
     <ClInclude Include="Engine\API\ThreadPoolAPI.h" />
     <ClInclude Include="Engine\API\TimerAPI.h" />
     <ClInclude Include="Engine\Application.h" />
+    <ClInclude Include="Engine\Common\AssetPreloadStore.h" />
     <ClInclude Include="Engine\Common\FixedStep.h" />
     <ClInclude Include="Engine\Common\ISingleton.h" />
     <ClInclude Include="Engine\Common\Noncopyable.h" />
@@ -391,7 +392,6 @@
     <ClInclude Include="Engine\Game\Scene\StageSelectScene.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h" />
-    <ClInclude Include="Engine\Graphics\Assets\AssetPreloadStore.h" />
     <ClInclude Include="Engine\Graphics\Assets\Material.h" />
     <ClInclude Include="Engine\Graphics\Assets\MeshAsset.h" />
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h" />

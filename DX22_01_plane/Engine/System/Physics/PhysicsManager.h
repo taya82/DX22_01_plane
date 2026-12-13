@@ -3,12 +3,14 @@
 #include <PxPhysicsAPI.h>
 #include <SimpleMath.h>
 #include <memory>
+#include <mutex>
 #include <my/observer_ptr.h>
 #include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 
+#include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
 #include "IPhysicsResultReceiver.h"
 #include "PhysicsActorHandle.h"
@@ -75,7 +77,11 @@ namespace System
                                                         float maxDistance,
                                                         PhysicsActorHandle ignoredActor = {}) const;
 
-            // Loadは同じファイル・設定の生存中メッシュを共有する。
+            // ワーカーで読み込みとCookingを行い、初回取得までデータを保持する。
+            [[nodiscard]] bool PreloadCollisionMesh(const std::string& filename, const CollisionMeshLoadOptions& options = {});
+            void ReleasePreloadedAssets();
+
+            // 同期ロードと事前ロードは同じファイル・設定の生存中メッシュを共有する。
             [[nodiscard]] std::shared_ptr<const CollisionMesh> LoadCollisionMesh(const std::string& filename,
                                                                                  const CollisionMeshLoadOptions& options = {});
 
@@ -85,12 +91,18 @@ namespace System
         public:
             // --- ゲッター ---
 
+            // ゲームスレッドで取得する。初回はCooking済みのデータをPhysXに登録する。
+            [[nodiscard]] std::shared_ptr<const CollisionMesh> GetLoadedCollisionMesh(const std::string& filename,
+                                                                                      const CollisionMeshLoadOptions& options = {});
+
             [[nodiscard]] my::observer_ptr<physx::PxPhysics> GetPhysics() const
             {
                 return m_pPhysics.get();
             }
 
         private:
+            // PhysXの初期化とワーカーでのCookingに同じ単位系を使用する。
+            const physx::PxTolerancesScale m_tolerancesScale;
             physx::PxDefaultAllocator m_allocator;
             physx::PxDefaultErrorCallback m_errorCallback;
             PxUniquePtr<physx::PxFoundation> m_pFoundation;
@@ -99,11 +111,20 @@ namespace System
             PxUniquePtr<physx::PxScene> m_pScene;
             PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
-            // 所有権は利用側に置き、キャッシュ自体はメッシュの寿命を延ばさない。
-            std::unordered_map<std::string, std::weak_ptr<const CollisionMesh>> m_collisionMeshes;
             std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
 
+            // 登録前はCooking済みデータ、登録後はシーン初期化までメッシュの強参照を保持する。
+            mutable std::mutex m_collisionMeshMtx;
+            std::unordered_map<std::string, std::unique_ptr<physx::PxDefaultMemoryOutputStream>> m_pendingMeshes;
+            std::unordered_map<std::string, std::weak_ptr<const CollisionMesh>> m_collisionMeshes;
+            Common::AssetPreloadStore<CollisionMesh> m_preloadedAssets;
+
         private:
+            [[nodiscard]] std::shared_ptr<const CollisionMesh> FindCollisionMesh(const std::string& key) const;
+            [[nodiscard]] bool CookCollisionMesh(const Utility::TriangleMeshData& data, physx::PxOutputStream& output) const;
+            [[nodiscard]] std::shared_ptr<const CollisionMesh> RegisterCollisionMesh(const physx::PxDefaultMemoryOutputStream& cooked,
+                                                                                     const std::string& key = {});
+
             PhysicsManager()  = default;
             ~PhysicsManager() = default;
         };

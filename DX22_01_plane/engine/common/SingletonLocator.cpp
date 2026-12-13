@@ -37,6 +37,7 @@ namespace Common
                                        API::Mesh().ReleasePreloadedAssets();
                                        API::Shader().ReleasePreloadedAssets();
                                        API::Texture().ReleasePreloadedAssets();
+                                       API::Physics().ReleasePreloadedAssets();
                                    });
     }
 

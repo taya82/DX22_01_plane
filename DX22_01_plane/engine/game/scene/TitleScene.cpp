@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "DrivingCourse.h"
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
@@ -51,12 +52,6 @@ namespace Game
             const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
             //テクスチャディレクトリ
             const std::string CAR_MODEL_DIR = "Assets/Model/Car";
-
-            //Groundアセット
-            //3Dモデルデータ
-            const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
-            //テクスチャディレクトリ
-            const std::string GROUND_MODEL_DIR = "Assets/Model/Terrain";
 
             // スカイボックスアセット
             const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
@@ -119,9 +114,9 @@ namespace Game
                 return failed(CAR_MODEL_PATH);
             }
 
-            if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true))
+            if (!DrivingCourse::LoadGroundAssets(GetName()))
             {
-                return failed(GROUND_MODEL_PATH);
+                return false;
             }
 
             for (const auto& path : {SKY_BOX_TEXTURE, Object::TitleLogo::TITLE_TEXT, Object::TitleLogo::START_TEXT, SAND_DUST_TEXTURE})
@@ -220,19 +215,10 @@ namespace Game
             }
 
             // 砂漠の地形
-            auto ground = m_container.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT, this);
-            if (ground)
-            {
-                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true));
-                if (auto renderer = ground->GetModelRenderer())
-                {
-                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
-                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_DESERT));
-                }
-            }
+            auto ground = DrivingCourse::CreateGround(*this);
 
             // 着地時の砂埃には地面の Rigidbody と車の両方が必要。
-            if (ground && m_titleCar)
+            if (m_titleCar)
             {
                 if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                 {
@@ -253,11 +239,8 @@ namespace Game
                         tracks->SetOwnerCar(m_titleCar);
                     }
                 }
-            }
 
-            // 復帰時は地形の準備後、ロード画面が明ける最初の物理更新から走り込む。
-            if (m_titleCar)
-            {
+                // 復帰時は地形の準備後、ロード画面が明ける最初の物理更新から走り込む。
                 if (m_startScreen == StartScreen::StageSelect)
                 {
                     m_titleCar->StartDriveIn(LANDING_POSITION);

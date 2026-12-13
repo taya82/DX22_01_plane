@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "AssetPreloadStore.h"
+#include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/TextureContainer.h"
 #include "Engine/Graphics/Resources/TextureID.h"
@@ -77,7 +77,7 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            AssetPreloadStore<TextureAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<TextureAsset> m_preloadedAssets;
 
         private:
             TextureManager();

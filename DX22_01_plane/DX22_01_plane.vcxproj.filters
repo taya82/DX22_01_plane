@@ -776,6 +776,9 @@
     <ClInclude Include="Engine\main.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Common\AssetPreloadStore.h">
+      <Filter>ヘッダー ファイル\01_Common</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Common\FixedStep.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
@@ -1176,9 +1179,6 @@
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Graphics\Assets\AssetPreloadStore.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\Material.h">

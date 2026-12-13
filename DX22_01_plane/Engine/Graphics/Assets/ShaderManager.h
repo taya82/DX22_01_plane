@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "AssetPreloadStore.h"
+#include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/ShaderContainer.h"
 #include "Engine/Graphics/Resources/ShaderID.h"
@@ -78,7 +78,7 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            AssetPreloadStore<ShaderAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<ShaderAsset> m_preloadedAssets;
 
         private:
             ShaderManager();

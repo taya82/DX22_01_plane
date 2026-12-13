@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "AssetPreloadStore.h"
+#include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
 #include "Engine/Graphics/Resources/MeshContainer.h"
 #include "Engine/Graphics/Resources/MeshID.h"
@@ -74,7 +74,7 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            AssetPreloadStore<MeshAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<MeshAsset> m_preloadedAssets;
 
         private:
             [[nodiscard]] std::shared_ptr<const MeshAsset> FindOrLoadStaticMesh(const std::string& fileName,

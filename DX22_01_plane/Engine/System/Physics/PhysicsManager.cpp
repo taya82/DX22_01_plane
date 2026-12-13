@@ -25,6 +25,30 @@ namespace System
         namespace
         {
             /// <summary>
+            /// ファイルのパス、座標系、単位倍率から衝突メッシュのキーを生成する
+            /// </summary>
+            std::string MakeCollisionMeshKey(const std::string& filename, const CollisionMeshLoadOptions& options)
+            {
+                if (filename.empty() || !std::isfinite(options.unitScale) || options.unitScale <= 0.0f)
+                {
+                    Debug::Logger::Error("Invalid collision mesh path or options: ", filename);
+                    return {};
+                }
+
+                // 取得時にファイルの存在確認が発生しないよう、パスは文字列上で正規化する。
+                std::error_code error;
+                const auto path = std::filesystem::absolute(filename, error).lexically_normal();
+                if (error)
+                {
+                    Debug::Logger::Error("Invalid collision mesh path: ", filename);
+                    return {};
+                }
+
+                // 倍率はfloatのビット表現を使い、小数文字列の丸めによるキーの衝突を避ける。
+                return path.generic_string() + (options.flip ? "@flip@" : "@no_flip@") + std::to_string(std::bit_cast<uint32_t>(options.unitScale));
+            }
+
+            /// <summary>
             /// シーンクエリフィルター
             /// </summary>
             class SceneQueryFilter : public physx::PxQueryFilterCallback
@@ -124,7 +148,7 @@ namespace System
             }
 
             // PVD(Visual Debugger)は一旦なしでPhysicsを構築
-            m_pPhysics.reset(PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, physx::PxTolerancesScale(), true));
+            m_pPhysics.reset(PxCreatePhysics(PX_PHYSICS_VERSION, *m_pFoundation, m_tolerancesScale, true));
             if (!m_pPhysics)
             {
                 OnDispose();
@@ -178,7 +202,13 @@ namespace System
         /// </summary>
         void PhysicsManager::OnDispose()
         {
-            m_collisionMeshes.clear();
+            // シーンのロードタスクは回収済み。PhysXより先にバッファとメッシュを解放する。
+            m_preloadedAssets.Dispose();
+            {
+                std::lock_guard lock(m_collisionMeshMtx);
+                m_pendingMeshes.clear();
+                m_collisionMeshes.clear();
+            }
             m_resultReceivers.clear();
 
             // --- PhysXの解放（作成と逆順） ---
@@ -351,65 +381,144 @@ namespace System
         }
 
         /// <summary>
-        /// ファイルから衝突形状を読み込み、同じ取り込み設定のメッシュを共有する
+        /// 衝突メッシュを事前に読み込み、Cooking済みのデータを一時保持する
         /// </summary>
         /// <param name="filename">読み込むファイルのパス</param>
         /// <param name="options">メッシュの読み込みオプション</param>
-        /// <returns>読み込んだ衝突メッシュ。失敗した場合は空のshared_ptrを返す</returns>
-        std::shared_ptr<const CollisionMesh> PhysicsManager::LoadCollisionMesh(const std::string& filename, const CollisionMeshLoadOptions& options)
+        /// <returns>読み込みに成功したかどうか</returns>
+        bool PhysicsManager::PreloadCollisionMesh(const std::string& filename, const CollisionMeshLoadOptions& options)
         {
-            if (!m_pPhysics || filename.empty() || !std::isfinite(options.unitScale) || options.unitScale <= 0.0f)
+            const auto key = MakeCollisionMeshKey(filename, options);
+            if (!m_pPhysics || key.empty())
             {
-                Debug::Logger::Error("LoadCollisionMesh: invalid options or physics is not initialized");
-                return {};
+                return false;
             }
 
-            std::error_code error;
-            const auto path = std::filesystem::weakly_canonical(std::filesystem::path(filename), error);
-            if (error)
+            // 旧シーンの終了後も、新シーンでSetMeshするまでメッシュを保持する。
+            if (auto cached = FindCollisionMesh(key))
             {
-                Debug::Logger::Error("LoadCollisionMesh: invalid path: ", filename);
-                return {};
+                return m_preloadedAssets.Load(
+                    [&]()
+                    {
+                        return cached;
+                    });
             }
 
-            // 同じファイルでも座標系・単位倍率が違えば別の形状。
-            // 倍率はfloatのビット表現を使い、小数文字列の丸めによるキーの衝突を避ける。
-            const std::string key =
-                path.generic_string() + (options.flip ? "@flip@" : "@no_flip@") + std::to_string(std::bit_cast<uint32_t>(options.unitScale));
-
-            if (const auto it = m_collisionMeshes.find(key); it != m_collisionMeshes.end())
             {
-                if (auto cached = it->second.lock())
+                std::lock_guard lock(m_collisionMeshMtx);
+                if (m_pendingMeshes.contains(key))
                 {
-                    return cached;
+                    return true;
                 }
             }
-            std::erase_if(m_collisionMeshes,
-                          [](const auto& entry)
-                          {
-                              return entry.second.expired();
-                          });
 
-            // 読み込み段階でノード変換と単位変換を済ませる。物理側は三角形だけを扱う。
+            // ファイルの読み込みとCooking中はキャッシュをロックしない。
             Utility::TriangleMeshData data;
-            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data))
+            auto cooked = std::make_unique<physx::PxDefaultMemoryOutputStream>();
+            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data) || !CookCollisionMesh(data, *cooked))
             {
-                return {};
+                return false;
             }
 
-            auto mesh = CreateCollisionMesh(data);
-            if (mesh)
-            {
-                m_collisionMeshes[key] = mesh;
-            }
-            return mesh;
+            std::lock_guard lock(m_collisionMeshMtx);
+            m_pendingMeshes.try_emplace(key, std::move(cooked));
+            return true;
         }
 
         /// <summary>
-        /// ゲーム単位の三角形データを検証し、Cooking済みのメッシュを生成する
+        /// シーン初期化後、またはロード失敗・キャンセル後に一時保持を解除する
         /// </summary>
-        /// <param name="data">ゲーム単位の三角形データ</param>
-        /// <returns>生成された衝突メッシュ。失敗した場合は空のshared_ptrを返す</returns>
+        void PhysicsManager::ReleasePreloadedAssets()
+        {
+            m_preloadedAssets.Clear();
+
+            std::lock_guard lock(m_collisionMeshMtx);
+            m_pendingMeshes.clear();
+        }
+
+        /// <summary>
+        /// 事前ロードした衝突メッシュを取得し、初回のみゲームスレッドでPhysXに登録する
+        /// </summary>
+        /// <param name="filename">事前ロードしたファイルのパス</param>
+        /// <param name="options">事前ロード時の読み込みオプション</param>
+        /// <returns>未ロードまたは登録に失敗した場合は空のshared_ptrを返す</returns>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::GetLoadedCollisionMesh(const std::string& filename,
+                                                                                    const CollisionMeshLoadOptions& options)
+        {
+            const auto key = MakeCollisionMeshKey(filename, options);
+            if (!m_pPhysics || key.empty())
+            {
+                return {};
+            }
+
+            if (auto cached = FindCollisionMesh(key))
+            {
+                return cached;
+            }
+
+            // 要求されたメッシュだけを取り出し、ロックを解除してからPhysXに登録する。
+            std::unique_ptr<physx::PxDefaultMemoryOutputStream> cooked;
+            {
+                std::lock_guard lock(m_collisionMeshMtx);
+                const auto it = m_pendingMeshes.find(key);
+                if (it == m_pendingMeshes.end())
+                {
+                    return {};
+                }
+
+                cooked = std::move(it->second);
+                m_pendingMeshes.erase(it);
+            }
+
+            std::shared_ptr<const CollisionMesh> mesh;
+            const bool loaded = m_preloadedAssets.Load(
+                [&]()
+                {
+                    mesh = RegisterCollisionMesh(*cooked, key);
+                    return mesh;
+                });
+            return loaded ? mesh : nullptr;
+        }
+
+        /// <summary>
+        /// キーに対応する生存中の衝突メッシュを取得する内部関数
+        /// </summary>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::FindCollisionMesh(const std::string& key) const
+        {
+            std::lock_guard lock(m_collisionMeshMtx);
+            const auto it = m_collisionMeshes.find(key);
+            return it != m_collisionMeshes.end() ? it->second.lock() : nullptr;
+        }
+
+        /// <summary>
+        /// ファイルから衝突メッシュを同期読み込みする
+        /// </summary>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::LoadCollisionMesh(const std::string& filename, const CollisionMeshLoadOptions& options)
+        {
+            const auto key = MakeCollisionMeshKey(filename, options);
+            if (!m_pPhysics || key.empty())
+            {
+                return {};
+            }
+
+            if (auto cached = FindCollisionMesh(key))
+            {
+                return cached;
+            }
+
+            Utility::TriangleMeshData data;
+            physx::PxDefaultMemoryOutputStream cooked;
+            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data) || !CookCollisionMesh(data, cooked))
+            {
+                return {};
+            }
+
+            return RegisterCollisionMesh(cooked, key);
+        }
+
+        /// <summary>
+        /// ゲーム単位の三角形データから衝突メッシュを生成する
+        /// </summary>
         std::shared_ptr<const CollisionMesh> PhysicsManager::CreateCollisionMesh(const Utility::TriangleMeshData& data)
         {
             if (!m_pPhysics)
@@ -417,13 +526,27 @@ namespace System
                 return {};
             }
 
+            physx::PxDefaultMemoryOutputStream cooked;
+            if (!CookCollisionMesh(data, cooked))
+            {
+                return {};
+            }
+
+            return RegisterCollisionMesh(cooked);
+        }
+
+        /// <summary>
+        /// 三角形データを検証し、PhysXに登録せずにCookingする内部関数
+        /// </summary>
+        bool PhysicsManager::CookCollisionMesh(const Utility::TriangleMeshData& data, physx::PxOutputStream& output) const
+        {
             // 手続き生成から渡されたデータにも、ファイル読み込みと同じ検証を行う。
             constexpr auto MAX_COUNT = (std::numeric_limits<physx::PxU32>::max)();
             if (data.positions.empty() || data.indices.empty() || data.indices.size() % 3 != 0 || data.positions.size() > MAX_COUNT
                 || data.indices.size() > MAX_COUNT)
             {
-                Debug::Logger::Error("CreateCollisionMesh: invalid vertex or index count");
-                return {};
+                Debug::Logger::Error("CookCollisionMesh: invalid vertex or index count");
+                return false;
             }
 
             std::vector<physx::PxVec3> vertices;
@@ -432,8 +555,8 @@ namespace System
             {
                 if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
                 {
-                    Debug::Logger::Error("CreateCollisionMesh: non-finite vertex");
-                    return {};
+                    Debug::Logger::Error("CookCollisionMesh: non-finite vertex");
+                    return false;
                 }
                 vertices.emplace_back(p.x, p.y, p.z);
             }
@@ -442,8 +565,8 @@ namespace System
             {
                 if (index >= vertices.size())
                 {
-                    Debug::Logger::Error("CreateCollisionMesh: index out of range");
-                    return {};
+                    Debug::Logger::Error("CookCollisionMesh: index out of range");
+                    return false;
                 }
             }
 
@@ -456,17 +579,43 @@ namespace System
             desc.triangles.stride = 3 * sizeof(uint32_t);
             desc.triangles.data   = data.indices.data();
 
-            physx::PxCookingParams params(m_pPhysics->getTolerancesScale());
+            physx::PxCookingParams params(m_tolerancesScale);
             params.buildGPUData = true;
-
-            PxUniquePtr<physx::PxTriangleMesh> cooked(PxCreateTriangleMesh(params, desc, m_pPhysics->getPhysicsInsertionCallback()));
-            if (!cooked)
+            if (!PxCookTriangleMesh(params, desc, output))
             {
-                Debug::Logger::Error("CreateCollisionMesh: cooking failed");
+                Debug::Logger::Error("CookCollisionMesh: cooking failed");
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Cooking済みのデータをPhysXに登録する。ファイルから読み込んだ場合はキャッシュに追加する。
+        /// </summary>
+        std::shared_ptr<const CollisionMesh> PhysicsManager::RegisterCollisionMesh(const physx::PxDefaultMemoryOutputStream& cooked,
+                                                                                   const std::string& key)
+        {
+            physx::PxDefaultMemoryInputData input(cooked.getData(), cooked.getSize());
+            PxUniquePtr<physx::PxTriangleMesh> nativeMesh(m_pPhysics->createTriangleMesh(input));
+            if (!nativeMesh)
+            {
+                Debug::Logger::Error("Failed to register collision mesh: ", key);
                 return {};
             }
 
-            return std::make_shared<const CollisionMesh>(CollisionMesh::PassKey(), std::move(cooked));
+            auto mesh = std::make_shared<const CollisionMesh>(CollisionMesh::PassKey(), std::move(nativeMesh));
+            if (!key.empty())
+            {
+                std::lock_guard lock(m_collisionMeshMtx);
+                std::erase_if(m_collisionMeshes,
+                              [](const auto& entry)
+                              {
+                                  return entry.second.expired();
+                              });
+                m_collisionMeshes[key] = mesh;
+            }
+            return mesh;
         }
     }  // namespace Physics
 }  // namespace System

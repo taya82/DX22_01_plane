@@ -9,6 +9,7 @@ namespace Game
     namespace Object
     {
         class Car;
+        class Ground;
         class SpeedMeter;
     }  // namespace Object
 
@@ -17,7 +18,7 @@ namespace Game
         class GameScene;
 
         /// <summary>
-        /// フリーランとタイムアタックで使用する砂漠、車、走行UIを準備する
+        /// タイトルと走行シーンで使用する砂漠、車、走行UIを準備する
         /// </summary>
         namespace DrivingCourse
         {
@@ -31,6 +32,9 @@ namespace Game
                 my::observer_ptr<Object::Car> car;
                 my::observer_ptr<Object::SpeedMeter> speedMeter;
             };
+
+            [[nodiscard]] bool LoadGroundAssets(const std::string& sceneName);
+            [[nodiscard]] my::observer_ptr<Object::Ground> CreateGround(GameScene& scene);
 
             [[nodiscard]] bool LoadAssets(const std::string& sceneName);
             [[nodiscard]] Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition, float startYaw = 0.0f);

@@ -1,9 +1,11 @@
 ﻿//インクルード=================================================
 #include "DrivingCourse.h"
 
+#include <stdexcept>
 #include <string>
 
 #include "Engine/Game/Component/DesertRenderer.h"
+#include "Engine/Game/Component/MeshCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
@@ -19,6 +21,9 @@
 #include "Engine/System/Debug/Logger.h"
 #include "GameScene.h"
 
+// API
+#include "Engine/API/PhysicsManagerAPI.h"
+
 namespace Game
 {
     namespace Scene
@@ -33,6 +38,9 @@ namespace Game
 
                 const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
                 const std::string GROUND_MODEL_DIR  = "Assets/Model/Terrain";
+
+                // 描画側のTransformと大きさを揃えるため、Cooking前にゲーム単位へ変換する。
+                constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.flip = true, .unitScale = 0.01f};
 
                 // スカイボックスアセット
                 const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
@@ -56,6 +64,55 @@ namespace Game
             }  // namespace
 
             /// <summary>
+            /// 砂漠の描画用メッシュと衝突メッシュを事前に読み込む
+            /// </summary>
+            /// <param name="sceneName">読み込みを要求したシーンの名前</param>
+            /// <returns>ロードに成功したかどうか</returns>
+            bool LoadGroundAssets(const std::string& sceneName)
+            {
+                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true)
+                    || !API::Physics().PreloadCollisionMesh(GROUND_MODEL_PATH, GROUND_COLLISION_OPTIONS))
+                {
+                    System::Debug::Logger::Warn("Failed to preload required asset in ", sceneName, ": ", GROUND_MODEL_PATH);
+                    return false;
+                }
+
+                return true;
+            }
+
+            /// <summary>
+            /// 砂漠の地形を登録し、事前に読み込んだメッシュを設定する
+            /// </summary>
+            /// <param name="scene">地形を登録するシーン</param>
+            /// <returns>生成した地形</returns>
+            my::observer_ptr<Object::Ground> CreateGround(GameScene& scene)
+            {
+                using Graphics::Assets::ShaderType;
+
+                auto ground = scene.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
+                if (!ground)
+                {
+                    throw std::runtime_error("Failed to create ground");
+                }
+
+                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true));
+                if (auto renderer = ground->GetModelRenderer())
+                {
+                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
+                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_DESERT));
+                }
+
+                auto collider = ground->FindComponent<Component::MeshCollider>();
+                auto mesh     = API::Physics().GetLoadedCollisionMesh(GROUND_MODEL_PATH, GROUND_COLLISION_OPTIONS);
+                if (!collider || !mesh || !collider->SetMesh(mesh))
+                {
+                    throw std::runtime_error("Failed to initialize ground collision");
+                }
+
+                return ground;
+            }
+
+            /// <summary>
             /// 非同期でロードする必要のあるアセットを読み込む
             /// </summary>
             /// <returns>ロードに成功したかどうか</returns>
@@ -74,9 +131,9 @@ namespace Game
                     return failed(CAR_MODEL_PATH);
                 }
 
-                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true))
+                if (!LoadGroundAssets(sceneName))
                 {
-                    return failed(GROUND_MODEL_PATH);
+                    return false;
                 }
 
                 for (const auto& path : {SKY_BOX_TEXTURE, SPEED_METER_BASE_TEXTURE, SPEED_METER_NEEDLE_TEXTURE, SAND_DUST_TEXTURE,
@@ -135,16 +192,7 @@ namespace Game
                 scene.AddGameObject<Object::SunLight>("SunLight", Core::Layer::WORLD_OBJECT);
 
                 // 砂漠の地形
-                auto ground = scene.AddGameObject<Object::Ground>("ground", Core::Layer::WORLD_OBJECT);
-                if (ground)
-                {
-                    ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true));
-                    if (auto renderer = ground->GetModelRenderer())
-                    {
-                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
-                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_DESERT));
-                    }
-                }
+                auto ground = CreateGround(scene);
 
                 // 操作する車
                 auto car = scene.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, startPosition, startYaw);
@@ -156,11 +204,8 @@ namespace Game
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                     }
-                }
 
-                // 車輪の接地に連動するタイヤ跡と砂埃
-                if (ground && car)
-                {
+                    // 車輪の接地に連動するタイヤ跡と砂埃
                     if (auto surface = ground->FindComponent<Component::DesertRenderer>())
                     {
                         if (auto tracks = car->AddComponent<Component::TireTrackEmitter>(surface))
