@@ -36,7 +36,7 @@ namespace Game
             constexpr float LANDING_SHAKE_COUNT = 2.0f;   // 沈み切った後に上下する回数
             constexpr float WHEELSPIN_FOV       = 50.0f;  // 空転の終わりまでに絞る視野角 [度]
             constexpr float LAUNCH_FOV          = 65.0f;  // 発進時に広げる視野角 [度]
-            constexpr float LAUNCH_FOV_TIME     = 0.20f;  // グリップが戻ってから視野角を広げる時間 [秒]
+            constexpr float LAUNCH_FOV_TIME     = 0.50f;  // グリップが戻ってから視野角を広げる時間 [秒]
             constexpr float LAUNCH_PAN_DELAY    = 0.10f;  // グリップが戻ってから振り向くまでの時間 [秒]
             constexpr float LAUNCH_PAN_TIME     = 0.70f;  // 発進方向へ振り向く時間 [秒]
             constexpr float LAUNCH_PAN_DEGREES  = 18.0f;  // 車が画面を抜けるまでに振り向く角度 [度]
