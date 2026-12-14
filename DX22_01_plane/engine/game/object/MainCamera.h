@@ -13,6 +13,7 @@ namespace Game
     namespace Component
     {
         class PerspectiveCamera;
+        class Rigidbody;
         class Transform;
     }  // namespace Component
 
@@ -33,11 +34,7 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTarget(my::observer_ptr<Component::Transform> target)
-            {
-                m_targetTransform   = target;
-                m_followInitialized = false;
-            }
+            void SetTarget(my::observer_ptr<Component::Transform> target);
 
         protected:
             void OnAwake() override;
@@ -67,6 +64,7 @@ namespace Game
 
             my::observer_ptr<Component::PerspectiveCamera> m_camera;
             my::observer_ptr<Component::Transform> m_targetTransform;
+            my::observer_ptr<Component::Rigidbody> m_targetRigidbody;  // SetTargetで取得する追従対象の剛体
 
             // 追従対象と水平移動の履歴
             bool m_followInitialized;

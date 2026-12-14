@@ -87,6 +87,7 @@ namespace Game
             m_settingsMessage(),
             m_camera(),
             m_targetTransform(),
+            m_targetRigidbody(),
             m_followInitialized(false),
             m_previousTargetPosition(),
             m_forwardSpeed(0.0f),
@@ -192,6 +193,28 @@ namespace Game
         }
 
         /// <summary>
+        /// 追従対象を設定し、速度の取得に使うRigidbodyを一度だけ検索する。
+        /// 対象のRigidbodyを追加・交換した場合は、同じTransformで再度呼び出す。
+        /// </summary>
+        /// <param name="target">追従対象のTransform。nullptrで追従を解除する。</param>
+        void MainCamera::SetTarget(my::observer_ptr<Component::Transform> target)
+        {
+            m_targetTransform = target;
+            m_targetRigidbody.reset();
+            m_followInitialized = false;
+
+            if (!target)
+            {
+                return;
+            }
+
+            if (const auto owner = target->GetOwner())
+            {
+                m_targetRigidbody = owner->FindComponent<Component::Rigidbody>();
+            }
+        }
+
+        /// <summary>
         /// 追従状態、カメラ位置、注視点を更新し、必要に応じて追従履歴を初期化する内部関数
         /// </summary>
         /// <param name="dt">前フレームからの経過時間（秒）</param>
@@ -282,17 +305,13 @@ namespace Game
         /// <param name="dt">描画の経過時間。初期化時は0を指定する。</param>
         DSMath::Vector3 MainCamera::GetFollowVelocity(const DSMath::Vector3& displacement, float dt)
         {
-            const auto owner = m_targetTransform->GetOwner();
-            if (owner)
+            // 追従中に有効状態やKinematic設定が変わるため、使用可否は毎回確認する。
+            if (m_targetRigidbody && m_targetRigidbody->IsActiveInHierarchy() && !m_targetRigidbody->IsKinematic())
             {
-                const auto body = owner->FindComponent<Component::Rigidbody>();
-                if (body && body->IsActiveInHierarchy() && !body->IsKinematic())
+                const auto velocity = m_targetRigidbody->GetVelocity();
+                if (std::isfinite(velocity.x) && std::isfinite(velocity.y) && std::isfinite(velocity.z))
                 {
-                    const auto velocity = body->GetVelocity();
-                    if (std::isfinite(velocity.x) && std::isfinite(velocity.y) && std::isfinite(velocity.z))
-                    {
-                        return velocity;
-                    }
+                    return velocity;
                 }
             }
 
