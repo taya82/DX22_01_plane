@@ -12,7 +12,7 @@
         "lookResponse": 8.0,
         "lowSpeedKmh": 60.0,
         "maxDistance": 13.0,
-        "maxVerticalOffset": 1.5,
+        "maxVerticalOffset": 2.0,
         "speedResponse": 4.0,
         "startFollowDistance": 11.0,
         "tpsDistance": 9.0,
@@ -27,7 +27,7 @@
         "turnRateResponse": 8.0,
         "turnReturnResponse": 5.0,
         "verticalDampingRatio": 0.5,
-        "verticalShakeGain": 1.399999976158142,
+        "verticalShakeGain": 1.7999999523162842,
         "verticalSpringResponse": 8.0
     },
     "version": 1
