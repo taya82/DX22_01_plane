@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "Engine/Game/Component/PerspectiveCamera.h"
+#include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/CameraSettingsIO.h"
 
@@ -29,6 +30,7 @@ namespace Game
         {
             constexpr float HIGH_SPEED_FOV_DEG   = 70.0f;   // 高速走行時の垂直視野角 [度]
             constexpr float FULL_FOV_SPEED_KMH   = 100.0f;  // 視野角が最大になる水平速度 [km/h]
+            constexpr float VERTICAL_SPEED_RESPONSE = 60.0f;  // 車体の上下速度に含まれる短い振動を抑える応答 [1/s]
             constexpr float SLOPE_RESPONSE       = 4.0f;    // 車体の前後の傾きに追従する速さ [1/s]
             constexpr float MAX_SLOPE_DEG        = 60.0f;   // 急な姿勢変化で視点が回りすぎないための上限 [度]
             constexpr float STOP_RADIUS          = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
@@ -89,6 +91,7 @@ namespace Game
             m_previousTargetPosition(),
             m_forwardSpeed(0.0f),
             m_groundSpeedKmh(0.0f),
+            m_groundSpeedRate(0.0f),
             m_followDirection(0.0f),
             m_directionVelocity(0.0f),
             m_cruiseForwardSpeed(0.0f),
@@ -105,7 +108,8 @@ namespace Game
             m_turnLookVelocity(0.0f),
             m_followSlope(0.0f),
             m_followHeight(0.0f),
-            m_verticalSpringHeight(0.0f),
+            m_verticalSpeed(0.0f),
+            m_verticalSpringOffset(0.0f),
             m_verticalSpringVelocity(0.0f),
             m_manualYaw(0.0f),
             m_manualElevation(0.0f),
@@ -207,7 +211,8 @@ namespace Game
             }
             else
             {
-                UpdateFollowState(targetPos, direction, dt);
+                const auto velocity = GetFollowVelocity(displacement, dt);
+                UpdateFollowState(targetPos, velocity, direction, dt);
                 m_followSlope += (slope - m_followSlope) * FollowAlpha(SLOPE_RESPONSE, dt);
             }
 
@@ -225,7 +230,8 @@ namespace Game
             constexpr float baseFov = Component::PerspectiveCamera::DEFAULT_VERTICAL_FOV_DEG;
             const float fovRatio = std::clamp(m_groundSpeedKmh / FULL_FOV_SPEED_KMH, 0.0f, 1.0f);
             const float fovBlend = fovRatio * fovRatio * (3.0f - 2.0f * fovRatio);
-            m_camera->SetVerticalFovDegrees(baseFov + (HIGH_SPEED_FOV_DEG - baseFov) * fovBlend);
+            const float fov = baseFov + (HIGH_SPEED_FOV_DEG - baseFov) * fovBlend;
+            m_camera->SetVerticalFovDegrees(fov);
 
             const float speedKmh = m_forwardSpeed * 3.6f;
             const float t        = std::clamp((speedKmh - m_settings.blurStartKmh) / (m_settings.blurFullKmh - m_settings.blurStartKmh), 0.0f, 1.0f);
@@ -243,6 +249,7 @@ namespace Game
             m_followDirection         = direction;
             m_forwardSpeed            = 0.0f;
             m_groundSpeedKmh          = 0.0f;
+            m_groundSpeedRate         = 0.0f;
             m_stationaryOrigin        = targetPos;
             m_stationaryTime          = STOP_CONFIRM_TIME;
             m_directionVelocity       = 0.0f;
@@ -256,8 +263,9 @@ namespace Game
             m_turnLookOffset          = 0.0f;
             m_turnLookVelocity        = 0.0f;
             m_followHeight            = targetPos.y;
-            m_verticalSpringHeight    = targetPos.y;
-            m_verticalSpringVelocity  = 0.0f;
+            m_verticalSpeed           = GetFollowVelocity(DSMath::Vector3::Zero, 0.0f).y;
+            m_verticalSpringOffset    = 0.0f;
+            m_verticalSpringVelocity  = m_verticalSpeed;
             m_manualYaw               = 0.0f;
             m_manualElevation         = 0.0f;
             m_manualBlend             = 0.0f;
@@ -268,22 +276,47 @@ namespace Game
         }
 
         /// <summary>
-        /// 追従対象の前後方向の速度を推定し、回り込み角度、追従距離、高さを更新する内部関数
+        /// 描画フレームに物理更新が何回含まれても、同じ時点の車体速度を使う。
+        /// </summary>
+        /// <param name="displacement">前回の描画からの移動量。剛体を使えない場合に参照する。</param>
+        /// <param name="dt">描画の経過時間。初期化時は0を指定する。</param>
+        DSMath::Vector3 MainCamera::GetFollowVelocity(const DSMath::Vector3& displacement, float dt)
+        {
+            const auto owner = m_targetTransform->GetOwner();
+            if (owner)
+            {
+                const auto body = owner->FindComponent<Component::Rigidbody>();
+                if (body && body->IsActiveInHierarchy() && !body->IsKinematic())
+                {
+                    const auto velocity = body->GetVelocity();
+                    if (std::isfinite(velocity.x) && std::isfinite(velocity.y) && std::isfinite(velocity.z))
+                    {
+                        return velocity;
+                    }
+                }
+            }
+
+            // Transformを直接動かす演出用ターゲットにも対応する。
+            return dt > 0.0f ? displacement / dt : DSMath::Vector3::Zero;
+        }
+
+        /// <summary>
+        /// 共通の速度から、回り込み角度、追従距離、画角用の車速、高さを更新する。
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
+        /// <param name="velocity">追従対象のワールド速度 [m/s]</param>
         /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
         /// <param name="dt">前フレームからの経過時間（秒）</param>
-        void MainCamera::UpdateFollowState(const DSMath::Vector3& targetPos, float direction, float dt)
+        void MainCamera::UpdateFollowState(const DSMath::Vector3& targetPos, const DSMath::Vector3& velocity, float direction, float dt)
         {
             const DSMath::Vector3 vehicleForward(std::sin(direction), 0.0f, std::cos(direction));
-            const auto displacement  = targetPos - m_previousTargetPosition;
-            const float forwardSpeed = displacement.Dot(vehicleForward) / dt;
-            const float speedAlpha   = FollowAlpha(m_settings.speedResponse, dt);
-            m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * speedAlpha;
+            const float forwardSpeed = velocity.Dot(vehicleForward);
+            m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * FollowAlpha(m_settings.speedResponse, dt);
 
-            // 横滑りや後退も車速に含め、段差やジャンプによる上下移動は除く。
-            const float groundSpeedKmh = std::hypot(displacement.x, displacement.z) / dt * 3.6f;
-            m_groundSpeedKmh += (groundSpeedKmh - m_groundSpeedKmh) * speedAlpha;
+            // 横滑り・後退を含む水平速度を臨界減衰で追従する。上下の速度は画角に含めない。
+            // 一次の指数補間に近い追従遅れになるよう、二次系の応答を2倍にする。
+            const float groundSpeedKmh = std::hypot(velocity.x, velocity.z) * 3.6f;
+            SmoothFollow(groundSpeedKmh, 2.0f * m_settings.speedResponse, dt, m_groundSpeedKmh, m_groundSpeedRate);
 
             // ±180度をまたぐときも短い方向へ回り込む。
             const float directionDelta = std::atan2(std::sin(direction - m_followDirection), std::cos(direction - m_followDirection));
@@ -293,7 +326,7 @@ namespace Game
             UpdateTurnLook(direction, dt);
             UpdateFollowDistance(targetPos, dt);
 
-            UpdateFollowHeight(targetPos.y, dt);
+            UpdateFollowHeight(targetPos.y, velocity.y, dt);
         }
 
         /// <summary>
@@ -363,33 +396,39 @@ namespace Game
         }
 
         /// <summary>
-        /// 減衰するばねで高さを追従し、行き過ぎて戻る上下の揺れを生成する内部関数
+        /// 車体を基準にばねの変位を更新する。一定の上下速度では揺れがゼロへ収束する。
         /// </summary>
-        /// <param name="targetHeight">追従対象のワールド座標の高さ</param>
+        /// <param name="targetHeight">追従対象の現在の高さ [m]</param>
+        /// <param name="verticalSpeed">車体のワールド上下速度 [m/s]</param>
         /// <param name="dt">前フレームからの経過時間（秒）</param>
-        void MainCamera::UpdateFollowHeight(float targetHeight, float dt)
+        void MainCamera::UpdateFollowHeight(float targetHeight, float verticalSpeed, float dt)
         {
-            // 不足減衰の解析解。フレーム内では目標高さを一定として更新する。
-            const float damping = m_settings.verticalDampingRatio * m_settings.verticalSpringResponse;
-            const float frequency =
-                m_settings.verticalSpringResponse * std::sqrt(1.0f - m_settings.verticalDampingRatio * m_settings.verticalDampingRatio);
-            const float offset   = m_verticalSpringHeight - targetHeight;
-            const float velocity = m_verticalSpringVelocity;
-            const float decay    = std::exp(-damping * dt);
-            const float cosine   = std::cos(frequency * dt);
-            const float sine     = std::sin(frequency * dt);
+            // 坂道を登り続ける移動と、段差や着地で起きる上下速度の変化を分ける。
+            // 車体とカメラの共通移動は最後に加え、物理更新の刻みをばねに入力しない。
+            m_verticalSpeed += (verticalSpeed - m_verticalSpeed) * FollowAlpha(VERTICAL_SPEED_RESPONSE, dt);
 
-            m_verticalSpringHeight = targetHeight + decay * (offset * cosine + (velocity + damping * offset) * sine / frequency);
-            m_verticalSpringVelocity =
-                decay
-                * (velocity * cosine
-                   - (damping * velocity + m_settings.verticalSpringResponse * m_settings.verticalSpringResponse * offset) * sine / frequency);
+            // このフレーム中は基準速度が一定とみなし、相対変位と相対速度を解析解で進める。
+            const float response  = m_settings.verticalSpringResponse;
+            const float ratio     = m_settings.verticalDampingRatio;
+            const float damping   = ratio * response;
+            const float frequency = response * std::sqrt((std::max)(0.0f, 1.0f - ratio * ratio));
+            const float offset    = m_verticalSpringOffset;
+            const float velocity  = m_verticalSpringVelocity - m_verticalSpeed;
+            const float decay     = std::exp(-damping * dt);
+            const float cosine    = std::cos(frequency * dt);
+            // 臨界減衰に近いときは sin(ωt)/ω の極限を用いる。
+            const float sinOverFrequency = frequency > 1.0e-5f ? std::sin(frequency * dt) / frequency : dt;
+
+            m_verticalSpringOffset = decay * (offset * cosine + (velocity + damping * offset) * sinOverFrequency);
+            const float relativeVelocity =
+                decay * (velocity * cosine - (damping * velocity + response * response * offset) * sinOverFrequency);
+            m_verticalSpringVelocity = m_verticalSpeed + relativeVelocity;
 
             // 車に対するばねのずれを増幅して、小さな上下動も強調する。
             // 増幅後に上限を適用し、出力はばねの内部状態へ戻さない。
-            const float springOffset = m_verticalSpringHeight - targetHeight;
-            m_followHeight =
-                targetHeight + m_settings.maxVerticalOffset * std::tanh(springOffset * m_settings.verticalShakeGain / m_settings.maxVerticalOffset);
+            const float limit = m_settings.maxVerticalOffset;
+            const float shake = m_verticalSpringOffset * m_settings.verticalShakeGain;
+            m_followHeight = limit > 0.0f ? targetHeight + limit * std::tanh(shake / limit) : targetHeight;
         }
 
         /// <summary>

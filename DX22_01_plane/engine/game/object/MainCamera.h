@@ -73,6 +73,7 @@ namespace Game
             DirectX::SimpleMath::Vector3 m_previousTargetPosition;
             float m_forwardSpeed;
             float m_groundSpeedKmh;      // 視野角に使う平滑化した水平速度 [km/h]
+            float m_groundSpeedRate;     // 視野角用の水平速度の変化率 [(km/h)/s]
             float m_followDirection;
             float m_directionVelocity;
             float m_cruiseForwardSpeed;  // 発進時の遅れを計算するための前進速度 [m/s]
@@ -95,8 +96,9 @@ namespace Game
             // カメラ位置と注視点で共通の縦勾配と基準高さを使う。
             float m_followSlope;  // 車の前方が上を向くときに正となる追従角 [rad]
             float m_followHeight;
-            float m_verticalSpringHeight;    // 上下ばねの内部位置（出力制限前）
-            float m_verticalSpringVelocity;  // 上下ばねの変化速度
+            float m_verticalSpeed;           // 微振動を抑えた車体の上下速度 [m/s]
+            float m_verticalSpringOffset;    // 車体を基準としたばねの変位 [m]
+            float m_verticalSpringVelocity;  // ばねのワールド上下速度 [m/s]
 
             // 通常の追従状態とは独立した右スティックの視点補正。
             float m_manualYaw;
@@ -119,10 +121,13 @@ namespace Game
         private:
             void UpdateFollowCamera(float dt);
             void ResetFollowCamera(const DirectX::SimpleMath::Vector3& targetPos, float direction);
-            void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos, float direction, float dt);
+            DirectX::SimpleMath::Vector3 GetFollowVelocity(const DirectX::SimpleMath::Vector3& displacement, float dt);
+            void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos,
+                                   const DirectX::SimpleMath::Vector3& velocity,
+                                   float direction, float dt);
             void UpdateTurnLook(float direction, float dt);
             void UpdateFollowDistance(const DirectX::SimpleMath::Vector3& targetPos, float dt);
-            void UpdateFollowHeight(float targetHeight, float dt);
+            void UpdateFollowHeight(float targetHeight, float verticalSpeed, float dt);
             void UpdateManualView(float dt);
             void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
             void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
