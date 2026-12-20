@@ -1,0 +1,304 @@
+﻿//インクルード=================================================
+#include "Renderer.h"
+
+#include <array>
+#include <cmath>
+#include <external/ImGui/imgui.h>
+#include <external/ImGui/imgui_impl_dx11.h>
+#include <external/ImGui/imgui_impl_win32.h>
+#include <utility>
+#include <vector>
+
+#include "Engine/System/Debug/Logger.h"
+
+namespace System
+{
+    namespace UI
+    {
+        namespace
+        {
+            using PanelMap = std::unordered_map<PanelName, PanelDrawFunction>;
+
+            /// <summary>
+            /// 登録されたフォントを表す構造体
+            /// </summary>
+            struct RegisteredFont
+            {
+                std::vector<FontSource> sources;
+                float baseSize;
+                ImFont* font   = nullptr;
+                bool attempted = false;
+            };
+
+            /// <summary>
+            /// UIリソースをまとめた構造体
+            /// </summary>
+            struct UIResource
+            {
+                PanelMap panels;
+                bool initialized = false;
+                std::unordered_map<std::string, RegisteredFont> fonts;
+            } g;
+
+            /// <summary>
+            /// 保留中のフォントを読み込む
+            /// </summary>
+            void LoadPendingFonts()
+            {
+                for (auto& [name, entry] : g.fonts)
+                {
+                    if (entry.attempted)
+                    {
+                        continue;
+                    }
+
+                    entry.attempted = true;
+                    bool filesExist = true;
+                    for (const auto& source : entry.sources)
+                    {
+                        const DWORD attributes = GetFileAttributesA(source.path.c_str());
+                        filesExist &= attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+                    }
+
+                    if (!filesExist)
+                    {
+                        Debug::Logger::Warn("UI font files missing: ", name);
+                        continue;
+                    }
+
+                    ImFont* mergedFont = nullptr;
+                    for (const auto& source : entry.sources)
+                    {
+                        ImFontConfig config;
+                        config.ExtraSizeScale     = source.sizeScale;
+                        config.GlyphExcludeRanges = source.excludedRanges.empty() ? nullptr : source.excludedRanges.data();
+                        config.MergeMode          = mergedFont != nullptr;
+                        config.DstFont            = mergedFont;
+
+                        ImFont* loaded = ImGui::GetIO().Fonts->AddFontFromFileTTF(source.path.c_str(), entry.baseSize, &config);
+
+                        if (!loaded)
+                        {
+                            mergedFont = nullptr;
+                            Debug::Logger::Warn("UI font load failed: ", name);
+                            break;
+                        }
+
+                        mergedFont = loaded;
+                    }
+
+                    entry.font = mergedFont;
+                }
+            }
+        }  // namespace
+
+        /// <summary>
+        /// ImGuiとDirectX11・Win32バックエンドを初期化する
+        /// </summary>
+        /// <param name="hWnd">ウィンドウハンドル</param>
+        /// <param name="pDevice">DirectX11デバイス</param>
+        /// <param name="pContext">DirectX11デバイスコンテキスト</param>
+        void Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext)
+        {
+            if (g.initialized)
+            {
+                return;
+            }
+
+            g.panels.reserve(20);
+
+            IMGUI_CHECKVERSION();
+            ImGui::CreateContext();
+            ImGuiIO& io = ImGui::GetIO();
+
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+            io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+            io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+            io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+
+            // ImGuiの標準フォントは日本語を含まないため、Windows標準の日本語フォントを使用する。
+            // PCによってインストール状況が異なるので、候補を上から順番に探す。
+            bool japaneseFontLoaded = false;
+            char windowsDirectory[MAX_PATH] {};
+            if (GetWindowsDirectoryA(windowsDirectory, MAX_PATH) > 0)
+            {
+                const std::string fontDirectory = std::string(windowsDirectory) + "\\Fonts\\";
+                constexpr std::array<const char*, 4> fontCandidates {
+                    "meiryo.ttc",
+                    "YuGothM.ttc",
+                    "msgothic.ttc",
+                    "NotoSansJP-VF.ttf",
+                };
+
+                for (const char* fileName : fontCandidates)
+                {
+                    const std::string fontPath = fontDirectory + fileName;
+                    if (GetFileAttributesA(fontPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+                    {
+                        continue;
+                    }
+
+                    // 現在のDX11バックエンドは必要な文字を動的に追加できるため、
+                    // 固定の日本語文字範囲を指定せずフォント内の全文字を利用可能にする。
+                    if (ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 16.0f))
+                    {
+                        io.FontDefault     = font;
+                        japaneseFontLoaded = true;
+                        break;
+                    }
+                }
+            }
+
+            // 日本語フォントが見つからない環境でも、ImGui自体は描画できる状態を維持する。
+            if (!japaneseFontLoaded)
+            {
+                io.Fonts->AddFontDefault();
+            }
+
+            ImGui::StyleColorsDark();
+
+            ImGui_ImplWin32_Init(hWnd);
+            ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
+            g.initialized = true;
+        }
+
+        /// <summary>
+        /// ImGuiバックエンドとコンテキストを終了し、登録済みパネルを破棄する
+        /// </summary>
+        void Shutdown()
+        {
+            g.panels.clear();
+
+            if (!g.initialized)
+            {
+                g.fonts.clear();
+                return;
+            }
+
+            ImGui_ImplDX11_Shutdown();
+            ImGui_ImplWin32_Shutdown();
+            ImGui::DestroyContext();
+            g.fonts.clear();
+            g.initialized = false;
+        }
+
+        /// <summary>
+        /// ImGuiフレームを開始し、登録されたゲームUIとデバッグUIを描画する
+        /// </summary>
+        void Render()
+        {
+            if (!g.initialized)
+            {
+                return;
+            }
+
+            LoadPendingFonts();
+            ImGui_ImplDX11_NewFrame();
+            ImGui_ImplWin32_NewFrame();
+            ImGui::NewFrame();
+
+            // 画面端へのドッキングを受け付け、中央のゲーム描画とマウス操作は透過する。
+            ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
+
+            // 登録・解除・描画はメインスレッド専用。コールバック内の一覧変更に備えてコピーする。
+            std::vector<PanelDrawFunction> snapshot;
+            {
+                snapshot.reserve(g.panels.size());
+                for (const auto& [name, drawFunction] : g.panels)
+                {
+                    snapshot.emplace_back(drawFunction);
+                }
+            }
+
+            for (auto& drawFunction : snapshot)
+            {
+                if (drawFunction)
+                {
+                    drawFunction();
+                }
+            }
+
+            ImGui::Render();
+            ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+            ImGuiIO& io = ImGui::GetIO();
+            if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+            {
+                ImGui::UpdatePlatformWindows();
+                ImGui::RenderPlatformWindowsDefault();
+            }
+        }
+
+        /// <summary>
+        /// 毎フレーム呼び出すImGuiパネルの描画関数を登録する
+        /// </summary>
+        /// <param name="name">パネルの名前</param>
+        /// <param name="drawFunction">パネルの描画関数</param>
+        void RegisterPanel(PanelName name, PanelDrawFunction drawFunction)
+        {
+            if (name.empty() || !drawFunction)
+            {
+                return;
+            }
+
+            g.panels.insert_or_assign(std::move(name), std::move(drawFunction));
+        }
+
+        /// <summary>
+        /// 名前に一致するImGuiパネルを登録解除する
+        /// </summary>
+        /// <param name="name">登録解除するパネルの名前</param>
+        void UnregisterPanel(const PanelName& name)
+        {
+            g.panels.erase(name);
+        }
+
+        /// <summary>
+        /// フォントを登録する
+        /// </summary>
+        /// <param name="name">フォントの名前</param>
+        /// <param name="sources">フォントのソース</param>
+        /// <param name="baseSize">フォントの基本サイズ</param>
+        void RegisterFont(const std::string& name, std::vector<FontSource> sources, float baseSize)
+        {
+            if (name.empty() || sources.empty() || !std::isfinite(baseSize) || baseSize <= 0.0f || g.fonts.find(name) != g.fonts.end())
+            {
+                return;
+            }
+
+            for (auto& source : sources)
+            {
+                if (source.path.empty() || !std::isfinite(source.sizeScale) || source.sizeScale <= 0.0f || source.excludedRanges.size() % 2 != 0)
+                {
+                    return;
+                }
+
+                for (std::size_t i = 0; i < source.excludedRanges.size(); i += 2)
+                {
+                    if (source.excludedRanges[i] == 0 || source.excludedRanges[i] > source.excludedRanges[i + 1])
+                    {
+                        return;
+                    }
+                }
+
+                if (!source.excludedRanges.empty())
+                {
+                    source.excludedRanges.push_back(0);
+                }
+            }
+
+            g.fonts.emplace(name, RegisteredFont {std::move(sources), baseSize});
+        }
+
+        /// <summary>
+        /// 名前に一致するフォントを取得する
+        /// </summary>
+        /// <param name="name">フォントの名前</param>
+        /// <returns>フォントへのポインタ。見つからない場合はnullptr</returns>
+        ImFont* GetFont(const std::string& name)
+        {
+            const auto found = g.fonts.find(name);
+            return found != g.fonts.end() ? found->second.font : nullptr;
+        }
+    }  // namespace UI
+}  // namespace System

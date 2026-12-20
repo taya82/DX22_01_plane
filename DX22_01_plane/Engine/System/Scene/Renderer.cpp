@@ -1,0 +1,369 @@
+﻿//インクルード=================================================
+#include "Renderer.h"
+
+#include <algorithm>
+#include <map>
+#include <mutex>
+#include <tuple>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Render/RadialBlur.h"
+#include "Engine/System/Render/ShadowMap.h"
+#include "ISceneRender.h"
+#include "RenderCamera.h"
+#include "RenderLight.h"
+#include "Renderable.h"
+#include "Scene.h"
+
+// API
+#include "Engine/API/SceneManagerAPI.h"
+
+namespace System
+{
+    namespace Scene
+    {
+        namespace
+        {
+            using RenderEntries = std::tuple<std::vector<my::observer_ptr<RenderCamera>>,
+                                             std::vector<my::observer_ptr<Renderable>>,
+                                             std::vector<my::observer_ptr<RenderLight>>>;
+
+            using EntriesContainer = std::unordered_map<my::observer_ptr<const Scene>, RenderEntries>;
+
+            /// <summary>
+            /// レイヤー内のオブジェクトをまとめた構造体
+            /// </summary>
+            struct LayerObjects
+            {
+                RenderLayer layer;
+                std::vector<my::observer_ptr<Renderable>> objects;
+            };
+
+            /// <summary>
+            /// シーンごとの描画対象の登録情報を取得する
+            /// </summary>
+            /// <returns>シーンごとの描画対象の登録情報</returns>
+            EntriesContainer& GetRegistrations()
+            {
+                static EntriesContainer entries;
+                return entries;
+            }
+
+            /// <summary>
+            /// シーンに登録された描画対象の情報を取得する
+            /// </summary>
+            /// <param name="scene">対象のシーン</param>
+            /// <returns>シーンに登録された描画対象の情報</returns>
+            RenderEntries GetRenderEntries(const Scene& scene)
+            {
+                const auto& registrations = GetRegistrations();
+                const auto it             = registrations.find(my::observer_ptr<const Scene>(&scene));
+
+                return it == registrations.end() ? RenderEntries {} : it->second;
+            }
+
+            /// <summary>
+            /// シーンに描画対象を登録する
+            /// </summary>
+            /// <typeparam name="T">登録する描画対象の型</typeparam>
+            /// <param name="scene">対象のシーン</param>
+            /// <param name="target">登録する描画対象</param>
+            template<class T>
+            void RegisterEntry(my::observer_ptr<const Scene> scene, T& target)
+            {
+                if (!scene)
+                {
+                    return;
+                }
+
+                auto& registrations = GetRegistrations();
+                const auto it       = registrations.find(scene);
+
+                if (it != registrations.end())
+                {
+                    std::get<std::vector<my::observer_ptr<T>>>(it->second).emplace_back(&target);
+                    return;
+                }
+
+                // 登録内容を完成させてから追加し、例外時に空の登録が残るのを防ぐ。
+                RenderEntries entries;
+                std::get<std::vector<my::observer_ptr<T>>>(entries).emplace_back(&target);
+                registrations.try_emplace(scene, std::move(entries));
+            }
+
+            /// <summary>
+            /// シーンから描画対象の登録を解除する
+            /// </summary>
+            /// <typeparam name="T">登録解除する描画対象の型</typeparam>
+            /// <param name="scene">対象のシーン</param>
+            /// <param name="target">登録解除する描画対象</param>
+            template<class T>
+            void UnregisterEntry(my::observer_ptr<const Scene> scene, T& target)
+            {
+                // シーンが指定されていない場合は何もしない。
+                if (!scene)
+                {
+                    return;
+                }
+
+                auto& registrations = GetRegistrations();
+
+                // 対象シーンの登録情報を取得する。
+                const auto it = registrations.find(scene);
+                if (it == registrations.end())
+                {
+                    return;
+                }
+
+                auto& sceneRegistrations = it->second;
+                auto& targets            = std::get<std::vector<my::observer_ptr<T>>>(sceneRegistrations);
+
+                // 指定された対象を、該当する型の登録一覧から削除する。
+                std::erase(targets, &target);
+
+                // すべての登録一覧が空になった場合は、シーンの登録情報も削除する。
+                const bool isEmpty =
+                    std::get<0>(sceneRegistrations).empty() && std::get<1>(sceneRegistrations).empty() && std::get<2>(sceneRegistrations).empty();
+
+                if (isEmpty)
+                {
+                    registrations.erase(it);
+                }
+            }
+
+            /// <summary>
+            /// 同じレイヤー内の登録順を維持し、利用側が指定した描画順で並べる
+            /// </summary>
+            /// <param name="renderables">登録された描画対象</param>
+            /// <returns>レイヤーごとにまとめられたオブジェクトのリスト</returns>
+            std::vector<LayerObjects> CollectLayers(const std::vector<my::observer_ptr<Renderable>>& renderables)
+            {
+                // 同じレイヤーIDのオブジェクトをまとめる
+                std::map<RenderLayerId, LayerObjects> groups;
+                for (auto object : renderables)
+                {
+                    // 描画対象が有効であれば、レイヤーIDごとにグループ化する
+                    if (object->IsRenderEnabled())
+                    {
+                        const auto layer    = object->GetRenderLayer();
+                        auto [it, inserted] = groups.try_emplace(layer.id, LayerObjects {layer, {}});
+                        it->second.objects.emplace_back(object);
+                    }
+                }
+
+                // レイヤーIDの昇順でソートする
+                std::vector<LayerObjects> layers;
+                for (auto& [id, group] : groups)
+                {
+                    layers.emplace_back(std::move(group));
+                }
+
+                std::stable_sort(layers.begin(),
+                                 layers.end(),
+                                 [](const auto& a, const auto& b)
+                                 {
+                                     return a.layer.order < b.layer.order;
+                                 });
+
+                return layers;
+            }
+
+            /// <summary>
+            /// 指定されたレイヤーを対象とするカメラを選択する
+            /// </summary>
+            /// <param name="cameras">登録されたカメラ</param>
+            /// <param name="layer">対象のレイヤーID</param>
+            /// <returns>選択されたカメラ、存在しない場合はnullptr</returns>
+            my::observer_ptr<RenderCamera> SelectCamera(const std::vector<my::observer_ptr<RenderCamera>>& cameras, RenderLayerId layer)
+            {
+                for (auto camera : cameras)
+                {
+                    if (camera->IsRenderEnabled() && camera->IsTargetsRenderLayer(layer))
+                    {
+                        return camera;
+                    }
+                }
+
+                return nullptr;
+            }
+
+            /// <summary>
+            /// 指定されたレイヤー内のオブジェクトを描画する
+            /// </summary>
+            /// <param name="layer">描画するレイヤー内のオブジェクト</param>
+            /// <param name="camera">描画に使用するカメラ</param>
+            void DrawLayer(const LayerObjects& layer, RenderCamera& camera)
+            {
+                for (auto object : layer.objects)
+                {
+                    if (object->IsRenderEnabled() && (!object->IsFrustumCullingEnabled() || camera.Intersects(object->GetRenderBounds())))
+                    {
+                        object->Draw();
+                    }
+                }
+            }
+
+            /// <summary>
+            /// シーンの参加者を役割別に扱い、レイヤー順に描画する
+            /// </summary>
+            /// <param name="scene">描画するシーン</param>
+            void RenderObjects(const Scene& scene)
+            {
+                // 描画中の追加は次回から反映する。型判定や全Object走査は不要。
+                const auto [cameras, renderables, lights] = GetRenderEntries(scene);
+                System::Render::DisableShadowMap();
+
+                // DirectionalLightBufferに最初に見つかった有効なライトの情報を書き込む
+                DirectionalLightData lightData {};
+                for (auto light : lights)
+                {
+                    if (light->IsRenderEnabled())
+                    {
+                        lightData = light->GetLightData();
+                        break;
+                    }
+                }
+                Graphics::Resources::BufferWriter::WriteBuffer("DirectionalLightBuffer", lightData);
+
+                my::observer_ptr<RenderCamera> currentCamera;
+
+                for (const auto& layer : CollectLayers(renderables))
+                {
+                    // このレイヤーの描画に使用するカメラを取得する。
+                    auto camera = SelectCamera(cameras, layer.layer.id);
+                    if (!camera)
+                    {
+                        continue;
+                    }
+
+                    // カメラが切り替わった場合のみ、シャドウマップと描画設定を更新する。
+                    if (currentCamera != camera)
+                    {
+                        if (currentCamera)
+                        {
+                            System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
+                        }
+                        // 前のカメラで使用していたシャドウマップを無効にする。
+                        System::Render::DisableShadowMap();
+
+                        // 描画が有効で、影を落とし、カメラの描画対象レイヤーに属するか判定する。
+                        const auto castsForCamera = [&](auto object)
+                        {
+                            return object->IsRenderEnabled() && object->IsCastsShadows() && camera->IsTargetsRenderLayer(object->GetRenderLayer().id);
+                        };
+
+                        const bool hasShadowCasters = std::any_of(renderables.begin(), renderables.end(), castsForCamera);
+
+                        // 対象が存在し、シャドウマップへの描画を開始できた場合に影を更新する。
+                        if (hasShadowCasters && System::Render::BeginShadowMap(camera->GetShadowFocus()))
+                        {
+                            for (auto object : renderables)
+                            {
+                                if (!castsForCamera(object))
+                                {
+                                    continue;
+                                }
+
+                                // 影用の簡易形状をシャドウマップに描画する。
+                                System::Render::DrawShadowBox(object->GetShadowProxyMatrix());
+                            }
+
+                            System::Render::EndShadowMap();
+                        }
+
+                        // 通常描画に使用するカメラ設定を反映する。
+                        camera->Adapt();
+                        currentCamera = camera;
+                    }
+
+                    // 選択したカメラで、このレイヤーを描画する。
+                    DrawLayer(layer, *camera);
+                }
+                if (currentCamera)
+                {
+                    System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
+                }
+            }
+        }  // namespace
+
+        /// <summary>
+        /// シーンに描画対象を登録する
+        /// </summary>
+        /// <param name="scene">登録先のシーン</param>
+        /// <param name="target">登録する描画対象</param>
+        void Register(my::observer_ptr<const Scene> scene, ISceneRender& target)
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            // 型を判定して、適切な登録関数を呼び出す
+            switch (target.GetRenderType())
+            {
+                case RenderType::Camera:
+                    RegisterEntry(scene, static_cast<RenderCamera&>(target));
+                    break;
+                case RenderType::Renderable:
+                    RegisterEntry(scene, static_cast<Renderable&>(target));
+                    break;
+                case RenderType::Light:
+                    RegisterEntry(scene, static_cast<RenderLight&>(target));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// シーンから描画対象を登録解除する
+        /// </summary>
+        /// <param name="scene">登録先のシーン</param>
+        /// <param name="target">登録解除する描画対象</param>
+        void Unregister(my::observer_ptr<const Scene> scene, ISceneRender& target)
+        {
+            if (!scene)
+            {
+                return;
+            }
+
+            // 型を判定して、適切な登録解除関数を呼び出す
+            switch (target.GetRenderType())
+            {
+                case RenderType::Camera:
+                    UnregisterEntry(scene, static_cast<RenderCamera&>(target));
+                    break;
+                case RenderType::Renderable:
+                    UnregisterEntry(scene, static_cast<Renderable&>(target));
+                    break;
+                case RenderType::Light:
+                    UnregisterEntry(scene, static_cast<RenderLight&>(target));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// シーンの描画
+        /// </summary>
+        void Render()
+        {
+            // シーンごとに描画対象を取得し、レイヤー順に描画する
+            API::Scene().ForEachScene(
+                [](const Scene& scene)
+                {
+                    RenderObjects(scene);
+                });
+        }
+
+        /// <summary>
+        /// シーン描画で使用するリソースを解放する
+        /// </summary>
+        void FinalizeRenderer()
+        {
+            // ShaderManagerとThreadPoolが有効な間に影用シェーダーの参照を解放する。
+            System::Render::FinalizeShadowMap();
+            System::Render::FinalizeRadialBlur();
+        }
+    }  // namespace Scene
+}  // namespace System

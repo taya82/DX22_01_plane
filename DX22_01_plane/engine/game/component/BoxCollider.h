@@ -1,0 +1,56 @@
+﻿#pragma once
+
+#include "Collider.h"
+#include "Engine/Common/TypeInfoMacro.h"
+
+namespace Game
+{
+    namespace Component
+    {
+        /// <summary>
+        /// Boxの当たり判定を表すコンポーネント
+        /// </summary>
+        class BoxCollider : public Collider
+        {
+            TYPE_INFO(BoxCollider, &Collider::s_typeInfo);
+
+        public:
+            BoxCollider(Game::Object::GameObject& owner);
+
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] auto GetSize() const -> DirectX::SimpleMath::Vector3
+            {
+                return m_size;
+            }
+
+            // --- セッター ---
+
+            void SetSize(const DirectX::SimpleMath::Vector3& size)
+            {
+                if (TryUpdateDimension(m_size, size))
+                {
+                    CalulateShapeGeometry();
+                }
+            }
+
+            void SetSize(float size)
+            {
+                if (TryUpdateDimension(m_size, {size, size, size}))
+                {
+                    CalulateShapeGeometry();
+                }
+            }
+
+        protected:
+            void OnAwake() override;
+
+        private:
+            DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
+
+        private:
+            void CalulateShapeGeometry() override;
+        };
+    }  // namespace Component
+}  // namespace Game

@@ -1,0 +1,87 @@
+{
+    "version": 7,
+    "activePresetIndex": 0,
+    "presets": [
+        {
+            "used": true,
+            "name": "プリセット 1",
+            "settings": {
+                "front": {
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4000.0
+                },
+                "rear": {
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 2,
+                    "rearLevel": 3,
+                    "maxForce": 500.0
+                }
+            }
+        },
+        {
+            "used": true,
+            "name": "プリセット 2",
+            "settings": {
+                "front": {
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4000.0
+                },
+                "rear": {
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 2,
+                    "rearLevel": 3,
+                    "maxForce": 500.0
+                }
+            }
+        },
+        {
+            "used": true,
+            "name": "プリセット 3",
+            "settings": {
+                "front": {
+                    "springRateNPerMm": 3.2,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4000.0
+                },
+                "rear": {
+                    "springRateNPerMm": 3.0,
+                    "strokeLengthMm": 550,
+                    "compressionLevel": 3,
+                    "reboundLevel": 3,
+                    "bumpRubberLevel": 1,
+                    "maxForce": 4500.0
+                },
+                "antiRoll": {
+                    "frontLevel": 2,
+                    "rearLevel": 3,
+                    "maxForce": 500.0
+                }
+            }
+        }
+    ]
+}

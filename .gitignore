@@ -18,6 +18,9 @@ mono_crash.*
 
 # Build results
 [Dd]ebug/
+# Keep the engine debug system in source control; the rule above is for build output.
+!/DX22_01_plane/engine/system/debug/
+!/DX22_01_plane/engine/system/debug/**
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
@@ -361,3 +364,4 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+DX22_01_plane/imgui.ini

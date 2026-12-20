@@ -1,7 +1,7 @@
 ﻿BasedOnStyle: Google
 IndentWidth: 4
 AccessModifierOffset: -4
-ColumnLimit: 120
+ColumnLimit: 150
 AlignAfterOpenBracket: Align
 AlignConsecutiveAssignments: Consecutive
 AlignConsecutiveBitFields: Consecutive
