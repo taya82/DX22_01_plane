@@ -104,6 +104,7 @@ namespace Game
             float m_brakeForce;
             float m_maxSpeed;
             float m_steeringAngle;
+            bool m_wasBrakingOnGround;
 
             const bool m_isFront;
 

@@ -115,6 +115,7 @@ namespace Game
             m_brakeForce(0.0f),
             m_maxSpeed(25.0f),
             m_steeringAngle(0.0f),
+            m_wasBrakingOnGround(false),
             m_isFront(isFront)
         {
             SetName(std::string(wheelName));
@@ -280,6 +281,7 @@ namespace Game
             // タイヤの回転角度を更新する
             m_state.angularVelocity = angularVelocity;
             m_state.rotationAngle   = std::remainder(m_state.rotationAngle + angularVelocity * deltaTime, DirectX::XM_2PI);
+            m_wasBrakingOnGround    = m_brakeForce > 0.0f && contact.grounded && contact.normalLoad > 0.0f;
         }
 
         /// <summary>
@@ -445,7 +447,8 @@ namespace Game
         /// </summary>
         void Wheel::ResetState()
         {
-            m_state = {};
+            m_state              = {};
+            m_wasBrakingOnGround = false;
         }
 
         /// <summary>
@@ -764,6 +767,22 @@ namespace Game
 
             // 駆動トルクによる角速度の変化を適用する
             float angularVelocity = m_state.angularVelocity + driveTorque * deltaTime / m_settings.tireInertia;
+
+            // 制動開始時に左右の空転差が残ると、片輪だけが車体を押し続ける。
+            // 接地して制動する最初の1ステップだけ、各輪の接地点の速度を超える空転分を取り除く。
+            if (m_brakeForce > 0.0f && !m_wasBrakingOnGround)
+            {
+                DSMath::Vector3 forward, right;
+                if (TryGetFrictionDirections(forward, right))
+                {
+                    const auto velocity                = m_rigidbody->GetVelocityAtPosition(contact.hitPosition) - contact.groundVelocity;
+                    const float rollingAngularVelocity = velocity.Dot(forward) / radius;
+                    if (angularVelocity * rollingAngularVelocity > 0.0f && std::abs(angularVelocity) > std::abs(rollingAngularVelocity))
+                    {
+                        angularVelocity = rollingAngularVelocity;
+                    }
+                }
+            }
 
             // 制動トルクが1フレームで角速度を変化させうる最大量を求める
             const float brakeDelta = m_brakeForce * radius * deltaTime / m_settings.tireInertia;
