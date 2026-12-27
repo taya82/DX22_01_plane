@@ -1,5 +1,6 @@
 #pragma once
 
+#include <my/observer_ptr.h>
 #include <string>
 
 #include "GameObject.h"
@@ -8,6 +9,8 @@ namespace Game
 {
     namespace Object
     {
+        class Car;
+
         /// <summary>
         /// タイムアタック用のプリセットを確認してフリーランからステージ選択へ戻るUI
         /// </summary>
@@ -18,12 +21,18 @@ namespace Game
         public:
             using GameObject::GameObject;
 
+            void SetTarget(my::observer_ptr<Car> car)
+            {
+                m_pCar = car;
+            }
+
         protected:
             void OnAwake() override;
             void OnEnable() override;
             void OnDisable() override;
 
         private:
+            my::observer_ptr<Car> m_pCar;
             std::string m_panelName;
             std::string m_presetName;
             bool m_blockedGameplayInput = false;

@@ -102,9 +102,21 @@ namespace Game
         {
             if (m_pCar != car)
             {
-                ResetLaunchDust();
+                ResetWheelHistory();
             }
             m_pCar = car;
+        }
+
+        /// <summary>
+        /// 車体の再配置前の接地、滞空、発進を次の固定更新へ持ち越さない。
+        /// </summary>
+        void SandDustRenderer::ResetWheelHistory()
+        {
+            m_wheels = {};
+            m_airborneTime.reset();
+            m_launchBurst  = false;
+            m_landingBurst = false;
+            ResetLaunchDust();
         }
 
         /// <summary>
@@ -112,9 +124,7 @@ namespace Game
         /// </summary>
         void SandDustRenderer::OnDisable()
         {
-            m_wheels = {};
-            m_airborneTime.reset();
-            ResetLaunchDust();
+            ResetWheelHistory();
             m_particles.clear();
         }
 
@@ -137,7 +147,8 @@ namespace Game
                               return particle.age >= particle.lifetime;
                           });
 
-            m_launchBurst = false;
+            m_launchBurst  = false;
+            m_landingBurst = false;
             EmitFromWheels();
         }
 
@@ -262,6 +273,7 @@ namespace Game
                 {
                     if (airborneTime >= MIN_LANDING_AIR_TIME)
                     {
+                        m_landingBurst = true;
                         EmitLandingDust(contact.hitPosition, contact.hitNormal, airborneTime);
                     }
                     // 通常の走行砂煙は次の更新から車輪ごとにタイミングをずらす。

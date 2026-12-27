@@ -38,14 +38,21 @@ namespace System
             void StopAll();  // 全停止
             void Resume(const std::string& key);
 
-            // 音量制御 (0.0f ～ 1.0f)
-            void SetMasterVolume(float volume);
-            void SetVolume(const std::string& key, float volume);
-            [[nodiscard]] float GetVolume(const std::string& key) const;
-
             // フェードアウト関数
             void FadeOutMaster(float time);
             void FadeOut(const std::string& key, float time);
+
+        public:
+            // --- ゲッター　---
+
+            [[nodiscard]] float GetVolume(const std::string& key) const;
+
+            // --- セッター ---
+
+            void SetMasterVolume(float volume);
+            void SetVolume(const std::string& key, float volume);
+
+            void SetFrequencyRatio(const std::string& key, float ratio);
 
         private:
             // 1つのサウンドに関連するデータをすべてまとめた構造体

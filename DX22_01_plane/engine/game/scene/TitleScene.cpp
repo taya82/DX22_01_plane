@@ -279,7 +279,7 @@ namespace Game
             {
                 if (m_bgmFadeStarted)
                 {
-                    // ロード失敗でステージ選択に戻った場合は、タイトルの音を再開する。
+                    // 車は既に画面外のため、ロード失敗時はBGMと環境風だけを戻す。
                     API::Audio().Play("TitleBGM");
                     API::Audio().Play("DesertWindSE");
                     m_bgmFadeStarted = false;
@@ -296,6 +296,7 @@ namespace Game
                 {
                     API::Audio().FadeOut("TitleBGM", BGM_FADE_SECONDS);
                     API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
+                    m_titleCar->FadeOutDrivingSounds(BGM_FADE_SECONDS);
                     m_bgmFadeStarted = true;
                 }
             }
@@ -321,6 +322,10 @@ namespace Game
 
             m_introStarted = true;
             API::Audio().Play("DesertWindSE");
+            if (m_titleCar)
+            {
+                m_titleCar->StartDrivingSounds();
+            }
 
             if (m_startScreen == StartScreen::StageSelect)
             {

@@ -1,17 +1,17 @@
 # 砂漠走行ゲームのSE素材リスト
 
-フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。まずは走行5種、レース進行4種、UI操作3種の計12種を揃える。ファイル名は `Assets/SE/` に置く場合の候補。各行を1素材として数え、同じ音を使う場面をまとめた。
+フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。素材の保存先は `Assets/SE/`。各行を1素材として数え、同じ音を使う場面をまとめた。
 
-**[走行・調整の5音、レース・UIの7音、演出の4音を試聴する](se-preview.html)**　ブラウザで開くと、単音とBGM付きの通し再生を切り替えられる。ゲーム内では06〜14、16〜18、20〜22の計15音を使用する。15の底付き音は休止中。19のロゴ着地音は単体試聴のみ。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では01〜14、16〜18、20〜22の計20音を使用する。15の底付き音は休止中。19のロゴ着地音は単体試聴のみ。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
 
 ## 優先度A　最初に揃える12種
 
-| No. | SE | ファイル名案 | 再生 | 鳴らす場面・音の方向性 |
+| No. | SE | ファイル | 再生 | 鳴らす場面・音の方向性 |
 |---|---|---|---|---|
 | 01 | エンジン低回転 | `EngineIdle.wav` | ループ | スタート待機中、停車中、低速時。アクセルを離すと徐々に戻る低い音。 |
 | 02 | エンジン高回転 | `EngineDrive.wav` | ループ | 加速・高速走行。車速と駆動状態に合わせて01と音量を入れ替える。タイトルで車が発進する場面にも使う。 |
 | 03 | 砂地の走行 | `SandRoll.wav` | ループ | 接地走行中に砂粒を踏むザラザラした音。速度に合わせて強くし、停車中と全輪が浮いた間は消す。 |
-| 04 | 砂の滑り・空転 | `SandSlip.wav` | ループ | 急ブレーキや横滑りで砂を削る音。滑りが強いときだけ03に重ねる。タイトルの発進前の空転にも使う。 |
+| 04 | 空転（タイトル専用） | `SandSlip.wav` | ループ | タイトルで発進前にタイヤが接地して空転している間だけ鳴らす。離地時と発進時に止める。 |
 | 05 | 着地 | `Landing.wav` | 単発 | ジャンプ後の最初の接地で、車重を感じる低い衝撃と砂の音。タイトルの車が落ちてくる演出にも使う。 |
 | 06 | カウントダウン | `Countdown.wav` | 単発 | ロード画面が消え、「3」「2」「1」が表示されるたびに同じ短い電子音を1回。両モード共通。 |
 | 07 | スタート | `Go.wav` | 単発 | 「GO」と操作解禁に同期。06より高く長い音で、同時に始まるBGMの中でも聞き取れるようにする。 |
@@ -20,6 +20,24 @@
 | 10 | 選択移動 | `UiMove.wav` | 単発 | ステージ、ポーズ項目、プリセット、タブ、確認画面の選択が変わった瞬間。小さく短いクリック音。 |
 | 11 | 決定 | `UiConfirm.wav` | 単発 | タイトル開始、ステージ決定、リトライ、リザルトから次の選択画面へ進む操作、確認の承認。明るい音。 |
 | 12 | キャンセル・戻る | `UiBack.wav` | 単発 | 選択の取り消し、ポーズ解除、確認画面を閉じる操作。決定と聞き分けられる下降音。 |
+
+## 走行5音の試聴と出典
+
+「走行デモ 4音」は15.6秒。タイトル専用の空転音は「砂の蹴り出し」の場面を「タイトル発進」にすると発進直前の0.8秒間に聞ける。低回転と高回転の音量と再生速度を変えて、加速と減速を表現した。11秒付近のジャンプでタイヤの音だけが消える。12.18秒で着地音を1回鳴らし、接地走行の音を戻す。デモはゲームと同じ最大音量で、場面の切り替えと車速の変化を試聴用に設定している。各素材は44.1 kHz、16 bit、モノラルのPCM WAV。
+
+| ファイル | 秒数 | 最大音量 | 選定と加工 |
+|---|---:|---:|---|
+| [EngineIdle.wav](../Assets/SE/EngineIdle.wav) | 5.162 | 0.40 | 回転の脈が聞こえるアイドリングに、V8の低い排気音を重ねた。 |
+| [EngineDrive.wav](../Assets/SE/EngineDrive.wav) | 3.452 | 0.44 | 高回転の一定音に低回転と共通の録音を混ぜた。加速で音が切り替わっても同じ車に聞こえるようにした。 |
+| [SandRoll.wav](../Assets/SE/SandRoll.wav) | 7.200 | 0.19 | タイヤが砂利を踏む音を帯域ごとに重ね、長く流してもエンジンを覆わないように調整した。 |
+| [SandSlip.wav](../Assets/SE/SandSlip.wav) | 4.200 | 0.32 | 砂利の上でタイヤが滑る音を中心に、走行音よりも乾いた高い摩擦音を残した。 |
+| [Landing.wav](../Assets/SE/Landing.wav) | 0.740 | 0.66 | 低い打音を約0.1秒ずらして重ね、車体が沈み込んだ後に砂粒が散るようにした。 |
+
+元素材はいずれもCC0。ループ4音は切り出した区間の前後を重ね、繰り返したときの音の切れ目を抑えた。
+
+- **エンジン**　mhadの [engine_idle](https://freesound.org/people/mhad/sounds/390788/) と [engine_model_high_revs_3](https://freesound.org/people/mhad/sounds/390790/)、overmediumの [v8 engine rev](https://freesound.org/people/overmedium/sounds/651534/)、Beetlemuseの [Car Go Fast!](https://freesound.org/people/Beetlemuse/sounds/678961/) を使用。
+- **走行・滑り**　発進音のE案と同じBigSoundBankの [Bike on gravel #1](https://bigsoundbank.com/bike-on-gravel-mtb-1-s1284.html) と [#2](https://bigsoundbank.com/bike-on-gravel-mtb-2-s1285.html) を使用。滑りにはprsvlの [Braking on gravel](https://freesound.org/people/prsvl/sounds/437537/) とiwanPlaysの [Grab Gravel 1](https://freesound.org/people/iwanPlays/sounds/567253/) を加えた。
+- **着地**　Kenneyの [Impact Sounds](https://kenney.nl/assets/impact-sounds) の `impactSoft_heavy_001`、`impactSoft_heavy_002`、`impactPunch_heavy_001`、`impactWood_heavy_001` に、上記のBike on gravel #2、Braking on gravel、Grab Gravel 1を重ねた。
 
 ## 選定したレース・UI素材の出典
 
@@ -42,13 +60,14 @@
 
 ## ゲーム内の初期音量
 
-[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMと砂漠の環境風を通常の半分にし、再開時に元に戻す。
+[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。共通の走行ループは無音で登録し、[Car.cpp](../Engine/Game/Object/Car.cpp) で再生開始時と走行中の音量を設定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMと砂漠の環境風を通常の半分にし、再開時に元に戻す。
 
 | グループ | 音量（0〜1） |
 |---|---|
 | BGM | タイトル 0.48、リザルト 0.50、ステージ 0.60、フリーラン 0.64 |
 | レース | カウントダウン 0.48、スタート 0.64、チェックポイント 0.68、ゴール 0.58 |
-| 走行 | 風切り 0〜0.28、砂の蹴り出し 0.54 |
+| エンジン | 低回転 0〜0.40、高回転 0〜0.44 |
+| 走行 | 砂地の走行 0〜0.19、タイトル専用の空転 0.32、着地 0.66、風切り 0〜0.28、砂の蹴り出し 0.46 |
 | UI | 選択移動 0.62、決定 0.68、キャンセル 0.62、パネル表示 0.55、プリセット成功 0.60、失敗 0.64 |
 | 演出 | ロゴ 0.72、砂漠の環境風 0.21、調整ダイヤル 0.44、リザルト表示 0.71 |
 
@@ -60,8 +79,8 @@
 
 | No. | SE | ファイル | 長さ | 音量 | 再生タイミングと選定理由 |
 |---|---|---|---:|---:|---|
-| 13 | 風切り | [WindSpeed.wav](../Assets/SE/WindSpeed.wav) | 10秒 | 0〜0.28 | GOと同時にループを開始。60 km/hを超えると徐々に強め、240 km/hで最大にする。ジャンプ中も車速に追従し、ポーズ中は消音する。 |
-| 14 | 砂の蹴り出し | [SandLaunch.wav](../Assets/SE/SandLaunch.wav) | 1.380秒 | 0.54 | E案を採用。急発進で砂煙が噴き上がる瞬間に鳴らし、再生間隔を1.38秒以上空ける。タイトルでは空転が終わった瞬間だけ鳴らす。 |
+| 13 | 風切り | [WindSpeed.wav](../Assets/SE/WindSpeed.wav) | 10秒 | 0〜0.28 | カウントダウン時に無音でループを開始。60 km/hを超えると徐々に強め、240 km/hで最大にする。ジャンプ中も車速に追従し、ポーズ中は消音する。 |
+| 14 | 砂の蹴り出し | [SandLaunch.wav](../Assets/SE/SandLaunch.wav) | 1.380秒 | 0.46 | E案を採用。急発進で砂煙が噴き上がる瞬間に鳴らし、再生間隔を1.38秒以上空ける。タイトルでは空転が終わった瞬間だけ鳴らす。 |
 | 15 | サスペンションの底付き | [SuspensionHit.wav](../Assets/SE/SuspensionHit.wav) | 0.215秒 | — | ゲーム内・通し試聴ともに休止中。素材のみ保管。 |
 | 16 | パネル表示 | [UiOpen.wav](../Assets/SE/UiOpen.wav) | 0.200秒 | 0.55 | ポーズ、調整パネル、上書き・破棄・終了の確認画面を開くとき。引き出しが止まる直前にスイッチ音を添えた。 |
 | 17 | プリセット操作成功 | [PresetSuccess.wav](../Assets/SE/PresetSuccess.wav) | 0.336秒 | 0.60 | 保存・読込の成功時。通常の決定音と区別できるよう、短い上昇音を2つに分けた。 |
@@ -69,7 +88,7 @@
 
 ### 砂の蹴り出しの候補
 
-[発進音の比較](se-preview.html#compare)で「順番に比較」を押すと、ゲームで採用したE案、変更前の音、D案、F案を同じ音量設定（0.54）で再生する。「E・A〜C」に切り替えると旧候補も確認できる。場面はレース開始、フリーラン、タイトル発進、効果音のみから選択できる。発進までの時間は比較用に固定。
+[発進音の比較](se-preview.html#compare)で「順番に比較」を押すと、ゲームで採用したE案、変更前の音、D案、F案を同じ音量設定（0.46）で再生する。「E・A〜C」に切り替えると旧候補も確認できる。場面はレース開始、フリーラン、タイトル発進、効果音のみから選択できる。発進までの時間は比較用に固定。
 
 [SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) では発進時に1輪あたり24個の粒子を一気に弾き、その後の1.5秒間に32個を追加する。D〜Fは最初の噴き上がりに低い摩擦音を重ね、砂が広がる間は粒の音を残した。
 
@@ -117,9 +136,9 @@
 
 ## 再生タイミングの確認先
 
-- **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) の車速・接地輪数と [Wheel.h](../Engine/Game/Component/Wheel.h) の車輪状態を利用する。前後の滑りは `longitudinalSlip`、横滑りは車体の横方向の速度などから判定する。4輪分をまとめて車1台分として鳴らす。
-- **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ基準に合わせる。フリーランの車体リセット時には接地履歴をクリアする。
+- **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) で車速と接地状態に合わせて砂の走行音を調整する。空転音は [TitleCar.cpp](../Engine/Game/Object/TitleCar.cpp) が発進前の演出中だけ再生し、フリーランとタイムアタックでは使用しない。
+- **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ更新で車体1台につき1回鳴らす。タイトルでは車が落下したときだけ着地音を鳴らし、空転終了時に発進音を鳴らす。フリーランの車体リセット時には接地履歴をクリアする。
 - **スタート**　[TimeAttackDisplay.cpp](../Engine/Game/Object/TimeAttackDisplay.cpp) の表示に同期し、各数字への切り替わりで1回だけ鳴らす。最初の「3」はロード解除時。フリーランとタイムアタックで共用する。
 - **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。タイム確定音は全停止後、リザルトの初回表示時にだけ鳴らす。
 - **UI**　[StageSelectMenu.cpp](../Engine/Game/Object/StageSelectMenu.cpp)、[PausePanel.cpp](../Engine/Game/Object/PausePanel.cpp)、[FreeRunReturnPanel.cpp](../Engine/Game/Object/FreeRunReturnPanel.cpp)、[SuspensionTuningPanel.cpp](../Engine/Game/Object/SuspensionTuningPanel.cpp) で、入力を受け付けて状態が変わったときだけ鳴らす。保存・読込の成否を鳴らす場合は同時の決定音を省く。
-- **ループ音**　[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `Play()` は同じキーを先頭から再生し直す。開始時に1回呼び、走行中は `SetVolume()` で調整する。ポーズ中は走行ループを絞り、再開で戻す。リトライやシーン離脱でも音が残らないようにする。
+- **ループ音**　[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `Play()` は同じキーを先頭から再生し直す。共通の走行音はタイトルのイントロ開始時または走行前のカウントダウン開始時に1回呼び、走行中は `SetVolume()`、エンジンの音程は `SetFrequencyRatio()` で調整する。ポーズ中は走行ループを消音し、再開後の固定更新で戻す。ゴールやシーン遷移では走行音の更新を止めてフェードアウトする。

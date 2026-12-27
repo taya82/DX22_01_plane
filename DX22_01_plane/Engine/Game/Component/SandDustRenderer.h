@@ -43,12 +43,19 @@ namespace Game
                 m_airborneTime = 0.0f;
             }
 
+            void ResetWheelHistory();
+
         public:
             // --- ゲッター ---
 
             [[nodiscard]] bool IsLaunchBurst() const
             {
                 return m_launchBurst;
+            }
+
+            [[nodiscard]] bool IsLandingBurst() const
+            {
+                return m_landingBurst;
             }
 
             [[nodiscard]] System::Scene::RenderLayer GetRenderLayer() const override
@@ -109,6 +116,7 @@ namespace Game
             float m_launchTimeLeft     = 0.0f;     // 発進砂煙を追加する残り時間 [s]
             bool m_launchArmed         = true;     // 次の急加速で噴き上げられるか
             bool m_launchBurst         = false;    // 今回の固定更新で発進砂煙を噴き上げたか
+            bool m_landingBurst        = false;    // 今回の固定更新で着地したか
             std::vector<Particle> m_particles;
 
         private:

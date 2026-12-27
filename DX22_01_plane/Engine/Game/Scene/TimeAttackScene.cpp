@@ -171,17 +171,17 @@ namespace Game
                 return;
             }
 
-            // 環境音はカウントダウンから流し、遷移失敗で戻った場合も再開する。
+            // 環境音とアイドリングはカウントダウンから流し、遷移失敗で戻った場合も再開する。
             if (!m_windPlaying)
             {
                 API::Audio().Play("DesertWindSE");
+                m_course.car->StartDrivingSounds();
                 m_windPlaying = true;
             }
 
-            // ロード失敗で走行に戻った場合は、風切りとステージBGMを再開する。
+            // ロード失敗で走行に戻った場合は、ステージBGMも再開する。
             if (IsRunning() && !m_stageBgmPlaying)
             {
-                API::Audio().Play("WindSpeedSE");
                 API::Audio().Play("StageBGM");
                 m_stageBgmPlaying = true;
             }
@@ -195,10 +195,10 @@ namespace Game
                 {
                     API::Audio().Play(title ? "UiBackSE" : "UiConfirmSE");
                     API::Audio().FadeOut("DesertWindSE", TRANSITION_BGM_FADE_SECONDS);
+                    m_course.car->FadeOutDrivingSounds(TRANSITION_BGM_FADE_SECONDS);
                     m_windPlaying = false;
                     if (m_stageBgmPlaying)
                     {
-                        API::Audio().FadeOut("WindSpeedSE", TRANSITION_BGM_FADE_SECONDS);
                         API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
                         m_stageBgmPlaying = false;
                     }
@@ -217,8 +217,6 @@ namespace Game
                     m_pauseButton->Activation();
                     m_course.car->SetControlsEnabled(true);
                     m_manager->StartRace();
-                    API::Audio().SetVolume("WindSpeedSE", 0.0f);
-                    API::Audio().Play("WindSpeedSE");
                     API::Audio().Play("StageBGM");
                     m_stageBgmPlaying = true;
                 }
@@ -234,7 +232,7 @@ namespace Game
             if (m_finishTime == 0.0f)
             {
                 API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
-                API::Audio().FadeOut("WindSpeedSE", FINISH_SHOT);
+                m_course.car->FadeOutDrivingSounds(FINISH_SHOT);
                 m_windPlaying = false;
                 if (m_stageBgmPlaying)
                 {

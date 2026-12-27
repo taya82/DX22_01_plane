@@ -41,23 +41,34 @@ namespace Game
         }
 
         /// <summary>
+        /// 空転中にタイトルを離れた場合もループを止める。
+        /// </summary>
+        void TitleCar::OnDisable()
+        {
+            SetWheelspinSound(false);
+            Car::OnDisable();
+        }
+
+        /// <summary>
         /// 登場時は着地点まで走り込み、ステージ決定時はタイヤを空転させてから発進する。
         /// </summary>
         void TitleCar::FixedUpdate()
         {
+            if (!m_pBody || !m_pBody->IsActiveInHierarchy() || !m_pTransform || !AreWheelsReady())
+            {
+                return;
+            }
+
+            const float dt       = Utility::Timer::FIXED_DELTA_TIME;
             const bool drivingIn = IsDrivingIn();
             if (!drivingIn && !m_autoForward)
             {
+                // タイトルの落下中は操作を禁止しているため、車体の着地音もここで更新する。
                 Car::FixedUpdate();
+                UpdateDrivingSounds(dt, false);
                 return;
             }
 
-            if (!m_pBody || !m_pBody->IsActiveInHierarchy() || !m_pTransform)
-            {
-                return;
-            }
-
-            const float dt = Utility::Timer::FIXED_DELTA_TIME;
             if (drivingIn)
             {
                 UpdateDriveIn(dt);
@@ -65,13 +76,6 @@ namespace Game
 
             const auto& wheels      = GetWheels();
             const auto& suspensions = GetSuspensions();
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                if (!wheels[i] || !wheels[i]->IsReady() || !suspensions[i])
-                {
-                    return;
-                }
-            }
 
             // 今ステップの接地状態と支持力を確定してから、タイヤを駆動する。
             GameObject::FixedUpdate();
@@ -81,6 +85,7 @@ namespace Game
             if (drivingIn)
             {
                 Component::Wheel::SimulateVehicle(*this, dt);
+                UpdateDrivingSounds(dt, false);
                 return;
             }
 
@@ -109,6 +114,7 @@ namespace Game
             }
 
             Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
+            UpdateDrivingSounds(dt, false);
 
             if (spinning)
             {
@@ -119,11 +125,13 @@ namespace Game
                 }
             }
 
+            SetWheelspinSound(grounded && spinning);
             if (grounded && spinning)
             {
                 m_groundedLaunchTime += dt;
                 if (HasLaunched())
                 {
+                    SetWheelspinSound(false);
                     API::Audio().Play("SandLaunchSE");
                 }
             }
@@ -222,9 +230,32 @@ namespace Game
                 return;
             }
 
+            SetWheelspinSound(false);
             m_autoForward        = enabled;
             m_groundedLaunchTime = 0.0f;
             UpdatePositionConstraints();
+        }
+
+        /// <summary>
+        /// タイトルの空転中だけ砂を削る音を鳴らし、離地時と発進時に止める。
+        /// </summary>
+        /// <param name="playing">接地して空転中かどうか</param>
+        void TitleCar::SetWheelspinSound(bool playing)
+        {
+            if (m_wheelspinSoundPlaying == playing)
+            {
+                return;
+            }
+
+            m_wheelspinSoundPlaying = playing;
+            if (playing)
+            {
+                API::Audio().Play("SandSlipSE");
+            }
+            else
+            {
+                API::Audio().Stop("SandSlipSE");
+            }
         }
 
         /// <summary>

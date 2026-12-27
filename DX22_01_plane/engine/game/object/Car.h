@@ -39,6 +39,10 @@ namespace Game
 
             void ResetVehiclePose();
 
+            void StartDrivingSounds();
+            void FadeOutDrivingSounds(float seconds);
+            static void MuteDrivingSounds();
+
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
             std::size_t CountGroundedWheels() const;
@@ -82,6 +86,9 @@ namespace Game
             void OnDisable() override;
             void OnModelChanged() override;
 
+            [[nodiscard]] bool AreWheelsReady() const;
+            void UpdateDrivingSounds(float deltaTime, bool useLaunchDust);
+
         private:
             // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
             struct ControlInput
@@ -112,16 +119,16 @@ namespace Game
             float m_launchAssistElapsed;
 
             // 走行音
+            bool m_drivingSoundsActive  = false;
+            float m_engineSpeedRatio    = 0.0f;
             float m_launchSoundCooldown = 0.0f;
 
         private:
-            [[nodiscard]] bool AreWheelsReady() const;
-
             [[nodiscard]] Data::SuspensionTuningProfile CollectTuning() const;
 
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
-            void UpdateDrivingSounds(float deltaTime);
+            void ResetDrivingSounds();
 
             [[nodiscard]] float CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed);
 

@@ -164,9 +164,16 @@ namespace System
             LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true, 0.60f);
             LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true, 0.64f);
 
-            // 走行音。風切りは車速に合わせて音量を上げる。
+            // 走行ループは車速、駆動、接地状態に合わせて音量を変える。
+            LoadSound("EngineIdleSE", "Assets/SE/EngineIdle.wav", true, 0.0f);
+            LoadSound("EngineDriveSE", "Assets/SE/EngineDrive.wav", true, 0.0f);
+            LoadSound("SandRollSE", "Assets/SE/SandRoll.wav", true, 0.0f);
             LoadSound("WindSpeedSE", "Assets/SE/WindSpeed.wav", true, 0.0f);
+            LoadSound("LandingSE", "Assets/SE/Landing.wav", false, 0.66f);
             LoadSound("SandLaunchSE", "Assets/SE/SandLaunch.wav", false, 0.46f);
+
+            // タイトルの発進前の空転
+            LoadSound("SandSlipSE", "Assets/SE/SandSlip.wav", true, 0.32f);
 
             // レースの合図
             LoadSound("CountdownSE", "Assets/SE/Countdown.wav", false, 0.48f);
@@ -444,47 +451,6 @@ namespace System
         }
 
         /// <summary>
-        /// マスター音量設定
-        /// </summary>
-        /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
-        void AudioManager::SetMasterVolume(float volume)
-        {
-            m_masterVolume = (std::max)(0.0f, (std::min)(volume, 1.0f));
-
-            if (m_pMasteringVoice)
-            {
-                m_pMasteringVoice->SetVolume(m_masterVolume);
-            }
-        }
-
-        /// <summary>
-        /// 個別音量設定
-        /// </summary>
-        /// <param name="key">音量設定したいサウンドのキー</param>
-        /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
-        void AudioManager::SetVolume(const std::string& key, float volume)
-        {
-            auto it = m_soundMap.find(key);
-
-            if (it != m_soundMap.end())
-            {
-                it->second.volume = (std::max)(0.0f, (std::min)(volume, 1.0f));
-                SetVolumeInternal(it->second, it->second.volume);
-            }
-        }
-
-        /// <summary>
-        /// サウンドに設定されている個別音量を取得する
-        /// </summary>
-        /// <param name="key">サウンドのキー</param>
-        /// <returns>個別音量。未登録の場合は0</returns>
-        float AudioManager::GetVolume(const std::string& key) const
-        {
-            const auto it = m_soundMap.find(key);
-            return it != m_soundMap.end() ? it->second.volume : 0.0f;
-        }
-
-        /// <summary>
         /// マスターフェードアウト
         /// </summary>
         /// <param name="time">フェードアウトにかける時間</param>
@@ -525,6 +491,61 @@ namespace System
             data.fadeStartVolume = data.volume;  // 現在の個別音量から開始
             data.fadeTimer       = 0.0f;
             data.fadeDuration    = time;
+        }
+
+        /// <summary>
+        /// サウンドに設定されている個別音量を取得する
+        /// </summary>
+        /// <param name="key">サウンドのキー</param>
+        /// <returns>個別音量。未登録の場合は0</returns>
+        float AudioManager::GetVolume(const std::string& key) const
+        {
+            const auto it = m_soundMap.find(key);
+            return it != m_soundMap.end() ? it->second.volume : 0.0f;
+        }
+
+        /// <summary>
+        /// マスター音量設定
+        /// </summary>
+        /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
+        void AudioManager::SetMasterVolume(float volume)
+        {
+            m_masterVolume = (std::max)(0.0f, (std::min)(volume, 1.0f));
+
+            if (m_pMasteringVoice)
+            {
+                m_pMasteringVoice->SetVolume(m_masterVolume);
+            }
+        }
+
+        /// <summary>
+        /// 個別音量設定
+        /// </summary>
+        /// <param name="key">音量設定したいサウンドのキー</param>
+        /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
+        void AudioManager::SetVolume(const std::string& key, float volume)
+        {
+            auto it = m_soundMap.find(key);
+
+            if (it != m_soundMap.end())
+            {
+                it->second.volume = (std::max)(0.0f, (std::min)(volume, 1.0f));
+                SetVolumeInternal(it->second, it->second.volume);
+            }
+        }
+
+        /// <summary>
+        /// 再生を中断せずに音声の再生速度と音程を変える
+        /// </summary>
+        /// <param name="key">サウンドのキー</param>
+        /// <param name="ratio">元の再生速度を1とした倍率</param>
+        void AudioManager::SetFrequencyRatio(const std::string& key, float ratio)
+        {
+            auto it = m_soundMap.find(key);
+            if (it != m_soundMap.end() && it->second.pSourceVoice)
+            {
+                it->second.pSourceVoice->SetFrequencyRatio(std::clamp(ratio, XAUDIO2_MIN_FREQ_RATIO, XAUDIO2_DEFAULT_FREQ_RATIO));
+            }
         }
 
         /// <summary>

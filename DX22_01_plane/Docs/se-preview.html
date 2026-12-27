@@ -24,8 +24,15 @@ input{accent-color:#bd4612}
 output{display:block;font-size:14px;margin:12px 90px 0 0}
 #bar{height:5px;position:absolute;bottom:0;left:0;background:#ee731c;width:0}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-#drive{row-gap:8px}
-#drive button{margin:0}
+#drive,#vehicle{row-gap:8px}
+#drive button,#vehicle button{margin:0}
+#vehicle button{position:relative;min-height:76px}
+#vehicle button.active:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--gain,100%);background:#fba84a}
+#road{background:#f5a247;color:#211f1c;border-color:#f5a247}
+#road:hover{background:#ffba67}
+#road small{color:#472807}
+#road:after{content:"";width:86px;aspect-ratio:2;background:url(../Assets/Sprite/LoadingCar.png) left center/600% auto no-repeat}
+@media(max-width:970px){#vehicle,#drive{display:grid;grid-template-columns:1fr}}
 #compare{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #compare h2{margin:18px auto 12px 0}
 #compare select{font:inherit;background:#272622;color:inherit;border:1px solid #756d61;padding:6px}
@@ -50,8 +57,14 @@ footer{border-top:1px solid #665d50;margin:20px 0;padding:12px 0;color:#c4b79f;f
       <label><input type="checkbox" id="music" checked> BGMあり</label>
       <label>音量 <input id="level" type="range" value="55" aria-label="全体音量"></label>
     </div>
-    <output id="status">ゲーム内の発進音はE案です。「順番に比較」でE → 変更前 → D → F を同じ条件で再生します。</output>
+    <output id="status">「走行デモ」で、発進・加速・減速・ジャンプ・着地を約16秒で試聴できます。</output>
     <div id="bar"></div>
+  </section>
+  <section>
+    <h2>01　DRIVE TEST</h2>
+    <div class="grid" id="vehicle">
+      <button id="road"><span><strong>▶　走行デモ 4音</strong><small>15.6 s　／　試聴用</small></span></button>
+    </div>
   </section>
   <section>
     <div id="compare">
@@ -73,16 +86,16 @@ footer{border-top:1px solid #665d50;margin:20px 0;padding:12px 0;color:#c4b79f;f
     <div class="grid" id="sand"></div>
   </section>
   <section>
-    <h2>01　DRIVE &amp; TUNING</h2>
+    <h2>02　DRIVE &amp; TUNING</h2>
     <div class="grid" id="drive"></div>
   </section>
   <div class="grid">
-    <section id="extra"><h2>02　EFFECTS</h2></section>
-    <section id="race"><h2>03　RACE</h2></section>
-    <section id="ui"><h2>04　UI</h2></section>
+    <section id="extra"><h2>03　EFFECTS</h2></section>
+    <section id="race"><h2>04　RACE</h2></section>
+    <section id="ui"><h2>05　UI</h2></section>
   </div>
   <footer>砂の蹴り出しの比較以外は、各項目を押すと効果音だけを再生します。Esc で停止できます。<br>
-  風切りと砂漠の風は単体で選ぶとループします。もう一度押すと停止します。風切りは単体で最高速時の音量、通し再生では加減速に合わせた音量で流れます。</footer>
+  エンジン、砂地の走行、タイトルの空転、風の音は単体で選ぶとループします。もう一度押すと停止します。走行デモの音量と回転数の変化は試聴用です。</footer>
 </main>
 <script>
 const byId=id=>document.getElementById(id);
@@ -90,18 +103,62 @@ const play=byId('play'), effects=byId('effects'), tuning=byId('tuning'), music=b
 const clips={}, buttons={}, labels={};
 const compareAll=byId('compareAll'), scene=byId('scene'), sandGroup=byId('sandGroup');
 const sandNames={
-  SandLaunch:'E　砂煙の噴き上がり（採用）',SandLaunchOriginal:'変更前　砂の蹴り出し',
+  SandLaunch:'E　砂煙（採用）',SandLaunchOriginal:'変更前　砂の蹴り出し',
   SandLaunchD:'D　重い蹴り出し',SandLaunchF:'F　砂利の巻き上げ',
   SandLaunchA:'A　タイヤの食いつき',SandLaunchB:'B　細かい砂',SandLaunchC:'C　砂利の飛び散り'
 };
-// AudioManager::OnAwake と同じ初期音量。風切りは Car::UpdateDrivingSounds の最大音量。
+// 単発音、タイトルの空転音とBGMは AudioManager::OnAwake の登録音量、走行ループは Car.cpp の最大音量。
 const gains={
+  EngineIdle:.40,EngineDrive:.44,SandRoll:.19,SandSlip:.32,Landing:.66,
   Title:.48,Stage:.60,FreeRun:.64,Result:.50,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,
   UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,LogoDrop:.72,UiTick:.44,ResultTime:.71,
-  WindSpeed:.28,SandLaunch:.54,UiOpen:.55,PresetSuccess:.60,UiError:.64
+  WindSpeed:.28,SandLaunch:.46,UiOpen:.55,PresetSuccess:.60,UiError:.64
 };
 const driveKeys=['WindSpeed','SandLaunch','UiOpen','PresetSuccess','UiError'];
 const effectsKeys=['DesertWind','LogoDrop','UiTick','ResultTime'];
+const road=byId('road');
+const vehicleKeys=['EngineIdle','EngineDrive','SandRoll','SandSlip','Landing'];
+// 走行デモの各ループに対する、経過秒と音量倍率の組。
+const roadLevels={
+  EngineIdle:[[0,0.05],[0.15,1],[1.25,1],[1.65,0.74],[2.12,0.78],[3,0.62],[4.2,0.36],[6,0.08],[8,0.06],[9,0.39],[9.6,0.29],[11,0.12],[11.8,0.25],[12.3,0.32],[13.9,0.07],[15,0.17],[15.6,0]],
+  EngineDrive:[[0,0],[1.2,0],[1.6,0.61],[2.05,0.59],[2.28,0.32],[3.35,0.61],[4.7,0.95],[6.4,1],[6.78,0.85],[7.18,0.95],[8.04,0.88],[8.48,0.46],[9.3,0.4],[10.4,0.84],[11,1],[11.5,0.76],[12.22,0.38],[12.5,0.66],[14.45,1],[15.55,0]],
+  SandRoll:[[0,0],[2.2,0],[3.5,0.47],[5.4,0.87],[7.7,1],[9.25,0.53],[10.92,0.86],[11.01,0],[12.18,0],[12.32,0.65],[14.6,1],[15.55,0]],
+  WindSpeed:[[0,0],[3.55,0],[6.5,0.83],[7.92,0.92],[9.43,0.22],[11,0.78],[12.25,0.69],[14.65,0.98],[15.55,0]]
+};
+const roadRates={
+  EngineIdle:[[0,0.98],[1.21,1.01],[1.65,1.46],[2.12,1.36],[2.36,1.12],[3.61,1.74],[6,1.96],[9.37,1.37],[11,1.8],[12.32,1.6],[14.7,1.92]],
+  EngineDrive:[[0,0.68],[1.25,0.68],[1.69,0.91],[2.16,0.8],[2.46,0.62],[3.99,1.01],[4.23,0.8],[5.47,1.12],[5.74,0.93],[7.94,1.25],[9.31,0.71],[11,1.04],[11.53,1.24],[12.24,0.83],[14.88,1.18]]
+};
+const roadMix={};
+const roadDemo={button:road,duration:15.6,events:[
+  [0,'DesertWind'],...Object.keys(roadLevels).map(key=>[0,key]),
+  [2.15,'Stage'],[2.15,'Go'],[2.22,'SandLaunch'],[6.77,'Checkpoint'],[12.18,'Landing']
+],fades:[[14.5,15.6]]};
+const roadStages=[
+  [0,'アイドリング'],[1.29,'エンジン回転上昇'],[2.15,'GO・砂の蹴り出し（E）'],[3.6,'加速'],[6.77,'チェックポイント通過'],
+  [8.04,'減速'],[9.57,'再加速'],[11.01,'ジャンプ・タイヤが離地'],[12.18,'着地'],[13.1,'高速走行']
+];
+function interpolate(points,t){
+  for(let i=1;i<points.length;i++){
+    const [end,b]=points[i];
+    if(t<=end){
+      const [start,a]=points[i-1];
+      return a+(b-a)*(t-start)/(end-start);
+    }
+  }
+  return points[points.length-1][1];
+}
+function updateRoad(t){
+  for(const [key,points] of Object.entries(roadLevels)){
+    const gain=roadMix[key]=interpolate(points,t);
+    clips[key].volume=level.value/100*gains[key]*gain;
+    if(roadRates[key]) clips[key].playbackRate=interpolate(roadRates[key],t);
+    buttons[key].classList.toggle('active',gain>0);
+    buttons[key].style.setProperty('--gain',gain*100+'%');
+  }
+  const stage=roadStages.findLast(([at])=>t>=at);
+  if(stage && statusText.textContent!==stage[1]) statusText.textContent=stage[1];
+}
 let start=0, timer=0, next=0, bgm=null, fade=1, windFade=1, speedFade=1, demo=null;
 const tuningDemo={button:tuning,duration:12,events:[
   [0,'DesertWind'],[0,'FreeRun'],[.65,'SandLaunch'],[1.1,'WindSpeed','加速'],
@@ -120,7 +177,8 @@ const effectsDemo={button:effects,duration:14.4,events:[
 ],fades:[[4.9,5.3],[8.8,9.2],[9.4,11.9],[13.85,14.4]]};
 function volume(){
   for(const [key,a] of Object.entries(clips)){
-    const scale=key===bgm ? fade*Number(music.checked) : key==='DesertWind' ? windFade : key==='WindSpeed' ? speedFade : 1;
+    const scale=key===bgm ? fade*Number(music.checked) : key==='DesertWind' ? windFade :
+      demo===roadDemo && roadLevels[key] ? roadMix[key] : key==='WindSpeed' ? speedFade : 1;
     a.volume=level.value/100*gains[key]*scale;
   }
 }
@@ -131,9 +189,12 @@ function clearActive(){
 function stop(msg='停止しました。'){
   cancelAnimationFrame(timer);
   timer=0; next=0; bgm=null; fade=1; windFade=1; speedFade=1; demo=null;
-  for(const a of Object.values(clips)) a.pause();
-  clips.DesertWind.loop=false;
-  clips.WindSpeed.loop=false;
+  for(const a of Object.values(clips)){a.pause();a.loop=false}
+  for(const key of Object.keys(roadLevels)){
+    clips[key].playbackRate=1;
+    buttons[key].style.removeProperty('--gain');
+  }
+  road.querySelector('strong').textContent='▶　走行デモ 4音';
   clearActive();
   compareAll.textContent='▶　順番に比較';
   tuning.textContent='▶　走行・調整 5音';
@@ -145,12 +206,16 @@ function stop(msg='停止しました。'){
 function sound(key,detail){
   const a=clips[key];
   if(key==='DesertWind') windFade=1;
-  if(!labels[key]){
+  if(demo===roadDemo && roadLevels[key]){
+    a.loop=true;
+    a.preservesPitch=false;
+  }else if(!labels[key]){
     if(bgm) clips[bgm].pause();
     bgm=key; fade=1;
   }else{
     clearActive();
     const comparing=demo?.comparison && sandNames[key];
+    if(comparing) clips.SandSlip.pause();
     const button=comparing ? byId('compare'+key) : buttons[key];
     button.classList.add('active');
     statusText.textContent=(comparing || labels[key])+(detail?'　'+detail:'');
@@ -164,6 +229,7 @@ function frame(){
   const t=(performance.now()-start)/1000;
   const {events,duration,fades}=demo;
   if(t>=duration){stop('試聴が終わりました。');return}
+  if(demo===roadDemo) updateRoad(t);
   if(demo===tuningDemo){
     speedFade=Math.max(0,Math.min(1,(t-1.1)/2.2,(6-t)/1.6));
     clips.WindSpeed.volume=level.value/100*gains.WindSpeed*speedFade;
@@ -186,6 +252,7 @@ function frame(){
   timer=requestAnimationFrame(frame);
 }
 for(const [key,name] of Object.entries({
+  EngineIdle:'エンジン低回転',EngineDrive:'エンジン高回転',SandRoll:'砂地の走行',SandSlip:'空転（タイトル専用）',Landing:'着地',
   WindSpeed:'風切り',SandLaunch:'砂の蹴り出し',
   UiOpen:'パネル表示',PresetSuccess:'プリセット操作成功',UiError:'プリセット操作失敗',
   LogoDrop:'タイトルロゴ（単体試聴のみ）',DesertWind:'砂漠の風',UiTick:'調整ダイヤル',ResultTime:'タイム確定',
@@ -201,10 +268,10 @@ for(const [key,name] of Object.entries({
   button.onclick=()=>{
     if(a.loop){stop();return}
     stop();
-    a.loop=key==='DesertWind' || key==='WindSpeed';
+    a.loop=key==='DesertWind' || key==='SandSlip' || Boolean(roadLevels[key]);
     sound(key,a.loop?'ループ再生中':'');
   };
-  byId(driveKeys.includes(key)?'drive':effectsKeys.includes(key)?'extra':key.startsWith('Ui')?'ui':'race').append(button);
+  byId(vehicleKeys.includes(key)?'vehicle':driveKeys.includes(key)?'drive':effectsKeys.includes(key)?'extra':key.startsWith('Ui')?'ui':'race').append(button);
 }
 for(const key of ['Title','Stage','FreeRun','Result']) clips[key]=new Audio('../Assets/BGM/'+key+'BGM.wav');
 // 発進音だけを替え、各回のBGM・環境風・合図を同じ位置から再生する。
@@ -222,7 +289,7 @@ function compareSand(keys){
     if(!solo){
       events.push([t,'DesertWind'],[t,mode]);
       if(mode==='Stage') events.push([t,'Go']);
-      if(mode==='Title') events.push([t+.15,'UiConfirm']);
+      if(mode==='Title') events.push([t+.15,'UiConfirm'],[t+.15,'SandSlip']);
       fades.push([t+end+.05,t+interval-.25]);
     }
     events.push([t+delay,key]);
@@ -259,13 +326,14 @@ sandGroup.onchange=()=>{stop('試聴する発進音を選んでください。')
 compareAll.onclick=()=>compareSand(sandKeys());
 scene.onchange=()=>stop('試聴する発進音を選んでください。');
 music.onchange=level.oninput=volume;
-for(const sequence of [raceDemo,effectsDemo,tuningDemo]){
+for(const sequence of [raceDemo,effectsDemo,tuningDemo,roadDemo]){
   sequence.button.onclick=()=>{
     if(demo===sequence){stop();return}
     stop('メニュー操作');
     demo=sequence;
     start=performance.now();
-    sequence.button.textContent='■　停止';
+    const caption=sequence===roadDemo ? road.querySelector('strong') : sequence.button;
+    caption.textContent='■　停止';
     frame();
   };
 }

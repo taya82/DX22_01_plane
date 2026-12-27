@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 
+#include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/PausePanel.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
@@ -62,9 +63,8 @@ namespace Game
             API::Audio().SetVolume("StageBGM", m_stageVolume * PAUSE_VOLUME_SCALE);
             API::Audio().SetVolume("DesertWindSE", m_windVolume * PAUSE_VOLUME_SCALE);
 
-            // 走行音を止め、再開後は車速に合わせて風切りの音量を戻す。
-            API::Audio().SetVolume("WindSpeedSE", 0.0f);
-            API::Audio().Stop("SandLaunchSE");
+            // 走行音を止め、再開後の固定更新で車速と接地状態に合わせて戻す。
+            Object::Car::MuteDrivingSounds();
             API::Audio().Play("UiOpenSE");
         }
 

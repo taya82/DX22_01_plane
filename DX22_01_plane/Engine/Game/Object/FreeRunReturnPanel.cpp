@@ -1,6 +1,7 @@
 //インクルード=================================================
 #include "FreeRunReturnPanel.h"
 
+#include "Car.h"
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Scene/SceneTypes.h"
@@ -69,7 +70,10 @@ namespace Game
             {
                 API::Audio().Play("FreeRunBGM");
                 API::Audio().Play("DesertWindSE");
-                API::Audio().Play("WindSpeedSE");
+                if (m_pCar)
+                {
+                    m_pCar->StartDrivingSounds();
+                }
                 m_fading = false;
             }
 
@@ -151,7 +155,10 @@ namespace Game
                     {
                         API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
                         API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
-                        API::Audio().FadeOut("WindSpeedSE", BGM_FADE_SECONDS);
+                        if (m_pCar)
+                        {
+                            m_pCar->FadeOutDrivingSounds(BGM_FADE_SECONDS);
+                        }
                         m_fading = true;
                     }
                 }

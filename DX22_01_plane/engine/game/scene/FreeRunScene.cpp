@@ -86,6 +86,7 @@ namespace Game
             {
                 throw std::runtime_error("Failed to initialize free run return panel");
             }
+            m_returnPanel->SetTarget(m_course.car);
             m_returnPanel->Deactivation();
         }
 
@@ -111,6 +112,7 @@ namespace Game
                 if (m_startTime == 0.0f && dt > 0.0f)
                 {
                     API::Audio().Play("DesertWindSE");
+                    m_course.car->StartDrivingSounds();
                 }
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
@@ -121,8 +123,6 @@ namespace Game
                     m_panel->Activation();
                     m_returnPanel->Activation();
                     m_course.car->SetControlsEnabled(true);
-                    API::Audio().SetVolume("WindSpeedSE", 0.0f);
-                    API::Audio().Play("WindSpeedSE");
                     API::Audio().Play("FreeRunBGM");
                 }
             }
