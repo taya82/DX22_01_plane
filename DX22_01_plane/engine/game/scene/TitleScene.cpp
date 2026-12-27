@@ -275,18 +275,27 @@ namespace Game
                 m_menu->Open();
             }
 
-            if (m_menu->GetState() == Object::StageSelectMenu::State::Loading)
+            if (m_menu->GetState() != Object::StageSelectMenu::State::Loading)
             {
-                m_titleCar->SetControlsEnabled(true);
-                m_titleCar->SetAutoForward(true);
+                if (m_bgmFadeStarted)
+                {
+                    // ロード失敗でステージ選択に戻った場合は、タイトルの音を再開する。
+                    API::Audio().Play("TitleBGM");
+                    API::Audio().Play("DesertWindSE");
+                    m_bgmFadeStarted = false;
+                }
+                return;
             }
 
+            m_titleCar->SetControlsEnabled(true);
+            m_titleCar->SetAutoForward(true);
             if (!m_bgmFadeStarted && m_titleCar->HasLaunched() && m_titleCamera)
             {
                 const auto renderer = m_titleCar->GetModelRenderer();
                 if (renderer && !m_titleCamera->Intersects(renderer->GetRenderBounds()))
                 {
                     API::Audio().FadeOut("TitleBGM", BGM_FADE_SECONDS);
+                    API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
                     m_bgmFadeStarted = true;
                 }
             }
@@ -311,6 +320,7 @@ namespace Game
             }
 
             m_introStarted = true;
+            API::Audio().Play("DesertWindSE");
 
             if (m_startScreen == StartScreen::StageSelect)
             {

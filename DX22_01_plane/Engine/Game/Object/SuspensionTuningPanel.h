@@ -72,6 +72,7 @@ namespace Game
             float m_drawerOpenAmount;
             ImGuiKey m_stickDirection = ImGuiKey_None;
             double m_nextStickRepeat  = 0.0;
+            double m_nextTickTime     = 0.0;
 
             TuningHelpItem m_selectedHelpItem;
             float m_helpButtonCenterX;

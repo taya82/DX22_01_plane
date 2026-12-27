@@ -2,11 +2,11 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DAMPER DRIVE | レース・UI 効果音試聴</title>
+<title>DAMPER DRIVE | 効果音試聴</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#191917;color:#fff2da;font:16px/1.55 "Yu Gothic UI",Meiryo,sans-serif}
-main{width:min(900px,92%);margin:6vh auto}
+main{width:min(1100px,94%);margin:5vh auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:2px solid #dec9a7;padding-bottom:20px}
 img{width:min(57%,390px)}
 h1,h2{margin:0;font-size:16px}
@@ -18,50 +18,63 @@ button,label{cursor:pointer;font:inherit;font-weight:700}
 button{color:inherit;border:1px solid #756d61;background:#272622;text-align:left;display:flex;align-items:center;gap:16px;padding:14px 16px;width:100%;margin:8px 0}
 button:hover,button.active{border-color:#fba84a;background:#393026}
 button:focus-visible{outline:3px solid #ed812d}
-#play{width:190px;justify-content:center;margin:0;background:#211f1c;color:#fff2da;border:0}
+.controls button{width:auto;justify-content:center;margin:0;background:#211f1c;color:#fff2da;border:0}
+.controls button:hover{background:#533a23}
 input{accent-color:#bd4612}
 output{display:block;font-size:14px;margin:12px 90px 0 0}
 #bar{height:5px;position:absolute;bottom:0;left:0;background:#ee731c;width:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 button b{color:#fda74a;font-size:14px}
 button span{flex:1}
 small,time{display:block;color:#d4c7b0;font:13px/1.6 Consolas,monospace}
 footer{border-top:1px solid #665d50;margin:20px 0;padding:12px 0;color:#c4b79f;font-size:13px}
-@media(max-width:740px){.grid{display:block}main{margin:24px auto}h1{font-size:13px}.controls{gap:10px;margin-right:0}#player:before{width:21px;right:17px}output{margin-right:32px}}
+@media(max-width:970px){.grid{display:block}main{margin:24px auto}h1{font-size:13px}.controls{gap:10px;margin-right:24px}#player:before{width:21px;right:17px}output{margin-right:32px}}
 </style>
 <main>
-  <header><img src="../Assets/Sprite/TitleText.png" alt="DAMPER DRIVE"><h1>レース・UI 効果音試聴</h1></header>
+  <header><img src="../Assets/Sprite/TitleText.png" alt="DAMPER DRIVE"><h1>効果音試聴</h1></header>
   <section id="player">
     <div class="controls">
-      <button id="play">▶　通しで試聴</button>
+      <button id="effects">▶　演出 3音</button>
+      <button id="play">▶　レース・UI 7音</button>
       <label><input type="checkbox" id="music" checked> BGMあり</label>
       <label>音量 <input id="level" type="range" value="55" aria-label="全体音量"></label>
     </div>
-    <output id="status">約13秒でメニュー操作からゴールまで再生します。</output>
+    <output id="status">「演出 3音」で砂漠の風、ダイヤル、タイム表示を約14秒で試聴できます。</output>
     <div id="bar"></div>
   </section>
   <div class="grid">
-    <section id="race"><h2>01　RACE</h2></section>
-    <section id="ui"><h2>02　UI</h2></section>
+    <section id="extra"><h2>01　EFFECTS</h2></section>
+    <section id="race"><h2>02　RACE</h2></section>
+    <section id="ui"><h2>03　UI</h2></section>
   </div>
   <footer>各項目を押すと効果音だけを再生します。Esc で停止できます。<br>
-  通し再生ではタイトルとステージのBGMを使用し、ゴールから2.5秒でフェードアウトします。</footer>
+  砂漠の風は単体で選ぶとループします。もう一度押すと停止します。通し再生ではゲームと同じ初期音量を使います。</footer>
 </main>
 <script>
 const byId=id=>document.getElementById(id);
-const play=byId('play'), music=byId('music'), level=byId('level'), statusText=byId('status');
+const play=byId('play'), effects=byId('effects'), music=byId('music'), level=byId('level'), statusText=byId('status');
 const clips={}, buttons={}, labels={};
 // AudioManager::OnAwake と同じ初期音量で試聴する。
-const gains={Title:.48,Stage:.60,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,UiMove:.62,UiConfirm:.68,UiBack:.62};
-let start=0, timer=0, next=0, bgm=null, fade=1;
-const events=[
-  [0,'Title'],[.4,'UiMove'],[.74,'UiMove'],[.92,'UiMove'],[1.29,'UiConfirm'],[1.97,'UiBack'],[2.5,'UiConfirm'],
-  [3,'Countdown','3'],[4,'Countdown','2'],[5,'Countdown','1'],[6,'Stage'],[6,'Go'],
+const gains={
+  Title:.48,Stage:.60,FreeRun:.64,Result:.50,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,
+  UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,LogoDrop:.72,UiTick:.44,ResultTime:.71
+};
+const effectsKeys=['DesertWind','LogoDrop','UiTick','ResultTime'];
+let start=0, timer=0, next=0, bgm=null, fade=1, windFade=1, demo=null;
+const raceDemo={button:play,duration:13,events:[
+  [0,'DesertWind'],[0,'Title'],[.4,'UiMove'],[.74,'UiMove'],[.92,'UiMove'],[1.29,'UiConfirm'],[1.97,'UiBack'],[2.5,'UiConfirm'],
+  [3,'DesertWind'],[3,'Countdown','3'],[4,'Countdown','2'],[5,'Countdown','1'],[6,'Stage'],[6,'Go'],
   [7.65,'Checkpoint'],[9,'Checkpoint'],[10.5,'Finish']
-];
+],fades:[[2.65,3],[10.5,13]]};
+const effectsDemo={button:effects,duration:14.4,events:[
+  [0,'DesertWind'],[2.7,'Title'],[5.6,'DesertWind'],[5.6,'FreeRun'],[5.95,'UiConfirm'],[6.54,'UiMove'],
+  ...[6.96,7.09,7.22,7.35,7.48,7.94,8.07].map(t=>[t,'UiTick']),
+  [8.56,'UiBack'],[9.4,'DesertWind'],[9.4,'Stage'],[9.4,'Finish'],[11.9,'Result'],[11.9,'ResultTime']
+],fades:[[4.9,5.3],[8.8,9.2],[9.4,11.9],[13.85,14.4]]};
 function volume(){
   for(const [key,a] of Object.entries(clips)){
-    a.volume=level.value/100*gains[key]*(key===bgm ? fade*Number(music.checked) : 1);
+    const scale=key===bgm ? fade*Number(music.checked) : key==='DesertWind' ? windFade : 1;
+    a.volume=level.value/100*gains[key]*scale;
   }
 }
 function clearActive(){
@@ -69,15 +82,18 @@ function clearActive(){
 }
 function stop(msg='停止しました。'){
   cancelAnimationFrame(timer);
-  timer=0; next=0; bgm=null; fade=1;
+  timer=0; next=0; bgm=null; fade=1; windFade=1; demo=null;
   for(const a of Object.values(clips)) a.pause();
+  clips.DesertWind.loop=false;
   clearActive();
-  play.textContent='▶　通しで試聴';
+  play.textContent='▶　レース・UI 7音';
+  effects.textContent='▶　演出 3音';
   byId('bar').style.width='0';
   statusText.textContent=msg;
 }
 function sound(key,detail){
   const a=clips[key];
+  if(key==='DesertWind') windFade=1;
   if(!buttons[key]){
     if(bgm) clips[bgm].pause();
     bgm=key; fade=1;
@@ -93,18 +109,26 @@ function sound(key,detail){
 }
 function frame(){
   const t=(performance.now()-start)/1000;
-  if(t>=13){stop('試聴が終わりました。');return}
+  const {events,duration,fades}=demo;
+  if(t>=duration){stop('試聴が終わりました。');return}
   while(next<events.length && events[next][0]<=t){
     const [,key,detail]=events[next++];
     sound(key,detail);
   }
-  if(t>10.5) fade=(13-t)/2.5;
-  else if(t>2.65 && t<3) fade=(3-t)/.35;
+  for(const [from,to] of fades){
+    if(t>=from && t<to) fade=windFade=(to-t)/(to-from);
+  }
+  if(demo===effectsDemo && ((t>=5.3 && bgm==='Title') || (t>=9.2 && bgm==='FreeRun') || bgm==='Result')){
+    clips.DesertWind.pause();
+    if(bgm!=='Result') clips[bgm].pause();
+  }
+  clips.DesertWind.volume=level.value/100*gains.DesertWind*windFade;
   if(bgm) clips[bgm].volume=level.value/100*gains[bgm]*fade*Number(music.checked);
-  byId('bar').style.width=t/13*100+'%';
+  byId('bar').style.width=t/duration*100+'%';
   timer=requestAnimationFrame(frame);
 }
 for(const [key,name] of Object.entries({
+  LogoDrop:'タイトルロゴ（単体試聴のみ）',DesertWind:'砂漠の風',UiTick:'調整ダイヤル',ResultTime:'タイム確定',
   Countdown:'カウントダウン',Go:'スタート',Checkpoint:'チェックポイント通過',Finish:'ゴール',
   UiMove:'選択移動',UiConfirm:'決定',UiBack:'キャンセル・戻る'
 })){
@@ -114,18 +138,26 @@ for(const [key,name] of Object.entries({
   button.innerHTML='<b>▶</b><span>'+name+'<small>'+key+'.wav</small></span><time></time>';
   a.onloadedmetadata=()=>button.querySelector('time').textContent=a.duration.toFixed(3)+' s';
   a.onended=()=>button.classList.remove('active');
-  button.onclick=()=>{stop();sound(key)};
-  byId(key.startsWith('Ui')?'ui':'race').append(button);
+  button.onclick=()=>{
+    if(a.loop){stop();return}
+    stop();
+    a.loop=key==='DesertWind';
+    sound(key,a.loop?'ループ再生中':'');
+  };
+  byId(effectsKeys.includes(key)?'extra':key.startsWith('Ui')?'ui':'race').append(button);
 }
-for(const key of ['Title','Stage']) clips[key]=new Audio('../Assets/BGM/'+key+'BGM.wav');
+for(const key of ['Title','Stage','FreeRun','Result']) clips[key]=new Audio('../Assets/BGM/'+key+'BGM.wav');
 music.onchange=level.oninput=volume;
-play.onclick=()=>{
-  if(timer){stop();return}
-  stop('メニュー操作');
-  start=performance.now();
-  play.textContent='■　停止';
-  frame();
-};
+for(const sequence of [raceDemo,effectsDemo]){
+  sequence.button.onclick=()=>{
+    if(demo===sequence){stop();return}
+    stop('メニュー操作');
+    demo=sequence;
+    start=performance.now();
+    sequence.button.textContent='■　停止';
+    frame();
+  };
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 </script>

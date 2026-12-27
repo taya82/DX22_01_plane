@@ -171,6 +171,13 @@ namespace Game
                 return;
             }
 
+            // 環境音はカウントダウンから流し、遷移失敗で戻った場合も再開する。
+            if (!m_windPlaying)
+            {
+                API::Audio().Play("DesertWindSE");
+                m_windPlaying = true;
+            }
+
             // ロード失敗で走行に戻った場合は、停止したステージBGMを再開する。
             if (IsRunning() && !m_stageBgmPlaying)
             {
@@ -186,6 +193,8 @@ namespace Game
                 if (load.Get() != System::Scene::SceneLoadStatus::Failed)
                 {
                     API::Audio().Play(title ? "UiBackSE" : "UiConfirmSE");
+                    API::Audio().FadeOut("DesertWindSE", TRANSITION_BGM_FADE_SECONDS);
+                    m_windPlaying = false;
                     if (m_stageBgmPlaying)
                     {
                         API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
@@ -220,6 +229,8 @@ namespace Game
         {
             if (m_finishTime == 0.0f)
             {
+                API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
+                m_windPlaying = false;
                 if (m_stageBgmPlaying)
                 {
                     API::Audio().FadeOut("StageBGM", STAGE_BGM_FADE_SECONDS);
@@ -249,6 +260,7 @@ namespace Game
                     m_display->Deactivation();
                     API::Audio().StopAll();
                     API::Audio().Play("ResultBGM");
+                    API::Audio().Play("ResultTimeSE");
                 }
             }
         }

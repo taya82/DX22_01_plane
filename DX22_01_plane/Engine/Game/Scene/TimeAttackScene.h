@@ -61,6 +61,7 @@ namespace Game
             my::observer_ptr<Object::StageSelectMenu> m_menu;
             float m_startTime  = 0.0f;
             float m_finishTime = 0.0f;
+            bool m_windPlaying     = false;
             bool m_stageBgmPlaying = false;
             bool m_resultBgmFading = false;
 

@@ -107,6 +107,11 @@ namespace Game
             const float dt = API::Timer().GetDeltaTime();
             if (m_startTime < COUNTDOWN)
             {
+                // ロード画面が外れ、カウントダウンが進み始めるときに一度だけ流す。
+                if (m_startTime == 0.0f && dt > 0.0f)
+                {
+                    API::Audio().Play("DesertWindSE");
+                }
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
                 m_camera->SetStartProgress(m_startTime / COUNTDOWN);

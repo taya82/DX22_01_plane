@@ -27,6 +27,7 @@ namespace Game
             my::observer_ptr<Object::PausePanel> m_panel;
             std::string m_stageName;
             float m_stageVolume = 0.0f;
+            float m_windVolume  = 0.0f;
             bool m_fading       = false;
 
         private:

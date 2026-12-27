@@ -2,7 +2,7 @@
 
 フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。まずは走行5種、レース進行4種、UI操作3種の計12種を揃える。ファイル名は `Assets/SE/` に置く場合の候補。各行を1素材として数え、同じ音を使う場面をまとめた。
 
-**[レース・UIの7音を試聴する](se-preview.html)**　ブラウザで開くと、単音とBGM付きの通し再生を切り替えられる。06〜12は `Assets/SE/` に配置し、ゲーム本体に登録と再生処理を追加した。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+**[レース・UIの7音と演出の4音を試聴する](se-preview.html)**　ブラウザで開くと、単音とBGM付きの通し再生を切り替えられる。ゲーム内では06〜12と20〜22の計10音を使用する。19のロゴ着地音は単体試聴のみ。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
 
 ## 優先度A　最初に揃える12種
 
@@ -42,13 +42,14 @@
 
 ## ゲーム内の初期音量
 
-[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMを通常の半分にする。
+[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMと砂漠の環境風を通常の半分にし、再開時に元に戻す。
 
 | グループ | 音量（0〜1） |
 |---|---|
 | BGM | タイトル 0.48、リザルト 0.50、ステージ 0.60、フリーラン 0.64 |
 | レース | カウントダウン 0.48、スタート 0.64、チェックポイント 0.68、ゴール 0.58 |
 | UI | 選択移動 0.62、決定 0.68、キャンセル 0.62 |
+| 演出 | ロゴ 0.72、砂漠の環境風 0.21、調整ダイヤル 0.44、リザルト表示 0.71 |
 
 試聴ページの `gains` にも同じ値を設定している。試聴ページの音量スライダーはBGMとSEの両方にかかる。走行音を追加したらゲーム内で再度バランスを確認する。
 
@@ -65,18 +66,29 @@
 
 ## 優先度C　演出を加える4種
 
-| No. | SE | ファイル名案 | 再生 | 鳴らす場面・音の方向性 |
-|---|---|---|---|---|
-| 19 | タイトルロゴ | `LogoDrop.wav` | 単発 | 降下したロゴが所定位置に収まる瞬間。タイトルBGMの出だしに重なるため短くする。 |
-| 20 | 砂漠の環境風 | `DesertWind.wav` | ループ | タイトルやスタート待機、停車中の背景。速度に関係なく薄く流し、13と重なるときは抑える。 |
-| 21 | 調整ダイヤル | `UiTick.wav` | 単発 | サスペンションの設定値が変わったとき。連続ドラッグ中は間隔を空ける。 |
-| 22 | リザルト表示 | `ResultTime.wav` | 単発 | 確定タイムが表示される瞬間。リザルトBGMの冒頭で十分に区切りが伝わる場合は省略できる。 |
+試聴ページの「演出 3音」では、タイトル、フリーランの調整画面、ゴールからリザルトへの切り替えを約14秒にまとめた。各ファイルは44.1 kHz、16 bit、モノラルのPCM WAV。以下の音量はゲーム本体と試聴ページで共通。
+
+| No. | SE | ファイル | 長さ | 音量 | 再生タイミングと選定理由 |
+|---|---|---|---:|---:|---|
+| 19 | タイトルロゴ | [LogoDrop.wav](../Assets/SE/LogoDrop.wav) | 0.580秒 | 0.72 | ゲーム内での再生は休止中。低い打音に金属の響きと短い砂の音を重ね、同時に始まるギターが聞こえるように余韻を短くした。 |
+| 20 | 砂漠の環境風 | [DesertWind.wav](../Assets/SE/DesertWind.wav) | 24秒 | 0.21 | タイトル・ステージ選択はイントロ開始時、フリーラン・タイムアタックはカウントダウン開始時からループ。走行中も流し、ゴールとシーン遷移でフェードアウトする。 |
+| 21 | 調整ダイヤル | [UiTick.wav](../Assets/SE/UiTick.wav) | 0.046秒 | 0.44 | サスペンションの設定値が変化したときの小さな機械音。選択移動音の半分ほどの長さにして、連続操作時は0.13秒以上の間隔を空ける。 |
+| 22 | リザルト表示 | [ResultTime.wav](../Assets/SE/ResultTime.wav) | 0.490秒 | 0.71 | ゴールの2.5秒後、全音声停止後にリザルトBGMと同時に鳴らす。時計の刻みと短い2音でタイム確定を伝える。 |
+
+### 演出4音の素材と加工
+
+いずれもCC0公開素材を使用。UとPは上記のKenneyの効果音集を指す。
+
+- **ロゴ**　Pの `impactPlate_light_002`、`impactPunch_heavy_000`、`impactBell_heavy_001` とUの `switch30` を音程調整して重ねた。砂の余韻は下記の環境風から抽出した。
+- **環境風**　SpritePilot [Desert wind](https://spritepilot.com/free-game-assets/sound-effects/ambient) と Mildly Useless [Wind Loop](https://mildlyuseless.com/res/ambience-wind-loop) を帯域別に調整。各素材の再生速度と開始位置をずらし、24秒で元の位置に戻るようにした。
+- **ダイヤル**　Uの `switch27` と Mildly Useless [Typing Tick](https://mildlyuseless.com/res/ui-typing-tick) のアタックを使い、後半を短くフェードアウトした。
+- **リザルト**　Mildly Useless [Clock Tick](https://mildlyuseless.com/res/foley-clock-tick) と [Copy Confirm](https://mildlyuseless.com/res/ui-copy-confirm) にPの `impactBell_heavy_002` と `impactMetal_medium_002` を合わせた。リザルトBGM冒頭の音程に合わせて短い響きを調整した。
 
 ## 再生タイミングの確認先
 
 - **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) の車速・接地輪数と [Wheel.h](../Engine/Game/Component/Wheel.h) の車輪状態を利用する。前後の滑りは `longitudinalSlip`、横滑りは車体の横方向の速度などから判定する。4輪分をまとめて車1台分として鳴らす。
 - **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ基準に合わせる。フリーランの車体リセット時には接地履歴をクリアする。底付きは [Suspension.h](../Engine/Game/Component/Suspension.h) の `bottomOutForce` を参照する。
 - **スタート**　[TimeAttackDisplay.cpp](../Engine/Game/Object/TimeAttackDisplay.cpp) の表示に同期し、各数字への切り替わりで1回だけ鳴らす。最初の「3」はロード解除時。フリーランとタイムアタックで共用する。
-- **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。22を使う場合は全停止後に鳴らす。
+- **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。タイム確定音は全停止後、リザルトの初回表示時にだけ鳴らす。
 - **UI**　[StageSelectMenu.cpp](../Engine/Game/Object/StageSelectMenu.cpp)、[PausePanel.cpp](../Engine/Game/Object/PausePanel.cpp)、[FreeRunReturnPanel.cpp](../Engine/Game/Object/FreeRunReturnPanel.cpp)、[SuspensionTuningPanel.cpp](../Engine/Game/Object/SuspensionTuningPanel.cpp) で、入力を受け付けて状態が変わったときだけ鳴らす。保存・読込の成否を鳴らす場合は同時の決定音を省く。
 - **ループ音**　[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `Play()` は同じキーを先頭から再生し直す。開始時に1回呼び、走行中は `SetVolume()` で調整する。ポーズ中は走行ループを絞り、再開で戻す。リトライやシーン離脱でも音が残らないようにする。

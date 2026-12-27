@@ -32,7 +32,7 @@ namespace Game
         {}
 
         /// <summary>
-        /// リトライ先を記録し、ステージBGMを半分の音量で再生し続ける
+        /// リトライ先を記録し、ステージBGMと環境音を半分の音量で再生し続ける
         /// </summary>
         void PauseScene::OnInitialize()
         {
@@ -58,7 +58,9 @@ namespace Game
                 throw std::runtime_error("Failed to initialize pause panel");
             }
             m_stageVolume = API::Audio().GetVolume("StageBGM");
+            m_windVolume  = API::Audio().GetVolume("DesertWindSE");
             API::Audio().SetVolume("StageBGM", m_stageVolume * PAUSE_VOLUME_SCALE);
+            API::Audio().SetVolume("DesertWindSE", m_windVolume * PAUSE_VOLUME_SCALE);
             API::Audio().Play("UiConfirmSE");
         }
 
@@ -70,6 +72,7 @@ namespace Game
             if (m_panel)
             {
                 API::Audio().SetVolume("StageBGM", m_stageVolume);
+                API::Audio().SetVolume("DesertWindSE", m_windVolume);
             }
         }
 
@@ -87,6 +90,7 @@ namespace Game
             if (m_fading)
             {
                 API::Audio().Play("StageBGM");
+                API::Audio().Play("DesertWindSE");
                 m_fading = false;
             }
 
@@ -109,6 +113,7 @@ namespace Game
             {
                 API::Audio().Play("UiConfirmSE");
                 API::Audio().FadeOut("StageBGM", BGM_FADE_SECONDS);
+                API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
                 m_fading = true;
             }
         }

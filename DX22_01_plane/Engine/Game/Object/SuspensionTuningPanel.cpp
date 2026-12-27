@@ -933,6 +933,15 @@ namespace Game
                 ApplySettings();
                 m_hasUnsavedChanges = true;
                 m_statusMessage     = "変更した設定を現在の車へ反映しました。";
+
+                // ドラッグ中も設定は毎回反映し、ダイヤル音だけ間隔を空ける。
+                constexpr double TICK_INTERVAL = 0.13;
+                const double now               = ImGui::GetTime();
+                if (now >= m_nextTickTime)
+                {
+                    API::Audio().Play("UiTickSE");
+                    m_nextTickTime = now + TICK_INTERVAL;
+                }
             }
 
             ImGui::Separator();

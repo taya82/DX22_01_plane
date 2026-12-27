@@ -64,6 +64,14 @@ namespace Game
                 return;
             }
 
+            // ステージ選択のロードに失敗してフリーランに戻った場合だけ再開する。
+            if (m_fading)
+            {
+                API::Audio().Play("FreeRunBGM");
+                API::Audio().Play("DesertWindSE");
+                m_fading = false;
+            }
+
             const auto* viewport = ImGui::GetMainViewport();
             const float uiScale  = FreeRunPanelStyle::CalculateScale(*viewport);
             const float margin   = 16.0f * uiScale;
@@ -137,8 +145,13 @@ namespace Game
                 ReleaseGameplayInput();
                 if (confirmed)
                 {
-                    API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
-                    API::Scene().LoadScene(Scene::STAGE_SELECT_SCENE, {Scene::LOAD_SCENE});
+                    const auto load = API::Scene().LoadScene(Scene::STAGE_SELECT_SCENE, {Scene::LOAD_SCENE});
+                    if (load.Get() != System::Scene::SceneLoadStatus::Failed)
+                    {
+                        API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
+                        API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
+                        m_fading = true;
+                    }
                 }
             }
             else if (m_cancelFocused != cancelFocused)

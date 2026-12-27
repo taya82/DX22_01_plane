@@ -27,7 +27,8 @@ namespace Game
             std::string m_panelName;
             std::string m_presetName;
             bool m_blockedGameplayInput = false;
-            bool m_cancelFocused = false;
+            bool m_cancelFocused        = false;
+            bool m_fading               = false;
 
         private:
             void DrawImGui();
