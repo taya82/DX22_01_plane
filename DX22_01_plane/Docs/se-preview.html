@@ -111,11 +111,11 @@ const sandNames={
 const gains={
   EngineIdle:.40,EngineDrive:.44,SandRoll:.19,SandSlip:.32,Landing:.66,
   Title:.48,Stage:.60,FreeRun:.64,Result:.50,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,
-  UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,LogoDrop:.72,UiTick:.44,ResultTime:.71,
+  UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,UiTick:.44,ResultTime:.71,
   WindSpeed:.28,SandLaunch:.46,UiOpen:.55,PresetSuccess:.60,UiError:.64
 };
 const driveKeys=['WindSpeed','SandLaunch','UiOpen','PresetSuccess','UiError'];
-const effectsKeys=['DesertWind','LogoDrop','UiTick','ResultTime'];
+const effectsKeys=['DesertWind','UiTick','ResultTime'];
 const road=byId('road');
 const vehicleKeys=['EngineIdle','EngineDrive','SandRoll','SandSlip','Landing'];
 // 走行デモの各ループに対する、経過秒と音量倍率の組。
@@ -255,7 +255,7 @@ for(const [key,name] of Object.entries({
   EngineIdle:'エンジン低回転',EngineDrive:'エンジン高回転',SandRoll:'砂地の走行',SandSlip:'空転（タイトル専用）',Landing:'着地',
   WindSpeed:'風切り',SandLaunch:'砂の蹴り出し',
   UiOpen:'パネル表示',PresetSuccess:'プリセット操作成功',UiError:'プリセット操作失敗',
-  LogoDrop:'タイトルロゴ（単体試聴のみ）',DesertWind:'砂漠の風',UiTick:'調整ダイヤル',ResultTime:'タイム確定',
+  DesertWind:'砂漠の風',UiTick:'調整ダイヤル',ResultTime:'タイム確定',
   Countdown:'カウントダウン',Go:'スタート',Checkpoint:'チェックポイント通過',Finish:'ゴール',
   UiMove:'選択移動',UiConfirm:'決定',UiBack:'キャンセル・戻る'
 })){

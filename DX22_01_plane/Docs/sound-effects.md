@@ -2,7 +2,7 @@
 
 フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。素材の保存先は `Assets/SE/`。各行を1素材として数え、同じ音を使う場面をまとめた。
 
-**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では01〜14、16〜18、20〜22の計20音を使用する。15の底付き音は休止中。19のロゴ着地音は単体試聴のみ。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では計20音を使用する。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
 
 ## 優先度A　最初に揃える12種
 
@@ -69,11 +69,11 @@
 | エンジン | 低回転 0〜0.40、高回転 0〜0.44 |
 | 走行 | 砂地の走行 0〜0.19、タイトル専用の空転 0.32、着地 0.66、風切り 0〜0.28、砂の蹴り出し 0.46 |
 | UI | 選択移動 0.62、決定 0.68、キャンセル 0.62、パネル表示 0.55、プリセット成功 0.60、失敗 0.64 |
-| 演出 | ロゴ 0.72、砂漠の環境風 0.21、調整ダイヤル 0.44、リザルト表示 0.71 |
+| 演出 | 砂漠の環境風 0.21、調整ダイヤル 0.44、リザルト表示 0.71 |
 
 試聴ページの `gains` にも同じ値を設定している。風切りはゲームでは無音から開始し、試聴ページでは最大音量に加減速の係数を掛ける。試聴ページの音量スライダーはBGMとSEの両方にかかる。
 
-## 優先度B　走行や調整の手応えを強める6種
+## 優先度B　走行や調整の手応えを強める5種
 
 [試聴ページ](se-preview.html)の「走行・調整 5音」で、急発進から加速、プリセット操作までをフリーランのBGMと一緒に12秒で確認できる。各ファイルは44.1 kHz、16 bit、モノラルのPCM WAV。風切りのみループ、ほかは単発。
 
@@ -81,10 +81,9 @@
 |---|---|---|---:|---:|---|
 | 13 | 風切り | [WindSpeed.wav](../Assets/SE/WindSpeed.wav) | 10秒 | 0〜0.28 | カウントダウン時に無音でループを開始。60 km/hを超えると徐々に強め、240 km/hで最大にする。ジャンプ中も車速に追従し、ポーズ中は消音する。 |
 | 14 | 砂の蹴り出し | [SandLaunch.wav](../Assets/SE/SandLaunch.wav) | 1.380秒 | 0.46 | E案を採用。急発進で砂煙が噴き上がる瞬間に鳴らし、再生間隔を1.38秒以上空ける。タイトルでは空転が終わった瞬間だけ鳴らす。 |
-| 15 | サスペンションの底付き | [SuspensionHit.wav](../Assets/SE/SuspensionHit.wav) | 0.215秒 | — | ゲーム内・通し試聴ともに休止中。素材のみ保管。 |
-| 16 | パネル表示 | [UiOpen.wav](../Assets/SE/UiOpen.wav) | 0.200秒 | 0.55 | ポーズ、調整パネル、上書き・破棄・終了の確認画面を開くとき。引き出しが止まる直前にスイッチ音を添えた。 |
-| 17 | プリセット操作成功 | [PresetSuccess.wav](../Assets/SE/PresetSuccess.wav) | 0.336秒 | 0.60 | 保存・読込の成功時。通常の決定音と区別できるよう、短い上昇音を2つに分けた。 |
-| 18 | プリセット操作失敗 | [UiError.wav](../Assets/SE/UiError.wav) | 0.234秒 | 0.64 | 保存失敗時や読込後の使用中スロットの記録失敗時に短く鳴らす。空スロットの読込ボタンは従来どおり無効。 |
+| 15 | パネル表示 | [UiOpen.wav](../Assets/SE/UiOpen.wav) | 0.200秒 | 0.55 | ポーズ、調整パネル、上書き・破棄・終了の確認画面を開くとき。引き出しが止まる直前にスイッチ音を添えた。 |
+| 16 | プリセット操作成功 | [PresetSuccess.wav](../Assets/SE/PresetSuccess.wav) | 0.336秒 | 0.60 | 保存・読込の成功時。通常の決定音と区別できるよう、短い上昇音を2つに分けた。 |
+| 17 | プリセット操作失敗 | [UiError.wav](../Assets/SE/UiError.wav) | 0.234秒 | 0.64 | 保存失敗時や読込後の使用中スロットの記録失敗時に短く鳴らす。空スロットの読込ボタンは従来どおり無効。 |
 
 ### 砂の蹴り出しの候補
 
@@ -103,33 +102,30 @@
 
 6案ともCC0の実録素材を加工。BigSoundBankの [Bike on gravel #1](https://bigsoundbank.com/bike-on-gravel-mtb-1-s1284.html) と [#2](https://bigsoundbank.com/bike-on-gravel-mtb-2-s1285.html)、prsvlの [Braking on Gravel Bike](https://freesound.org/people/prsvl/sounds/437537/) を使用。C〜FにはiwanPlaysの [Grab Gravel 1](https://freesound.org/people/iwanPlays/sounds/567253/) を加えた。
 
-### 走行・調整6音の素材と加工
+### 走行・調整5音の素材と加工
 
 いずれもCC0公開素材を使用。UとPは上記のKenneyの効果音集を指す。移動音はSpritePilotの [Movement](https://spritepilot.com/free-game-assets/sound-effects/movement)、操作音は同じく [Interface](https://spritepilot.com/free-game-assets/sound-effects/interface) から選んだ。
 
 - **風切り**　Mildly Useless [Wind Loop](https://mildlyuseless.com/res/ambience-wind-loop) を10秒周期に短縮。帯域ごとに開始位置や再生方向を変えて重ね、速度に伴う音量の変化は試聴ページ側で付けた。
 - **砂の蹴り出し**　上記のE案を使用。[変更前の音](SE/SandLaunchOriginal.wav) はMovementの `steps-sand` と逆再生した `slide` に、Pの `footstep_snow_000`、`impactSoft_heavy_002` を重ねたもの。
-- **底付き**　Pの `impactPlate_heavy_001`、`impactPunch_heavy_001`、`impactMetal_heavy_000` に、少し遅らせたUの `switch30` を重ねた。
 - **パネル表示**　Interfaceの `menu-open` にMovementの `slide` を薄く重ね、Uの `switch27` と `switch20` で動きの始点と終点を示した。
 - **成功**　Interfaceの `confirm` を2音に切り分け、音程を下げて間隔を短縮。Uの `switch7` と `switch27` で既存の決定音やダイヤル音と音色を揃えた。
 - **失敗**　Interfaceの `error` の前半にUの `switch20` と `switch30` を重ね、高域を抑えた。
 
-## 優先度C　演出を加える4種
+## 優先度C　演出を加える3種
 
 試聴ページの「演出 3音」では、タイトル、フリーランの調整画面、ゴールからリザルトへの切り替えを約14秒にまとめた。各ファイルは44.1 kHz、16 bit、モノラルのPCM WAV。以下の音量はゲーム本体と試聴ページで共通。
 
 | No. | SE | ファイル | 長さ | 音量 | 再生タイミングと選定理由 |
 |---|---|---|---:|---:|---|
-| 19 | タイトルロゴ | [LogoDrop.wav](../Assets/SE/LogoDrop.wav) | 0.580秒 | 0.72 | ゲーム内での再生は休止中。低い打音に金属の響きと短い砂の音を重ね、同時に始まるギターが聞こえるように余韻を短くした。 |
-| 20 | 砂漠の環境風 | [DesertWind.wav](../Assets/SE/DesertWind.wav) | 24秒 | 0.21 | タイトル・ステージ選択はイントロ開始時、フリーラン・タイムアタックはカウントダウン開始時からループ。走行中も流し、ゴールとシーン遷移でフェードアウトする。 |
-| 21 | 調整ダイヤル | [UiTick.wav](../Assets/SE/UiTick.wav) | 0.046秒 | 0.44 | サスペンションの設定値が変化したときの小さな機械音。選択移動音の半分ほどの長さにして、連続操作時は0.13秒以上の間隔を空ける。 |
-| 22 | リザルト表示 | [ResultTime.wav](../Assets/SE/ResultTime.wav) | 0.490秒 | 0.71 | ゴールの2.5秒後、全音声停止後にリザルトBGMと同時に鳴らす。時計の刻みと短い2音でタイム確定を伝える。 |
+| 18 | 砂漠の環境風 | [DesertWind.wav](../Assets/SE/DesertWind.wav) | 24秒 | 0.21 | タイトル・ステージ選択はイントロ開始時、フリーラン・タイムアタックはカウントダウン開始時からループ。走行中も流し、ゴールとシーン遷移でフェードアウトする。 |
+| 19 | 調整ダイヤル | [UiTick.wav](../Assets/SE/UiTick.wav) | 0.046秒 | 0.44 | サスペンションの設定値が変化したときの小さな機械音。選択移動音の半分ほどの長さにして、連続操作時は0.13秒以上の間隔を空ける。 |
+| 20 | リザルト表示 | [ResultTime.wav](../Assets/SE/ResultTime.wav) | 0.490秒 | 0.71 | ゴールの2.5秒後、全音声停止後にリザルトBGMと同時に鳴らす。時計の刻みと短い2音でタイム確定を伝える。 |
 
-### 演出4音の素材と加工
+### 演出3音の素材と加工
 
 いずれもCC0公開素材を使用。UとPは上記のKenneyの効果音集を指す。
 
-- **ロゴ**　Pの `impactPlate_light_002`、`impactPunch_heavy_000`、`impactBell_heavy_001` とUの `switch30` を音程調整して重ねた。砂の余韻は下記の環境風から抽出した。
 - **環境風**　SpritePilot [Desert wind](https://spritepilot.com/free-game-assets/sound-effects/ambient) と Mildly Useless [Wind Loop](https://mildlyuseless.com/res/ambience-wind-loop) を帯域別に調整。各素材の再生速度と開始位置をずらし、24秒で元の位置に戻るようにした。
 - **ダイヤル**　Uの `switch27` と Mildly Useless [Typing Tick](https://mildlyuseless.com/res/ui-typing-tick) のアタックを使い、後半を短くフェードアウトした。
 - **リザルト**　Mildly Useless [Clock Tick](https://mildlyuseless.com/res/foley-clock-tick) と [Copy Confirm](https://mildlyuseless.com/res/ui-copy-confirm) にPの `impactBell_heavy_002` と `impactMetal_medium_002` を合わせた。リザルトBGM冒頭の音程に合わせて短い響きを調整した。
