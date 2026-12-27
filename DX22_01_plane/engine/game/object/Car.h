@@ -111,6 +111,9 @@ namespace Game
             bool m_launchAssistActive;
             float m_launchAssistElapsed;
 
+            // 走行音
+            float m_launchSoundCooldown = 0.0f;
+
         private:
             [[nodiscard]] bool AreWheelsReady() const;
 
@@ -118,6 +121,7 @@ namespace Game
 
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
+            void UpdateDrivingSounds(float deltaTime);
 
             [[nodiscard]] float CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed);
 

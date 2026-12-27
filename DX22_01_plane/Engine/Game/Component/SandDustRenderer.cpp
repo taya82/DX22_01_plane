@@ -137,6 +137,7 @@ namespace Game
                               return particle.age >= particle.lifetime;
                           });
 
+            m_launchBurst = false;
             EmitFromWheels();
         }
 
@@ -434,6 +435,7 @@ namespace Game
                 }
 
                 m_launchArmed    = false;
+                m_launchBurst    = true;
                 m_launchTimeLeft = LAUNCH_TRAIL_DURATION;
                 count            = LAUNCH_BURST_PER_WHEEL;
             }

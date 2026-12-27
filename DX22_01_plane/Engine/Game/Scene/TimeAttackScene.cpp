@@ -178,9 +178,10 @@ namespace Game
                 m_windPlaying = true;
             }
 
-            // ロード失敗で走行に戻った場合は、停止したステージBGMを再開する。
+            // ロード失敗で走行に戻った場合は、風切りとステージBGMを再開する。
             if (IsRunning() && !m_stageBgmPlaying)
             {
+                API::Audio().Play("WindSpeedSE");
                 API::Audio().Play("StageBGM");
                 m_stageBgmPlaying = true;
             }
@@ -197,6 +198,7 @@ namespace Game
                     m_windPlaying = false;
                     if (m_stageBgmPlaying)
                     {
+                        API::Audio().FadeOut("WindSpeedSE", TRANSITION_BGM_FADE_SECONDS);
                         API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
                         m_stageBgmPlaying = false;
                     }
@@ -215,6 +217,8 @@ namespace Game
                     m_pauseButton->Activation();
                     m_course.car->SetControlsEnabled(true);
                     m_manager->StartRace();
+                    API::Audio().SetVolume("WindSpeedSE", 0.0f);
+                    API::Audio().Play("WindSpeedSE");
                     API::Audio().Play("StageBGM");
                     m_stageBgmPlaying = true;
                 }
@@ -230,6 +234,7 @@ namespace Game
             if (m_finishTime == 0.0f)
             {
                 API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
+                API::Audio().FadeOut("WindSpeedSE", FINISH_SHOT);
                 m_windPlaying = false;
                 if (m_stageBgmPlaying)
                 {

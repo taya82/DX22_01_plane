@@ -8,13 +8,16 @@
 #include "Engine/Game/Component/BoxCollider.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/Suspension.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
 
 // API
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -272,6 +275,11 @@ namespace Game
             const float assistAcceleration = CalculateLaunchAssistAcceleration(dt, speedLimit);
             Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
 
+            if (m_controlsEnabled && !API::Scene().GetTransitionLoadHandle().pStatus)
+            {
+                UpdateDrivingSounds(dt);
+            }
+
 #ifdef _DEBUG
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -284,6 +292,35 @@ namespace Game
             {
                 constexpr float AIR_GRAVITY_SCALE = 1.4f;
                 m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
+            }
+        }
+
+        /// <summary>
+        /// 車速と発進時の砂煙に走行音を合わせる
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        void Car::UpdateDrivingSounds(float deltaTime)
+        {
+            // ジャンプ中も車速に追従させ、速度計の上限で最大音量にする。
+            constexpr float WIND_START_SPEED = 60.0f / 3.6f;
+            constexpr float WIND_FULL_SPEED  = 240.0f / 3.6f;
+            constexpr float WIND_MAX_VOLUME  = 0.28f;
+
+            const float speed = CalculatePlanarSpeedMps();
+            const float ratio = std::clamp((speed - WIND_START_SPEED) / (WIND_FULL_SPEED - WIND_START_SPEED), 0.0f, 1.0f);
+            API::Audio().SetVolume("WindSpeedSE", WIND_MAX_VOLUME * ratio);
+
+            // 追加の砂煙やアクセルの連打で発進音を鳴らし直さない。
+            constexpr float LAUNCH_SOUND_INTERVAL = 1.38f;  // SandLaunch.wav の長さ [s]
+            m_launchSoundCooldown = (std::max)(0.0f, m_launchSoundCooldown - deltaTime);
+            if (m_launchSoundCooldown <= 0.0f)
+            {
+                const auto dust = FindComponent<Component::SandDustRenderer>();
+                if (dust && dust->IsActiveInHierarchy() && dust->IsLaunchBurst())
+                {
+                    API::Audio().Play("SandLaunchSE");
+                    m_launchSoundCooldown = LAUNCH_SOUND_INTERVAL;
+                }
             }
         }
 
@@ -552,6 +589,7 @@ namespace Game
             m_steeringAngularSpeed = 0.0f;
             m_launchAssistActive   = false;
             m_launchAssistElapsed  = 0.0f;
+            m_launchSoundCooldown  = 0.0f;
             for (const auto& wheel : m_wheels)
             {
                 if (!wheel)
@@ -569,6 +607,8 @@ namespace Game
         void Car::ResetVehiclePose()
         {
             ResetControls();
+            API::Audio().SetVolume("WindSpeedSE", 0.0f);
+            API::Audio().Stop("SandLaunchSE");
             if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
             {
                 return;

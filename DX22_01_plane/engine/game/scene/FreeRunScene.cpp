@@ -121,6 +121,8 @@ namespace Game
                     m_panel->Activation();
                     m_returnPanel->Activation();
                     m_course.car->SetControlsEnabled(true);
+                    API::Audio().SetVolume("WindSpeedSE", 0.0f);
+                    API::Audio().Play("WindSpeedSE");
                     API::Audio().Play("FreeRunBGM");
                 }
             }

@@ -69,6 +69,7 @@ namespace Game
             {
                 API::Audio().Play("FreeRunBGM");
                 API::Audio().Play("DesertWindSE");
+                API::Audio().Play("WindSpeedSE");
                 m_fading = false;
             }
 
@@ -95,7 +96,7 @@ namespace Game
                     m_cancelFocused        = false;
                     API::Input().SetGameplayInputBlocked(true);
                     ImGui::OpenPopup(RETURN_POPUP);
-                    API::Audio().Play("UiConfirmSE");
+                    API::Audio().Play("UiOpenSE");
                 }
                 DrawConfirmation(uiScale);
             }
@@ -150,6 +151,7 @@ namespace Game
                     {
                         API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
                         API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
+                        API::Audio().FadeOut("WindSpeedSE", BGM_FADE_SECONDS);
                         m_fading = true;
                     }
                 }

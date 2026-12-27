@@ -61,7 +61,11 @@ namespace Game
             m_windVolume  = API::Audio().GetVolume("DesertWindSE");
             API::Audio().SetVolume("StageBGM", m_stageVolume * PAUSE_VOLUME_SCALE);
             API::Audio().SetVolume("DesertWindSE", m_windVolume * PAUSE_VOLUME_SCALE);
-            API::Audio().Play("UiConfirmSE");
+
+            // 走行音を止め、再開後は車速に合わせて風切りの音量を戻す。
+            API::Audio().SetVolume("WindSpeedSE", 0.0f);
+            API::Audio().Stop("SandLaunchSE");
+            API::Audio().Play("UiOpenSE");
         }
 
         /// <summary>

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Suspension.h"
@@ -121,6 +122,10 @@ namespace Game
             if (grounded && spinning)
             {
                 m_groundedLaunchTime += dt;
+                if (HasLaunched())
+                {
+                    API::Audio().Play("SandLaunchSE");
+                }
             }
         }
 

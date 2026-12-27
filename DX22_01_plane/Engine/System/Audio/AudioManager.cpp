@@ -164,6 +164,10 @@ namespace System
             LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true, 0.60f);
             LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true, 0.64f);
 
+            // 走行音。風切りは車速に合わせて音量を上げる。
+            LoadSound("WindSpeedSE", "Assets/SE/WindSpeed.wav", true, 0.0f);
+            LoadSound("SandLaunchSE", "Assets/SE/SandLaunch.wav", false, 0.46f);
+
             // レースの合図
             LoadSound("CountdownSE", "Assets/SE/Countdown.wav", false, 0.48f);
             LoadSound("GoSE", "Assets/SE/Go.wav", false, 0.64f);
@@ -174,14 +178,15 @@ namespace System
             LoadSound("UiMoveSE", "Assets/SE/UiMove.wav", false, 0.62f);
             LoadSound("UiConfirmSE", "Assets/SE/UiConfirm.wav", false, 0.68f);
             LoadSound("UiBackSE", "Assets/SE/UiBack.wav", false, 0.62f);
+            LoadSound("UiOpenSE", "Assets/SE/UiOpen.wav", false, 0.55f);
+            LoadSound("PresetSuccessSE", "Assets/SE/PresetSuccess.wav", false, 0.60f);
+            LoadSound("UiErrorSE", "Assets/SE/UiError.wav", false, 0.64f);
 
             // タイトル、砂漠の環境音、サスペンション調整、リザルト
             LoadSound("LogoDropSE", "Assets/SE/LogoDrop.wav", false, 0.72f);
             LoadSound("DesertWindSE", "Assets/SE/DesertWind.wav", true, 0.21f);
             LoadSound("UiTickSE", "Assets/SE/UiTick.wav", false, 0.44f);
             LoadSound("ResultTimeSE", "Assets/SE/ResultTime.wav", false, 0.71f);
-
-            LoadSound("GetSE01", "Assets/SE/getSE.wav", false);
 
             return S_OK;
         }

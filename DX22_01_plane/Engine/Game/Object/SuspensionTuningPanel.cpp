@@ -205,7 +205,7 @@ namespace Game
                 return;
             }
 
-            API::Audio().Play(open ? "UiConfirmSE" : "UiBackSE");
+            API::Audio().Play(open ? "UiOpenSE" : "UiBackSE");
             m_isDrawerOpen   = open;
             m_stickDirection = ImGuiKey_None;
             if (!open)
@@ -258,6 +258,7 @@ namespace Game
             if (!slot.used)
             {
                 m_statusMessage = "選択したプリセットは空です。";
+                API::Audio().Play("UiErrorSE");
                 return false;
             }
 
@@ -272,11 +273,12 @@ namespace Game
             if (!Data::SuspensionSettingsIO::Save(m_presets, Data::SuspensionSettingsIO::DEFAULT_FILE_PATH, &errorMessage))
             {
                 m_statusMessage = "プリセットは適用しましたが、使用中スロットを保存できませんでした: " + errorMessage;
+                API::Audio().Play("UiErrorSE");
                 return false;
             }
 
             m_statusMessage = slot.name + "を読み込み、使用するプリセットとして選択しました。";
-            API::Audio().Play("UiConfirmSE");
+            API::Audio().Play("PresetSuccessSE");
             return true;
         }
 
@@ -303,6 +305,7 @@ namespace Game
             if (!Data::SuspensionSettingsIO::Save(m_presets, Data::SuspensionSettingsIO::DEFAULT_FILE_PATH, &errorMessage))
             {
                 m_statusMessage = errorMessage;
+                API::Audio().Play("UiErrorSE");
                 return false;
             }
 
@@ -310,7 +313,7 @@ namespace Game
             m_tuningProfile     = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges = false;
             m_statusMessage     = m_presets.presets[m_selectedPresetIndex].name + "へ保存し、使用するプリセットとして選択しました。";
-            API::Audio().Play("UiConfirmSE");
+            API::Audio().Play("PresetSuccessSE");
             return true;
         }
 
@@ -969,7 +972,7 @@ namespace Game
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
                     ImGui::OpenPopup("プリセットの上書き##SuspensionTuningPanel");
-                    API::Audio().Play("UiConfirmSE");
+                    API::Audio().Play("UiOpenSE");
                 }
                 else
                 {
@@ -983,7 +986,7 @@ namespace Game
                 if (m_hasUnsavedChanges)
                 {
                     ImGui::OpenPopup("未保存設定の破棄##SuspensionTuningPanel");
-                    API::Audio().Play("UiConfirmSE");
+                    API::Audio().Play("UiOpenSE");
                 }
                 else
                 {

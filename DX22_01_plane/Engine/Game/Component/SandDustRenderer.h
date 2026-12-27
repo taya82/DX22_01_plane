@@ -46,6 +46,11 @@ namespace Game
         public:
             // --- ゲッター ---
 
+            [[nodiscard]] bool IsLaunchBurst() const
+            {
+                return m_launchBurst;
+            }
+
             [[nodiscard]] System::Scene::RenderLayer GetRenderLayer() const override
             {
                 return Core::ToRenderLayer(Core::Layer::WORLD_EFFECT);
@@ -103,6 +108,7 @@ namespace Game
             float m_launchAcceleration = 0.0f;     // 路面の細かな振動を除いた加速度 [m/s²]
             float m_launchTimeLeft     = 0.0f;     // 発進砂煙を追加する残り時間 [s]
             bool m_launchArmed         = true;     // 次の急加速で噴き上げられるか
+            bool m_launchBurst         = false;    // 今回の固定更新で発進砂煙を噴き上げたか
             std::vector<Particle> m_particles;
 
         private:
