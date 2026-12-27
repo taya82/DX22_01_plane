@@ -1,0 +1,82 @@
+# 砂漠走行ゲームのSE素材リスト
+
+フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。まずは走行5種、レース進行4種、UI操作3種の計12種を揃える。ファイル名は `Assets/SE/` に置く場合の候補。各行を1素材として数え、同じ音を使う場面をまとめた。
+
+**[レース・UIの7音を試聴する](se-preview.html)**　ブラウザで開くと、単音とBGM付きの通し再生を切り替えられる。06〜12は `Assets/SE/` に配置し、ゲーム本体に登録と再生処理を追加した。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+
+## 優先度A　最初に揃える12種
+
+| No. | SE | ファイル名案 | 再生 | 鳴らす場面・音の方向性 |
+|---|---|---|---|---|
+| 01 | エンジン低回転 | `EngineIdle.wav` | ループ | スタート待機中、停車中、低速時。アクセルを離すと徐々に戻る低い音。 |
+| 02 | エンジン高回転 | `EngineDrive.wav` | ループ | 加速・高速走行。車速と駆動状態に合わせて01と音量を入れ替える。タイトルで車が発進する場面にも使う。 |
+| 03 | 砂地の走行 | `SandRoll.wav` | ループ | 接地走行中に砂粒を踏むザラザラした音。速度に合わせて強くし、停車中と全輪が浮いた間は消す。 |
+| 04 | 砂の滑り・空転 | `SandSlip.wav` | ループ | 急ブレーキや横滑りで砂を削る音。滑りが強いときだけ03に重ねる。タイトルの発進前の空転にも使う。 |
+| 05 | 着地 | `Landing.wav` | 単発 | ジャンプ後の最初の接地で、車重を感じる低い衝撃と砂の音。タイトルの車が落ちてくる演出にも使う。 |
+| 06 | カウントダウン | `Countdown.wav` | 単発 | ロード画面が消え、「3」「2」「1」が表示されるたびに同じ短い電子音を1回。両モード共通。 |
+| 07 | スタート | `Go.wav` | 単発 | 「GO」と操作解禁に同期。06より高く長い音で、同時に始まるBGMの中でも聞き取れるようにする。 |
+| 08 | チェックポイント通過 | `Checkpoint.wav` | 単発 | 順番どおりの通過が成立し、ゲートが青く光る瞬間。アーチの間隔に合わせた金属音と風の音。 |
+| 09 | ゴール | `Finish.wav` | 単発 | タイムが確定し「FINISH」が出る瞬間。08と区別できる華やかな音。余韻を含めて2.5秒以内に収める。 |
+| 10 | 選択移動 | `UiMove.wav` | 単発 | ステージ、ポーズ項目、プリセット、タブ、確認画面の選択が変わった瞬間。小さく短いクリック音。 |
+| 11 | 決定 | `UiConfirm.wav` | 単発 | タイトル開始、ステージ決定、リトライ、リザルトから次の選択画面へ進む操作、確認の承認。明るい音。 |
+| 12 | キャンセル・戻る | `UiBack.wav` | 単発 | 選択の取り消し、ポーズ解除、確認画面を閉じる操作。決定と聞き分けられる下降音。 |
+
+## 選定したレース・UI素材の出典
+
+全7音は44.1 kHz、16 bit、モノラルのPCM WAV。下表の各素材は [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) で公開されたものを使用した。表の素材名は拡張子 `.ogg` を省略。音量・音程調整、無音の除去、フェード、重ね合わせを施した。
+
+| ファイル | 秒数 | 元素材 | 調整内容 |
+|---|---:|---|---|
+| [Countdown.wav](../Assets/SE/Countdown.wav) | 0.520 | K / countdown、U / switch26 | 1回分を切り出し、低域の偏りを除去。毎秒の合図の後に間を残す。 |
+| [Go.wav](../Assets/SE/Go.wav) | 0.800 | K / countdown、U / switch7、P / impactSoft_heavy_000 | 終わりの高い合図を切り出し、GOの表示時間に合わせた。 |
+| [Checkpoint.wav](../Assets/SE/Checkpoint.wav) | 0.480 | P / impactBell_heavy_002・impactBell_heavy_000・impactMetal_medium_000、I / open_001 | 0.09秒間隔の金属音と、open_001を細かく分割・再配置した風の音を合わせた。 |
+| [Finish.wav](../Assets/SE/Finish.wav) | 1.720 | P / impactPunch_heavy_001・impactPlate_light_001・impactBell_heavy_000、I / confirmation_004・open_001 | 低い打音に上昇音と風の音を重ね、リザルトBGM開始前に余韻を収めた。 |
+| [UiMove.wav](../Assets/SE/UiMove.wav) | 0.096 | U / switch26・click4 | 素早い連続操作でも輪郭が残る短いクリック音。 |
+| [UiConfirm.wav](../Assets/SE/UiConfirm.wav) | 0.216 | U / switch7、I / confirmation_001 | スイッチ音に短い上昇音を合わせた。 |
+| [UiBack.wav](../Assets/SE/UiBack.wav) | 0.224 | U / switch20、I / confirmation_001 | 決定と同じ上昇音の一部を逆再生し、低めのスイッチ音を重ねた。 |
+
+- K　kheetor [Race Start Countdown](https://opengameart.org/content/race-start-countdown) のCC0ライセンスを選択。
+- U　Kenney [UI Audio](https://kenney.nl/assets/ui-audio) ／ [収録音の試聴・入手元](https://cc0-sounds.exi.software/collection/kenney_uiaudio/)
+- I　Kenney [Interface Sounds](https://kenney.nl/assets/interface-sounds) ／ [収録音の試聴・入手元](https://cc0-sounds.exi.software/collection/kenney_interfacesounds/)
+- P　Kenney [Impact Sounds](https://kenney.nl/assets/impact-sounds) ／ [収録音の試聴・入手元](https://cc0-sounds.exi.software/collection/kenney_impactsounds/)
+
+## ゲーム内の初期音量
+
+[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMを通常の半分にする。
+
+| グループ | 音量（0〜1） |
+|---|---|
+| BGM | タイトル 0.48、リザルト 0.50、ステージ 0.60、フリーラン 0.64 |
+| レース | カウントダウン 0.48、スタート 0.64、チェックポイント 0.68、ゴール 0.58 |
+| UI | 選択移動 0.62、決定 0.68、キャンセル 0.62 |
+
+試聴ページの `gains` にも同じ値を設定している。試聴ページの音量スライダーはBGMとSEの両方にかかる。走行音を追加したらゲーム内で再度バランスを確認する。
+
+## 優先度B　走行や調整の手応えを強める6種
+
+| No. | SE | ファイル名案 | 再生 | 鳴らす場面・音の方向性 |
+|---|---|---|---|---|
+| 13 | 風切り | `WindSpeed.wav` | ループ | 高速で徐々に強める。ジャンプ中も残すと、砂の走行音が消えたときに浮遊感が出る。 |
+| 14 | 砂の蹴り出し | `SandLaunch.wav` | 単発 | 急発進で砂煙が噴き上がる瞬間。タイトルの車が空転から前進に移る場面でも使う。 |
+| 15 | サスペンションの底付き | `SuspensionHit.wav` | 単発 | 強く縮みきった瞬間だけ短く硬い打音を入れる。着地と同時なら控えめにする。 |
+| 16 | パネル表示 | `UiOpen.wav` | 単発 | ポーズ開始、調整パネルの引き出し、上書き・破棄・フリーラン終了の確認画面。短いスライド音。 |
+| 17 | プリセット操作成功 | `PresetSuccess.wav` | 単発 | 保存・読込の成功が確定した時点。短い2音で完了を伝える。 |
+| 18 | プリセット操作失敗 | `UiError.wav` | 単発 | 空スロットの読込や保存失敗。短い低音を鳴らし、詳細は画面のメッセージで伝える。 |
+
+## 優先度C　演出を加える4種
+
+| No. | SE | ファイル名案 | 再生 | 鳴らす場面・音の方向性 |
+|---|---|---|---|---|
+| 19 | タイトルロゴ | `LogoDrop.wav` | 単発 | 降下したロゴが所定位置に収まる瞬間。タイトルBGMの出だしに重なるため短くする。 |
+| 20 | 砂漠の環境風 | `DesertWind.wav` | ループ | タイトルやスタート待機、停車中の背景。速度に関係なく薄く流し、13と重なるときは抑える。 |
+| 21 | 調整ダイヤル | `UiTick.wav` | 単発 | サスペンションの設定値が変わったとき。連続ドラッグ中は間隔を空ける。 |
+| 22 | リザルト表示 | `ResultTime.wav` | 単発 | 確定タイムが表示される瞬間。リザルトBGMの冒頭で十分に区切りが伝わる場合は省略できる。 |
+
+## 再生タイミングの確認先
+
+- **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) の車速・接地輪数と [Wheel.h](../Engine/Game/Component/Wheel.h) の車輪状態を利用する。前後の滑りは `longitudinalSlip`、横滑りは車体の横方向の速度などから判定する。4輪分をまとめて車1台分として鳴らす。
+- **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ基準に合わせる。フリーランの車体リセット時には接地履歴をクリアする。底付きは [Suspension.h](../Engine/Game/Component/Suspension.h) の `bottomOutForce` を参照する。
+- **スタート**　[TimeAttackDisplay.cpp](../Engine/Game/Object/TimeAttackDisplay.cpp) の表示に同期し、各数字への切り替わりで1回だけ鳴らす。最初の「3」はロード解除時。フリーランとタイムアタックで共用する。
+- **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。22を使う場合は全停止後に鳴らす。
+- **UI**　[StageSelectMenu.cpp](../Engine/Game/Object/StageSelectMenu.cpp)、[PausePanel.cpp](../Engine/Game/Object/PausePanel.cpp)、[FreeRunReturnPanel.cpp](../Engine/Game/Object/FreeRunReturnPanel.cpp)、[SuspensionTuningPanel.cpp](../Engine/Game/Object/SuspensionTuningPanel.cpp) で、入力を受け付けて状態が変わったときだけ鳴らす。保存・読込の成否を鳴らす場合は同時の決定音を省く。
+- **ループ音**　[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `Play()` は同じキーを先頭から再生し直す。開始時に1回呼び、走行中は `SetVolume()` で調整する。ポーズ中は走行ループを絞り、再開で戻す。リトライやシーン離脱でも音が残らないようにする。

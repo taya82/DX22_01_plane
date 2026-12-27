@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAMPER DRIVE | レース・UI 効果音試聴</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#191917;color:#fff2da;font:16px/1.55 "Yu Gothic UI",Meiryo,sans-serif}
+main{width:min(900px,92%);margin:6vh auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:2px solid #dec9a7;padding-bottom:20px}
+img{width:min(57%,390px)}
+h1,h2{margin:0;font-size:16px}
+h2{font:bold italic 24px Arial;color:#f5a247;letter-spacing:1px;margin:24px 0 12px}
+#player{padding:20px 24px;background:#fff0ce;color:#1c1a16;margin:24px 0 4px;position:relative;overflow:hidden}
+#player:before{content:"";position:absolute;right:24px;top:0;width:64px;height:100%;transform:skew(-20deg);background:linear-gradient(90deg,#ffb400 33%,#f1691a 33% 66%,#bd3014 66%)}
+.controls{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-right:94px}
+button,label{cursor:pointer;font:inherit;font-weight:700}
+button{color:inherit;border:1px solid #756d61;background:#272622;text-align:left;display:flex;align-items:center;gap:16px;padding:14px 16px;width:100%;margin:8px 0}
+button:hover,button.active{border-color:#fba84a;background:#393026}
+button:focus-visible{outline:3px solid #ed812d}
+#play{width:190px;justify-content:center;margin:0;background:#211f1c;color:#fff2da;border:0}
+input{accent-color:#bd4612}
+output{display:block;font-size:14px;margin:12px 90px 0 0}
+#bar{height:5px;position:absolute;bottom:0;left:0;background:#ee731c;width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+button b{color:#fda74a;font-size:14px}
+button span{flex:1}
+small,time{display:block;color:#d4c7b0;font:13px/1.6 Consolas,monospace}
+footer{border-top:1px solid #665d50;margin:20px 0;padding:12px 0;color:#c4b79f;font-size:13px}
+@media(max-width:740px){.grid{display:block}main{margin:24px auto}h1{font-size:13px}.controls{gap:10px;margin-right:0}#player:before{width:21px;right:17px}output{margin-right:32px}}
+</style>
+<main>
+  <header><img src="../Assets/Sprite/TitleText.png" alt="DAMPER DRIVE"><h1>レース・UI 効果音試聴</h1></header>
+  <section id="player">
+    <div class="controls">
+      <button id="play">▶　通しで試聴</button>
+      <label><input type="checkbox" id="music" checked> BGMあり</label>
+      <label>音量 <input id="level" type="range" value="55" aria-label="全体音量"></label>
+    </div>
+    <output id="status">約13秒でメニュー操作からゴールまで再生します。</output>
+    <div id="bar"></div>
+  </section>
+  <div class="grid">
+    <section id="race"><h2>01　RACE</h2></section>
+    <section id="ui"><h2>02　UI</h2></section>
+  </div>
+  <footer>各項目を押すと効果音だけを再生します。Esc で停止できます。<br>
+  通し再生ではタイトルとステージのBGMを使用し、ゴールから2.5秒でフェードアウトします。</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const play=byId('play'), music=byId('music'), level=byId('level'), statusText=byId('status');
+const clips={}, buttons={}, labels={};
+// AudioManager::OnAwake と同じ初期音量で試聴する。
+const gains={Title:.48,Stage:.60,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,UiMove:.62,UiConfirm:.68,UiBack:.62};
+let start=0, timer=0, next=0, bgm=null, fade=1;
+const events=[
+  [0,'Title'],[.4,'UiMove'],[.74,'UiMove'],[.92,'UiMove'],[1.29,'UiConfirm'],[1.97,'UiBack'],[2.5,'UiConfirm'],
+  [3,'Countdown','3'],[4,'Countdown','2'],[5,'Countdown','1'],[6,'Stage'],[6,'Go'],
+  [7.65,'Checkpoint'],[9,'Checkpoint'],[10.5,'Finish']
+];
+function volume(){
+  for(const [key,a] of Object.entries(clips)){
+    a.volume=level.value/100*gains[key]*(key===bgm ? fade*Number(music.checked) : 1);
+  }
+}
+function clearActive(){
+  for(const button of Object.values(buttons)) button.classList.remove('active');
+}
+function stop(msg='停止しました。'){
+  cancelAnimationFrame(timer);
+  timer=0; next=0; bgm=null; fade=1;
+  for(const a of Object.values(clips)) a.pause();
+  clearActive();
+  play.textContent='▶　通しで試聴';
+  byId('bar').style.width='0';
+  statusText.textContent=msg;
+}
+function sound(key,detail){
+  const a=clips[key];
+  if(!buttons[key]){
+    if(bgm) clips[bgm].pause();
+    bgm=key; fade=1;
+  }else{
+    clearActive();
+    buttons[key].classList.add('active');
+    statusText.textContent=labels[key]+(detail?'　'+detail:'');
+    if(key==='Countdown' && bgm==='Title'){clips.Title.pause();bgm=null}
+  }
+  volume();
+  a.currentTime=0;
+  a.play().catch(e=>{if(e.name!=='AbortError') stop('再生できません。音声ファイルを確認してください。 '+key)});
+}
+function frame(){
+  const t=(performance.now()-start)/1000;
+  if(t>=13){stop('試聴が終わりました。');return}
+  while(next<events.length && events[next][0]<=t){
+    const [,key,detail]=events[next++];
+    sound(key,detail);
+  }
+  if(t>10.5) fade=(13-t)/2.5;
+  else if(t>2.65 && t<3) fade=(3-t)/.35;
+  if(bgm) clips[bgm].volume=level.value/100*gains[bgm]*fade*Number(music.checked);
+  byId('bar').style.width=t/13*100+'%';
+  timer=requestAnimationFrame(frame);
+}
+for(const [key,name] of Object.entries({
+  Countdown:'カウントダウン',Go:'スタート',Checkpoint:'チェックポイント通過',Finish:'ゴール',
+  UiMove:'選択移動',UiConfirm:'決定',UiBack:'キャンセル・戻る'
+})){
+  const button=buttons[key]=document.createElement('button');
+  const a=clips[key]=new Audio('../Assets/SE/'+key+'.wav');
+  labels[key]=name;
+  button.innerHTML='<b>▶</b><span>'+name+'<small>'+key+'.wav</small></span><time></time>';
+  a.onloadedmetadata=()=>button.querySelector('time').textContent=a.duration.toFixed(3)+' s';
+  a.onended=()=>button.classList.remove('active');
+  button.onclick=()=>{stop();sound(key)};
+  byId(key.startsWith('Ui')?'ui':'race').append(button);
+}
+for(const key of ['Title','Stage']) clips[key]=new Audio('../Assets/BGM/'+key+'BGM.wav');
+music.onchange=level.oninput=volume;
+play.onclick=()=>{
+  if(timer){stop();return}
+  stop('メニュー操作');
+  start=performance.now();
+  play.textContent='■　停止';
+  frame();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+</script>
+</html>

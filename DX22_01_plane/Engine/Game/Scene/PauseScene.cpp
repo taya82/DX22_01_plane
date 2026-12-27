@@ -59,6 +59,7 @@ namespace Game
             }
             m_stageVolume = API::Audio().GetVolume("StageBGM");
             API::Audio().SetVolume("StageBGM", m_stageVolume * PAUSE_VOLUME_SCALE);
+            API::Audio().Play("UiConfirmSE");
         }
 
         /// <summary>
@@ -97,6 +98,7 @@ namespace Game
             }
             if (action == Action::Close)
             {
+                API::Audio().Play("UiBackSE");
                 API::Scene().RemoveScene();
                 return;
             }
@@ -105,6 +107,7 @@ namespace Game
             const auto load                    = API::Scene().LoadScene(destination, {LOAD_SCENE});
             if (load.Get() != System::Scene::SceneLoadStatus::Failed)
             {
+                API::Audio().Play("UiConfirmSE");
                 API::Audio().FadeOut("StageBGM", BGM_FADE_SECONDS);
                 m_fading = true;
             }

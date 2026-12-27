@@ -66,6 +66,7 @@ namespace Game
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_goTexture;
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_finishTexture;
             float m_countdown = 0.0f;
+            int m_lastCountdownDigit = -1;  // 未表示は-1、GOは0
             float m_finishProgress = 0.0f;
             bool m_isStarted = false;
 

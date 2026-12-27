@@ -68,6 +68,7 @@ namespace Game
             bool m_hasUnsavedChanges;
             bool m_isDrawerOpen;
             bool m_focusDrawerOnNextFrame;
+            bool m_cancelFocused = false;
             float m_drawerOpenAmount;
             ImGuiKey m_stickDirection = ImGuiKey_None;
             double m_nextStickRepeat  = 0.0;

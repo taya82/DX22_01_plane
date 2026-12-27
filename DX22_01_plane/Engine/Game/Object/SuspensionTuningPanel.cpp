@@ -12,6 +12,7 @@
 #include "Engine/System/UI/Renderer.h"
 
 // API
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
@@ -199,6 +200,12 @@ namespace Game
         /// </summary>
         void SuspensionTuningPanel::SetDrawerOpen(bool open)
         {
+            if (m_isDrawerOpen == open)
+            {
+                return;
+            }
+
+            API::Audio().Play(open ? "UiConfirmSE" : "UiBackSE");
             m_isDrawerOpen   = open;
             m_stickDirection = ImGuiKey_None;
             if (!open)
@@ -269,6 +276,7 @@ namespace Game
             }
 
             m_statusMessage = slot.name + "を読み込み、使用するプリセットとして選択しました。";
+            API::Audio().Play("UiConfirmSE");
             return true;
         }
 
@@ -302,6 +310,7 @@ namespace Game
             m_tuningProfile     = m_presets.presets[m_selectedPresetIndex].profile;
             m_hasUnsavedChanges = false;
             m_statusMessage     = m_presets.presets[m_selectedPresetIndex].name + "へ保存し、使用するプリセットとして選択しました。";
+            API::Audio().Play("UiConfirmSE");
             return true;
         }
 
@@ -452,10 +461,14 @@ namespace Game
             const bool hasOpenPopup = ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
             const bool hadHelp      = m_selectedHelpItem != TuningHelpItem::NONE;
             const bool backPressed  = API::Input().IsButtonTrigger(XINPUT_B, InputContext::UI);
-            if (!hasOpenPopup && hadHelp
-                && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || API::Input().IsKeyTrigger(VK_ESCAPE, InputContext::UI) || backPressed))
+            const bool closeHelp    = backPressed || API::Input().IsKeyTrigger(VK_ESCAPE, InputContext::UI);
+            if (!hasOpenPopup && hadHelp && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || closeHelp))
             {
                 m_selectedHelpItem = TuningHelpItem::NONE;
+                if (closeHelp)
+                {
+                    API::Audio().Play("UiBackSE");
+                }
             }
 
             // View／Backボタンは、タブにフォーカスがなくても開閉に使える。
@@ -630,10 +643,11 @@ namespace Game
                 }
 
                 ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, ImVec2(0.5f, 0.5f));
-                if (ImGui::Button(cardLabel.c_str(), ImVec2(presetWidth, 54.0f * uiScale)))
+                if (ImGui::Button(cardLabel.c_str(), ImVec2(presetWidth, 54.0f * uiScale)) && !selected)
                 {
                     // 選択だけでは設定を変更せず、保存先または読込元を切り替える。
                     m_selectedPresetIndex = index;
+                    API::Audio().Play("UiMoveSE");
                 }
                 ImGui::PopStyleVar();
                 ImGui::PopStyleColor();
@@ -665,6 +679,10 @@ namespace Game
 
                 if (ImGui::Button(label, ImVec2(sectionWidth, 38.0f * uiScale)))
                 {
+                    if (!selected)
+                    {
+                        API::Audio().Play("UiMoveSE");
+                    }
                     m_selectedSection  = section;
                     m_selectedHelpItem = TuningHelpItem::NONE;
                 }
@@ -749,6 +767,7 @@ namespace Game
                 if (helpPressed)
                 {
                     m_selectedHelpItem = helpItem;
+                    API::Audio().Play("UiConfirmSE");
                 }
 
                 if (m_selectedHelpItem == helpItem)
@@ -933,6 +952,7 @@ namespace Game
                 m_hasUnsavedChanges = true;
                 m_statusMessage     = "初期設定を適用しました。保存するとプリセットへ反映されます。";
                 ApplySettings();
+                API::Audio().Play("UiConfirmSE");
             }
             ImGui::SameLine();
             if (ImGui::Button("選択中プリセットへ保存", ImVec2(actionWidth, 36.0f * uiScale)))
@@ -940,6 +960,7 @@ namespace Game
                 if (m_presets.presets[m_selectedPresetIndex].used)
                 {
                     ImGui::OpenPopup("プリセットの上書き##SuspensionTuningPanel");
+                    API::Audio().Play("UiConfirmSE");
                 }
                 else
                 {
@@ -953,6 +974,7 @@ namespace Game
                 if (m_hasUnsavedChanges)
                 {
                     ImGui::OpenPopup("未保存設定の破棄##SuspensionTuningPanel");
+                    API::Audio().Play("UiConfirmSE");
                 }
                 else
                 {
@@ -967,6 +989,24 @@ namespace Game
             {
                 UpdateStickNavigation();
             }
+
+            // 上書きと破棄の確認で、キャンセル操作と選択移動の音を共通にする。
+            const auto drawCancelButton = [this, uiScale, backPressed]()
+            {
+                ImGui::SameLine();
+                const bool cancelled     = ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || backPressed;
+                const bool cancelFocused = ImGui::IsItemFocused();
+                if (cancelled)
+                {
+                    API::Audio().Play("UiBackSE");
+                    ImGui::CloseCurrentPopup();
+                }
+                else if (!ImGui::IsWindowAppearing() && m_cancelFocused != cancelFocused)
+                {
+                    API::Audio().Play("UiMoveSE");
+                }
+                m_cancelFocused = cancelFocused;
+            };
 
             // --- 確認ダイアログ：既存プリセットへの上書き ---
             FreeRunPanelStyle::SetNextPopupCentered();
@@ -986,11 +1026,7 @@ namespace Game
                     (void)SaveSelectedPreset();
                     ImGui::CloseCurrentPopup();
                 }
-                ImGui::SameLine();
-                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || backPressed)
-                {
-                    ImGui::CloseCurrentPopup();
-                }
+                drawCancelButton();
                 UpdateStickNavigation();
                 ImGui::EndPopup();
             }
@@ -1013,11 +1049,7 @@ namespace Game
                     (void)LoadSelectedPreset();
                     ImGui::CloseCurrentPopup();
                 }
-                ImGui::SameLine();
-                if (ImGui::Button("キャンセル", ImVec2(120.0f * uiScale, 0.0f)) || backPressed)
-                {
-                    ImGui::CloseCurrentPopup();
-                }
+                drawCancelButton();
                 UpdateStickNavigation();
                 ImGui::EndPopup();
             }

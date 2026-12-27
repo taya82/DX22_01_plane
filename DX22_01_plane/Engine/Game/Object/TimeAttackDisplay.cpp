@@ -19,6 +19,7 @@
 #include "StageManager.h"
 
 // API
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
 namespace Game
@@ -134,6 +135,14 @@ namespace Game
                 return;
             }
 
+            // ロード画面が外れてから、数字とGOの切り替わりに一度だけ鳴らす。
+            const int digit = texture == m_countdownTexture ? std::clamp(static_cast<int>(std::ceil(m_countdown)), 1, 3) : 0;
+            if (texture != m_finishTexture && digit != m_lastCountdownDigit)
+            {
+                API::Audio().Play(digit == 0 ? "GoSE" : "CountdownSE");
+                m_lastCountdownDigit = digit;
+            }
+
             const float textureWidth = static_cast<float>(texture->GetWidth());
             float sourceWidth = textureWidth;
             float sourceX     = 0.0f;
@@ -142,7 +151,6 @@ namespace Game
             {
                 // 縁取りの間にある透明ピクセルの中心を、各数字の切り出し境界にする。
                 constexpr std::array<float, 4> edges {7.5f, 56.5f, 103.5f, 145.5f};
-                const int digit = std::clamp(static_cast<int>(std::ceil(m_countdown)), 1, 3);
                 const int frame = 3 - digit;
                 sourceX         = edges[frame];
                 sourceWidth     = edges[frame + 1] - sourceX;

@@ -7,6 +7,7 @@
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
 
 // API
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 
@@ -88,6 +89,7 @@ namespace Game
             if (up != down)
             {
                 m_selectedIndex = (m_selectedIndex + (down ? 1 : -1) + count) % count;
+                API::Audio().Play("UiMoveSE");
             }
 
             const auto* viewport = ImGui::GetMainViewport();

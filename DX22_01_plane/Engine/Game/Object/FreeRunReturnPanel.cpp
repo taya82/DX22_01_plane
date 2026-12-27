@@ -84,8 +84,10 @@ namespace Game
                     const auto settings    = Data::SuspensionSettingsIO::Load();
                     m_presetName           = settings.collection.presets[settings.collection.activePresetIndex].name;
                     m_blockedGameplayInput = !API::Input().IsGameplayInputBlocked();
+                    m_cancelFocused        = false;
                     API::Input().SetGameplayInputBlocked(true);
                     ImGui::OpenPopup(RETURN_POPUP);
+                    API::Audio().Play("UiConfirmSE");
                 }
                 DrawConfirmation(uiScale);
             }
@@ -125,10 +127,12 @@ namespace Game
             const bool confirmed = ImGui::Button("OK", buttonSize);
             ImGui::SetItemDefaultFocus();
             ImGui::SameLine();
-            const bool cancelled = ImGui::Button("キャンセル", buttonSize) || API::Input().IsButtonRelease(XINPUT_B, InputContext::UI)
-                                   || API::Input().IsKeyTrigger(VK_BACK, InputContext::UI);
+            const bool cancelled     = ImGui::Button("キャンセル", buttonSize) || API::Input().IsButtonRelease(XINPUT_B, InputContext::UI)
+                                       || API::Input().IsKeyTrigger(VK_BACK, InputContext::UI);
+            const bool cancelFocused = ImGui::IsItemFocused();
             if (confirmed || cancelled)
             {
+                API::Audio().Play(confirmed ? "UiConfirmSE" : "UiBackSE");
                 ImGui::CloseCurrentPopup();
                 ReleaseGameplayInput();
                 if (confirmed)
@@ -136,6 +140,11 @@ namespace Game
                     API::Audio().FadeOut("FreeRunBGM", BGM_FADE_SECONDS);
                     API::Scene().LoadScene(Scene::STAGE_SELECT_SCENE, {Scene::LOAD_SCENE});
                 }
+            }
+            else if (m_cancelFocused != cancelFocused)
+            {
+                m_cancelFocused = cancelFocused;
+                API::Audio().Play("UiMoveSE");
             }
             ImGui::EndPopup();
         }

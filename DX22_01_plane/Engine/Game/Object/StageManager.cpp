@@ -7,6 +7,9 @@
 #include "Engine/Utility/Timer.h"
 #include "Goal.h"
 
+// API
+#include "Engine/API/AudioManagerAPI.h"
+
 namespace Game
 {
     namespace Object
@@ -66,10 +69,12 @@ namespace Game
                 {
                     m_time += dt * *crossing;
                     m_state = State::Finished;
+                    API::Audio().Play("FinishSE");
                     return;
                 }
 
                 gate.MarkPassed((position - *previous) / Utility::Timer::FIXED_DELTA_TIME);
+                API::Audio().Play("CheckpointSE");
                 ++m_nextIndex;
                 RefreshGates();
             }

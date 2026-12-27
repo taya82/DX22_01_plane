@@ -158,11 +158,23 @@ namespace System
                 return hr;
             }
 
-            // サウンドの読み込み
-            LoadSound("TitleBGM", "Assets/BGM/TitleBGM.wav", true);
-            LoadSound("ResultBGM", "Assets/BGM/ResultBGM.wav", true);
-            LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true);
-            LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true);
+            // BGMは曲ごとの音量差を抑え、走行中の合図が聞こえるようにする。
+            LoadSound("TitleBGM", "Assets/BGM/TitleBGM.wav", true, 0.48f);
+            LoadSound("ResultBGM", "Assets/BGM/ResultBGM.wav", true, 0.50f);
+            LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true, 0.60f);
+            LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true, 0.64f);
+
+            // レースの合図
+            LoadSound("CountdownSE", "Assets/SE/Countdown.wav", false, 0.48f);
+            LoadSound("GoSE", "Assets/SE/Go.wav", false, 0.64f);
+            LoadSound("CheckpointSE", "Assets/SE/Checkpoint.wav", false, 0.68f);
+            LoadSound("FinishSE", "Assets/SE/Finish.wav", false, 0.58f);
+
+            // メニュー操作
+            LoadSound("UiMoveSE", "Assets/SE/UiMove.wav", false, 0.62f);
+            LoadSound("UiConfirmSE", "Assets/SE/UiConfirm.wav", false, 0.68f);
+            LoadSound("UiBackSE", "Assets/SE/UiBack.wav", false, 0.62f);
+
             LoadSound("GetSE01", "Assets/SE/getSE.wav", false);
 
             return S_OK;
@@ -254,7 +266,8 @@ namespace System
         /// <param name="key">設定するキー</param>
         /// <param name="filename">読み込むファイル名</param>
         /// <param name="isLoop">ループ再生するかどうか</param>
-        void AudioManager::LoadSound(const std::string& key, const std::string& filename, bool isLoop)
+        /// <param name="volume">再生時の初期音量（0.0～1.0）</param>
+        void AudioManager::LoadSound(const std::string& key, const std::string& filename, bool isLoop, float volume)
         {
             HRESULT hr;
             HANDLE hFile;
@@ -323,6 +336,7 @@ namespace System
             newData.xaBuffer.AudioBytes = dwChunkSize;
             newData.xaBuffer.Flags      = XAUDIO2_END_OF_STREAM;
             newData.xaBuffer.LoopCount  = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
+            newData.volume              = std::clamp(volume, 0.0f, 1.0f);
 
             // キーがあれば何もしない、なければ挿入
             auto [it, success] = m_soundMap.try_emplace(key, std::move(newData));

@@ -30,7 +30,7 @@ namespace System
             void Update(float dt);
 
             // 音声データの読み込み
-            void LoadSound(const std::string& key, const std::string& filename, bool isLoop = false);
+            void LoadSound(const std::string& key, const std::string& filename, bool isLoop = false, float volume = 1.0f);
 
             // 再生制御
             void Play(const std::string& key);

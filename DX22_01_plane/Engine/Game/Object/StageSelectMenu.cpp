@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
@@ -186,6 +187,7 @@ namespace Game
             {
                 if (m_onCancel)
                 {
+                    API::Audio().Play("UiBackSE");
                     if (m_screen == Screen::Title)
                     {
                         m_stateTime = 0.0f;
@@ -207,12 +209,17 @@ namespace Game
             {
                 const int next = (m_selectedStage + (down ? 1 : -1) + STAGE_COUNT) % STAGE_COUNT;
                 SelectStage(next);
+                if (m_selectedStage == next)
+                {
+                    API::Audio().Play("UiMoveSE");
+                }
                 return;
             }
 
             // 遷移先を登録済みの項目だけ開始できる。
             if (!DESTINATIONS[m_selectedStage].empty() && ConfirmPressed())
             {
+                API::Audio().Play("UiConfirmSE");
                 m_stateTime = 0.0f;
                 m_state     = State::Loading;
             }

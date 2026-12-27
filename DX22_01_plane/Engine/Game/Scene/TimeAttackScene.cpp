@@ -183,10 +183,14 @@ namespace Game
             if (title || retry)
             {
                 const auto load = API::Scene().LoadScene(title ? TITLE_SCENE : std::string_view(GetName()), {LOAD_SCENE});
-                if (m_stageBgmPlaying && load.Get() != System::Scene::SceneLoadStatus::Failed)
+                if (load.Get() != System::Scene::SceneLoadStatus::Failed)
                 {
-                    API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
-                    m_stageBgmPlaying = false;
+                    API::Audio().Play(title ? "UiBackSE" : "UiConfirmSE");
+                    if (m_stageBgmPlaying)
+                    {
+                        API::Audio().FadeOut("StageBGM", TRANSITION_BGM_FADE_SECONDS);
+                        m_stageBgmPlaying = false;
+                    }
                 }
                 return;
             }
@@ -280,6 +284,7 @@ namespace Game
                 const auto load = API::Scene().LoadScene(GetName(), {LOAD_SCENE});
                 if (load.Get() != System::Scene::SceneLoadStatus::Failed)
                 {
+                    API::Audio().Play("UiConfirmSE");
                     FadeOutResultBgm();
                     m_resultUI->Deactivation();
                 }
@@ -289,6 +294,7 @@ namespace Game
                 m_menu->Open();
                 if (m_menu->GetState() == Object::StageSelectMenu::State::Opening)
                 {
+                    API::Audio().Play("UiConfirmSE");
                     m_resultUI->Deactivation();
                 }
             }

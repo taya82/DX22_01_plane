@@ -267,6 +267,7 @@ namespace Game
 
             if (m_logo->IsReady() && ConfirmPressed())
             {
+                API::Audio().Play("UiConfirmSE");
                 m_logo->FadeOut();
             }
             else if (m_logo->IsHidden() && !m_titleCar->IsDrivingIn())
