@@ -3,11 +3,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
-#include "Engine/Graphics/Assets/AssetLoader.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -15,11 +15,10 @@ namespace Game
 {
     namespace Object
     {
-        const std::string TitleLogo::TITLE_TEXT = "Assets/Sprite/TitleText.png";
-        const std::string TitleLogo::START_TEXT = "Assets/Sprite/StartText.png";
-
         namespace
         {
+            const std::string START_TEXT = "StartText";
+
             constexpr float LOGO_START_Y             = 500.0f;
             constexpr float LOGO_TARGET_Y            = 150.0f;
             constexpr float START_TEXT_FADE_DELAY    = 1.0f;  // ロゴ到着からフェードイン開始までの時間（秒）
@@ -53,13 +52,11 @@ namespace Game
             UIObject::OnAwake();
 
             m_logoRenderer = FindSpriteRenderer(DEFAULT_SPRITE);
-            SetTexture(Graphics::Assets::GetLoadedTexture(TITLE_TEXT));
             UpdateLogoPosition();
 
             m_startTextRenderer = AddSpriteRenderer(START_TEXT);
             if (m_startTextRenderer)
             {
-                SetTexture(Graphics::Assets::GetLoadedTexture(START_TEXT), START_TEXT);
                 m_startTextRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(289.0f, 37.0f, 1.0f)
                                                        * DSMath::Matrix::CreateTranslation(0.0f, -150.0f, 0.0f));
                 m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, 0.0f);
@@ -187,6 +184,18 @@ namespace Game
         bool TitleLogo::IsHidden() const
         {
             return m_state == State::Hidden;
+        }
+
+        /// <summary>
+        /// ロゴとスタート案内のテクスチャを設定する
+        /// </summary>
+        /// <param name="logo">タイトルロゴ</param>
+        /// <param name="startText">スタート案内</param>
+        void TitleLogo::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> logo,
+                                    std::shared_ptr<const Graphics::Assets::TextureAsset> startText)
+        {
+            SetTexture(std::move(logo));
+            SetTexture(std::move(startText), START_TEXT);
         }
 
         /// <summary>

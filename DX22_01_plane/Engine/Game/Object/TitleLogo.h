@@ -12,10 +12,6 @@ namespace Game
             TYPE_INFO(TitleLogo, &UIObject::s_typeInfo);
 
         public:
-            static const std::string TITLE_TEXT;
-            static const std::string START_TEXT;
-
-        public:
             TitleLogo(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
 
             void Update() override;
@@ -27,6 +23,12 @@ namespace Game
 
             [[nodiscard]] bool IsReady() const;
             [[nodiscard]] bool IsHidden() const;
+
+        public:
+            // --- セッター ---
+
+            void SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> logo,
+                             std::shared_ptr<const Graphics::Assets::TextureAsset> startText);
 
         protected:
             void OnAwake() override;

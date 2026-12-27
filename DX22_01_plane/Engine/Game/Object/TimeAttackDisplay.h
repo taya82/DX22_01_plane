@@ -19,9 +19,6 @@ namespace Game
 
         public:
             static constexpr float GO_SECONDS = 0.8f;
-            static const std::string COUNTDOWN_TEXTURE;
-            static const std::string GO_TEXTURE;
-            static const std::string FINISH_TEXTURE;
 
         public:
             // フリーランは開始合図だけを表示する。
@@ -39,6 +36,10 @@ namespace Game
 
         public:
             // --- セッター ---
+
+            void SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> countdown,
+                             std::shared_ptr<const Graphics::Assets::TextureAsset> go,
+                             std::shared_ptr<const Graphics::Assets::TextureAsset> finish = nullptr);
 
             // シーンの操作解禁と同じ残り時間を使用する。0秒以降はGOの表示区間。
             void SetCountdown(float remaining)
@@ -65,11 +66,12 @@ namespace Game
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_countdownTexture;
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_goTexture;
             std::shared_ptr<const Graphics::Assets::TextureAsset> m_finishTexture;
-            float m_countdown = 0.0f;
+            float m_countdown        = 0.0f;
             int m_lastCountdownDigit = -1;  // 未表示は-1、GOは0
-            float m_finishProgress = 0.0f;
-            bool m_isStarted = false;
+            float m_finishProgress   = 0.0f;
+            bool m_isStarted         = false;
 
+        private:
             void DrawRaceHUD() const;
         };
     }  // namespace Object

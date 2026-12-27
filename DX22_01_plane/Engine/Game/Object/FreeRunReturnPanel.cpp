@@ -25,13 +25,12 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// サスペンション調整と共通のフォントを準備する
+        /// 復帰確認パネルの描画登録名を設定する
         /// </summary>
         void FreeRunReturnPanel::OnAwake()
         {
             GameObject::OnAwake();
             m_panelName = "##FreeRunReturnPanel" + std::to_string(GetId());
-            FreeRunPanelStyle::RegisterFont();
         }
 
         /// <summary>

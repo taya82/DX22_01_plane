@@ -20,8 +20,6 @@ namespace Game
 
         public:
             static constexpr int STAGE_COUNT = 4;
-            static const std::array<std::string, STAGE_COUNT> MENU_SPRITES;
-            static const std::array<std::string, STAGE_COUNT> RESULT_MENU_SPRITES;
 
         public:
             /// <summary>
@@ -60,6 +58,8 @@ namespace Game
             }
 
             // --- セッター ---
+
+            void SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
 
             // タイトルではメニューが消えた後、リザルトではキャンセル入力時に呼ばれる。
             void SetOnCancel(std::function<void()> onCancel)

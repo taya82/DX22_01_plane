@@ -3,26 +3,13 @@
 
 #include <utility>
 
-#include "Engine/Game/Component/Camera.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
-#include "Engine/Game/Component/Transform.h"
-#include "Engine/Game/Core/Layer.h"
-#include "Engine/Graphics/Assets/AssetLoader.h"
-#include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/Graphics/Assets/Sprite.h"
-
-namespace Math = DirectX::SimpleMath;
 
 namespace Game
 {
     namespace Object
     {
-        namespace
-        {
-            const std::string VS_UNLIT = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
-            const std::string PS_UNLIT = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
-        }  // namespace
-
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
@@ -70,6 +57,21 @@ namespace Game
         }
 
         /// <summary>
+        /// OnAwakeで追加した全スプライトにシーン共通のシェーダーを設定する
+        /// </summary>
+        /// <param name="vertexShader">頂点シェーダー</param>
+        /// <param name="pixelShader">ピクセルシェーダー</param>
+        void UIObject::SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
+                                  const std::shared_ptr<const Graphics::Assets::ShaderAsset>& pixelShader)
+        {
+            for (const auto& [name, entry] : m_sprites)
+            {
+                entry.pRenderer->SetShader(vertexShader);
+                entry.pRenderer->SetShader(pixelShader);
+            }
+        }
+
+        /// <summary>
         /// テクスチャを設定する
         /// </summary>
         void UIObject::SetTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture, const std::string& name)
@@ -104,14 +106,6 @@ namespace Game
                 return existing;
             }
 
-            using Graphics::Assets::ShaderType;
-            auto vertexShader = Graphics::Assets::LoadShader(ShaderType::Vertex, VS_UNLIT);
-            auto pixelShader  = Graphics::Assets::LoadShader(ShaderType::Pixel, PS_UNLIT);
-            if (!vertexShader || !pixelShader)
-            {
-                return nullptr;
-            }
-
             auto sprite = std::make_unique<Graphics::Assets::Sprite>();
             sprite->Create();
 
@@ -124,8 +118,6 @@ namespace Game
             auto& entry = m_sprites.emplace(name, SpriteEntry {std::move(sprite), renderer}).first->second;
 
             renderer->SetSprite(my::observer_ptr(entry.pSprite));
-            renderer->SetShader(std::move(vertexShader));
-            renderer->SetShader(std::move(pixelShader));
             renderer->SetMaterials({entry.pSprite->GetMaterial()});
 
             return renderer;

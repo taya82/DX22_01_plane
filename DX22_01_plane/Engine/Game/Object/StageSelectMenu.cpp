@@ -10,23 +10,12 @@
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Scene/SceneTypes.h"
-#include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/System/Debug/Logger.h"
 
 namespace Game
 {
     namespace Object
     {
-        const std::array<std::string, StageSelectMenu::STAGE_COUNT> StageSelectMenu::MENU_SPRITES {"Assets/Sprite/StageSelect/FreeRun.png",
-                                                                                                   "Assets/Sprite/StageSelect/Stage01.png",
-                                                                                                   "Assets/Sprite/StageSelect/Stage02.png",
-                                                                                                   "Assets/Sprite/StageSelect/Stage03.png"};
-        const std::array<std::string, StageSelectMenu::STAGE_COUNT> StageSelectMenu::RESULT_MENU_SPRITES {
-            "Assets/Sprite/StageSelectInResult/FreeRun.png",
-            "Assets/Sprite/StageSelectInResult/Stage01.png",
-            "Assets/Sprite/StageSelectInResult/Stage02.png",
-            "Assets/Sprite/StageSelectInResult/Stage03.png"};
-
         namespace
         {
             constexpr std::array<std::string_view, StageSelectMenu::STAGE_COUNT> DESTINATIONS {Scene::FREE_RUN_SCENE,
@@ -39,6 +28,14 @@ namespace Game
             constexpr float MENU_FADE_TIME  = 0.20f;   // メニューの開閉にかける時間（秒）
             constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
             constexpr float MENU_SLIDE      = 24.0f;   // 表示時に右から移動する距離
+
+            /// <summary>
+            /// 先頭の項目はUIObjectが用意したスプライトを使用する
+            /// </summary>
+            std::string GetSpriteName(int index)
+            {
+                return index == 0 ? UIObject::DEFAULT_SPRITE : "Stage" + std::to_string(index);
+            }
 
             /// <summary>
             /// 決定ボタンが押されたかどうかを判定する
@@ -72,21 +69,17 @@ namespace Game
             UIObject::OnAwake();
 
             m_pTransform->SetScale(556.0f, 594.0f, 1.0f);
-            const auto& sprites = m_screen == Screen::Result ? RESULT_MENU_SPRITES : MENU_SPRITES;
             for (int index = 0; index < STAGE_COUNT; ++index)
             {
-                const auto& path = sprites[index];
-                const auto& name = index == 0 ? DEFAULT_SPRITE : path;
-                auto renderer    = AddSpriteRenderer(name);
+                auto renderer = AddSpriteRenderer(GetSpriteName(index));
                 if (renderer)
                 {
-                    SetTexture(Graphics::Assets::GetLoadedTexture(path), name);
                     renderer->Deactivation();
                     m_menuRenderers[index] = renderer;
                 }
                 else
                 {
-                    System::Debug::Logger::Warn("Failed to initialize stage selection sprite: ", path);
+                    System::Debug::Logger::Warn("Failed to initialize stage selection sprite: ", index);
                 }
             }
             SetMenuProgress(0.0f);
@@ -148,7 +141,17 @@ namespace Game
         }
 
         /// <summary>
-        /// メニューをスライド表示し、閉じるときはフェードアウト後にキャンセルを通知する
+        /// ステージの選択項目にテクスチャを設定する
+        /// </summary>
+        /// <param name="index">フリーランを0とする項目番号</param>
+        /// <param name="texture">選択時に表示する画像</param>
+        void StageSelectMenu::SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        {
+            SetTexture(std::move(texture), GetSpriteName(index));
+        }
+
+        /// <summary>
+        /// メニューをスライド表示し、閉じるときはフェードアウト後にキャンセルを通知する内部関数
         /// </summary>
         void StageSelectMenu::UpdateMenuTransition(float deltaTime)
         {

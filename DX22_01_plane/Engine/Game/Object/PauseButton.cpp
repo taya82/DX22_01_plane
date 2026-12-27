@@ -16,13 +16,12 @@ namespace Game
     namespace Object
     {
         /// <summary>
-        /// ポーズボタンの描画名とフォントを準備する
+        /// ポーズボタンの描画登録名を設定する
         /// </summary>
         void PauseButton::OnAwake()
         {
             GameObject::OnAwake();
             m_panelName = "##PauseButton" + std::to_string(GetId());
-            FreeRunPanelStyle::RegisterFont();
         }
 
         /// <summary>

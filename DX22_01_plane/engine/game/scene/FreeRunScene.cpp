@@ -7,12 +7,14 @@
 #include "DrivingCourse.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/FreeRunReturnPanel.h"
+#include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/SuspensionTuningPanel.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
-#include "Engine/Game/Object/SpeedMeter.h"
+#include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
+#include "UIAssets.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -79,6 +81,9 @@ namespace Game
             {
                 throw std::runtime_error("Failed to initialize free run countdown");
             }
+            UIAssets::SetShaders(*m_display);
+            m_display->SetTextures(Graphics::Assets::GetLoadedTexture(UIAssets::COUNTDOWN_TEXTURE),
+                                   Graphics::Assets::GetLoadedTexture(UIAssets::GO_TEXTURE));
             m_display->SetCountdown(COUNTDOWN);
 
             m_returnPanel = AddGameObject<Object::FreeRunReturnPanel>("FreeRunReturnPanel", Core::Layer::UI);

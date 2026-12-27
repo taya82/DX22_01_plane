@@ -25,13 +25,12 @@ namespace Game
         {}
 
         /// <summary>
-        /// フォントを準備し、このオブジェクト専用の描画登録名を決める
+        /// リザルトの描画登録名を設定する
         /// </summary>
         void ResultUI::OnAwake()
         {
             GameObject::OnAwake();
             m_panelName = "ResultUI##" + std::to_string(GetId());
-            TimeAttackCanvas::RegisterFont();
         }
 
         /// <summary>

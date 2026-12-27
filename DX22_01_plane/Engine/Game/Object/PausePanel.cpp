@@ -19,13 +19,12 @@ namespace Game
     namespace Object
     {
         /// <summary>
-        /// ポーズメニューの描画名とフォントを準備する
+        /// ポーズメニューの描画登録名を設定する
         /// </summary>
         void PausePanel::OnAwake()
         {
             GameObject::OnAwake();
             m_panelName = "##PausePanel" + std::to_string(GetId());
-            FreeRunPanelStyle::RegisterFont();
         }
 
         /// <summary>

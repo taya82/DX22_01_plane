@@ -878,6 +878,9 @@
     <ClInclude Include="Engine\Game\Scene\SceneTypes.h">
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\UIAssets.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Scene\LoadScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>

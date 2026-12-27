@@ -2,6 +2,7 @@
 #include "TimeAttackScene.h"
 
 #include <algorithm>
+#include <array>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -9,6 +10,7 @@
 #include <vector>
 
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
+#include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Goal.h"
 #include "Engine/Game/Object/PauseButton.h"
@@ -19,8 +21,10 @@
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/System/Debug/Logger.h"
 #include "SceneTypes.h"
+#include "UIAssets.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -38,6 +42,21 @@ namespace Game
             constexpr float FINISH_SHOT                 = 2.5f;
             constexpr float STAGE_BGM_FADE_SECONDS      = 2.5f;
             constexpr float TRANSITION_BGM_FADE_SECONDS = 1.0f;
+
+            // ゴールの合図とリザルトのステージ選択
+            const std::string FINISH_TEXTURE = "Assets/Sprite/FINISHText.png";
+            const std::array<std::string, Object::StageSelectMenu::STAGE_COUNT> RESULT_MENU_SPRITES {
+                "Assets/Sprite/StageSelectInResult/FreeRun.png",
+                "Assets/Sprite/StageSelectInResult/Stage01.png",
+                "Assets/Sprite/StageSelectInResult/Stage02.png",
+                "Assets/Sprite/StageSelectInResult/Stage03.png",
+            };
+
+            // チェックポイント、ゴール、通過演出のシェーダー
+            const std::string PS_GATE          = "Assets/Shader/PS/PS_CourseGate.hlsl";
+            constexpr char CHECK_POINT_ENTRY[] = "main";
+            constexpr char GOAL_ENTRY[]        = "GoalMain";
+            constexpr char WAVE_ENTRY[]        = "WaveMain";
         }  // namespace
 
         /// <summary>
@@ -65,7 +84,23 @@ namespace Game
         /// <returns>ロードに成功したかどうか</returns>
         bool TimeAttackScene::OnLoadAsync()
         {
-            for (const auto& path : Object::StageSelectMenu::RESULT_MENU_SPRITES)
+            using Graphics::Assets::ShaderType;
+
+            if (!DrivingCourse::LoadAssets(GetName()))
+            {
+                return false;
+            }
+
+            for (const auto* entry : {CHECK_POINT_ENTRY, GOAL_ENTRY, WAVE_ENTRY})
+            {
+                if (!Graphics::Assets::PreloadShader(ShaderType::Pixel, PS_GATE, entry))
+                {
+                    System::Debug::Logger::Warn("Failed to preload required shader in ", GetName(), ": ", PS_GATE, " (", entry, ")");
+                    return false;
+                }
+            }
+
+            for (const auto& path : RESULT_MENU_SPRITES)
             {
                 if (!Graphics::Assets::PreloadTexture(path))
                 {
@@ -73,8 +108,7 @@ namespace Game
                     return false;
                 }
             }
-            return DrivingCourse::LoadAssets(GetName()) && Object::CheckPoint::LoadAssets()
-                   && Graphics::Assets::PreloadTexture(Object::TimeAttackDisplay::FINISH_TEXTURE);
+            return Graphics::Assets::PreloadTexture(FINISH_TEXTURE);
         }
 
         /// <summary>
@@ -82,6 +116,8 @@ namespace Game
         /// </summary>
         void TimeAttackScene::OnInitialize()
         {
+            using Graphics::Assets::ShaderType;
+
             API::Audio().StopAll();
 
             m_course = DrivingCourse::Create(*this, m_layout.startPosition, m_layout.startYaw);
@@ -94,6 +130,11 @@ namespace Game
             m_course.car->ApplyTuningProfile(settings.collection.presets[settings.collection.activePresetIndex].profile);
             m_course.car->SetControlsEnabled(false);
 
+            const auto vertexShader = Graphics::Assets::GetLoadedShader(ShaderType::Vertex, UIAssets::VS_UNLIT);
+            const auto gateShader   = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_GATE, CHECK_POINT_ENTRY);
+            const auto goalShader   = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_GATE, GOAL_ENTRY);
+            const auto waveShader   = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_GATE, WAVE_ENTRY);
+
             std::vector<my::observer_ptr<Object::CheckPoint>> gates;
             gates.reserve(m_layout.checkPoints.size());
             for (const auto& placement : m_layout.checkPoints)
@@ -104,6 +145,7 @@ namespace Game
                 {
                     throw std::runtime_error("Failed to initialize " + name);
                 }
+                gate->SetShaders(vertexShader, gateShader, waveShader);
                 gates.emplace_back(gate);
             }
 
@@ -112,6 +154,7 @@ namespace Game
             {
                 throw std::runtime_error("Failed to initialize " + GetName() + " goal");
             }
+            goal->SetShaders(vertexShader, goalShader, waveShader);
 
             const auto target = m_course.car->GetTransform();
             m_manager         = AddGameObject<Object::StageManager>("StageManager", Core::Layer::SYSTEM, target, std::move(gates), goal);
@@ -122,11 +165,16 @@ namespace Game
             }
             m_camera->SetTarget(target);
 
+            Object::TimeAttackCanvas::RegisterFont();
             m_display = AddGameObject<Object::TimeAttackDisplay>("TimeAttackDisplay", Core::Layer::UI, m_layout.stageLabel, *m_manager);
             if (!m_display)
             {
                 throw std::runtime_error("Failed to initialize time attack display");
             }
+            UIAssets::SetShaders(*m_display);
+            m_display->SetTextures(Graphics::Assets::GetLoadedTexture(UIAssets::COUNTDOWN_TEXTURE),
+                                   Graphics::Assets::GetLoadedTexture(UIAssets::GO_TEXTURE),
+                                   Graphics::Assets::GetLoadedTexture(FINISH_TEXTURE));
             m_display->SetCountdown(COUNTDOWN);
 
             m_pauseButton = AddGameObject<Object::PauseButton>("PauseButton", Core::Layer::UI);
@@ -140,6 +188,11 @@ namespace Game
             if (!m_menu)
             {
                 throw std::runtime_error("Failed to initialize result stage selection");
+            }
+            UIAssets::SetShaders(*m_menu);
+            for (int index = 0; index < Object::StageSelectMenu::STAGE_COUNT; ++index)
+            {
+                m_menu->SetStageTexture(index, Graphics::Assets::GetLoadedTexture(RESULT_MENU_SPRITES[index]));
             }
             m_menu->SetOnCancel(
                 [this]()

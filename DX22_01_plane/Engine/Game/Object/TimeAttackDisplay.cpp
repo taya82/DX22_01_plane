@@ -12,7 +12,6 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
-#include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/TextureAsset.h"
 #include "Engine/System/UI/Renderer.h"
 #include "Engine/System/Window/Window.h"
@@ -26,10 +25,6 @@ namespace Game
 {
     namespace Object
     {
-        const std::string TimeAttackDisplay::COUNTDOWN_TEXTURE = "Assets/Sprite/CountdownText.png";
-        const std::string TimeAttackDisplay::GO_TEXTURE        = "Assets/Sprite/GOText.png";
-        const std::string TimeAttackDisplay::FINISH_TEXTURE    = "Assets/Sprite/FINISHText.png";
-
         namespace
         {
             constexpr float CHECKPOINT_FONT_SIZE = 28.0f;
@@ -91,20 +86,16 @@ namespace Game
         void TimeAttackDisplay::OnAwake()
         {
             UIObject::OnAwake();
-            m_signalRenderer   = FindSpriteRenderer(DEFAULT_SPRITE);
-            m_countdownTexture = Graphics::Assets::GetLoadedTexture(COUNTDOWN_TEXTURE);
-            m_goTexture        = Graphics::Assets::GetLoadedTexture(GO_TEXTURE);
-            if (m_race)
-            {
-                m_finishTexture = Graphics::Assets::GetLoadedTexture(FINISH_TEXTURE);
-                m_panelName     = "TimeAttackDisplay##" + std::to_string(GetId());
-                TimeAttackCanvas::RegisterFont();
-            }
-            if (!m_signalRenderer || !m_countdownTexture || !m_goTexture || (m_race && !m_finishTexture))
+            m_signalRenderer = FindSpriteRenderer(DEFAULT_SPRITE);
+            if (!m_signalRenderer)
             {
                 throw std::runtime_error("Failed to initialize race signal sprite");
             }
             m_signalRenderer->Deactivation();
+            if (m_race)
+            {
+                m_panelName = "TimeAttackDisplay##" + std::to_string(GetId());
+            }
         }
 
         /// <summary>
@@ -217,6 +208,25 @@ namespace Game
             {
                 System::UI::UnregisterPanel(m_panelName);
             }
+        }
+
+        /// <summary>
+        /// 走行開始とゴールの合図に使用するテクスチャを設定する
+        /// </summary>
+        /// <param name="countdown">カウントダウンの数字</param>
+        /// <param name="go">開始の合図</param>
+        /// <param name="finish">ゴールの合図（フリーランでは未使用）</param>
+        void TimeAttackDisplay::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> countdown,
+                                            std::shared_ptr<const Graphics::Assets::TextureAsset> go,
+                                            std::shared_ptr<const Graphics::Assets::TextureAsset> finish)
+        {
+            if (!countdown || !go || (m_race && !finish))
+            {
+                throw std::runtime_error("Failed to initialize race signal textures");
+            }
+            m_countdownTexture = std::move(countdown);
+            m_goTexture        = std::move(go);
+            m_finishTexture    = std::move(finish);
         }
 
         /// <summary>

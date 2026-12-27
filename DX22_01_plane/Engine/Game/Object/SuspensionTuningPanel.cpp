@@ -157,8 +157,6 @@ namespace Game
         {
             GameObject::OnAwake();
 
-            FreeRunPanelStyle::RegisterFont();
-
             // 保存済みの設定を復元し、通常のゲーム入力から開始する。
             LoadSettings();
             API::Input().SetGameplayInputBlocked(false);

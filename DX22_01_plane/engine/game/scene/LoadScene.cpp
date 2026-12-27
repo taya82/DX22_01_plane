@@ -5,8 +5,11 @@
 #include "Engine/Game/Object/LoadSceneObject.h"
 #include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
+#include "Engine/Graphics/Assets/ShaderType.h"
+#include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
+#include "UIAssets.h"
 
 // API
 #include "Engine/API/SceneManagerAPI.h"
@@ -30,9 +33,20 @@ namespace Game
         /// </summary>
         void LoadScene::OnInitialize()
         {
+            using Graphics::Assets::ShaderType;
+
             // フェードの進行を遷移先のロード状態に合わせる。
             m_container.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM, this);
             m_loadHandle = API::Scene().GetTransitionLoadHandle();
+
+            // 遷移用のシーンはOnLoadAsyncを経由しないため、ここで一度だけ読み込む。
+            const auto vertexShader = Graphics::Assets::LoadShader(ShaderType::Vertex, UIAssets::VS_UNLIT);
+            const auto pixelShader  = Graphics::Assets::LoadShader(ShaderType::Pixel, UIAssets::PS_UNLIT);
+            if (!vertexShader || !pixelShader)
+            {
+                System::Debug::Logger::Warn("Failed to load loading screen shaders");
+                return;
+            }
 
             m_loadingUI = m_container.AddGameObject<Object::LoadSceneObject>("loadscene", Core::Layer::UI, this);
             if (!m_loadingUI)
@@ -40,6 +54,7 @@ namespace Game
                 return;
             }
 
+            m_loadingUI->SetShaders(vertexShader, pixelShader);
             m_loadingUI->SetTextures({.background = Graphics::Assets::LoadTexture("Assets/Texture/White.png"),
                                       .ground     = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingGround.png"),
                                       .pebbles    = Graphics::Assets::LoadTexture("Assets/Sprite/LoadingPebbles.png"),

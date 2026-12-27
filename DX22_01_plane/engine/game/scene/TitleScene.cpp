@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "TitleScene.h"
 
+#include <array>
 #include <string>
 
 #include "DrivingCourse.h"
@@ -26,6 +27,7 @@
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
+#include "UIAssets.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -59,12 +61,20 @@ namespace Game
             // 砂埃アセット
             const std::string SAND_DUST_TEXTURE = "Assets/Texture/SandDust.png";
 
+            // タイトルロゴ、スタート案内、ステージ選択
+            const std::string TITLE_TEXT = "Assets/Sprite/TitleText.png";
+            const std::string START_TEXT = "Assets/Sprite/StartText.png";
+            const std::array<std::string, Object::StageSelectMenu::STAGE_COUNT> MENU_SPRITES {
+                "Assets/Sprite/StageSelect/FreeRun.png",
+                "Assets/Sprite/StageSelect/Stage01.png",
+                "Assets/Sprite/StageSelect/Stage02.png",
+                "Assets/Sprite/StageSelect/Stage03.png",
+            };
+
             // シェーダーアセット
             const std::string VS_STADARD   = "Assets/Shader/VS/VS_Standard.hlsl";
-            const std::string VS_UNLIT     = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
             const std::string VS_SKY       = "Assets/Shader/VS/VS_SkyBox.hlsl";
             const std::string VS_SAND_DUST = "Assets/Shader/VS/VS_SandDust.hlsl";
-            const std::string PS_UNLIT     = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
             const std::string PS_CAR       = "Assets/Shader/PS/PS_Car.hlsl";
             const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
             const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
@@ -119,7 +129,7 @@ namespace Game
                 return false;
             }
 
-            for (const auto& path : {SKY_BOX_TEXTURE, Object::TitleLogo::TITLE_TEXT, Object::TitleLogo::START_TEXT, SAND_DUST_TEXTURE})
+            for (const auto& path : {SKY_BOX_TEXTURE, TITLE_TEXT, START_TEXT, SAND_DUST_TEXTURE})
             {
                 if (!Graphics::Assets::PreloadTexture(path))
                 {
@@ -127,7 +137,7 @@ namespace Game
                 }
             }
 
-            for (const auto& path : Object::StageSelectMenu::MENU_SPRITES)
+            for (const auto& path : MENU_SPRITES)
             {
                 if (!Graphics::Assets::PreloadTexture(path))
                 {
@@ -135,7 +145,7 @@ namespace Game
                 }
             }
 
-            for (const auto& path : {VS_STADARD, VS_UNLIT, VS_SKY, VS_SAND_DUST})
+            for (const auto& path : {VS_STADARD, UIAssets::VS_UNLIT, VS_SKY, VS_SAND_DUST})
             {
                 if (!Graphics::Assets::PreloadShader(ShaderType::Vertex, path))
                 {
@@ -143,7 +153,7 @@ namespace Game
                 }
             }
 
-            for (const auto& path : {PS_CAR, PS_UNLIT, PS_DESERT, PS_SKY})
+            for (const auto& path : {PS_CAR, UIAssets::PS_UNLIT, PS_DESERT, PS_SKY})
             {
                 if (!Graphics::Assets::PreloadShader(ShaderType::Pixel, path))
                 {
@@ -201,9 +211,20 @@ namespace Game
             }
 
             m_logo = m_container.AddGameObject<Object::TitleLogo>("TitleLogo", Core::Layer::UI, this);
+            if (m_logo)
+            {
+                UIAssets::SetShaders(*m_logo);
+                m_logo->SetTextures(Graphics::Assets::GetLoadedTexture(TITLE_TEXT), Graphics::Assets::GetLoadedTexture(START_TEXT));
+            }
+
             m_menu = m_container.AddGameObject<Object::StageSelectMenu>("StageSelectMenu", Core::Layer::UI, this);
             if (m_menu)
             {
+                UIAssets::SetShaders(*m_menu);
+                for (int index = 0; index < Object::StageSelectMenu::STAGE_COUNT; ++index)
+                {
+                    m_menu->SetStageTexture(index, Graphics::Assets::GetLoadedTexture(MENU_SPRITES[index]));
+                }
                 m_menu->SetOnCancel(
                     [this]()
                     {
@@ -228,7 +249,7 @@ namespace Game
                         m_landingDust->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
                         m_landingDust->SetOwnerCar(m_titleCar);
                         m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                        m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT));
+                        m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
                     }
                 }
 

@@ -8,6 +8,14 @@
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "GameObject.h"
 
+namespace Graphics
+{
+    namespace Assets
+    {
+        class ShaderAsset;
+    }  // namespace Assets
+}  // namespace Graphics
+
 namespace Game
 {
     namespace Component
@@ -40,7 +48,6 @@ namespace Game
 
             void Update() override;
 
-            [[nodiscard]] static bool LoadAssets();
             [[nodiscard]] std::optional<float> FindCrossing(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to) const;
 
         public:
@@ -50,6 +57,9 @@ namespace Game
 
             // --- セッター ---
 
+            void SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
+                            const std::shared_ptr<const Graphics::Assets::ShaderAsset>& gateShader,
+                            const std::shared_ptr<const Graphics::Assets::ShaderAsset>& waveShader);
             void SetHighlighted(bool highlighted);
             void MarkPassed(const DirectX::SimpleMath::Vector3& carVelocity);
             void SetVisible(bool visible);
@@ -59,11 +69,6 @@ namespace Game
 
         protected:
             // --- ゲッター ---
-
-            virtual const char* GetShaderEntry() const
-            {
-                return "main";
-            }
 
             virtual DirectX::SimpleMath::Color GetHighlightColor() const
             {

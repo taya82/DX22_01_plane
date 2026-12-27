@@ -468,6 +468,7 @@
     <ClInclude Include="Engine\Game\Scene\LoadScene.h" />
     <ClInclude Include="Engine\Game\Scene\ResultScene.h" />
     <ClInclude Include="Engine\Game\Scene\SceneTypes.h" />
+    <ClInclude Include="Engine\Game\Scene\UIAssets.h" />
     <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
     <ClInclude Include="Engine\Game\State\CarDriveState.h" />
     <ClInclude Include="Engine\main.h" />

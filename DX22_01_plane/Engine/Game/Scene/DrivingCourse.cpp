@@ -10,18 +10,19 @@
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
+#include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Ground.h"
 #include "Engine/Game/Object/SkyBox.h"
 #include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/StageWall.h"
 #include "Engine/Game/Object/SunLight.h"
-#include "Engine/Game/Object/TimeAttackDisplay.h"
 #include "Engine/Game/Object/UICamera.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/System/Debug/Logger.h"
 #include "GameScene.h"
+#include "UIAssets.h"
 
 // API
 #include "Engine/API/PhysicsManagerAPI.h"
@@ -68,10 +69,8 @@ namespace Game
 
                 // シェーダーアセット
                 const std::string VS_STANDARD   = "Assets/Shader/VS/VS_Standard.hlsl";
-                const std::string VS_UNLIT      = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
                 const std::string VS_SKY        = "Assets/Shader/VS/VS_SkyBox.hlsl";
                 const std::string VS_SAND_DUST  = "Assets/Shader/VS/VS_SandDust.hlsl";
-                const std::string PS_UNLIT      = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
                 const std::string PS_CAR        = "Assets/Shader/PS/PS_Car.hlsl";
                 const std::string PS_DESERT     = "Assets/Shader/PS/PS_Desert.hlsl";
                 const std::string PS_SKY        = "Assets/Shader/PS/PS_SkyBox.hlsl";
@@ -151,8 +150,12 @@ namespace Game
                     return false;
                 }
 
-                for (const auto& path : {SKY_BOX_TEXTURE, SPEED_METER_BASE_TEXTURE, SPEED_METER_NEEDLE_TEXTURE, SAND_DUST_TEXTURE,
-                                         Object::TimeAttackDisplay::COUNTDOWN_TEXTURE, Object::TimeAttackDisplay::GO_TEXTURE})
+                for (const auto& path : {SKY_BOX_TEXTURE,
+                                         SPEED_METER_BASE_TEXTURE,
+                                         SPEED_METER_NEEDLE_TEXTURE,
+                                         SAND_DUST_TEXTURE,
+                                         UIAssets::COUNTDOWN_TEXTURE,
+                                         UIAssets::GO_TEXTURE})
                 {
                     if (!Graphics::Assets::PreloadTexture(path))
                     {
@@ -160,7 +163,7 @@ namespace Game
                     }
                 }
 
-                for (const auto& path : {VS_STANDARD, VS_UNLIT, VS_SKY, VS_SAND_DUST})
+                for (const auto& path : {VS_STANDARD, UIAssets::VS_UNLIT, VS_SKY, VS_SAND_DUST})
                 {
                     if (!Graphics::Assets::PreloadShader(ShaderType::Vertex, path))
                     {
@@ -168,7 +171,7 @@ namespace Game
                     }
                 }
 
-                for (const auto& path : {PS_UNLIT, PS_CAR, PS_DESERT, PS_SKY, PS_STAGE_WALL})
+                for (const auto& path : {UIAssets::PS_UNLIT, PS_CAR, PS_DESERT, PS_SKY, PS_STAGE_WALL})
                 {
                     if (!Graphics::Assets::PreloadShader(ShaderType::Pixel, path))
                     {
@@ -238,7 +241,7 @@ namespace Game
                             dust->BeginInitialFall();
 
                             dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                            dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT));
+                            dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
                         }
                     }
 
@@ -254,16 +257,18 @@ namespace Game
                         }
                         if (auto renderer = wall->FindComponent<Component::SpriteRenderer>())
                         {
-                            renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_UNLIT));
+                            renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, UIAssets::VS_UNLIT));
                             renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_STAGE_WALL));
                         }
                     }
                 }
 
                 // 走行UI
+                Object::FreeRunPanelStyle::RegisterFont();
                 auto speedMeter = scene.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI);
                 if (speedMeter)
                 {
+                    UIAssets::SetShaders(*speedMeter);
                     speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE),
                                             Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));
                     speedMeter->SetTarget(car);

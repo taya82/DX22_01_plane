@@ -6,9 +6,7 @@
 
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/Transform.h"
-#include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Material.h"
-#include "Engine/Graphics/Assets/ShaderType.h"
 
 // API
 #include "Engine/API/TimerAPI.h"
@@ -21,8 +19,6 @@ namespace Game
     {
         namespace
         {
-            const std::string VS_GATE          = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
-            const std::string PS_GATE          = "Assets/Shader/PS/PS_CourseGate.hlsl";
             constexpr DSMath::Vector3 PASS_BLUE {0.12f, 0.94f, 1.0f};  // 通過済みのゲートと前方のアーチの共通色
             constexpr float OUTER_RADIUS_RATIO = 1.12f;  // PS_CourseGateの外周に合わせる
             constexpr float RADIAL_MARGIN      = 3.0f;   // 開口部の円弧に対する通過判定の余裕 [m]
@@ -49,7 +45,6 @@ namespace Game
         /// </summary>
         void CheckPoint::OnAwake()
         {
-            using Graphics::Assets::ShaderType;
             GameObject::OnAwake();
             m_pTransform->SetPosition(m_placement.base);
             m_pTransform->SetRotation(0.0f, m_placement.yaw, 0.0f);
@@ -62,14 +57,11 @@ namespace Game
             }
             const float outer = m_placement.radius * OUTER_RADIUS_RATIO;
             const auto quad   = DSMath::Matrix::CreateScale(outer * 2.0f, outer, 1.0f) * DSMath::Matrix::CreateTranslation(0.0f, outer * 0.5f, 0.0f);
-            const auto vertexShader = Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_GATE);
             m_renderer->SetSprite(&m_sprite);
             m_renderer->SetMaterials({m_sprite.GetMaterial()});
-            m_renderer->SetShader(vertexShader);
             m_renderer->SetLocalTransform(quad);
             m_renderer->SetRenderSettings({.doubleSided = true});
-            m_renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_GATE, GetShaderEntry()));
-            const auto waveShader = Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_GATE, "WaveMain");
+
             for (auto& arch : m_waveArches)
             {
                 arch.renderer = AddComponent<Component::SpriteRenderer>();
@@ -80,8 +72,6 @@ namespace Game
                 }
                 arch.renderer->SetSprite(&m_sprite);
                 arch.renderer->SetMaterials({arch.material});
-                arch.renderer->SetShader(vertexShader);
-                arch.renderer->SetShader(waveShader);
                 arch.renderer->SetRenderSettings({.depthReadOnly = true, .doubleSided = true});
                 arch.renderer->Deactivation();
             }
@@ -138,17 +128,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 通常のゲートとゴールの描画に使用するシェーダーを準備する
-        /// </summary>
-        bool CheckPoint::LoadAssets()
-        {
-            using Graphics::Assets::ShaderType;
-            return Graphics::Assets::PreloadShader(ShaderType::Vertex, VS_GATE) && Graphics::Assets::PreloadShader(ShaderType::Pixel, PS_GATE)
-                   && Graphics::Assets::PreloadShader(ShaderType::Pixel, PS_GATE, "GoalMain")
-                   && Graphics::Assets::PreloadShader(ShaderType::Pixel, PS_GATE, "WaveMain");
-        }
-
-        /// <summary>
         /// 手前から奥へ横切った交点が余裕を含む判定範囲内なら、その物理ステップ内での通過割合を返す
         /// </summary>
         /// <param name="from">始点</param>
@@ -174,6 +153,25 @@ namespace Game
                 return std::nullopt;
             }
             return fraction;
+        }
+
+        /// <summary>
+        /// ゲート本体と通過演出のアーチにシェーダーを設定する
+        /// </summary>
+        /// <param name="vertexShader">共通の頂点シェーダー</param>
+        /// <param name="gateShader">チェックポイントまたはゴールのピクセルシェーダー</param>
+        /// <param name="waveShader">通過演出のピクセルシェーダー</param>
+        void CheckPoint::SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
+                                    const std::shared_ptr<const Graphics::Assets::ShaderAsset>& gateShader,
+                                    const std::shared_ptr<const Graphics::Assets::ShaderAsset>& waveShader)
+        {
+            m_renderer->SetShader(vertexShader);
+            m_renderer->SetShader(gateShader);
+            for (auto& arch : m_waveArches)
+            {
+                arch.renderer->SetShader(vertexShader);
+                arch.renderer->SetShader(waveShader);
+            }
         }
 
         /// <summary>

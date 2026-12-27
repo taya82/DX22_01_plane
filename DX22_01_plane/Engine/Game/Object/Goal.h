@@ -19,11 +19,6 @@ namespace Game
         protected:
             // --- ゲッター ---
 
-            const char* GetShaderEntry() const override
-            {
-                return "GoalMain";
-            }
-
             DirectX::SimpleMath::Color GetHighlightColor() const override
             {
                 return {1.0f, 0.82f, 0.28f, 1.0f};
