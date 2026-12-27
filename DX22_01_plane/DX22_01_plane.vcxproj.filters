@@ -699,6 +699,9 @@
     <ClCompile Include="Engine\Game\Object\CheckPoint.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\StageWall.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Object\StageManager.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects</Filter>
     </ClCompile>
@@ -1211,6 +1214,9 @@
     <ClInclude Include="Engine\Game\Object\CheckPoint.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Object\StageWall.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Object\Goal.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
@@ -1271,6 +1277,9 @@
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_CourseGate.hlsl">
+      <Filter>リソース ファイル\Shader\PixelShader</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_StageWall.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_UnlitTexture.hlsl">

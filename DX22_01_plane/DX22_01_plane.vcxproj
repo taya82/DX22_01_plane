@@ -253,6 +253,7 @@
     <ClCompile Include="Engine\Game\Object\MainCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\SkyBox.cpp" />
     <ClCompile Include="Engine\Game\Object\CheckPoint.cpp" />
+    <ClCompile Include="Engine\Game\Object\StageWall.cpp" />
     <ClCompile Include="Engine\Game\Object\StageManager.cpp" />
     <ClCompile Include="Engine\Game\Object\TimeAttackCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\StageSelectMenu.cpp" />
@@ -382,6 +383,7 @@
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\CheckPoint.h" />
+    <ClInclude Include="Engine\Game\Object\StageWall.h" />
     <ClInclude Include="Engine\Game\Object\Goal.h" />
     <ClInclude Include="Engine\Game\Object\StageManager.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackCamera.h" />
@@ -541,6 +543,12 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_CourseGate.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\PS\PS_StageWall.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>

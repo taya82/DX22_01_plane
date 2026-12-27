@@ -8,11 +8,13 @@
 #include "Engine/Game/Component/MeshCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
+#include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Ground.h"
 #include "Engine/Game/Object/SkyBox.h"
 #include "Engine/Game/Object/SpeedMeter.h"
+#include "Engine/Game/Object/StageWall.h"
 #include "Engine/Game/Object/SunLight.h"
 #include "Engine/Game/Object/TimeAttackDisplay.h"
 #include "Engine/Game/Object/UICamera.h"
@@ -42,6 +44,18 @@ namespace Game
                 // 描画側のTransformと大きさを揃えるため、Cooking前にゲーム単位へ変換する。
                 constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.flip = true, .unitScale = 0.01f};
 
+                // 約5km四方の砂漠の端から約20m内側を囲む。地形の下からジャンプ時の高さまで覆う。
+                constexpr float WALL_DISTANCE = 2480.0f;
+                constexpr float WALL_WIDTH    = WALL_DISTANCE * 2.0f;
+                constexpr float WALL_HEIGHT   = 700.0f;
+                constexpr float WALL_CENTER_Y = 250.0f;
+                constexpr Object::StageWall::Placement STAGE_WALLS[] = {
+                    {{0.0f, WALL_CENTER_Y, WALL_DISTANCE}, 0.0f, WALL_WIDTH, WALL_HEIGHT},
+                    {{WALL_DISTANCE, WALL_CENTER_Y, 0.0f}, 90.0f, WALL_WIDTH, WALL_HEIGHT},
+                    {{0.0f, WALL_CENTER_Y, -WALL_DISTANCE}, 180.0f, WALL_WIDTH, WALL_HEIGHT},
+                    {{-WALL_DISTANCE, WALL_CENTER_Y, 0.0f}, -90.0f, WALL_WIDTH, WALL_HEIGHT},
+                };
+
                 // スカイボックスアセット
                 const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
 
@@ -53,14 +67,15 @@ namespace Game
                 const std::string SPEED_METER_NEEDLE_TEXTURE = "Assets/Sprite/SpeedMeter_Needle.png";
 
                 // シェーダーアセット
-                const std::string VS_STANDARD  = "Assets/Shader/VS/VS_Standard.hlsl";
-                const std::string VS_UNLIT     = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
-                const std::string VS_SKY       = "Assets/Shader/VS/VS_SkyBox.hlsl";
-                const std::string VS_SAND_DUST = "Assets/Shader/VS/VS_SandDust.hlsl";
-                const std::string PS_UNLIT     = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
-                const std::string PS_CAR       = "Assets/Shader/PS/PS_Car.hlsl";
-                const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
-                const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
+                const std::string VS_STANDARD   = "Assets/Shader/VS/VS_Standard.hlsl";
+                const std::string VS_UNLIT      = "Assets/Shader/VS/VS_UnlitTexture.hlsl";
+                const std::string VS_SKY        = "Assets/Shader/VS/VS_SkyBox.hlsl";
+                const std::string VS_SAND_DUST  = "Assets/Shader/VS/VS_SandDust.hlsl";
+                const std::string PS_UNLIT      = "Assets/Shader/PS/PS_UnlitTexture.hlsl";
+                const std::string PS_CAR        = "Assets/Shader/PS/PS_Car.hlsl";
+                const std::string PS_DESERT     = "Assets/Shader/PS/PS_Desert.hlsl";
+                const std::string PS_SKY        = "Assets/Shader/PS/PS_SkyBox.hlsl";
+                const std::string PS_STAGE_WALL = "Assets/Shader/PS/PS_StageWall.hlsl";
             }  // namespace
 
             /// <summary>
@@ -153,7 +168,7 @@ namespace Game
                     }
                 }
 
-                for (const auto& path : {PS_UNLIT, PS_CAR, PS_DESERT, PS_SKY})
+                for (const auto& path : {PS_UNLIT, PS_CAR, PS_DESERT, PS_SKY, PS_STAGE_WALL})
                 {
                     if (!Graphics::Assets::PreloadShader(ShaderType::Pixel, path))
                     {
@@ -224,6 +239,23 @@ namespace Game
 
                             dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
                             dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_UNLIT));
+                        }
+                    }
+
+                    // 走行シーンだけに外周の壁を配置する。
+                    int wallNumber = 1;
+                    for (const auto& placement : STAGE_WALLS)
+                    {
+                        const auto name = "StageWall" + std::to_string(wallNumber++);
+                        auto wall       = scene.AddGameObject<Object::StageWall>(name, Core::Layer::WORLD_OBJECT, placement, car->GetTransform());
+                        if (!wall)
+                        {
+                            throw std::runtime_error("Failed to initialize " + name);
+                        }
+                        if (auto renderer = wall->FindComponent<Component::SpriteRenderer>())
+                        {
+                            renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_UNLIT));
+                            renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_STAGE_WALL));
                         }
                     }
                 }
