@@ -320,7 +320,19 @@ namespace Game
         /// </summary>
         void Suspension::UpdateNormalLoad()
         {
-            m_state.normalLoad = m_state.grounded ? m_state.totalForce / (std::max)(m_transform->GetUp().Dot(m_state.hitNormal), 0.1f) : 0.0f;
+            if (!m_state.grounded)
+            {
+                m_state.normalLoad = 0.0f;
+                return;
+            }
+
+            // 路面に対する傾きが60度を超えたら、60度時の荷重から80度でゼロになるまで滑らかに弱める。
+            constexpr float FADE_START_COS = 0.5f;        // cos(60°)
+            constexpr float FADE_END_COS   = 0.17364818f;  // cos(80°)
+            const float alignment = m_transform->GetUp().Dot(m_state.hitNormal);
+            const float t = std::clamp((alignment - FADE_END_COS) / (FADE_START_COS - FADE_END_COS), 0.0f, 1.0f);
+            const float supportScale = t * t * (3.0f - 2.0f * t);
+            m_state.normalLoad = m_state.totalForce / (std::max)(alignment, FADE_START_COS) * supportScale;
         }
 
         /// <summary>
