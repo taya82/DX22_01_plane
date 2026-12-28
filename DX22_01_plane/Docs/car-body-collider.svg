@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 394" width="1200" height="394" role="img" aria-labelledby="title description">
+  <title id="title">段差の手前での車体コライダーの比較</title>
+  <desc id="description">右に進む車を横から見た図。左の箱型はタイヤより先に前面が段差に当たる。右は前後の下角を切り上げており、同じ位置でも段差と前端の間に隙間がある。</desc>
+  <defs>
+    <style>
+      text { font-family: "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; fill: #172f43 }
+      .title { font-size: 26px; font-weight: 700 }
+      .label { font-size: 20px; font-weight: 600 }
+      .note { font-size: 18px; fill: #415a6b }
+      .old { fill: #ac421f }
+      .new { fill: #006d61 }
+    </style>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10L10 0" stroke="#d0dce2" stroke-width="2"/>
+    </pattern>
+    <g id="road">
+      <path d="M24 271.5H475V205H576V300H24Z" fill="#edf2f5"/>
+      <path d="M24 271.5H475V205H576V300H24Z" fill="url(#hatch)"/>
+      <path d="M24 271.5H475V205H576" fill="none" stroke="#506a7c" stroke-width="3"/>
+    </g>
+    <g id="wheel">
+      <circle r="37.5" fill="#f7fafc" stroke="#2e485b" stroke-width="3"/>
+      <circle r="24" fill="#dfe9ee" stroke="#728c9b" stroke-width="2"/>
+      <circle r="7" fill="#2e485b"/>
+    </g>
+    <g id="wheels">
+      <use href="#wheel" x="142.5" y="234"/>
+      <use href="#wheel" x="407.5" y="234"/>
+    </g>
+    <g id="direction">
+      <text x="467" y="48" class="note">進行方向</text>
+      <path d="M548 41H574M564 33L574 41L564 49" fill="none" stroke="#415a6b" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <rect width="1200" height="394" fill="#fff"/>
+  <path d="M600 22V342M24 352H1176" stroke="#d5e0e6" stroke-width="2"/>
+  <!-- 側面図は1 mあたり50 px。両図で車輪・段差・車体中心の位置を共通にする。 -->
+  <g>
+    <text class="title" x="28" y="50">変更前　箱型</text>
+    <use href="#direction"/>
+    <use href="#road"/>
+    <rect x="50" y="120" width="425" height="105" fill="#fdf0e9" stroke="#ac421f" stroke-width="3"/>
+    <use href="#wheels"/>
+    <path d="M475 205V225" stroke="#ac421f" stroke-width="7"/>
+    <circle cx="475" cy="205" r="7" fill="#ac421f" stroke="#fff" stroke-width="2"/>
+    <path d="M482 198L522 158V91H452" fill="none" stroke="#ac421f" stroke-width="2"/>
+    <text class="label old" x="441" y="97" text-anchor="end">前面が段差に接触</text>
+    <path d="M445 233V253M475 233V253M445 244H475" fill="none" stroke="#415a6b" stroke-width="2"/>
+    <text class="label" x="300" y="333" text-anchor="middle">タイヤの前縁はまだ段差の0.60 m手前</text>
+  </g>
+  <g transform="translate(600 0)">
+    <text class="title" x="28" y="50">変更後　船底形状</text>
+    <use href="#direction"/>
+    <use href="#road"/>
+    <path d="M50 180V225H475V180" fill="none" stroke="#8397a4" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M50 120H475V180L395 225H130L50 180Z" fill="#e0f5ef" stroke="#006d61" stroke-width="3"/>
+    <use href="#wheels"/>
+    <path d="M50 180L130 225M395 225L475 180" fill="none" stroke="#008777" stroke-width="5"/>
+    <path d="M477 180H495M477 205H495M490 180V205" fill="none" stroke="#006d61" stroke-width="2.5"/>
+    <path d="M490 192.5L524 158V91H452" fill="none" stroke="#006d61" stroke-width="2"/>
+    <text class="label new" x="441" y="97" text-anchor="end">前端と段差の間に隙間</text>
+    <text class="label" x="300" y="333" text-anchor="middle">同じ位置でも、タイヤがさらに前へ進める</text>
+  </g>
+  <text x="600" y="381" text-anchor="middle" class="note">車体を横から見た模式図。破線は変更前の輪郭。車高と段差の高さは説明用の一例。</text>
+</svg>

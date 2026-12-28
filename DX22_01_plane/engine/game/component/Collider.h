@@ -37,6 +37,7 @@ namespace Game
                 Box,
                 Wheel,
                 Mesh,
+                CarBody,
             };
 
         public:

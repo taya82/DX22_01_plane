@@ -6,8 +6,8 @@
 #include <string>
 #include <string_view>
 
-#include "Engine/Game/Component/BoxCollider.h"
 #include "Engine/Game/Component/CarAudio.h"
+#include "Engine/Game/Component/CarBodyCollider.h"
 #include "Engine/Game/Component/CarDrive.h"
 #include "Engine/Game/Component/CarLight.h"
 #include "Engine/Game/Component/MeshRenderer.h"
@@ -109,9 +109,8 @@ namespace Game
             m_pRigidbody->SetSolverIterations(32, 8);
             m_pRigidbody->SetUseSpeculativeCCD(true);
 
-            // Collider (当たり判定形状) 追加
-            my::observer_ptr<Component::BoxCollider> mainCollider = AddComponent<Component::BoxCollider>();
-            mainCollider->SetSize({4.0f, 2.1f, 8.5f});
+            // 坂や段差に引っかかりにくいよう、前後の下端を斜めにした車体の当たり判定を追加
+            my::observer_ptr<Component::CarBodyCollider> mainCollider = AddComponent<Component::CarBodyCollider>();
             mainCollider->SetCenterOffset({0.0f, 1.9f, 0.0f});
             mainCollider->SetRestitution(0.0f);  // 反発係数
             // 車体の重心と慣性を確定する。検索専用のタイヤ形状は計算対象に含めない。

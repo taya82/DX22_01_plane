@@ -215,6 +215,7 @@
     <ClCompile Include="Engine\Common\StringConversion.cpp" />
     <ClCompile Include="Engine\Game\Component\Animator2D.cpp" />
     <ClCompile Include="Engine\Game\Component\BoxCollider.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarBodyCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\MeshCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\Camera.cpp" />
     <ClCompile Include="Engine\Game\Component\Collider.cpp" />
@@ -360,6 +361,7 @@
     <ClInclude Include="Engine\Common\TypeInfoMacro.h" />
     <ClInclude Include="Engine\Game\Component\Animator2D.h" />
     <ClInclude Include="Engine\Game\Component\BoxCollider.h" />
+    <ClInclude Include="Engine\Game\Component\CarBodyCollider.h" />
     <ClInclude Include="Engine\Game\Component\MeshCollider.h" />
     <ClInclude Include="Engine\Game\Component\Camera.h" />
     <ClInclude Include="Engine\Game\Component\Collider.h" />

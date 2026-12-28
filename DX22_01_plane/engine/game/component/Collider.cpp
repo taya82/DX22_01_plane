@@ -11,6 +11,8 @@
 #include "Camera.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/System/Debug/Primitive.h"
+#include "Engine/System/Physics/PhysXMathConversion.h"
+#include "Engine/System/Render/Pipeline.h"
 #include "Engine/System/UI/Renderer.h"
 #include "Rigidbody.h"
 #include "Transform.h"
@@ -472,6 +474,7 @@ namespace Game
                     break;
                 }
 
+                case Type::CarBody:
                 case Type::Wheel:
                 {
                     if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
@@ -479,8 +482,7 @@ namespace Game
                         return;
                     }
 
-                    // 基準の凸メッシュは幅1・半径1。Scaleが実際の幅・半径を表す。
-                    // デバッグワイヤーは32角柱を包む円柱の概形を描画する。
+                    // 車体は実寸で生成し、車輪は基準の32角柱に幅と半径を掛ける。
                     const auto dimensions = geometry.convexMesh().scale.scale;
                     scale                 = DSMath::Vector3(dimensions.x, dimensions.y, dimensions.z);
                     break;
@@ -514,6 +516,39 @@ namespace Game
                 case Type::Wheel:
                     System::Debug::Primitive::DrawWireWheel(false);
                     break;
+
+                case Type::CarBody:
+                {
+                    const auto* mesh     = geometry.convexMesh().convexMesh;
+                    const auto* vertices = mesh->getVertices();
+                    const auto* indices  = mesh->getIndexBuffer();
+                    for (physx::PxU32 i = 0; i < mesh->getNbPolygons(); ++i)
+                    {
+                        physx::PxHullPolygon polygon;
+                        if (!mesh->getPolygonData(i, polygon))
+                        {
+                            continue;
+                        }
+
+                        // 隣接面では辺の向きが逆になるため、片側の面からだけ描画する。
+                        const auto* face = indices + polygon.mIndexBase;
+                        for (physx::PxU32 j = 0; j < polygon.mNbVerts; ++j)
+                        {
+                            const auto start = face[j];
+                            const auto end   = face[(j + 1) % polygon.mNbVerts];
+                            if (start < end)
+                            {
+                                System::Debug::Primitive::AddLine(System::Physics::ToVector3(vertices[start]),
+                                                                  System::Physics::ToVector3(vertices[end]));
+                            }
+                        }
+                    }
+
+                    System::Render::SetDepthEnable(false);
+                    System::Debug::Primitive::DrawLines();
+                    System::Render::SetDepthEnable(true);
+                    break;
+                }
 
                 default:
                     break;
