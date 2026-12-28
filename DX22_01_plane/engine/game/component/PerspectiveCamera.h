@@ -29,6 +29,11 @@ namespace Game
                 return m_frustum.Intersects(bounds);
             }
 
+            [[nodiscard]] bool IsBloomEnabled() const override
+            {
+                return true;
+            }
+
         public:
             // --- ゲッター ---
 

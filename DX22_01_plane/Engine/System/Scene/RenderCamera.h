@@ -34,7 +34,13 @@ namespace System
 
             [[nodiscard]] virtual DirectX::SimpleMath::Vector3 GetShadowFocus() const = 0;
 
-            // 放射方向にサンプリングする距離の割合。0 のカメラは通常描画のみ。
+            // ブルームは描画後に光をにじませるカメラだけで有効にする。
+            [[nodiscard]] virtual bool IsBloomEnabled() const
+            {
+                return false;
+            }
+
+            // 放射方向にサンプリングする距離の割合。0 で速度によるブラーを無効にする。
             void SetRadialBlurWidth(float width)
             {
                 m_radialBlurWidth = width;

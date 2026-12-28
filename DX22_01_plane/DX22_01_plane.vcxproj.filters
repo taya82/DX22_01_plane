@@ -609,7 +609,7 @@
     <ClCompile Include="Engine\System\Object\Behaviour.cpp">
       <Filter>ソース ファイル\03_System\Object</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\System\Render\RadialBlur.cpp">
+    <ClCompile Include="Engine\System\Render\PostProcess.cpp">
       <Filter>ソース ファイル\03_System\Render</Filter>
     </ClCompile>
     <ClCompile Include="Engine\System\Render\ShadowMap.cpp">
@@ -1100,7 +1100,7 @@
     <ClInclude Include="Engine\System\Object\Object.h">
       <Filter>ヘッダー ファイル\03_System\Object</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\System\Render\RadialBlur.h">
+    <ClInclude Include="Engine\System\Render\PostProcess.h">
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Render\ShadowMap.h">
@@ -1327,7 +1327,7 @@
     <FxCompile Include="Assets\Shader\PS\PS_SkyBox.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\VS\VS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_PostProcess.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\VS\VS_SandDust.hlsl">
@@ -1336,13 +1336,19 @@
     <FxCompile Include="Assets\Shader\VS\VS_ShadowProxy.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\PS\PS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_PostProcess.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\PS\PS_Desert.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\Common\Common.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\DaylightCommon.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\FogCommon.hlsl">
       <Filter>リソース ファイル\Shader\Common</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">

@@ -1,3 +1,7 @@
+#include "../Common/Common.hlsl"
+#include "../Common/DaylightCommon.hlsl"
+#include "../Common/DustCommon.hlsl"
+
 struct VS_OUT
 {
     float4 pos : SV_POSITION;
@@ -11,15 +15,15 @@ struct DustInstance
     float4 angleOpacity;
 };
 
-cbuffer SandDustBuffer : register(b0)
-{
-    DustInstance particles[256];
-}
-
 cbuffer ViewProjectionBuffer : register(b1)
 {
     matrix view;
     matrix projection;
+}
+
+cbuffer SandDustBuffer : register(b2)
+{
+    DustInstance particles[256];
 }
 
 VS_OUT main(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
@@ -38,7 +42,14 @@ VS_OUT main(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
     float4 centre = mul(float4(particle.centreRadius.xyz, 1.0f), view);
     centre.xy += offset * particle.centreRadius.w;
     output.pos = mul(centre, projection);
-    output.col = float4(1.0f, 1.0f, 1.0f, particle.angleOpacity.y);
+
+    // 車輪が巻き上げる砂煙は重なりやすいので、粒子の中心で求めた逆光を弱く反映する。
+    float3 direction = particle.centreRadius.xyz - cameraPosition;
+    direction *= rsqrt(max(dot(direction, direction), 1.0e-8f));
+    float3 toSun = SunDirection();
+    float visibility = CloudVisibility(particle.centreRadius.xyz, toSun);
+    float3 backlight = DustBacklight(direction, toSun) * (0.24f * visibility);
+    output.col = float4(1.0f + backlight, particle.angleOpacity.y);
     output.tex = uv;
 
     return output;

@@ -1,4 +1,7 @@
 #include "../Common/Common.hlsl"
+#include "../Common/DaylightCommon.hlsl"
+#include "../Common/DustCommon.hlsl"
+#include "../Common/FogCommon.hlsl"
 #include "../Common/ShadowCommon.hlsl"
 
 struct PS_IN
@@ -10,11 +13,6 @@ struct PS_IN
     float2 tex : TEXCOORD0;
 };
 
-cbuffer DirectionalLightBuffer : register(b0)
-{
-    DirectionalLight directionalLight;
-}
-
 cbuffer PointLightBuffer : register(b1)
 {
     PointLight pointLights[MAX_POINT_LIGHTS];
@@ -24,12 +22,6 @@ cbuffer MaterialBuffer : register(b2)
 {
     Material material;
 }
-
-cbuffer TireTrackBuffer : register(b6)
-{
-    float4 trackLayout; // 順に、1メートル当たりのテクセル数、区画の一辺のテクセル数、記録中の区画数、未使用。
-    float4 trackTiming; // 順に、現在のシミュレーション時刻、跡が薄れ始めるまでの秒数、消えるまでの秒数、トレッド一段の間隔（メートル）。
-};
 
 Texture2DArray<uint> tireTracks : register(t2);
 Texture1D<int4> trackDirectory : register(t3);
@@ -61,15 +53,11 @@ static const float DEPOSIT_SIZE = 3.2f;      // 風向きと直交する方向�
 static const float DEPOSIT_STRENGTH = 0.75f; // 堆積による明暗と起伏の強さ。
 static const float SAND_BASE_SMOOTH = 0.72f;
 
-float LatticeValue(uint key)
-{
-    key ^= key >> 16;
-    key *= 0x7feb352du;
-    key ^= key >> 15;
-    key *= 0x846ca68bu;
-    key ^= key >> 16;
-    return float(key >> 8) * (1.0f / 16777216.0f);
-}
+// 車速に関係なく地表を流れる砂埃。強さをゼロにすると無効になる。
+static const float DUST_STRENGTH = 0.30f;     // 砂埃の最大不透明度。
+static const float DUST_GUST_WIDTH = 13.0f;   // 風向きと直交する方向の砂煙の幅（メートル）。
+static const float DUST_STREAK_WIDTH = 1.85f; // 地表を流れる砂の筋の幅（メートル）。
+static const float3 DUST_COLOR = float3(1.0f, 0.86f, 0.66f);
 
 // 格子の8頂点を補間する。戻り値の先頭3成分は位置に対する勾配、最後の成分はノイズの値。
 float4 TerrainNoise(float3 p)
@@ -247,7 +235,7 @@ void ApplyDesertDetail(
     float3 stoneGradient = stone.xyz * (2.0f * stoneWeight / 0.70f);
 
     // 風向きに沿って砂紋を作る。倍の周波数の波を重ねて、頂の片側を鋭くする。
-    const float3 wind = float3(0.80f, 0.0f, 0.60f);
+    const float3 wind = WIND_DIRECTION;
     float rippleFrequency = rcp(max(RIPPLE_SPACING, 0.001f));
     float ripplePhase = dot(p, wind) * rippleFrequency + 1.75f * driftValue + 0.10f * stoneValue;
     float3 rippleGradient = wind * rippleFrequency + 1.75f * driftGradient + 0.10f * stoneGradient;
@@ -269,7 +257,7 @@ void ApplyDesertDetail(
     float3 sandBedSlope = float3(0, 0, 0);
     if (depositCover > 0.0f)
     {
-        const float3 crosswind = float3(-wind.z, 0.0f, wind.x);
+        const float3 crosswind = WIND_ACROSS;
         float2 windPos = float2(dot(p, wind), dot(p, crosswind));
         float2 bedFrequency = float2(0.48f, 1.0f) / DEPOSIT_SIZE;
         float2 bedUV = windPos * bedFrequency + float2(23, 7) + float2(0.24f, 0.85f) * driftValue;
@@ -455,6 +443,74 @@ float RockDiffuse(float nDotL, float cliffWeight)
     return saturate((nDotL + wrap) / (1.0f + wrap));
 }
 
+// 上層の薄い砂煙と、地表を速く流れる細い筋を重ねる。風下へ進むにつれて筋の形も変化させる。
+float WindDustDensity(float2 low, float2 high, float footprint, float time)
+{
+    float2 travel = float2(DUST_SPEED * time, 0.0f);
+    float gust = CloudNoise((high - travel * 0.60f) / float2(32.0f, DUST_GUST_WIDTH) + float2(13, 37));
+    float swirl = CloudNoise((low - travel * 0.90f) / float2(9.0f, 4.0f) + float2(41, 19));
+    float bend = (swirl - 0.5f) * VisibleDetail(footprint / 4.0f);
+
+    float2 cloudUV = (high - travel * 0.75f) / float2(16.0f, 5.5f) + float2(0.32f, 0.85f) * bend;
+    float2 streakUV = (low - travel * 1.15f) / float2(6.0f, DUST_STREAK_WIDTH) + float2(0.48f, 1.70f) * bend;
+    float cloud = CloudNoise(cloudUV + float2(5, 23));
+    float streak = CloudNoise(streakUV + float2(29, 7));
+
+    // 遠くでは細い筋から順に弱め、大きな砂煙だけを薄く残す。
+    cloud = lerp(0.5f, cloud, VisibleDetail(footprint / 5.5f));
+    float veil = smoothstep(0.42f, 0.82f, 0.60f * gust + 0.40f * cloud);
+    float strands = smoothstep(0.43f, 0.77f, streak + 0.25f * bend) * VisibleDetail(footprint / DUST_STREAK_WIDTH);
+
+    // 砂煙が薄い場所でも、風下へ流れる筋の濃淡を残す。
+    return 0.44f * veil + 0.56f * strands * lerp(0.65f, 1.0f, veil);
+}
+
+// 視線上の高さが異なる2点で砂埃を調べ、地表の砂紋との間に視差を付ける。
+float3 ApplyWindDust(float3 color, float3 worldPos, float3 terrainNormal, float visibility, float3 toSun)
+{
+    float3 toEye = cameraPosition - worldPos;
+    float cameraDistance = length(toEye);
+    float footprint = max(length(ddx(worldPos)), length(ddy(worldPos)));
+
+    // 車の足元と岩壁を避け、地表を浅い角度で見るほど砂埃が重なって見えるようにする。
+    float sand = smoothstep(0.74f, 0.94f, terrainNormal.y);
+    float grazing = 1.0f - smoothstep(0.18f, 0.60f, abs(toEye.y) / max(cameraDistance, 0.001f));
+    float2 windPos = WindCoordinates(worldPos);
+    float weight = DUST_STRENGTH * sand * grazing * smoothstep(8.0f, 22.0f, cameraDistance);
+    weight *= VisibleDetail(footprint / DUST_GUST_WIDTH);
+    weight *= DustWindStrength(windPos.x, 0.0f);
+
+    float3 result = color;
+    [branch]
+    if (directionalLight.enable && weight > 0.0f)
+    {
+        // 地平線付近で視線と地表が平行になっても、参照位置が遠くへ飛ばないようにする。
+        float2 shift = WindCoordinates(toEye);
+        shift *= rsqrt(toEye.y * toEye.y + 0.0064f * dot(shift, shift) + 1.0f);
+        float2 low = windPos + 0.20f * shift;
+        float2 high = windPos + 0.85f * shift;
+
+        // タイヤ跡の時刻は4096秒で2048秒に戻る。直前だけ次の時刻の模様へ滑らかに移す。
+        float time = trackTiming.x;
+        float density = WindDustDensity(low, high, footprint, time);
+        [branch]
+        if (time > 4080.0f)
+        {
+            float next = WindDustDensity(low, high, footprint, time - 2048.0f);
+            density = lerp(density, next, smoothstep(4080.0f, 4096.0f, time));
+        }
+
+        // 雲や車体の影を通る砂埃は、砂色と逆光の両方を弱める。
+        float3 dust = DUST_COLOR * lerp(0.68f, 1.0f, visibility);
+        float opacity = density * weight;
+        float3 direction = -toEye / max(cameraDistance, 0.001f);
+        float3 backlight = DustBacklight(direction, toSun);
+        result = lerp(color, dust, opacity);
+        result = ApplyDustBacklight(result, backlight, opacity * visibility);
+    }
+    return result;
+}
+
 float4 main(in PS_IN input) : SV_Target
 {
 
@@ -476,15 +532,25 @@ float4 main(in PS_IN input) : SV_Target
 
     float3 ambient = float3(0, 0, 0);
     float3 diffuse = float3(0, 0, 0);
+    float3 toSun = SunDirection();
+    float visibility = 0.0f;
 
     if (directionalLight.enable)
     {
-        float3 L = normalize(-directionalLight.direction.xyz);
-
+        // 環境光がない材質でも、日差しの一部を空や砂地からの間接光に回す。
+        float3 sunlight = directionalLight.diffuse.rgb * material.diffuse.rgb;
+        float fill = 0.10f * HEMISPHERE_STRENGTH;
+        float skyWeight = saturate(N.y * 0.5f + 0.5f);
         ambient = directionalLight.ambient.rgb * material.ambient.rgb;
+        ambient = max(ambient, sunlight * fill) * HemisphereTint(skyWeight);
 
-        float diffuseFactor = RockDiffuse(dot(N, L), cliffWeight);
-        diffuse = diffuseFactor * directionalLight.diffuse.rgb * material.diffuse.rgb;
+        // 雲と車体の影は直射光だけに掛け、岩陰にも空と砂地の色を残す。
+        float diffuseFactor = RockDiffuse(dot(N, toSun), cliffWeight);
+        visibility = CloudVisibility(input.worldPos.xyz, toSun) * ProxyVisibility(input.worldPos.xyz);
+        float directLight = diffuseFactor * visibility;
+        float3 tint = DaylightTint(directLight);
+        ambient *= tint;
+        diffuse = sunlight * ((1.0f - fill) * directLight) * tint;
     }
 
     float3 diffuse_point = float3(0, 0, 0);
@@ -520,10 +586,14 @@ float4 main(in PS_IN input) : SV_Target
     finalColor.rgb = (ambient + totalDiffuse) * baseColor.rgb + material.emission.rgb;
     finalColor.a = baseColor.a * material.diffuse.a;
 
-    // 自己発光の色を保ち、照明を受けた成分だけに影を掛ける。
-    finalColor.rgb = (finalColor.rgb - material.emission.rgb)
-                   * ProxyVisibility(input.worldPos.xyz)
-                   + material.emission.rgb;
+    // 砂埃にも地形と同じ距離フォグを掛け、遠景の霞になじませる。
+    finalColor.rgb = ApplyWindDust(finalColor.rgb, input.worldPos.xyz, terrainNormal, visibility, toSun);
+    finalColor.rgb = ApplyDistanceFog(finalColor.rgb, cameraPosition, input.worldPos.xyz, toSun);
+
+    // カメラと地形の間に漂う砂埃だけを、遠景の霞より手前に重ねる。
+    float3 viewRay = input.worldPos.xyz - cameraPosition;
+    float sceneDistance = length(viewRay);
+    finalColor.rgb = ApplyAirDust(finalColor.rgb, viewRay / max(sceneDistance, 0.001f), sceneDistance, toSun);
 
     return finalColor;
 }

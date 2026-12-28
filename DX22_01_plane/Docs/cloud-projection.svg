@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 432" width="1120" height="432" role="img" aria-labelledby="title description">
+  <title id="title">雲と影が同じ模様を参照する仕組み</title>
+  <desc id="description">横軸がプラスZ、縦軸が高さの断面図。カメラCから視線を延ばすと雲の層のPに当たる。地面の点Qから太陽に向かって延ばした線もPを通る。雲の標高が1100メートル、地面の標高が0メートルなら、QはPの真下からマイナスZ方向に550メートル離れる。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#b5ddfa"/>
+      <stop offset="1" stop-color="#f5f9fa"/>
+    </linearGradient>
+    <linearGradient id="shadow">
+      <stop stop-color="#8d694b" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8d694b" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#8d694b" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; fill: #18354d; font-size: 18px }
+      .label { font-weight: 700; font-size: 20px }
+      .small { font-size: 16px }
+      .blue { fill: #075e95 }
+      .gold { fill: #944409 }
+      .head { font-size: 25px; font-weight: 700 }
+    </style>
+  </defs>
+
+  <!-- 断面図。雲の層から地表までの228ピクセルが1100メートルに相当する。 -->
+  <path fill="url(#sky)" d="M0 0H750V334H0Z"/>
+  <path fill="#d4e1e4" d="M0 290L82 261L152 273L211 253L290 293L383 283L446 298L535 263L601 267L676 233L750 258V334H0Z"/>
+  <path fill="#e9c892" d="M0 314L108 325L243 300L334 316L499 317L616 304L750 279V334H0Z"/>
+  <path fill="#f7e6c8" d="M0 334H750V432H0Z"/>
+  <path fill="#fff" d="M430 106L453 88L494 86L531 51L568 48L608 76L657 81L691 106L629 124L508 125Z"/>
+  <path fill="#e0ecf5" d="M430 106L502 104L544 88L589 108L653 100L691 106L629 124L508 125Z"/>
+  <path d="M0 106H750" stroke="#527b94" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="28" y="51" class="label">雲の層</text>
+  <text x="28" y="82">標高 1,100 m</text>
+  <circle cx="604" cy="30" r="22" fill="#fff6c9"/>
+  <circle cx="604" cy="30" r="15" fill="#ffbf51"/>
+  <text x="639" y="37" class="label gold">太陽</text>
+  <path d="M566 106L595 48" stroke="#b3611d" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <path d="M0 334H750" stroke="#a37b4e" stroke-width="2"/>
+  <ellipse cx="452" cy="334" rx="115" ry="10" fill="url(#shadow)"/>
+  <path d="M566 110V334" stroke="#577185" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <text x="584" y="318">雲の真下</text>
+  <path d="M94 307L566 106" fill="none" stroke="#0972ad" stroke-width="3.5"/>
+  <path d="M0 0L-19 -7L-19 7Z" transform="translate(393 180) rotate(-23.07)" fill="#0972ad"/>
+  <text x="252" y="219" class="label blue" transform="rotate(-23.07 252 219)">視線</text>
+  <path d="M452 334L566 106" fill="none" stroke="#be5c15" stroke-width="3.5"/>
+  <path d="M0 0L-19 -7L-19 7Z" transform="translate(520 198) rotate(-63.435)" fill="#be5c15"/>
+  <text x="520" y="258" class="label gold" transform="rotate(-63.435 520 258)">太陽方向</text>
+  <path fill="#164365" d="M49 291H79V317H49Z M79 300L94 293V317L79 310Z"/>
+  <path d="M66 317L56 334M66 317L76 334" stroke="#164365" stroke-width="3"/>
+  <circle cx="94" cy="307" r="5.5" fill="#0972ad" stroke="#fff" stroke-width="2"/>
+  <text x="32" y="365" class="label blue">カメラ C</text>
+  <text x="32" y="405">地表　標高 0 m</text>
+  <circle cx="566" cy="106" r="7" fill="#17354d" stroke="#fff" stroke-width="2"/>
+  <text x="539" y="92" class="label">P</text>
+  <circle cx="452" cy="334" r="6.5" fill="#be5c15" stroke="#fff" stroke-width="2"/>
+  <text x="358" y="362" class="label gold">影の点 Q</text>
+  <path d="M452 346V394M566 334V394M452 386H566" fill="none" stroke="#79573a" stroke-width="1.5"/>
+  <text x="509" y="414" text-anchor="middle" class="label">550 m</text>
+  <path d="M632 388H715L703 382M715 388L703 394" fill="none" stroke="#294960" stroke-width="2"/>
+  <text x="673" y="377" text-anchor="middle">+Z</text>
+
+  <path fill="#f5f8fa" d="M750 0H1120V432H750Z"/>
+  <text x="780" y="51" class="head">同じ点 P で雲の濃さを求める</text>
+  <path d="M780 73H1090M780 210H1090M780 337H1090" stroke="#c3d3dc"/>
+  <text x="780" y="113" class="label blue">空を描く　C → P</text>
+  <text x="780" y="150">カメラから見ている方向に進み、</text>
+  <text x="780" y="179">P の雲が濃いほど白を強く重ねる。</text>
+  <text x="780" y="245" class="label gold">影を描く　Q → P</text>
+  <text x="780" y="280">地面から太陽の方向に進み、</text>
+  <text x="780" y="309">P の雲が濃いほど直射光を弱める。</text>
+  <text x="780" y="374" class="small">太陽の方向と地面の高さが一定なら、</text>
+  <text x="780" y="401" class="small">雲と影は同じ向きに同じ距離だけ動く。</text>
+</svg>

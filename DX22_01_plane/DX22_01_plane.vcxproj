@@ -25,6 +25,18 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\DaylightCommon.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\FogCommon.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -37,7 +49,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\PS\PS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\PS\PS_PostProcess.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
@@ -49,7 +61,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Assets\Shader\VS\VS_RadialBlur.hlsl">
+    <FxCompile Include="Assets\Shader\VS\VS_PostProcess.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
@@ -319,7 +331,7 @@
     <ClCompile Include="Engine\System\Physics\CollisionMesh.cpp" />
     <ClCompile Include="Engine\System\Render\Pipeline.cpp" />
     <ClCompile Include="Engine\System\Render\RenderState.cpp" />
-    <ClCompile Include="Engine\System\Render\RadialBlur.cpp" />
+    <ClCompile Include="Engine\System\Render\PostProcess.cpp" />
     <ClCompile Include="Engine\System\Render\ShadowMap.cpp" />
     <ClCompile Include="Engine\System\Render\Device.cpp" />
     <ClCompile Include="Engine\System\Scene\Renderer.cpp" />
@@ -498,7 +510,7 @@
     <ClInclude Include="Engine\System\Physics\PxUniquePtr.h" />
     <ClInclude Include="Engine\System\Render\Pipeline.h" />
     <ClInclude Include="Engine\System\Render\RenderState.h" />
-    <ClInclude Include="Engine\System\Render\RadialBlur.h" />
+    <ClInclude Include="Engine\System\Render\PostProcess.h" />
     <ClInclude Include="Engine\System\Render\ShadowMap.h" />
     <ClInclude Include="Engine\System\Scene\RenderLight.h" />
     <ClInclude Include="Engine\System\Render\Device.h" />

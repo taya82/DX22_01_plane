@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "Engine/Graphics/Resources/BufferWriter.h"
-#include "Engine/System/Render/RadialBlur.h"
+#include "Engine/System/Render/PostProcess.h"
 #include "Engine/System/Render/ShadowMap.h"
 #include "ISceneRender.h"
 #include "RenderCamera.h"
@@ -244,7 +244,7 @@ namespace System
                     {
                         if (currentCamera)
                         {
-                            System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
+                            System::Render::ApplyPostProcess(currentCamera->GetRadialBlurWidth(), currentCamera->IsBloomEnabled());
                         }
                         // 前のカメラで使用していたシャドウマップを無効にする。
                         System::Render::DisableShadowMap();
@@ -284,7 +284,7 @@ namespace System
                 }
                 if (currentCamera)
                 {
-                    System::Render::ApplyRadialBlur(currentCamera->GetRadialBlurWidth());
+                    System::Render::ApplyPostProcess(currentCamera->GetRadialBlurWidth(), currentCamera->IsBloomEnabled());
                 }
             }
         }  // namespace
@@ -363,7 +363,7 @@ namespace System
         {
             // ShaderManagerとThreadPoolが有効な間に影用シェーダーの参照を解放する。
             System::Render::FinalizeShadowMap();
-            System::Render::FinalizeRadialBlur();
+            System::Render::FinalizePostProcess();
         }
     }  // namespace Scene
 }  // namespace System

@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "RadialBlur.h"
+#include "PostProcess.h"
 
 #include <wrl/client.h>
 
@@ -21,7 +21,7 @@ namespace System
             using Microsoft::WRL::ComPtr;
 
             /// <summary>
-            /// ブラーに使うリソースをまとめた構造体
+            /// ポストプロセスに使うリソースをまとめた構造体
             /// </summary>
             struct Resources
             {
@@ -35,19 +35,19 @@ namespace System
             } g;
 
             /// <summary>
-            /// <para>ラジアルブラー用のシェーダーを初回に読み込み、描画先のサイズに合わせて</para>
+            /// <para>ポストプロセス用のシェーダーを初回に読み込み、描画先のサイズに合わせて</para>
             /// <para>コピー用テクスチャとシェーダーリソースビューを用意する。</para>
             /// </summary>
             /// <param name="source">コピー元となる描画先テクスチャの記述子。</param>
             /// <returns>シェーダーとシェーダーリソースビューが使用可能なら true、それ以外は false。</returns>
             bool Prepare(const D3D11_TEXTURE2D_DESC& source)
             {
-                // 初回のみ、ラジアルブラー用の頂点シェーダーとピクセルシェーダーを要求する。
+                // 初回のみ、ポストプロセス用の頂点シェーダーとピクセルシェーダーを要求する。
                 if (!g.shadersRequested)
                 {
                     g.shadersRequested = true;
-                    g.vs               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "Assets/Shader/VS/VS_RadialBlur.hlsl");
-                    g.ps               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "Assets/Shader/PS/PS_RadialBlur.hlsl");
+                    g.vs               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Vertex, "Assets/Shader/VS/VS_PostProcess.hlsl");
+                    g.ps               = Graphics::Assets::LoadShader(Graphics::Assets::ShaderType::Pixel, "Assets/Shader/PS/PS_PostProcess.hlsl");
                 }
 
                 if (!g.vs || !g.ps)
@@ -73,7 +73,7 @@ namespace System
                     if (FAILED(device->CreateTexture2D(&desc, nullptr, g.color.GetAddressOf()))
                         || FAILED(device->CreateShaderResourceView(g.color.Get(), nullptr, g.view.GetAddressOf())))
                     {
-                        Debug::Logger::Error("Failed to create radial blur texture.");
+                        Debug::Logger::Error("Failed to create post-process texture.");
                     }
                 }
 
@@ -82,12 +82,13 @@ namespace System
         }  // namespace
 
         /// <summary>
-        /// 現在の描画結果を一時テクスチャにコピーし、ラジアルブラーを適用して同じ描画先に書き戻す。
+        /// 現在の描画結果を一時テクスチャにコピーし、ラジアルブラーとブルームをまとめて適用する。
         /// </summary>
-        /// <param name="width">ラジアルブラーの幅。0 以下の場合は処理を行わない。</param>
-        void ApplyRadialBlur(float width)
+        /// <param name="blurWidth">ラジアルブラーの幅。0 以下の場合はラジアルブラーを無効にする。</param>
+        /// <param name="bloomEnabled">明るい部分の光を周囲ににじませる場合は true。</param>
+        void ApplyPostProcess(float blurWidth, bool bloomEnabled)
         {
-            if (!(width > 0.0f))
+            if (!(blurWidth > 0.0f) && !bloomEnabled)
             {
                 return;
             }
@@ -122,14 +123,14 @@ namespace System
                 return;
             }
 
-            // 描画先を一度外し、ブラー適用前の色を読み取り用テクスチャに退避する。
+            // 描画先を一度外し、ポストプロセス適用前の色を読み取り用テクスチャに退避する。
             context->OMSetRenderTargets(0, nullptr, nullptr);
             context->CopyResource(g.color.Get(), texture.Get());
 
             // 深度バッファを外したまま、元の描画先に色だけを書き戻す。
             context->OMSetRenderTargets(1, target.GetAddressOf(), nullptr);
 
-            // ブラー描画後に復元するシェーダーと、PS のスロット 0 のバインド状態を保存する。
+            // ポストプロセス適用後に復元するシェーダーと、PS のスロット 0 のバインド状態を保存する。
             ComPtr<ID3D11VertexShader> vs;
             ComPtr<ID3D11PixelShader> ps;
             ComPtr<ID3D11Buffer> buffer;
@@ -153,10 +154,10 @@ namespace System
             context->RSGetState(rasterizer.GetAddressOf());
             context->OMGetBlendState(blend.GetAddressOf(), factors, &mask);
 
-            // ビューポートの幅・高さとブラー幅を定数バッファに書き込む。
+            // ビューポートの幅・高さとブラー幅、ブルームの有効状態を定数バッファに書き込む。
             const auto viewport       = GetViewport();
-            const float parameters[4] = {viewport.Width, viewport.Height, width, 0};
-            Graphics::Resources::BufferWriter::WriteBuffer("RadialBlurBuffer", parameters);
+            const float parameters[4] = {viewport.Width, viewport.Height, blurWidth, bloomEnabled ? 1.0f : 0.0f};
+            Graphics::Resources::BufferWriter::WriteBuffer("PostProcessBuffer", parameters);
 
             // 退避した描画結果をピクセルシェーダーの入力にする。
             API::Shader().Bind(g.vs);
@@ -186,7 +187,7 @@ namespace System
         /// <summary>
         /// 終了処理
         /// </summary>
-        void FinalizeRadialBlur()
+        void FinalizePostProcess()
         {
             g = Resources {};
         }

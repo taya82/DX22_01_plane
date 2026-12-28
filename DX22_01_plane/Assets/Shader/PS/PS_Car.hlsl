@@ -1,4 +1,5 @@
 #include "../Common/Common.hlsl"
+#include "../Common/DaylightCommon.hlsl"
 #include "../Common/ShadowCommon.hlsl"
 
 struct PS_IN
@@ -10,10 +11,6 @@ struct PS_IN
     float2 tex : TEXCOORD0;
 };
 
-cbuffer DirectionalLightBuffer : register(b0)
-{
-    DirectionalLight directionalLight;
-}
 cbuffer PointLightBuffer : register(b1)
 {
     PointLight pointLights[MAX_POINT_LIGHTS];
@@ -41,8 +38,9 @@ static const float SKY_FILL = 0.48f;
 static const float SUN_DIFFUSE = 0.58f;
 static const float SUN_SPECULAR = 0.45f;
 
-// 塗装や金属の縁に入る、空の映り込みを簡略化したハイライト。
-static const float EDGE_REFLECTION = 0.07f;
+// 塗装と窓に映る空の強さ。地平線の色から上空の青へ滑らかに変える。
+static const float PAINT_REFLECTION = 0.07f;
+static const float GLASS_REFLECTION = 0.16f;
 
 float3 SafeNormalize(float3 direction)
 {
@@ -52,13 +50,29 @@ float3 SafeNormalize(float3 direction)
 // 元の Phong 反射を使用し、光が直接当たる面だけにハイライトを出す。
 float PhongHighlight(float3 normal, float3 toLight, float3 toEye, float shininess)
 {
-    if (dot(normal, toLight) <= 0.0f)
+    float highlight = 0.0f;
+    if (dot(normal, toLight) > 0.0f)
     {
-        return 0.0f;
+        float3 reflection = reflect(-toLight, normal);
+        highlight = pow(saturate(dot(reflection, toEye)), max(shininess, 1.0f));
     }
+    return highlight;
+}
 
-    float3 reflection = reflect(-toLight, normal);
-    return pow(saturate(dot(reflection, toEye)), max(shininess, 1.0f));
+// 視線を車体の面で反射させ、空が映る部分だけを浅い角度ほど明るくする。
+float3 ApplySkyReflection(float3 color, float3 normal, float3 toEye, float paint)
+{
+    float3 reflection = reflect(-toEye, normal);
+    float sky = smoothstep(-0.04f, 0.16f, reflection.y);
+    float3 horizon = float3(0.74f, 0.77f, 0.80f);
+    float3 zenith = float3(0.22f, 0.42f, 0.72f);
+    float3 skyColor = lerp(horizon, zenith, smoothstep(0.0f, 0.65f, reflection.y));
+
+    float gloss = smoothstep(8.0f, 54.0f, material.shininess);
+    float strength = lerp(PAINT_REFLECTION * paint, GLASS_REFLECTION, gloss);
+    float edge = 1.0f - saturate(abs(dot(normal, toEye)));
+    float amount = strength * sky * lerp(0.45f, 1.0f, edge * edge);
+    return color + (1.0f - saturate(color)) * skyColor * amount;
 }
 
 float4 main(in PS_IN input) : SV_Target
@@ -78,6 +92,10 @@ float4 main(in PS_IN input) : SV_Target
     float fill = lerp(GROUND_FILL, SKY_FILL, skyWeight);
     float3 indirect = albedo * fill;
     float3 sun = 0.0f;
+    float3 tint = 1.0f;
+
+    // 光沢が未設定の塗装にも反射を残し、タイヤなどの暗い素材では抑える。
+    float paint = smoothstep(0.20f, 0.60f, max(albedo.r, max(albedo.g, albedo.b)));
 
     if (directionalLight.enable)
     {
@@ -85,16 +103,22 @@ float4 main(in PS_IN input) : SV_Target
         float3 ambient = surface.rgb * material.ambient.rgb * directionalLight.ambient.rgb;
         indirect = max(indirect, ambient);
 
-        float3 toSun = SafeNormalize(-directionalLight.direction.xyz);
+        float3 toSun = SunDirection();
         float sunFacing = saturate(dot(normal, toSun));
-        float highlight = PhongHighlight(normal, toSun, toEye, material.shininess);
+        float highlight = PhongHighlight(normal, toSun, toEye, max(material.shininess, 24.0f));
+        float3 specular = max(material.specular.rgb, 0.10f * paint);
 
-        // 影は太陽からの直接光だけを遮る。間接光には掛けない。
+        // 地形と同じ日向と日陰の色を使い、影では太陽の反射も弱める。
         float visibility = saturate(ProxyVisibility(input.worldPos.xyz));
+        visibility *= CloudVisibility(input.worldPos.xyz, toSun);
+        tint = DaylightTint(sunFacing * visibility);
         sun = (albedo * (SUN_DIFFUSE * sunFacing)
-             + material.specular.rgb * (SUN_SPECULAR * highlight))
+             + specular * (SUN_SPECULAR * highlight))
             * directionalLight.diffuse.rgb * visibility;
     }
+
+    // 屋根は空の青、車体下部は砂地からの照り返しを間接光に反映する。
+    indirect *= HemisphereTint(skyWeight);
 
     // 点光源はそれぞれの距離で減衰させる。
     float3 localLighting = 0.0f;
@@ -123,10 +147,9 @@ float4 main(in PS_IN input) : SV_Target
                        * pointLights[i].diffuse.rgb * falloff;
     }
 
-    // 空側を向いた縁だけを弱く光らせる。光沢のない材質では加算されない。
-    float edge = 1.0f - saturate(abs(dot(normal, toEye)));
-    float3 edgeLight = material.specular.rgb * (EDGE_REFLECTION * edge * edge * edge * skyWeight);
-
-    float3 color = indirect + sun + localLighting + edgeLight + material.emission.rgb;
+    // 点光源とランプの発光色は日差しの補正から外す。
+    float3 color = (indirect + sun) * tint;
+    color = ApplySkyReflection(color, normal, toEye, paint);
+    color += localLighting + material.emission.rgb;
     return float4(color, surface.a * material.diffuse.a);
 }
