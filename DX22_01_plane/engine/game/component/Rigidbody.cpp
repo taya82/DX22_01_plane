@@ -523,6 +523,18 @@ namespace Game
         }
 
         /// <summary>
+        /// 接触時のめり込みを解消するために加える速度の上限を設定する
+        /// </summary>
+        /// <param name="speed">めり込み解消速度の上限 [m/s]（正の値）</param>
+        void Rigidbody::SetMaxDepenetrationVelocity(float speed)
+        {
+            if (m_pRigidDynamic && speed > 0.0f && speed <= PX_MAX_F32)
+            {
+                m_pRigidDynamic->setMaxDepenetrationVelocity(speed);
+            }
+        }
+
+        /// <summary>
         /// Rigidbodyの重力の使用を設定する
         /// </summary>
         /// <param name="use">重力を使用するかどうか</param>

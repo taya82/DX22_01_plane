@@ -107,6 +107,7 @@ namespace Game
             m_pRigidbody->SetDrag(0.1f);  // 空気抵抗+転がり抵抗（調整が必要）
             m_pRigidbody->SetUseGravity(true);
             m_pRigidbody->SetSolverIterations(32, 8);
+            m_pRigidbody->SetMaxDepenetrationVelocity(3.0f);  // めり込み時の急な押し戻しを抑える [m/s]
             m_pRigidbody->SetUseSpeculativeCCD(true);
 
             // 坂や段差に引っかかりにくいよう、前後の下端を斜めにした車体の当たり判定を追加

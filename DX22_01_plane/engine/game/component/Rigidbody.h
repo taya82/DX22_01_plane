@@ -98,6 +98,8 @@ namespace Game
 
             void SetMaxAngularVelocity(float speed);
 
+            void SetMaxDepenetrationVelocity(float speed);
+
             void SetUseGravity(bool use);
 
             void SetMass(float mass);

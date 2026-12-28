@@ -38,7 +38,10 @@ namespace Game
             rigidbody->SetKinematic(true);
 
             // 衝突メッシュはシーンの初期化時に設定する。
-            AddComponent<Component::MeshCollider>();
+            if (auto collider = AddComponent<Component::MeshCollider>())
+            {
+                collider->SetRestitution(0.0f);
+            }
         }
 
         /// <summary>
