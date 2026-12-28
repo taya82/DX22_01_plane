@@ -31,13 +31,13 @@
 | [EngineDrive.wav](../Assets/SE/EngineDrive.wav) | 3.452 | 0.44 | 高回転の一定音に低回転と共通の録音を混ぜた。加速で音が切り替わっても同じ車に聞こえるようにした。 |
 | [SandRoll.wav](../Assets/SE/SandRoll.wav) | 7.200 | 0.19 | タイヤが砂利を踏む音を帯域ごとに重ね、長く流してもエンジンを覆わないように調整した。 |
 | [SandSlip.wav](../Assets/SE/SandSlip.wav) | 4.200 | 0.32 | 砂利の上でタイヤが滑る音を中心に、走行音よりも乾いた高い摩擦音を残した。 |
-| [Landing.wav](../Assets/SE/Landing.wav) | 0.740 | 0.66 | 低い打音を約0.1秒ずらして重ね、車体が沈み込んだ後に砂粒が散るようにした。 |
+| [Landing.wav](../Assets/SE/Landing.wav) | 1.200 | 0.66 | 低い衝撃に金属の響きと砂が崩れる音を重ね、車体の重さを表現した。 |
 
 元素材はいずれもCC0。ループ4音は切り出した区間の前後を重ね、繰り返したときの音の切れ目を抑えた。
 
 - **エンジン**　mhadの [engine_idle](https://freesound.org/people/mhad/sounds/390788/) と [engine_model_high_revs_3](https://freesound.org/people/mhad/sounds/390790/)、overmediumの [v8 engine rev](https://freesound.org/people/overmedium/sounds/651534/)、Beetlemuseの [Car Go Fast!](https://freesound.org/people/Beetlemuse/sounds/678961/) を使用。
 - **走行・滑り**　発進音のE案と同じBigSoundBankの [Bike on gravel #1](https://bigsoundbank.com/bike-on-gravel-mtb-1-s1284.html) と [#2](https://bigsoundbank.com/bike-on-gravel-mtb-2-s1285.html) を使用。滑りにはprsvlの [Braking on gravel](https://freesound.org/people/prsvl/sounds/437537/) とiwanPlaysの [Grab Gravel 1](https://freesound.org/people/iwanPlays/sounds/567253/) を加えた。
-- **着地**　Kenneyの [Impact Sounds](https://kenney.nl/assets/impact-sounds) の `impactSoft_heavy_001`、`impactSoft_heavy_002`、`impactPunch_heavy_001`、`impactWood_heavy_001` に、上記のBike on gravel #2、Braking on gravel、Grab Gravel 1を重ねた。
+- **着地**　[タイヤの衝撃](https://freesound.org/people/JohnsonBrandEditing/sounds/243375/)、[土への落下音](https://freesound.org/people/leonelmail/sounds/504626/)、[金属の落下音](https://freesound.org/people/7of9Designs/sounds/640204/)、[重い金属扉の音](https://freesound.org/people/kyles/sounds/406197/) に低音と上記のBike on gravel #2、Grab Gravel 1を重ねた。
 
 ## 選定したレース・UI素材の出典
 
