@@ -93,6 +93,15 @@ namespace Game
                 }
             }
 
+            // nullptr を指定するとメッシュ本来のマテリアルに戻す。
+            void SetNodeMaterial(std::size_t nodeIndex, std::shared_ptr<const Graphics::Assets::Material> material)
+            {
+                if (nodeIndex < m_nodeMaterialOverrides.size())
+                {
+                    m_nodeMaterialOverrides[nodeIndex] = std::move(material);
+                }
+            }
+
             void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
             {
                 m_boneMatrices = matrices;
@@ -124,6 +133,9 @@ namespace Game
             // 親子階層を反映したノードごとの現在グローバル行列
             std::vector<DirectX::SimpleMath::Matrix> m_nodeGlobalMatrices;
             std::vector<std::optional<DirectX::SimpleMath::Matrix>> m_nodeWorldOverrides;
+
+            // ノードごとに差し替えるマテリアル
+            std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_nodeMaterialOverrides;
 
             // ボーン行列
             std::vector<DirectX::SimpleMath::Matrix> m_boneMatrices;

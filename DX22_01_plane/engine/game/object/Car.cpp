@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <string_view>
 
 #include "Engine/Game/Component/BoxCollider.h"
 #include "Engine/Game/Component/MeshRenderer.h"
@@ -13,6 +14,7 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
+#include "Engine/Graphics/Assets/Material.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -51,6 +53,11 @@ namespace Game
                 "obj_4",
                 "obj_1",
             };
+
+            // テールランプのノードと走行状態ごとの発光色
+            constexpr std::array<std::string_view, 2> TAIL_LAMP_NODE_NAMES = {"obj_121", "obj_125"};
+            constexpr DSMath::Vector4 BRAKE_LAMP_COLOR {1.0f, 0.0f, 0.0f, 1.0f};
+            constexpr DSMath::Vector4 REVERSE_LAMP_COLOR {1.0f, 1.0f, 1.0f, 1.0f};
 
             constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
@@ -159,16 +166,42 @@ namespace Game
             }
 
             AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
+
+            // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
+            Graphics::Assets::Material::Data data {};
+            data.ambient   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            data.diffuse   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            data.specular  = DSMath::Color(0.2f, 0.2f, 0.2f, 1.0f);
+            data.shininess = 32.0f;
+
+            m_tailLampMaterial = std::make_shared<Graphics::Assets::Material>();
+            if (!m_tailLampMaterial->Create(data))
+            {
+                m_tailLampMaterial.reset();
+            }
         }
 
         /// <summary>
-        /// 車体モデルの設定後に、車輪とアームのノードを取得し直す
+        /// 車体モデルの設定後に、車輪とアーム、テールランプのノードを取得し直す
         /// </summary>
         void Car::OnModelChanged()
         {
             if (auto visual = FindComponent<Component::WheelVisual>())
             {
                 visual->RefreshModelNodes();
+            }
+
+            m_tailLampNodeIndices.clear();
+            if (auto renderer = GetModelRenderer())
+            {
+                for (const auto name : TAIL_LAMP_NODE_NAMES)
+                {
+                    if (const auto nodeIndex = renderer->FindNodeIndex(name))
+                    {
+                        m_tailLampNodeIndices.emplace_back(*nodeIndex);
+                    }
+                }
+                UpdateTailLamps();
             }
         }
 
@@ -178,6 +211,8 @@ namespace Game
         void Car::OnDestroy()
         {
             Deactivation();
+            m_tailLampMaterial.reset();
+            m_tailLampNodeIndices.clear();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
@@ -227,6 +262,8 @@ namespace Game
 
             if (m_driveState.GetState() != previousState)
             {
+                UpdateTailLamps();
+
                 // 状態が切り替わったら、以前の駆動力を持ち越さない。
                 m_driveForce = 0.0f;
 
@@ -672,12 +709,39 @@ namespace Game
         }
 
         /// <summary>
+        /// 制動時は赤、後退時は白でテールランプを点灯し、それ以外は元のマテリアルに戻す。
+        /// </summary>
+        void Car::UpdateTailLamps()
+        {
+            auto renderer = GetModelRenderer();
+            if (!renderer || !m_tailLampMaterial)
+            {
+                return;
+            }
+
+            using DriveState = State::CarDriveState::State;
+            const auto state = GetDriveState();
+            const bool lit   = state == DriveState::Braking || state == DriveState::Reverse;
+            if (lit)
+            {
+                m_tailLampMaterial->SetEmission(state == DriveState::Braking ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
+            }
+
+            for (const auto nodeIndex : m_tailLampNodeIndices)
+            {
+                renderer->SetNodeMaterial(nodeIndex, lit ? m_tailLampMaterial : nullptr);
+            }
+        }
+
+        /// <summary>
         /// 入力と各Wheelの駆動・操舵指示をリセットする。
         /// </summary>
         void Car::ResetControls()
         {
             m_controlInput = {};
             m_driveState.Reset();
+            UpdateTailLamps();
+
             m_driveForce           = 0.0f;
             m_wheelSteeringAngle   = 0.0f;
             m_steeringAngularSpeed = 0.0f;

@@ -79,8 +79,12 @@ namespace Game
                 const DSMath::Matrix subsetWorld = nodeGlobal * objectWorld;
                 WriteWorldBuffer(subsetWorld);
 
-                // マテリアル（シェーダーとテクスチャ等）のセット
-                if (subset.materialIndex < m_materials.size() && m_materials[subset.materialIndex])
+                // ノードに指定されたマテリアルを優先し、未指定ならサブセットのマテリアルを使う。
+                if (subset.nodeIndex < m_nodeMaterialOverrides.size() && m_nodeMaterialOverrides[subset.nodeIndex])
+                {
+                    m_nodeMaterialOverrides[subset.nodeIndex]->Bind();
+                }
+                else if (subset.materialIndex < m_materials.size() && m_materials[subset.materialIndex])
                 {
                     m_materials[subset.materialIndex]->Bind();
                 }
@@ -337,6 +341,7 @@ namespace Game
             m_nodeLocalMatrices.clear();
             m_nodeGlobalMatrices.clear();
             m_nodeWorldOverrides.clear();
+            m_nodeMaterialOverrides.clear();
 
             if (!m_pMesh)
             {
@@ -351,6 +356,7 @@ namespace Game
             m_nodeLocalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
             m_nodeGlobalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
             m_nodeWorldOverrides.resize(nodeCount);
+            m_nodeMaterialOverrides.resize(nodeCount);
 
             // メッシュのローカル空間でのBoundsを保存
             m_localBounds = m_pMesh->GetBounds();

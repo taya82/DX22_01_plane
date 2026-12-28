@@ -2,12 +2,22 @@
 
 #include <SimpleMath.h>
 #include <array>
+#include <memory>
 #include <my/observer_ptr.h>
+#include <vector>
 
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/SuspensionTuningProfile.h"
 #include "Engine/Game/State/CarDriveState.h"
 #include "ModelObject.h"
+
+namespace Graphics
+{
+    namespace Assets
+    {
+        class Material;
+    }  // namespace Assets
+}  // namespace Graphics
 
 namespace Game
 {
@@ -106,6 +116,10 @@ namespace Game
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
 
+            // 左右のテールランプで共用する点灯用マテリアル
+            std::shared_ptr<Graphics::Assets::Material> m_tailLampMaterial;
+            std::vector<std::size_t> m_tailLampNodeIndices;
+
             // 操作入力と走行状態
             bool m_controlsEnabled = true;
             ControlInput m_controlInput;
@@ -128,6 +142,7 @@ namespace Game
 
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
+            void UpdateTailLamps();
             void ResetDrivingSounds();
 
             [[nodiscard]] float CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed);
