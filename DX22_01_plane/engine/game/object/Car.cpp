@@ -260,18 +260,21 @@ namespace Game
             const auto previousState = m_driveState.GetState();
             m_driveState.Update(input.drive, forwardSpeed);
 
-            if (m_driveState.GetState() != previousState)
+            // 制動中は入力方向によってブレーキランプの点灯条件が変わる。
+            const auto currentState = m_driveState.GetState();
+            if (currentState != previousState || currentState == State::CarDriveState::State::Braking)
             {
                 UpdateTailLamps();
+            }
 
+            if (currentState != previousState)
+            {
                 // 状態が切り替わったら、以前の駆動力を持ち越さない。
                 m_driveForce = 0.0f;
 
                 // 前進・後退への切り替えで補助を開始する。制動後の発進・低速での切り返しも対象。
                 // 入力解除・制動では補助を終了し、次の発進では立ち上がり時間をリセットする。
                 // 横滑りや落下中を停止とみなさないよう、前後速度ではなく全体の速さで判定する。
-                const auto currentState = m_driveState.GetState();
-
                 // 前進・後退の状態で、速度が補助開始速度以下なら補助を有効にする
                 const bool isForwardOrReverse =
                     currentState == State::CarDriveState::State::Forward || currentState == State::CarDriveState::State::Reverse;
@@ -709,7 +712,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 制動時は赤、後退時は白でテールランプを点灯し、それ以外は元のマテリアルに戻す。
+        /// ブレーキ入力による制動時は赤、後退時は白でテールランプを点灯し、それ以外は元のマテリアルに戻す。
         /// </summary>
         void Car::UpdateTailLamps()
         {
@@ -719,12 +722,13 @@ namespace Game
                 return;
             }
 
-            using DriveState = State::CarDriveState::State;
-            const auto state = GetDriveState();
-            const bool lit   = state == DriveState::Braking || state == DriveState::Reverse;
+            using DriveState     = State::CarDriveState::State;
+            const auto state     = GetDriveState();
+            const bool brakeLamp = state == DriveState::Braking && m_controlInput.drive == State::CarDriveState::Input::Reverse;
+            const bool lit       = brakeLamp || state == DriveState::Reverse;
             if (lit)
             {
-                m_tailLampMaterial->SetEmission(state == DriveState::Braking ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
+                m_tailLampMaterial->SetEmission(brakeLamp ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
             }
 
             for (const auto nodeIndex : m_tailLampNodeIndices)
