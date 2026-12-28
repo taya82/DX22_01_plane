@@ -39,6 +39,14 @@ namespace Game
             void LateUpdate() override;
             void RefreshModelNodes();
 
+        public:
+            // --- セッター ---
+
+            void SetSteeringAngles(const std::array<float, WHEEL_COUNT>& angles)
+            {
+                m_steeringAngles = angles;
+            }
+
         protected:
             void OnAwake() override;
             void OnDestroy() override;
@@ -52,6 +60,7 @@ namespace Game
 
             std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;                 // MeshRendererのノードインデックス
             std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
+            std::array<float, WHEEL_COUNT> m_steeringAngles {};                      // 描画用の操舵角 [rad]
 
             NodeNames m_armNodeNames;  // 各車輪に対応するアームのノード名（省略可能）
             std::array<std::size_t, WHEEL_COUNT> m_armNodeIndices;

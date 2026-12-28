@@ -38,7 +38,7 @@ namespace Game
             constexpr float WIND_START_SPEED = 60.0f / 3.6f;   // 風切りが聞こえ始める車速 [m/s]
             constexpr float FULL_SOUND_SPEED = 240.0f / 3.6f;  // 速度計の上限 [m/s]
 
-            // コライダーと回転状態に同期するモデル内の車輪ノード（前右、後右、前左、後左）
+            // モデル内の車輪ノード（前右、後右、前左、後左）
             const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
                 "obj_103",
                 "obj_2",
@@ -90,6 +90,24 @@ namespace Game
                 DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
             };
             constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right", "Rear Right", "Front Left", "Rear Left"};
+
+            /// <summary>
+            /// 後軸の延長線上に共通の旋回中心を持つよう、内側前輪の舵角から各輪の舵角を求める。
+            /// </summary>
+            /// <param name="innerAngle">内側前輪の操舵角 [rad]</param>
+            /// <returns>各輪の操舵角 [rad]</returns>
+            std::array<float, Car::WHEEL_COUNT> CalculateSteeringAngles(float innerAngle)
+            {
+                const float curvature   = std::tan(innerAngle) / (FRONT_AXLE - REAR_AXLE);
+                const float innerWheelX = innerAngle >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
+                std::array<float, Car::WHEEL_COUNT> angles {};
+                for (std::size_t i = 0; i < angles.size(); ++i)
+                {
+                    const auto& mount = WHEEL_POSITIONS[i];
+                    angles[i]         = std::atan2((mount.z - REAR_AXLE) * curvature, 1.0f - (mount.x - innerWheelX) * curvature);
+                }
+                return angles;
+            }
         }  // namespace
 
         /// <summary>
@@ -106,11 +124,13 @@ namespace Game
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
+            m_pWheelVisual(nullptr),
             m_controlInput {},
             m_driveState {},
             m_driveForce(0.0f),
             m_wheelSteeringAngle(0.0f),
             m_steeringAngularSpeed(0.0f),
+            m_visualSteeringAngle(0.0f),
             m_launchAssistActive(false),
             m_launchAssistElapsed(0.0f)
         {}
@@ -165,7 +185,7 @@ namespace Game
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
             }
 
-            AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
+            m_pWheelVisual = AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
 
             // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
             Graphics::Assets::Material::Data data {};
@@ -186,9 +206,9 @@ namespace Game
         /// </summary>
         void Car::OnModelChanged()
         {
-            if (auto visual = FindComponent<Component::WheelVisual>())
+            if (m_pWheelVisual)
             {
-                visual->RefreshModelNodes();
+                m_pWheelVisual->RefreshModelNodes();
             }
 
             m_tailLampNodeIndices.clear();
@@ -213,6 +233,7 @@ namespace Game
             Deactivation();
             m_tailLampMaterial.reset();
             m_tailLampNodeIndices.clear();
+            m_pWheelVisual.reset();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
@@ -304,15 +325,12 @@ namespace Game
             const float speedFade         = std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
             const float limitedDriveForce = m_driveForce * speedFade;
 
-            // 後軸の延長線上に共通の旋回中心を持つよう、各前輪の位置から舵角を求める。
-            const float curvature   = std::tan(m_wheelSteeringAngle) / (FRONT_AXLE - REAR_AXLE);
-            const float innerWheelX = m_wheelSteeringAngle >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
+            // 接地判定と摩擦力には、操舵入力から求めた舵角を使用する。
+            const auto steeringAngles = CalculateSteeringAngles(m_wheelSteeringAngle);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 m_wheels[i]->SetDriveForces(limitedDriveForce / WHEEL_COUNT, brake / WHEEL_COUNT, speedLimit);
-                const auto& mount = WHEEL_POSITIONS[i];
-                const float angle = std::atan2((mount.z - REAR_AXLE) * curvature, 1.0f - (mount.x - innerWheelX) * curvature);
-                m_wheels[i]->SetSteeringAngle(angle);
+                m_wheels[i]->SetSteeringAngle(steeringAngles[i]);
             }
 
             // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
@@ -339,8 +357,11 @@ namespace Game
             }
 #endif
 
+            const bool grounded = CountGroundedWheels() > 0;
+            UpdateVisualSteering(forwardSpeed, grounded, dt);
+
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
-            if (CountGroundedWheels() == 0)
+            if (!grounded)
             {
                 constexpr float AIR_GRAVITY_SCALE = 1.4f;
                 m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
@@ -616,6 +637,43 @@ namespace Game
         }
 
         /// <summary>
+        /// 車体の前後速度と旋回角速度から、描画用の前輪の舵角を求める。
+        /// </summary>
+        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
+        /// <param name="grounded">いずれかの車輪が接地しているか</param>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        void Car::UpdateVisualSteering(float forwardSpeed, bool grounded, float deltaTime)
+        {
+            constexpr float BLEND_START_SPEED = 0.5f;   // 実際の旋回を反映し始める速度 [m/s]
+            constexpr float BLEND_END_SPEED   = 2.0f;   // 実際の旋回だけで舵角を決める速度 [m/s]
+            constexpr float RESPONSE_TIME     = 0.05f;  // 旋回角速度の細かな変動を抑える応答時間 [秒]
+
+            if (!m_pWheelVisual)
+            {
+                return;
+            }
+
+            // 停車中や空中では入力に従い、走り出したら実際の旋回に滑らかに切り替える。
+            float targetAngle   = m_wheelSteeringAngle;
+            const float speed   = std::abs(forwardSpeed);
+            const float yawRate = m_pRigidbody->GetAngularVelocity().Dot(m_pTransform->GetUp());
+            if (grounded && std::isfinite(speed) && std::isfinite(yawRate) && speed > BLEND_START_SPEED)
+            {
+                // 後退時は旋回方向を反転し、内輪の位置での前後速度から舵角を逆算する。
+                const float turnRate    = forwardSpeed < 0.0f ? -yawRate : yawRate;
+                const float innerWheelX = turnRate >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
+                const float innerSpeed  = speed - innerWheelX * turnRate;
+                const float angle       = std::atan2((FRONT_AXLE - REAR_AXLE) * turnRate, innerSpeed);
+                const float maxAngle    = DirectX::XMConvertToRadians(MAX_STEERING_DEGREES);
+                const float blend       = std::clamp((speed - BLEND_START_SPEED) / (BLEND_END_SPEED - BLEND_START_SPEED), 0.0f, 1.0f);
+                targetAngle             = std::lerp(m_wheelSteeringAngle, std::clamp(angle, -maxAngle, maxAngle), blend);
+            }
+
+            m_visualSteeringAngle = std::lerp(m_visualSteeringAngle, targetAngle, deltaTime / (RESPONSE_TIME + deltaTime));
+            m_pWheelVisual->SetSteeringAngles(CalculateSteeringAngles(m_visualSteeringAngle));
+        }
+
+        /// <summary>
         /// 発進補助の経過時間を更新し、駆動方向に応じた補助加速度を求める
         /// </summary>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
@@ -749,9 +807,14 @@ namespace Game
             m_driveForce           = 0.0f;
             m_wheelSteeringAngle   = 0.0f;
             m_steeringAngularSpeed = 0.0f;
+            m_visualSteeringAngle  = 0.0f;
             m_launchAssistActive   = false;
             m_launchAssistElapsed  = 0.0f;
             m_launchSoundCooldown  = 0.0f;
+            if (m_pWheelVisual)
+            {
+                m_pWheelVisual->SetSteeringAngles({});
+            }
             for (const auto& wheel : m_wheels)
             {
                 if (!wheel)

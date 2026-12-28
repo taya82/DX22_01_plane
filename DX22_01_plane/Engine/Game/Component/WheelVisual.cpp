@@ -74,7 +74,7 @@ namespace Game
         }
 
         /// <summary>
-        /// コライダーの位置・操舵と、数値で管理するタイヤの回転をモデルへ反映する。
+        /// コライダーの位置と描画用の操舵角、タイヤの自転をモデルへ反映する。
         /// </summary>
         void WheelVisual::LateUpdate()
         {
@@ -91,11 +91,15 @@ namespace Game
                 {
                     continue;
                 }
-                // コライダーの車体ローカル位置だけを使用し、自転や操舵はアームへ渡さない。
-                UpdateArmVisual(i, m_wheels[i]->GetCollider()->GetLocalMatrix().Translation(), bodyMatrix);
+
+                // コライダーからは車輪の中心位置だけを取得し、自転や操舵はアームへ渡さない。
+                const auto wheelCenter = m_wheels[i]->GetCollider()->GetLocalMatrix().Translation();
+                UpdateArmVisual(i, wheelCenter, bodyMatrix);
+
                 const auto spin = DSMath::Matrix::CreateRotationX(m_wheels[i]->GetState().rotationAngle);
-                m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i],
-                                                    m_wheelMeshToBody[i] * spin * m_wheels[i]->GetCollider()->GetLocalMatrix() * bodyMatrix);
+                auto wheelLocal = DSMath::Matrix::CreateRotationY(m_steeringAngles[i]);
+                wheelLocal.Translation(wheelCenter);
+                m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i], m_wheelMeshToBody[i] * spin * wheelLocal * bodyMatrix);
             }
         }
 

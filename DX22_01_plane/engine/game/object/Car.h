@@ -26,6 +26,7 @@ namespace Game
         class Rigidbody;
         class Suspension;
         class Wheel;
+        class WheelVisual;
     }  // namespace Component
 
     namespace Object
@@ -115,6 +116,7 @@ namespace Game
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
+            my::observer_ptr<Component::WheelVisual> m_pWheelVisual;
 
             // 左右のテールランプで共用する点灯用マテリアル
             std::shared_ptr<Graphics::Assets::Material> m_tailLampMaterial;
@@ -125,8 +127,9 @@ namespace Game
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
             float m_driveForce;
-            float m_wheelSteeringAngle;    // 内側前輪の操舵角 [rad]
+            float m_wheelSteeringAngle;    // 物理用の内側前輪の操舵角 [rad]
             float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
+            float m_visualSteeringAngle;   // 描画用の内側前輪の操舵角 [rad]
 
             // 発進補助
             bool m_launchAssistActive;
@@ -142,6 +145,7 @@ namespace Game
 
             void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
+            void UpdateVisualSteering(float forwardSpeed, bool grounded, float deltaTime);
             void UpdateTailLamps();
             void ResetDrivingSounds();
 
