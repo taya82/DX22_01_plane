@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 432" width="1120" height="432" role="img" aria-labelledby="title description">
   <title id="title">雲と影が同じ模様を参照する仕組み</title>
-  <desc id="description">横軸がプラスZ、縦軸が高さの断面図。カメラCから視線を延ばすと雲の層のPに当たる。地面の点Qから太陽に向かって延ばした線もPを通る。雲の標高が1100メートル、地面の標高が0メートルなら、QはPの真下からマイナスZ方向に550メートル離れる。</desc>
+  <desc id="description">横軸がプラスZ、縦軸が高さの断面図です。カメラCから視線を延ばすと雲の層のPに当たります。地面の点Qから太陽に向かって延ばした線もPを通ります。雲の標高が1100メートル、地面の標高が0メートルなら、QはPの真下からマイナスZ方向に550メートル離れます。</desc>
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#b5ddfa"/>
@@ -65,10 +65,10 @@
   <path d="M780 73H1090M780 210H1090M780 337H1090" stroke="#c3d3dc"/>
   <text x="780" y="113" class="label blue">空を描く　C → P</text>
   <text x="780" y="150">カメラから見ている方向に進み、</text>
-  <text x="780" y="179">P の雲が濃いほど白を強く重ねる。</text>
+  <text x="780" y="179">P の雲が濃いほど白を強めます。</text>
   <text x="780" y="245" class="label gold">影を描く　Q → P</text>
-  <text x="780" y="280">地面から太陽の方向に進み、</text>
-  <text x="780" y="309">P の雲が濃いほど直射光を弱める。</text>
+  <text x="780" y="280">地面から太陽へ向かい、点 P の</text>
+  <text x="780" y="309">雲が濃いほど直射光を弱めます。</text>
   <text x="780" y="374" class="small">太陽の方向と地面の高さが一定なら、</text>
-  <text x="780" y="401" class="small">雲と影は同じ向きに同じ距離だけ動く。</text>
+  <text x="780" y="401" class="small">雲と影は同じ向きに同じ距離進みます。</text>
 </svg>
