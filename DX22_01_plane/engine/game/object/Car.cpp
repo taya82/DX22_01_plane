@@ -7,6 +7,9 @@
 #include <string_view>
 
 #include "Engine/Game/Component/BoxCollider.h"
+#include "Engine/Game/Component/CarAudio.h"
+#include "Engine/Game/Component/CarDrive.h"
+#include "Engine/Game/Component/CarLight.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
@@ -14,10 +17,8 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
-#include "Engine/Graphics/Assets/Material.h"
 
 // API
-#include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
@@ -30,14 +31,6 @@ namespace Game
     {
         namespace
         {
-            constexpr std::array<const char*, 4> DRIVING_LOOPS = {"EngineIdleSE", "EngineDriveSE", "SandRollSE", "WindSpeedSE"};
-            constexpr float IDLE_VOLUME      = 0.40f;
-            constexpr float DRIVE_VOLUME     = 0.44f;
-            constexpr float SAND_ROLL_VOLUME = 0.19f;
-            constexpr float WIND_MAX_VOLUME  = 0.28f;
-            constexpr float WIND_START_SPEED = 60.0f / 3.6f;   // 風切りが聞こえ始める車速 [m/s]
-            constexpr float FULL_SOUND_SPEED = 240.0f / 3.6f;  // 速度計の上限 [m/s]
-
             // モデル内の車輪ノード（前右、後右、前左、後左）
             const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
                 "obj_103",
@@ -54,20 +47,8 @@ namespace Game
                 "obj_1",
             };
 
-            // テールランプのノードと走行状態ごとの発光色
-            constexpr std::array<std::string_view, 2> TAIL_LAMP_NODE_NAMES = {"obj_121", "obj_125"};
-            constexpr DSMath::Vector4 BRAKE_LAMP_COLOR {1.0f, 0.0f, 0.0f, 1.0f};
-            constexpr DSMath::Vector4 REVERSE_LAMP_COLOR {1.0f, 1.0f, 1.0f, 1.0f};
-
             constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
-            constexpr float RIGHT_AXLE  = 1.8f;    // 車体のローカルX座標で右側の車軸位置
-            constexpr float LEFT_AXLE   = -1.72f;  // 車体のローカルX座標で左側の車軸位置
-            constexpr float FRONT_AXLE  = 2.9f;    // 前輪のローカルZ座標
-            constexpr float REAR_AXLE   = -2.4f;   // 後輪のローカルZ座標
-            constexpr float HEIGHT_AXLE = 1.3f;    // 車体のローカルY座標で車軸の高さ
-
-            constexpr float MAX_STEERING_DEGREES     = 35.0f;  // 内側前輪の最大舵角
             constexpr float STEERING_RESPONSE        = 11.0f;  // 臨界減衰の応答係数 [1/s]
             constexpr float STEERING_RETURN_RESPONSE = 13.5f;
 
@@ -76,38 +57,8 @@ namespace Game
             constexpr float FRONT_LATERAL_CORRECTION = 0.3f;
             constexpr float REAR_LATERAL_CORRECTION  = 0.3f;
 
-            // 発進補助。徐々に立ち上げ、速度の上昇に合わせて弱める。
-            constexpr float LAUNCH_START_SPEED  = 10.0f;   // 補助を開始できる速度 (m/s)
-            constexpr float LAUNCH_END_SPEED    = 20.0f;   // 補助が終了する速度 (m/s)
-            constexpr float LAUNCH_ACCELERATION = 400.0f;  // タイヤに要求する最大の補助加速度 [m/s^2]
-            constexpr float LAUNCH_RAMP_TIME    = 2.8f;    // 補助の立ち上がり時間 (秒)
-
-            // 車輪の位置と名前を定義
-            constexpr std::array<DSMath::Vector3, Car::WHEEL_COUNT> WHEEL_POSITIONS = {
-                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DSMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
-                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DSMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
-            };
+            // 車輪の名前（前右、後右、前左、後左）
             constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right", "Rear Right", "Front Left", "Rear Left"};
-
-            /// <summary>
-            /// 後軸の延長線上に共通の旋回中心を持つよう、内側前輪の舵角から各輪の舵角を求める。
-            /// </summary>
-            /// <param name="innerAngle">内側前輪の操舵角 [rad]</param>
-            /// <returns>各輪の操舵角 [rad]</returns>
-            std::array<float, Car::WHEEL_COUNT> CalculateSteeringAngles(float innerAngle)
-            {
-                const float curvature   = std::tan(innerAngle) / (FRONT_AXLE - REAR_AXLE);
-                const float innerWheelX = innerAngle >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
-                std::array<float, Car::WHEEL_COUNT> angles {};
-                for (std::size_t i = 0; i < angles.size(); ++i)
-                {
-                    const auto& mount = WHEEL_POSITIONS[i];
-                    angles[i]         = std::atan2((mount.z - REAR_AXLE) * curvature, 1.0f - (mount.x - innerWheelX) * curvature);
-                }
-                return angles;
-            }
         }  // namespace
 
         /// <summary>
@@ -125,14 +76,13 @@ namespace Game
             m_suspensions {},
             m_wheels {},
             m_pWheelVisual(nullptr),
+            m_pCarLight(nullptr),
+            m_pCarAudio(nullptr),
             m_controlInput {},
             m_driveState {},
-            m_driveForce(0.0f),
+            m_pCarDrive(nullptr),
             m_wheelSteeringAngle(0.0f),
-            m_steeringAngularSpeed(0.0f),
-            m_visualSteeringAngle(0.0f),
-            m_launchAssistActive(false),
-            m_launchAssistElapsed(0.0f)
+            m_steeringAngularSpeed(0.0f)
         {}
 
         /// <summary>
@@ -175,7 +125,7 @@ namespace Game
                 const bool isFront = i == 0 || i == 2;
 
                 Component::WheelSettings settings;
-                settings.mountPosition = WHEEL_POSITIONS[i];
+                settings.mountPosition = Math::CarSteering::WHEEL_POSITIONS[i];
 
                 // 車輪コンポーネントを追加と初期化
                 m_wheels[i] = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
@@ -186,43 +136,9 @@ namespace Game
             }
 
             m_pWheelVisual = AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
-
-            // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
-            Graphics::Assets::Material::Data data {};
-            data.ambient   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
-            data.diffuse   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
-            data.specular  = DSMath::Color(0.2f, 0.2f, 0.2f, 1.0f);
-            data.shininess = 32.0f;
-
-            m_tailLampMaterial = std::make_shared<Graphics::Assets::Material>();
-            if (!m_tailLampMaterial->Create(data))
-            {
-                m_tailLampMaterial.reset();
-            }
-        }
-
-        /// <summary>
-        /// 車体モデルの設定後に、車輪とアーム、テールランプのノードを取得し直す
-        /// </summary>
-        void Car::OnModelChanged()
-        {
-            if (m_pWheelVisual)
-            {
-                m_pWheelVisual->RefreshModelNodes();
-            }
-
-            m_tailLampNodeIndices.clear();
-            if (auto renderer = GetModelRenderer())
-            {
-                for (const auto name : TAIL_LAMP_NODE_NAMES)
-                {
-                    if (const auto nodeIndex = renderer->FindNodeIndex(name))
-                    {
-                        m_tailLampNodeIndices.emplace_back(*nodeIndex);
-                    }
-                }
-                UpdateTailLamps();
-            }
+            m_pCarLight    = AddComponent<Component::CarLight>();
+            m_pCarAudio    = AddComponent<Component::CarAudio>();
+            m_pCarDrive    = AddComponent<Component::CarDrive>();
         }
 
         /// <summary>
@@ -231,8 +147,9 @@ namespace Game
         void Car::OnDestroy()
         {
             Deactivation();
-            m_tailLampMaterial.reset();
-            m_tailLampNodeIndices.clear();
+            m_pCarDrive.reset();
+            m_pCarAudio.reset();
+            m_pCarLight.reset();
             m_pWheelVisual.reset();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
@@ -245,11 +162,28 @@ namespace Game
         /// </summary>
         void Car::OnDisable()
         {
-            if (m_drivingSoundsActive)
+            if (m_pCarAudio && m_pCarAudio->AreDrivingSoundsActive())
             {
                 MuteDrivingSounds();
             }
             ResetControls();
+        }
+
+        /// <summary>
+        /// 車体モデルの設定後に、車輪とアーム、テールランプのノードを取得し直す
+        /// </summary>
+        void Car::OnModelChanged()
+        {
+            if (m_pWheelVisual)
+            {
+                m_pWheelVisual->RefreshModelNodes();
+            }
+
+            if (m_pCarLight)
+            {
+                m_pCarLight->RefreshModelNodes();
+                UpdateTailLamps();
+            }
         }
 
         /// <summary>
@@ -267,7 +201,7 @@ namespace Game
         /// </summary>
         void Car::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !AreWheelsReady())
+            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !m_pCarDrive || !AreWheelsReady())
             {
                 return;
             }
@@ -290,59 +224,27 @@ namespace Game
 
             if (currentState != previousState)
             {
-                // 状態が切り替わったら、以前の駆動力を持ち越さない。
-                m_driveForce = 0.0f;
-
-                // 前進・後退への切り替えで補助を開始する。制動後の発進・低速での切り返しも対象。
-                // 入力解除・制動では補助を終了し、次の発進では立ち上がり時間をリセットする。
-                // 横滑りや落下中を停止とみなさないよう、前後速度ではなく全体の速さで判定する。
-                // 前進・後退の状態で、速度が補助開始速度以下なら補助を有効にする
-                const bool isForwardOrReverse =
-                    currentState == State::CarDriveState::State::Forward || currentState == State::CarDriveState::State::Reverse;
-
-                // 速度が補助開始速度以下かどうかを判定する
-                const bool isBelowLaunchSpeed = m_pRigidbody->GetVelocity().LengthSquared() <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
-
-                m_launchAssistActive  = isForwardOrReverse && isBelowLaunchSpeed;
-                m_launchAssistElapsed = 0.0f;
+                m_pCarDrive->OnDriveStateChanged(currentState, m_pRigidbody->GetVelocity().LengthSquared());
             }
 
             // 駆動力とステアリング角を更新する
-            UpdateDriveForce(dt);
+            const auto forces = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, m_controlsEnabled, dt);
             UpdateWheelSteering(input.steering, dt);
 
-            // 駆動・発進補助の上限速度 [m/s]。前進・バックを個別に調整する（正の値）。
-            constexpr float FORWARD_MAX_SPEED = 300.0f;
-            constexpr float REVERSE_MAX_SPEED = 10.0f;
-            constexpr float BRAKE_FORCE       = 3000.0f;
-
-            const float maxSpeed = m_driveState.GetState() == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
-            const float brake    = !m_controlsEnabled || m_driveState.GetState() == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
-
-            // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
-            const float speedLimit        = (std::max)(maxSpeed, 0.01f);
-            const float driveDirection    = m_driveState.GetState() == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
-            const float speedFade         = std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
-            const float limitedDriveForce = m_driveForce * speedFade;
-
             // 接地判定と摩擦力には、操舵入力から求めた舵角を使用する。
-            const auto steeringAngles = CalculateSteeringAngles(m_wheelSteeringAngle);
+            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(m_wheelSteeringAngle);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                m_wheels[i]->SetDriveForces(limitedDriveForce / WHEEL_COUNT, brake / WHEEL_COUNT, speedLimit);
+                m_wheels[i]->SetDriveForces(forces.driveForce / WHEEL_COUNT, forces.brakeForce / WHEEL_COUNT, forces.speedLimit);
                 m_wheels[i]->SetSteeringAngle(steeringAngles[i]);
             }
 
-            // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
-            // Wheelはここでは力を加えないため、コンポーネントの追加順に依存しない。
-            GameObject::FixedUpdate();
-
-            // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
-            m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
-            m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
+            FixedUpdateComponentsAndApplyAntiRoll();
+            const bool grounded = CountGroundedWheels() > 0;
 
             // 発進補助を含む駆動力は、各輪の回転と接地摩擦を通じて車体に伝える。
-            const float assistAcceleration = CalculateLaunchAssistAcceleration(dt, speedLimit);
+            const float assistAcceleration =
+                m_pCarDrive->CalculateLaunchAssistAcceleration(currentState, *m_pRigidbody, grounded, forces.speedLimit, dt);
             Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
 
             if (m_controlsEnabled && !API::Scene().GetTransitionLoadHandle().pStatus)
@@ -357,8 +259,11 @@ namespace Game
             }
 #endif
 
-            const bool grounded = CountGroundedWheels() > 0;
-            UpdateVisualSteering(forwardSpeed, grounded, dt);
+            if (m_pWheelVisual)
+            {
+                const float yawRate = m_pRigidbody->GetAngularVelocity().Dot(m_pTransform->GetUp());
+                m_pWheelVisual->UpdateVisualSteering(m_wheelSteeringAngle, forwardSpeed, yawRate, grounded, dt);
+            }
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (!grounded)
@@ -369,114 +274,62 @@ namespace Game
         }
 
         /// <summary>
-        /// 待機中からループを開始し、走行中は音量と音程だけを変える。
+        /// フリーランで車体と車輪の姿勢をリセットする
         /// </summary>
-        void Car::StartDrivingSounds()
+        void Car::ResetVehiclePose()
         {
-            ResetDrivingSounds();
-            for (const auto* key : DRIVING_LOOPS)
+            ResetControls();
+            if (m_pCarAudio)
             {
-                API::Audio().Play(key);
+                m_pCarAudio->ResetDrivingSounds();
             }
-            m_drivingSoundsActive = true;
+            if (auto dust = FindComponent<Component::SandDustRenderer>())
+            {
+                dust->ResetWheelHistory();
+            }
+            if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
+            {
+                return;
+            }
+            m_pRigidbody->SetPose(m_startPosition, m_startRotation);
+            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
+            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                m_suspensions[i]->ResetState();
+                m_wheels[i]->ResetState();
+            }
         }
 
         /// <summary>
-        /// ゴールやシーン遷移のフェードを車速による音量更新で上書きしない。
+        /// 待機中から走行音を再生する。
+        /// </summary>
+        void Car::StartDrivingSounds()
+        {
+            if (m_pCarAudio)
+            {
+                m_pCarAudio->StartDrivingSounds();
+            }
+        }
+
+        /// <summary>
+        /// 走行音をフェードアウトする。
         /// </summary>
         /// <param name="seconds">フェード時間 [秒]</param>
         void Car::FadeOutDrivingSounds(float seconds)
         {
-            m_drivingSoundsActive = false;
-            for (const auto* key : DRIVING_LOOPS)
+            if (m_pCarAudio)
             {
-                API::Audio().FadeOut(key, seconds);
+                m_pCarAudio->FadeOutDrivingSounds(seconds);
             }
         }
 
         /// <summary>
-        /// ポーズ中もループの再生位置を保ち、発進と着地の余韻は止める。
+        /// ポーズ中の走行音を消音する。
         /// </summary>
         void Car::MuteDrivingSounds()
         {
-            for (const auto* key : DRIVING_LOOPS)
-            {
-                API::Audio().SetVolume(key, 0.0f);
-            }
-            API::Audio().Stop("SandLaunchSE");
-            API::Audio().Stop("LandingSE");
-        }
-
-        /// <summary>
-        /// 再配置時に前の車速や空転を持ち越さず、アイドリングに戻す。
-        /// </summary>
-        void Car::ResetDrivingSounds()
-        {
-            m_engineSpeedRatio    = 0.0f;
-            m_launchSoundCooldown = 0.0f;
-            MuteDrivingSounds();
-            API::Audio().SetFrequencyRatio("EngineIdleSE", 1.0f);
-            API::Audio().SetFrequencyRatio("EngineDriveSE", 0.62f);
-            API::Audio().SetVolume("EngineIdleSE", IDLE_VOLUME);
-        }
-
-        /// <summary>
-        /// 車速、駆動、接地状態と砂煙に走行音を合わせる。
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        /// <param name="useLaunchDust">砂煙の発生に発進音を合わせるか。タイトルでは空転終了に合わせる。</param>
-        void Car::UpdateDrivingSounds(float deltaTime, bool useLaunchDust)
-        {
-            if (!m_drivingSoundsActive)
-            {
-                return;
-            }
-
-            using DriveState       = State::CarDriveState::State;
-            const auto state       = GetDriveState();
-            const bool driving     = state == DriveState::Forward || state == DriveState::Reverse;
-            const bool spinning    = IsWheelSpinning();
-            const bool grounded    = CountGroundedWheels() > 0;
-            const float speed      = CalculatePlanarSpeedMps();
-            const float speedRatio = std::clamp(speed / FULL_SOUND_SPEED, 0.0f, 1.0f);
-
-            // 駆動中は低速から回転を上げ、空転やジャンプでは車速が伸びなくても吹け上がる。
-            constexpr float ENGINE_RESPONSE = 0.16f;
-            float target = driving ? 0.24f + 0.76f * speedRatio : 0.56f * speedRatio;
-            if (spinning || (driving && !grounded))
-            {
-                target = (std::max)(target, spinning ? 0.55f : 0.94f);
-            }
-            m_engineSpeedRatio = std::lerp(m_engineSpeedRatio, target, deltaTime / (ENGINE_RESPONSE + deltaTime));
-
-            auto& audio = API::Audio();
-            audio.SetFrequencyRatio("EngineIdleSE", std::lerp(1.0f, 1.92f, m_engineSpeedRatio));
-            audio.SetFrequencyRatio("EngineDriveSE", std::lerp(0.62f, 1.25f, m_engineSpeedRatio));
-            audio.SetVolume("EngineIdleSE", IDLE_VOLUME * (1.0f - m_engineSpeedRatio));
-            audio.SetVolume("EngineDriveSE", DRIVE_VOLUME * m_engineSpeedRatio);
-
-            // タイヤの音だけを離地中に消し、風切りはジャンプ中も車速に追従させる。
-            const float ratio = std::clamp((speed - WIND_START_SPEED) / (FULL_SOUND_SPEED - WIND_START_SPEED), 0.0f, 1.0f);
-            audio.SetVolume("WindSpeedSE", WIND_MAX_VOLUME * ratio);
-            audio.SetVolume("SandRollSE", grounded ? SAND_ROLL_VOLUME * std::sqrt(speedRatio) : 0.0f);
-
-            // 砂煙の最初の固定更新だけを使い、4輪の着地を車体1台分として鳴らす。
-            constexpr float LAUNCH_SOUND_INTERVAL = 1.38f;  // SandLaunch.wav の長さ [s]
-            m_launchSoundCooldown = (std::max)(0.0f, m_launchSoundCooldown - deltaTime);
-            const auto dust = FindComponent<Component::SandDustRenderer>();
-            if (!dust || !dust->IsActiveInHierarchy())
-            {
-                return;
-            }
-            if (dust->IsLandingBurst())
-            {
-                audio.Play("LandingSE");
-            }
-            else if (useLaunchDust && dust->IsLaunchBurst() && m_launchSoundCooldown <= 0.0f)
-            {
-                audio.Play("SandLaunchSE");
-                m_launchSoundCooldown = LAUNCH_SOUND_INTERVAL;
-            }
+            Component::CarAudio::MuteDrivingSounds();
         }
 
         /// <summary>
@@ -558,6 +411,33 @@ namespace Game
         }
 
         /// <summary>
+        /// 車輪のシミュレーション前に全コンポーネントを固定更新し、前後の車軸にアンチロールを適用する。
+        /// </summary>
+        void Car::FixedUpdateComponentsAndApplyAntiRoll()
+        {
+            // 全SuspensionのFixedUpdateで、同じステップの接地・ばね・減衰を計算する。
+            // Wheelはここでは力を加えないため、コンポーネントの追加順に依存しない。
+            GameObject::FixedUpdate();
+
+            // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
+            m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
+            m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
+        }
+
+        /// <summary>
+        /// 車輪のシミュレーション後に走行音を更新する。
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        /// <param name="useLaunchDust">砂煙の発生に発進音を合わせるか</param>
+        void Car::UpdateDrivingSounds(float deltaTime, bool useLaunchDust)
+        {
+            if (m_pCarAudio)
+            {
+                m_pCarAudio->UpdateDrivingSounds(*this, deltaTime, useLaunchDust);
+            }
+        }
+
+        /// <summary>
         /// サスペンションのチューニング情報を収集する内部関数
         /// </summary>
         /// <returns>収集したサスペンションチューニングプロファイル</returns>
@@ -579,41 +459,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 走行状態に応じて、車の駆動力を徐々に立ち上げる内部関数
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔</param>
-        void Car::UpdateDriveForce(float deltaTime)
-        {
-            // 接地点で駆動するため、重心の高い車体が発進時に後転しない強さにする。
-            constexpr float ENGINE_FORCE            = 1500.0f;
-            constexpr float DRIVE_FORCE_CHANGE_RATE = 8000.0f;
-
-            if (!std::isfinite(deltaTime) || deltaTime <= 0.0f)
-            {
-                m_driveForce = 0.0f;
-                return;
-            }
-
-            float targetForce = 0.0f;
-            switch (m_driveState.GetState())
-            {
-                case State::CarDriveState::State::Forward:
-                    targetForce = ENGINE_FORCE;
-                    break;
-                case State::CarDriveState::State::Reverse:
-                    targetForce = -ENGINE_FORCE;
-                    break;
-                case State::CarDriveState::State::Coasting:
-                case State::CarDriveState::State::Braking:
-                    m_driveForce = 0.0f;
-                    return;
-            }
-
-            const float maxChange = DRIVE_FORCE_CHANGE_RATE * deltaTime;
-            m_driveForce += std::clamp(targetForce - m_driveForce, -maxChange, maxChange);
-        }
-
-        /// <summary>
         /// 操舵入力から内側前輪の目標角度を求め、舵角を滑らかに更新する
         /// </summary>
         /// <param name="steeringInput">左=-1、中央=0、右=1の操舵入力</param>
@@ -625,7 +470,7 @@ namespace Game
                 return;
             }
 
-            const float targetAngle = std::clamp(steeringInput, -1.0f, 1.0f) * DirectX::XMConvertToRadians(MAX_STEERING_DEGREES);
+            const float targetAngle = std::clamp(steeringInput, -1.0f, 1.0f) * DirectX::XMConvertToRadians(Math::CarSteering::MAX_STEERING_DEGREES);
 
             // 臨界減衰の解析解で角度と角速度を更新し、切り返しでも角速度を連続させる。
             const float response   = targetAngle == 0.0f ? STEERING_RETURN_RESPONSE : STEERING_RESPONSE;
@@ -634,89 +479,6 @@ namespace Game
             const float decay      = std::exp(-response * deltaTime);
             m_wheelSteeringAngle   = targetAngle + (offset + slope * deltaTime) * decay;
             m_steeringAngularSpeed = (m_steeringAngularSpeed - response * slope * deltaTime) * decay;
-        }
-
-        /// <summary>
-        /// 車体の前後速度と旋回角速度から、描画用の前輪の舵角を求める。
-        /// </summary>
-        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
-        /// <param name="grounded">いずれかの車輪が接地しているか</param>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void Car::UpdateVisualSteering(float forwardSpeed, bool grounded, float deltaTime)
-        {
-            constexpr float BLEND_START_SPEED = 0.5f;   // 実際の旋回を反映し始める速度 [m/s]
-            constexpr float BLEND_END_SPEED   = 2.0f;   // 実際の旋回だけで舵角を決める速度 [m/s]
-            constexpr float RESPONSE_TIME     = 0.05f;  // 旋回角速度の細かな変動を抑える応答時間 [秒]
-
-            if (!m_pWheelVisual)
-            {
-                return;
-            }
-
-            // 停車中や空中では入力に従い、走り出したら実際の旋回に滑らかに切り替える。
-            float targetAngle   = m_wheelSteeringAngle;
-            const float speed   = std::abs(forwardSpeed);
-            const float yawRate = m_pRigidbody->GetAngularVelocity().Dot(m_pTransform->GetUp());
-            if (grounded && std::isfinite(speed) && std::isfinite(yawRate) && speed > BLEND_START_SPEED)
-            {
-                // 後退時は旋回方向を反転し、内輪の位置での前後速度から舵角を逆算する。
-                const float turnRate    = forwardSpeed < 0.0f ? -yawRate : yawRate;
-                const float innerWheelX = turnRate >= 0.0f ? RIGHT_AXLE : LEFT_AXLE;
-                const float innerSpeed  = speed - innerWheelX * turnRate;
-                const float angle       = std::atan2((FRONT_AXLE - REAR_AXLE) * turnRate, innerSpeed);
-                const float maxAngle    = DirectX::XMConvertToRadians(MAX_STEERING_DEGREES);
-                const float blend       = std::clamp((speed - BLEND_START_SPEED) / (BLEND_END_SPEED - BLEND_START_SPEED), 0.0f, 1.0f);
-                targetAngle             = std::lerp(m_wheelSteeringAngle, std::clamp(angle, -maxAngle, maxAngle), blend);
-            }
-
-            m_visualSteeringAngle = std::lerp(m_visualSteeringAngle, targetAngle, deltaTime / (RESPONSE_TIME + deltaTime));
-            m_pWheelVisual->SetSteeringAngles(CalculateSteeringAngles(m_visualSteeringAngle));
-        }
-
-        /// <summary>
-        /// 発進補助の経過時間を更新し、駆動方向に応じた補助加速度を求める
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        /// <param name="maxSpeed">現在の駆動方向の上限速度 [m/s]</param>
-        /// <returns>前進を正とする補助加速度 [m/s^2]</returns>
-        float Car::CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed)
-        {
-            // 補助の開始・入力解除による終了は、FixedUpdateの走行状態切り替えで管理する。
-            if (!m_launchAssistActive)
-            {
-                return 0.0f;
-            }
-
-            if (CountGroundedWheels() == 0)
-            {
-                // 空中では発進補助の経過時間を進めない。
-                return 0.0f;
-            }
-
-            // 横滑り・上下移動も含む車体の速さで、補助の終了を判定する。
-            const float speed    = m_pRigidbody->GetVelocity().Length();
-            const float endSpeed = (std::min)(LAUNCH_END_SPEED, maxSpeed);
-            if (!std::isfinite(speed) || !std::isfinite(deltaTime) || deltaTime <= 0.0f || speed >= endSpeed)
-            {
-                // 一度終了したら、押し続けたまま減速しても補助を再開しない。
-                m_launchAssistActive = false;
-                return 0.0f;
-            }
-
-            // 経過時間を0～1へ変換し、Smoothstep（t*t*(3-2*t)）で補助を滑らかに立ち上げる。
-            m_launchAssistElapsed    = (std::min)(m_launchAssistElapsed + deltaTime, LAUNCH_RAMP_TIME);
-            const float rampProgress = m_launchAssistElapsed / LAUNCH_RAMP_TIME;
-            const float rampScale    = rampProgress * rampProgress * (3.0f - 2.0f * rampProgress);
-
-            // 速度側は逆向きのSmoothstep。終了速度に近づくほど補助が0へ近づく。
-            const float speedProgress = std::clamp(speed / endSpeed, 0.0f, 1.0f);
-            const float speedScale    = 1.0f - speedProgress * speedProgress * (3.0f - 2.0f * speedProgress);
-
-            // 切り返し時も、新しく入力した駆動方向へ加速する。
-            const bool isForward       = m_driveState.GetState() == State::CarDriveState::State::Forward;
-            const float driveDirection = isForward ? 1.0f : -1.0f;
-            // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
-            return driveDirection * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
         }
 
         /// <summary>
@@ -770,28 +532,13 @@ namespace Game
         }
 
         /// <summary>
-        /// ブレーキ入力による制動時は赤、後退時は白でテールランプを点灯し、それ以外は元のマテリアルに戻す。
+        /// 走行状態と入力方向をテールランプに反映する。
         /// </summary>
         void Car::UpdateTailLamps()
         {
-            auto renderer = GetModelRenderer();
-            if (!renderer || !m_tailLampMaterial)
+            if (m_pCarLight)
             {
-                return;
-            }
-
-            using DriveState     = State::CarDriveState::State;
-            const auto state     = GetDriveState();
-            const bool brakeLamp = state == DriveState::Braking && m_controlInput.drive == State::CarDriveState::Input::Reverse;
-            const bool lit       = brakeLamp || state == DriveState::Reverse;
-            if (lit)
-            {
-                m_tailLampMaterial->SetEmission(brakeLamp ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
-            }
-
-            for (const auto nodeIndex : m_tailLampNodeIndices)
-            {
-                renderer->SetNodeMaterial(nodeIndex, lit ? m_tailLampMaterial : nullptr);
+                m_pCarLight->UpdateTailLamps(GetDriveState(), m_controlInput.drive);
             }
         }
 
@@ -804,16 +551,19 @@ namespace Game
             m_driveState.Reset();
             UpdateTailLamps();
 
-            m_driveForce           = 0.0f;
+            if (m_pCarDrive)
+            {
+                m_pCarDrive->ResetState();
+            }
             m_wheelSteeringAngle   = 0.0f;
             m_steeringAngularSpeed = 0.0f;
-            m_visualSteeringAngle  = 0.0f;
-            m_launchAssistActive   = false;
-            m_launchAssistElapsed  = 0.0f;
-            m_launchSoundCooldown  = 0.0f;
+            if (m_pCarAudio)
+            {
+                m_pCarAudio->ResetLaunchSoundCooldown();
+            }
             if (m_pWheelVisual)
             {
-                m_pWheelVisual->SetSteeringAngles({});
+                m_pWheelVisual->ResetVisualSteering();
             }
             for (const auto& wheel : m_wheels)
             {
@@ -823,31 +573,6 @@ namespace Game
                 }
                 wheel->SetSteeringAngle(0.0f);
                 wheel->SetDriveForces(0.0f, 0.0f, 25.0f);
-            }
-        }
-
-        /// <summary>
-        /// フリーランで車体と車輪の姿勢をリセットする
-        /// </summary>
-        void Car::ResetVehiclePose()
-        {
-            ResetControls();
-            ResetDrivingSounds();
-            if (auto dust = FindComponent<Component::SandDustRenderer>())
-            {
-                dust->ResetWheelHistory();
-            }
-            if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
-            {
-                return;
-            }
-            m_pRigidbody->SetPose(m_startPosition, m_startRotation);
-            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
-            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                m_suspensions[i]->ResetState();
-                m_wheels[i]->ResetState();
             }
         }
     }  // namespace Object

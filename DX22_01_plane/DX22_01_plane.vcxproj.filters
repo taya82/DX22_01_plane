@@ -310,6 +310,12 @@
     <Filter Include="リソース ファイル\Shader\Common">
       <UniqueIdentifier>{9753b697-2061-4b12-ac80-d2c6256dea69}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\04_Game\Component\Components\Car">
+      <UniqueIdentifier>{b7b31c59-73ed-4fb9-a634-f51bcc347f63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\04_Game\Component\Components\Car">
+      <UniqueIdentifier>{392062aa-d3a4-4fa0-b88b-6fe946cf6123}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\API\AudioManagerAPI.cpp">
@@ -474,12 +480,6 @@
     <ClCompile Include="Engine\Game\Object\GameObjectContainer.cpp">
       <Filter>ソース ファイル\04_Game\Object</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Component\Suspension.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Game\Component\Wheel.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Game\Scene\DrivingCourse.cpp">
       <Filter>ソース ファイル\04_Game\Scene</Filter>
     </ClCompile>
@@ -567,9 +567,6 @@
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Component\WheelVisual.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Game\State\CarDriveState.cpp">
       <Filter>ソース ファイル\04_Game\State</Filter>
     </ClCompile>
@@ -626,9 +623,6 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp">
-      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\SandDustRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
@@ -716,6 +710,27 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Scene\StageSelectScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarAudio.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarDrive.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarLight.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\Suspension.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\Wheel.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\WheelVisual.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -914,12 +929,6 @@
     <ClInclude Include="Engine\Game\Object\SunLight.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Component\Suspension.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Game\Component\Wheel.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Game\Data\CameraSettings.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
@@ -989,6 +998,9 @@
     <ClInclude Include="Engine\Game\Component\Animator2D.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Animator</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Math\CarSteering.h">
+      <Filter>ヘッダー ファイル\04_Game\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Math\RotationConversion.h">
       <Filter>ヘッダー ファイル\04_Game\Math</Filter>
     </ClInclude>
@@ -1042,9 +1054,6 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\State\CarDriveState.h">
       <Filter>ヘッダー ファイル\04_Game\State</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Game\Component\WheelVisual.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\Renderer.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
@@ -1102,9 +1111,6 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Object\TitleCamera.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h">
-      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\SandDustRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
@@ -1243,6 +1249,27 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Scene\StageSelectScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarAudio.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarDrive.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarLight.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\Suspension.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\Wheel.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\WheelVisual.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -2,27 +2,21 @@
 
 #include <SimpleMath.h>
 #include <array>
-#include <memory>
 #include <my/observer_ptr.h>
-#include <vector>
 
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/SuspensionTuningProfile.h"
+#include "Engine/Game/Math/CarSteering.h"
 #include "Engine/Game/State/CarDriveState.h"
 #include "ModelObject.h"
-
-namespace Graphics
-{
-    namespace Assets
-    {
-        class Material;
-    }  // namespace Assets
-}  // namespace Graphics
 
 namespace Game
 {
     namespace Component
     {
+        class CarAudio;
+        class CarDrive;
+        class CarLight;
         class Rigidbody;
         class Suspension;
         class Wheel;
@@ -36,7 +30,7 @@ namespace Game
             TYPE_INFO(Car, &ModelObject::s_typeInfo);
 
         public:
-            static constexpr std::size_t WHEEL_COUNT = 4;
+            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
             static constexpr DirectX::SimpleMath::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
 
         public:
@@ -56,7 +50,7 @@ namespace Game
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
-            std::size_t CountGroundedWheels() const;
+            [[nodiscard]] std::size_t CountGroundedWheels() const;
             [[nodiscard]] float CalculatePlanarSpeedMps() const;
 
             [[nodiscard]] virtual bool IsWheelSpinning() const
@@ -98,6 +92,7 @@ namespace Game
             void OnModelChanged() override;
 
             [[nodiscard]] bool AreWheelsReady() const;
+            void FixedUpdateComponentsAndApplyAntiRoll();
             void UpdateDrivingSounds(float deltaTime, bool useLaunchDust);
 
         private:
@@ -118,38 +113,23 @@ namespace Game
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
             my::observer_ptr<Component::WheelVisual> m_pWheelVisual;
 
-            // 左右のテールランプで共用する点灯用マテリアル
-            std::shared_ptr<Graphics::Assets::Material> m_tailLampMaterial;
-            std::vector<std::size_t> m_tailLampNodeIndices;
+            // 車両の演出
+            my::observer_ptr<Component::CarLight> m_pCarLight;
+            my::observer_ptr<Component::CarAudio> m_pCarAudio;
 
             // 操作入力と走行状態
             bool m_controlsEnabled = true;
             ControlInput m_controlInput;
             State::CarDriveState m_driveState;
-            float m_driveForce;
+            my::observer_ptr<Component::CarDrive> m_pCarDrive;
             float m_wheelSteeringAngle;    // 物理用の内側前輪の操舵角 [rad]
             float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
-            float m_visualSteeringAngle;   // 描画用の内側前輪の操舵角 [rad]
-
-            // 発進補助
-            bool m_launchAssistActive;
-            float m_launchAssistElapsed;
-
-            // 走行音
-            bool m_drivingSoundsActive  = false;
-            float m_engineSpeedRatio    = 0.0f;
-            float m_launchSoundCooldown = 0.0f;
 
         private:
             [[nodiscard]] Data::SuspensionTuningProfile CollectTuning() const;
 
-            void UpdateDriveForce(float deltaTime);
             void UpdateWheelSteering(float steeringInput, float deltaTime);
-            void UpdateVisualSteering(float forwardSpeed, bool grounded, float deltaTime);
             void UpdateTailLamps();
-            void ResetDrivingSounds();
-
-            [[nodiscard]] float CalculateLaunchAssistAcceleration(float deltaTime, float maxSpeed);
 
             void ReadControlInput();
             void ResetControls();

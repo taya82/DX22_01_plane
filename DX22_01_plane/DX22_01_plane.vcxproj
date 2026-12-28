@@ -235,6 +235,9 @@
     <ClCompile Include="Engine\Game\Component\Wheel.cpp" />
     <ClCompile Include="Engine\Game\Component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarAudio.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarDrive.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarLight.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp" />
@@ -378,6 +381,9 @@
     <ClInclude Include="Engine\Game\Component\Wheel.h" />
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
+    <ClInclude Include="Engine\Game\Component\CarAudio.h" />
+    <ClInclude Include="Engine\Game\Component\CarDrive.h" />
+    <ClInclude Include="Engine\Game\Component\CarLight.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h" />
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
@@ -436,6 +442,7 @@
     <ClInclude Include="Engine\Game\Game.h" />
     <ClInclude Include="Engine\Game\Math\Bounds.h" />
     <ClInclude Include="Engine\Game\Math\Collision.h" />
+    <ClInclude Include="Engine\Game\Math\CarSteering.h" />
     <ClInclude Include="Engine\Game\Math\RotationConversion.h" />
     <ClInclude Include="Engine\Game\Object\Box.h" />
     <ClInclude Include="Engine\Game\Object\DefaultCamera.h" />

@@ -74,13 +74,10 @@ namespace Game
                 UpdateDriveIn(dt);
             }
 
-            const auto& wheels      = GetWheels();
-            const auto& suspensions = GetSuspensions();
+            const auto& wheels = GetWheels();
 
             // 今ステップの接地状態と支持力を確定してから、タイヤを駆動する。
-            GameObject::FixedUpdate();
-            suspensions[2]->ApplyAntiRoll(*suspensions[0]);
-            suspensions[3]->ApplyAntiRoll(*suspensions[1]);
+            FixedUpdateComponentsAndApplyAntiRoll();
 
             if (drivingIn)
             {

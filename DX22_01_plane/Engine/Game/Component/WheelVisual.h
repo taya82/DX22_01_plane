@@ -8,6 +8,7 @@
 
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Math/CarSteering.h"
 
 namespace Game
 {
@@ -24,7 +25,7 @@ namespace Game
             TYPE_INFO(WheelVisual, &Component::s_typeInfo);
 
         public:
-            static constexpr std::size_t WHEEL_COUNT = 4;
+            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
             using WheelArray                         = std::array<my::observer_ptr<Wheel>, WHEEL_COUNT>;
             using NodeNames                          = std::array<std::string, WHEEL_COUNT>;
 
@@ -38,6 +39,9 @@ namespace Game
 
             void LateUpdate() override;
             void RefreshModelNodes();
+
+            void UpdateVisualSteering(float steeringAngle, float forwardSpeed, float yawRate, bool grounded, float deltaTime);
+            void ResetVisualSteering();
 
         public:
             // --- セッター ---
@@ -60,6 +64,7 @@ namespace Game
 
             std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;                 // MeshRendererのノードインデックス
             std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
+            float m_visualSteeringAngle = 0.0f;                                      // 描画用の内側前輪の操舵角 [rad]
             std::array<float, WHEEL_COUNT> m_steeringAngles {};                      // 描画用の操舵角 [rad]
 
             NodeNames m_armNodeNames;  // 各車輪に対応するアームのノード名（省略可能）

@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "WheelVisual.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
@@ -52,15 +53,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 現在のモデルから車輪とアームのノードおよび補正行列を取得する
-        /// </summary>
-        void WheelVisual::RefreshModelNodes()
-        {
-            RefreshWheelNodes();
-            RefreshArmNodes();
-        }
-
-        /// <summary>
         /// 車輪やレンダラーを破棄する前に参照を解放する
         /// </summary>
         void WheelVisual::OnDestroy()
@@ -101,6 +93,57 @@ namespace Game
                 wheelLocal.Translation(wheelCenter);
                 m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i], m_wheelMeshToBody[i] * spin * wheelLocal * bodyMatrix);
             }
+        }
+
+        /// <summary>
+        /// 現在のモデルから車輪とアームのノードおよび補正行列を取得する
+        /// </summary>
+        void WheelVisual::RefreshModelNodes()
+        {
+            RefreshWheelNodes();
+            RefreshArmNodes();
+        }
+
+        /// <summary>
+        /// 車体の前後速度と旋回角速度から、描画用の前輪の舵角を求める。
+        /// </summary>
+        /// <param name="steeringAngle">物理用の内側前輪の操舵角 [rad]</param>
+        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
+        /// <param name="yawRate">車体の上方向を軸とする旋回角速度 [rad/s]</param>
+        /// <param name="grounded">いずれかの車輪が接地しているか</param>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        void WheelVisual::UpdateVisualSteering(float steeringAngle, float forwardSpeed, float yawRate, bool grounded, float deltaTime)
+        {
+            constexpr float BLEND_START_SPEED = 0.5f;   // 実際の旋回を反映し始める速度 [m/s]
+            constexpr float BLEND_END_SPEED   = 2.0f;   // 実際の旋回だけで舵角を決める速度 [m/s]
+            constexpr float RESPONSE_TIME     = 0.05f;  // 旋回角速度の細かな変動を抑える応答時間 [秒]
+
+            // 停車中や空中では入力に従い、走り出したら実際の旋回に滑らかに切り替える。
+            float targetAngle = steeringAngle;
+            const float speed = std::abs(forwardSpeed);
+            if (grounded && std::isfinite(speed) && std::isfinite(yawRate) && speed > BLEND_START_SPEED)
+            {
+                // 後退時は旋回方向を反転し、内輪の位置での前後速度から舵角を逆算する。
+                const float turnRate    = forwardSpeed < 0.0f ? -yawRate : yawRate;
+                const float innerWheelX = turnRate >= 0.0f ? Math::CarSteering::RIGHT_AXLE : Math::CarSteering::LEFT_AXLE;
+                const float innerSpeed  = speed - innerWheelX * turnRate;
+                const float angle       = std::atan2((Math::CarSteering::FRONT_AXLE - Math::CarSteering::REAR_AXLE) * turnRate, innerSpeed);
+                const float maxAngle    = DirectX::XMConvertToRadians(Math::CarSteering::MAX_STEERING_DEGREES);
+                const float blend       = std::clamp((speed - BLEND_START_SPEED) / (BLEND_END_SPEED - BLEND_START_SPEED), 0.0f, 1.0f);
+                targetAngle             = std::lerp(steeringAngle, std::clamp(angle, -maxAngle, maxAngle), blend);
+            }
+
+            m_visualSteeringAngle = std::lerp(m_visualSteeringAngle, targetAngle, deltaTime / (RESPONSE_TIME + deltaTime));
+            SetSteeringAngles(Math::CarSteering::CalculateSteeringAngles(m_visualSteeringAngle));
+        }
+
+        /// <summary>
+        /// 補間中の内輪舵角と各輪の描画用の操舵角を初期化する。
+        /// </summary>
+        void WheelVisual::ResetVisualSteering()
+        {
+            m_visualSteeringAngle = 0.0f;
+            SetSteeringAngles({});
         }
 
         /// <summary>
