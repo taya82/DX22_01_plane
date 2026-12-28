@@ -1004,6 +1004,9 @@
     <ClInclude Include="Engine\Game\Component\Animator2D.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Animator</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Math\CameraShake.h">
+      <Filter>ヘッダー ファイル\04_Game\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Math\CarSteering.h">
       <Filter>ヘッダー ファイル\04_Game\Math</Filter>
     </ClInclude>

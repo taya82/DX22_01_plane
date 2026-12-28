@@ -19,6 +19,8 @@ namespace Game
 
     namespace Object
     {
+        class Car;
+
         /// <summary>
         /// メインカメラ
         /// </summary>
@@ -65,13 +67,14 @@ namespace Game
             my::observer_ptr<Component::PerspectiveCamera> m_camera;
             my::observer_ptr<Component::Transform> m_targetTransform;
             my::observer_ptr<Component::Rigidbody> m_targetRigidbody;  // SetTargetで取得する追従対象の剛体
+            my::observer_ptr<Car> m_targetCar;
 
             // 追従対象と水平移動の履歴
             bool m_followInitialized;
             DirectX::SimpleMath::Vector3 m_previousTargetPosition;
             float m_forwardSpeed;
-            float m_groundSpeedKmh;      // 視野角に使う平滑化した水平速度 [km/h]
-            float m_groundSpeedRate;     // 視野角用の水平速度の変化率 [(km/h)/s]
+            float m_groundSpeedKmh;   // 視野角に使う平滑化した水平速度 [km/h]
+            float m_groundSpeedRate;  // 発進時の揺れに使う水平速度の変化率 [(km/h)/s]
             float m_followDirection;
             float m_directionVelocity;
             float m_cruiseForwardSpeed;  // 発進時の遅れを計算するための前進速度 [m/s]
@@ -97,6 +100,11 @@ namespace Game
             float m_verticalSpeed;           // 微振動を抑えた車体の上下速度 [m/s]
             float m_verticalSpringOffset;    // 車体を基準としたばねの変位 [m]
             float m_verticalSpringVelocity;  // ばねのワールド上下速度 [m/s]
+
+            // 低速からの発進時に加える揺れ
+            float m_launchShakeTime;
+            float m_launchShakeStrength;
+            bool m_wasDrivingForward;
 
             // 通常の追従状態とは独立した右スティックの視点補正。
             float m_manualYaw;
@@ -126,6 +134,7 @@ namespace Game
             void UpdateTurnLook(float direction, float dt);
             void UpdateFollowDistance(const DirectX::SimpleMath::Vector3& targetPos, float dt);
             void UpdateFollowHeight(float targetHeight, float verticalSpeed, float dt);
+            DirectX::SimpleMath::Vector3 UpdateLaunchShake(float dt);
             void UpdateManualView(float dt);
             void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
             void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);

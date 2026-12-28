@@ -50,12 +50,18 @@ namespace Game
             float m_landingTime = 0.0f;
             float m_launchTime  = 0.0f;
 
+            // 空転から発進までの揺れ
+            float m_launchShakeTime                          = 0.0f;
+            DirectX::SimpleMath::Vector3 m_launchShakeOffset = DirectX::SimpleMath::Vector3::Zero;
+
             bool m_wasWindowActive = false;
 
         private:
             void UpdateLanding(float deltaTime);
 
             void UpdateLaunch(float deltaTime);
+
+            void UpdateLaunchShake(float deltaTime);
 
             void RotateByMouseInput();
 

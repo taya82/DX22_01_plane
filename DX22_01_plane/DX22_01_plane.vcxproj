@@ -444,6 +444,7 @@
     <ClInclude Include="Engine\Game\Game.h" />
     <ClInclude Include="Engine\Game\Math\Bounds.h" />
     <ClInclude Include="Engine\Game\Math\Collision.h" />
+    <ClInclude Include="Engine\Game\Math\CameraShake.h" />
     <ClInclude Include="Engine\Game\Math\CarSteering.h" />
     <ClInclude Include="Engine\Game\Math\RotationConversion.h" />
     <ClInclude Include="Engine\Game\Object\Box.h" />

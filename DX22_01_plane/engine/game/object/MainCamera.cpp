@@ -8,7 +8,10 @@
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Data/CameraSettingsIO.h"
+#include "Engine/Game/Math/CameraShake.h"
+#include "Engine/Game/Object/Car.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
@@ -88,6 +91,7 @@ namespace Game
             m_camera(),
             m_targetTransform(),
             m_targetRigidbody(),
+            m_targetCar(),
             m_followInitialized(false),
             m_previousTargetPosition(),
             m_forwardSpeed(0.0f),
@@ -112,6 +116,9 @@ namespace Game
             m_verticalSpeed(0.0f),
             m_verticalSpringOffset(0.0f),
             m_verticalSpringVelocity(0.0f),
+            m_launchShakeTime(0.0f),
+            m_launchShakeStrength(0.0f),
+            m_wasDrivingForward(false),
             m_manualYaw(0.0f),
             m_manualElevation(0.0f),
             m_manualBlend(0.0f),
@@ -193,7 +200,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 追従対象を設定し、速度の取得に使うRigidbodyを一度だけ検索する。
+        /// 追従対象を設定し、速度と空転の取得に使う剛体と車を一度だけ検索する。
         /// 対象のRigidbodyを追加・交換した場合は、同じTransformで再度呼び出す。
         /// </summary>
         /// <param name="target">追従対象のTransform。nullptrで追従を解除する。</param>
@@ -201,6 +208,7 @@ namespace Game
         {
             m_targetTransform = target;
             m_targetRigidbody.reset();
+            m_targetCar.reset();
             m_followInitialized = false;
 
             if (!target)
@@ -211,6 +219,10 @@ namespace Game
             if (const auto owner = target->GetOwner())
             {
                 m_targetRigidbody = owner->FindComponent<Component::Rigidbody>();
+                if (owner->GetTypeInfo().is_derived_from(Car::s_typeInfo))
+                {
+                    m_targetCar = static_cast<Car*>(owner.get());
+                }
             }
         }
 
@@ -246,8 +258,11 @@ namespace Game
             UpdateCameraPosition(targetPos);
             UpdateLookAt(targetPos, (std::min)(dt, RESET_FRAME_TIME));
 
+            // 発進時の揺れは追従履歴に残さず、カメラと注視点を同じ量だけ動かす。
+            const auto shake = UpdateLaunchShake(dt);
+            m_pTransform->Translate(shake);
+            m_camera->SetLookAt(m_smoothedLookAt + shake);
             m_previousTargetPosition = targetPos;
-            m_camera->SetLookAt(m_smoothedLookAt);
 
             // 発進時と最高速付近では画角の変化を緩やかにする。
             constexpr float baseFov = Component::PerspectiveCamera::DEFAULT_VERTICAL_FOV_DEG;
@@ -269,9 +284,11 @@ namespace Game
         /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
         void MainCamera::ResetFollowCamera(const DSMath::Vector3& targetPos, float direction)
         {
+            // 走行中に追従を再開しても、停止状態からの急加速として扱わない。
+            const auto velocity       = GetFollowVelocity(DSMath::Vector3::Zero, 0.0f);
             m_followDirection         = direction;
             m_forwardSpeed            = 0.0f;
-            m_groundSpeedKmh          = 0.0f;
+            m_groundSpeedKmh          = std::hypot(velocity.x, velocity.z) * 3.6f;
             m_groundSpeedRate         = 0.0f;
             m_stationaryOrigin        = targetPos;
             m_stationaryTime          = STOP_CONFIRM_TIME;
@@ -286,9 +303,12 @@ namespace Game
             m_turnLookOffset          = 0.0f;
             m_turnLookVelocity        = 0.0f;
             m_followHeight            = targetPos.y;
-            m_verticalSpeed           = GetFollowVelocity(DSMath::Vector3::Zero, 0.0f).y;
+            m_verticalSpeed           = velocity.y;
             m_verticalSpringOffset    = 0.0f;
             m_verticalSpringVelocity  = m_verticalSpeed;
+            m_launchShakeTime         = 0.0f;
+            m_launchShakeStrength     = 0.0f;
+            m_wasDrivingForward       = m_targetCar && m_targetCar->GetDriveState() == State::CarDriveState::State::Forward;
             m_manualYaw               = 0.0f;
             m_manualElevation         = 0.0f;
             m_manualBlend             = 0.0f;
@@ -320,7 +340,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 共通の速度から、回り込み角度、追従距離、画角用の車速、高さを更新する。
+        /// 共通の速度から、回り込み角度、追従距離、画角と発進時の揺れに使う車速、高さを更新する。
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
         /// <param name="velocity">追従対象のワールド速度 [m/s]</param>
@@ -332,7 +352,7 @@ namespace Game
             const float forwardSpeed = velocity.Dot(vehicleForward);
             m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * FollowAlpha(m_settings.speedResponse, dt);
 
-            // 横滑り・後退を含む水平速度を臨界減衰で追従する。上下の速度は画角に含めない。
+            // 横滑り・後退を含む水平速度を臨界減衰で追従する。上下の速度は画角や発進時の揺れに含めない。
             // 一次の指数補間に近い追従遅れになるよう、二次系の応答を2倍にする。
             const float groundSpeedKmh = std::hypot(velocity.x, velocity.z) * 3.6f;
             SmoothFollow(groundSpeedKmh, 2.0f * m_settings.speedResponse, dt, m_groundSpeedKmh, m_groundSpeedRate);
@@ -448,6 +468,72 @@ namespace Game
             const float limit = m_settings.maxVerticalOffset;
             const float shake = m_verticalSpringOffset * m_settings.verticalShakeGain;
             m_followHeight = limit > 0.0f ? targetHeight + limit * std::tanh(shake / limit) : targetHeight;
+        }
+
+        /// <summary>
+        /// 発進や再加速で空転に応じて揺れを強め、速度が安定すると徐々に揺れを収める。
+        /// </summary>
+        /// <param name="dt">前フレームからの経過時間（秒）</param>
+        /// <returns>カメラと注視点に加える変位 [m]</returns>
+        DSMath::Vector3 MainCamera::UpdateLaunchShake(float dt)
+        {
+            constexpr float FADE_START_KMH = 40.0f;   // 車速に応じて揺れを弱め始める速度 [km/h]
+            constexpr float MAX_SPEED_KMH  = 110.0f;  // 新たな揺れを加えなくなる速度 [km/h]
+            constexpr float START_ACCEL    = 1.0f;    // 揺れ始める加速度 [m/s²]
+            constexpr float FULL_ACCEL     = 6.0f;    // 揺れが最大になる加速度 [m/s²]
+            constexpr float REACCEL_SHAKE  = 0.65f;   // アクセルを踏み直した瞬間の揺れの強さ（0～1）
+            constexpr float FULL_SLIP      = 4.0f;    // 空転による揺れが最大になる前後スリップ速度 [m/s]
+            constexpr float MAX_SHAKE      = 0.06f;   // 上下の最大振幅 [m]
+            constexpr float RISE_RESPONSE  = 18.0f;   // 加速に合わせて揺れを強める速さ [1/s]
+            constexpr float DECAY_RESPONSE = 3.0f;    // 揺れが収まる速さ [1/s]
+
+            // 車速はスピードメーターと同じ車体基準の平面速度、加速度は平滑化した水平速度の変化率を使う。
+            const bool drivingForward = m_targetCar && m_targetCar->GetDriveState() == State::CarDriveState::State::Forward;
+            const float acceleration  = m_groundSpeedRate / 3.6f;
+            const bool canShake       = drivingForward && (!m_wasDrivingForward || acceleration > START_ACCEL);
+            const float speedKmh      = canShake ? m_targetCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
+            float target              = 0.0f;
+            if (canShake && speedKmh < MAX_SPEED_KMH && m_targetCar->CountGroundedWheels() > 0)
+            {
+                const float speedRatio = std::clamp((speedKmh - FADE_START_KMH) / (MAX_SPEED_KMH - FADE_START_KMH), 0.0f, 1.0f);
+                const float speedFade  = 1.0f - speedRatio * speedRatio * (3.0f - 2.0f * speedRatio);
+
+                // 再加速では車速の変化が現れる前に一度だけ揺らす。停止からの発進は加速度に合わせる。
+                if (!m_wasDrivingForward)
+                {
+                    const float movingRatio = std::clamp(speedKmh / FADE_START_KMH, 0.0f, 1.0f);
+                    m_launchShakeStrength   = (std::max)(m_launchShakeStrength, REACCEL_SHAKE * movingRatio * speedFade);
+                }
+
+                // 接地していない車輪のスリップ速度は0。駆動方向に空転した分だけを拾う。
+                float slip = 0.0f;
+                for (const auto& wheel : m_targetCar->GetWheels())
+                {
+                    if (wheel)
+                    {
+                        slip = (std::max)(slip, wheel->GetState().longitudinalSlip);
+                    }
+                }
+
+                const float accelRatio = std::clamp((acceleration - START_ACCEL) / (FULL_ACCEL - START_ACCEL), 0.0f, 1.0f);
+                const float slipRatio  = std::clamp(slip / FULL_SLIP, 0.0f, 1.0f);
+                target                 = speedFade * accelRatio * std::lerp(0.6f, 1.0f, slipRatio);
+            }
+            m_wasDrivingForward = drivingForward;
+
+            const float response = target > m_launchShakeStrength ? RISE_RESPONSE : DECAY_RESPONSE;
+            m_launchShakeStrength += (target - m_launchShakeStrength) * FollowAlpha(response, dt);
+            if (target == 0.0f && m_launchShakeStrength < 0.001f)
+            {
+                m_launchShakeTime     = 0.0f;
+                m_launchShakeStrength = 0.0f;
+                return DSMath::Vector3::Zero;
+            }
+
+            m_launchShakeTime += dt;
+            const float amplitude = MAX_SHAKE * m_launchShakeStrength * (1.0f - m_manualBlend);
+            const auto shake      = Math::CalculateLaunchShake(m_launchShakeTime, amplitude);
+            return GetSlopeOffset(shake.x, shake.y, 0.0f);
         }
 
         /// <summary>

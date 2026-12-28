@@ -8,6 +8,7 @@
 
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Math/CameraShake.h"
 #include "Engine/Game/Object/TitleCar.h"
 #include "Engine/System/Debug/Logger.h"
 
@@ -35,6 +36,9 @@ namespace Game
             constexpr float LANDING_RETURN_TIME = 0.60f;  // 跳ね返りから余震が収まるまでの時間 [秒]
             constexpr float LANDING_SHAKE_COUNT = 2.0f;   // 沈み切った後に上下する回数
             constexpr float WHEELSPIN_FOV       = 50.0f;  // 空転の終わりまでに絞る視野角 [度]
+            constexpr float WHEELSPIN_SHAKE     = 0.10f;  // 空転時の上下の最大振幅 [m]
+            constexpr float LAUNCH_SHAKE_DEPTH  = 0.26f;  // グリップが戻った瞬間の沈み込みの強さ [m]
+            constexpr float LAUNCH_SHAKE_TIME   = 0.32f;  // 発進後に揺れが収まるまでの時間 [秒]
             constexpr float LAUNCH_FOV          = 65.0f;  // 発進時に広げる視野角 [度]
             constexpr float LAUNCH_FOV_TIME     = 0.50f;  // グリップが戻ってから視野角を広げる時間 [秒]
             constexpr float LAUNCH_PAN_DELAY    = 0.10f;  // グリップが戻ってから振り向くまでの時間 [秒]
@@ -104,9 +108,11 @@ namespace Game
         /// <param name="playLanding">最初の接地でカメラを揺らすかどうか</param>
         void TitleCamera::SetTarget(my::observer_ptr<TitleCar> target, const DSMath::Vector3& landingPosition, bool playLanding)
         {
-            m_targetCar   = target;
-            m_landingTime = playLanding ? 0.0f : LANDING_DROP_TIME + LANDING_RETURN_TIME;
-            m_launchTime  = 0.0f;
+            m_targetCar         = target;
+            m_landingTime       = playLanding ? 0.0f : LANDING_DROP_TIME + LANDING_RETURN_TIME;
+            m_launchTime        = 0.0f;
+            m_launchShakeTime   = 0.0f;
+            m_launchShakeOffset = DSMath::Vector3::Zero;
             if (!m_targetCar)
             {
                 return;
@@ -142,6 +148,7 @@ namespace Game
             {
                 UpdateLanding(deltaTime);
                 UpdateLaunch(deltaTime);
+                UpdateLaunchShake(deltaTime);
             }
 
 #ifdef _DEBUG
@@ -206,7 +213,7 @@ namespace Game
                 return;
             }
 
-            constexpr float duration = (std::max)(LAUNCH_FOV_TIME, LAUNCH_PAN_DELAY + LAUNCH_PAN_TIME);
+            constexpr float duration = (std::max)({LAUNCH_FOV_TIME, LAUNCH_PAN_DELAY + LAUNCH_PAN_TIME, LAUNCH_SHAKE_TIME});
             if (m_launchTime >= duration)
             {
                 return;
@@ -223,6 +230,42 @@ namespace Game
                 m_yaw += DirectX::XMConvertToRadians(LAUNCH_PAN_DEGREES) * (progress - previousProgress);
                 UpdateLookDirection();
             }
+        }
+
+        /// <summary>
+        /// 空転に合わせて振動を強め、グリップが戻った瞬間に一度大きく沈んでから揺れを収める。
+        /// </summary>
+        /// <param name="deltaTime">前回の更新からの経過時間 [秒]</param>
+        void TitleCamera::UpdateLaunchShake(float deltaTime)
+        {
+            const bool spinning  = m_targetCar->IsWheelSpinning();
+            const bool launching = m_launchTime > 0.0f && m_launchTime < LAUNCH_SHAKE_TIME;
+            if (!spinning && !launching && m_launchShakeTime == 0.0f)
+            {
+                return;
+            }
+
+            DSMath::Vector3 offset = DSMath::Vector3::Zero;
+            if (spinning || launching)
+            {
+                m_launchShakeTime += deltaTime;
+                const float progress  = m_launchTime / LAUNCH_SHAKE_TIME;
+                const float remaining = 1.0f - progress;
+                const float strength  = spinning ? EaseInOut(m_targetCar->GetWheelspinProgress()) : remaining * remaining;
+                const auto shake      = Math::CalculateLaunchShake(m_launchShakeTime, WHEELSPIN_SHAKE * strength);
+                const float drop      = LAUNCH_SHAKE_DEPTH * remaining * remaining * std::sin(DirectX::XM_2PI * progress);
+                offset                = m_right * shake.x + DSMath::Vector3::UnitY * (shake.y - drop);
+            }
+            else
+            {
+                m_launchShakeTime = 0.0f;
+            }
+
+            // 着地や振り向きで決まった構図を保ち、前フレームからの変位の差だけを加える。
+            const auto move     = offset - m_launchShakeOffset;
+            m_launchShakeOffset = offset;
+            m_pTransform->Translate(move);
+            m_pCamera->SetLookAt(m_pCamera->GetLookAt() + move);
         }
 
         /// <summary>
