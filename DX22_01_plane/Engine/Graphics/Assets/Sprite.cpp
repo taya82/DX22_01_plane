@@ -67,7 +67,7 @@ namespace Graphics
         /// テクスチャのセット
         /// </summary>
         /// <param name="texture">セットするテクスチャアセット</param>
-        void Sprite::SetTexture(std::shared_ptr<const TextureAsset> texture)
+        void Sprite::SetTexture(std::shared_ptr<const Texture> texture)
         {
             // マテリアルにテクスチャをセット
             if (texture && m_pMaterial)

@@ -12,7 +12,7 @@ namespace Graphics
     namespace Assets
     {
         class Material;
-        class TextureAsset;
+        class Texture;
     }  // namespace Assets
 }  // namespace Graphics
 
@@ -38,7 +38,7 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
+            void SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::Texture> texture);
 
         protected:
             void OnAwake() override;

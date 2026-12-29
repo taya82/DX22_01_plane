@@ -5,7 +5,7 @@
 
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Graphics/Assets/Material.h"
-#include "Engine/Graphics/Assets/TextureAsset.h"
+#include "Engine/Graphics/Assets/Texture.h"
 #include "Engine/System/Debug/Logger.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -55,7 +55,7 @@ namespace Game
         /// 天球画像を設定する。nullptr なら画像を解除する。
         /// </summary>
         /// <param name="texture">設定する天球画像</param>
-        void SkyBox::SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        void SkyBox::SetPanoramaTexture(std::shared_ptr<const Graphics::Assets::Texture> texture)
         {
             if (!m_material)
             {

@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "Engine/Game/Data/TimeAttackCanvas.h"
-#include "Engine/Graphics/Assets/TextureAsset.h"
+#include "Engine/Graphics/Assets/Texture.h"
 
 // API
 #include "Engine/API/TimerAPI.h"
@@ -33,7 +33,7 @@ namespace Game
         /// 自己ベスト更新時に画像を設定し、リザルトの表示開始から点滅させる
         /// </summary>
         /// <param name="texture">自己ベスト更新を知らせる画像</param>
-        void ResultUI::SetNewRecordTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        void ResultUI::SetNewRecordTexture(std::shared_ptr<const Graphics::Assets::Texture> texture)
         {
             m_newRecordTexture   = std::move(texture);
             m_newRecordStartTime = API::Timer().GetTotalTime();

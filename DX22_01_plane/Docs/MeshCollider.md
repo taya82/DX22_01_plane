@@ -11,7 +11,7 @@
   → MeshCollider（個別のShapeと剛体への接続）
 ```
 
-描画側のMeshAssetやMeshManagerには依存しません。
+描画側のMeshやMeshManagerには依存しません。
 CollisionMeshはゲーム側のクラスを知る必要がなく、GetNativeMeshでobserver_ptrを返します。
 呼び出し元は参照先をreleaseしません。PhysXのAPIへ渡す際だけget()で生ポインタを取り出します。
 生成にはPhysicsManagerだけが作成できるPassKeyが必要です。

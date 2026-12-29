@@ -12,7 +12,7 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
-#include "Engine/Graphics/Assets/TextureAsset.h"
+#include "Engine/Graphics/Assets/Texture.h"
 #include "Engine/System/UI/Renderer.h"
 #include "Engine/System/Window/Window.h"
 #include "StageManager.h"
@@ -104,7 +104,7 @@ namespace Game
         void TimeAttackDisplay::LateUpdate()
         {
             UIObject::LateUpdate();
-            std::shared_ptr<const Graphics::Assets::TextureAsset> texture;
+            std::shared_ptr<const Graphics::Assets::Texture> texture;
             if (!API::Scene().GetTransitionLoadHandle().pStatus)
             {
                 if (m_race && m_race->GetState() == StageManager::State::Finished)
@@ -216,9 +216,9 @@ namespace Game
         /// <param name="countdown">カウントダウンの数字</param>
         /// <param name="go">開始の合図</param>
         /// <param name="finish">ゴールの合図（フリーランでは未使用）</param>
-        void TimeAttackDisplay::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> countdown,
-                                            std::shared_ptr<const Graphics::Assets::TextureAsset> go,
-                                            std::shared_ptr<const Graphics::Assets::TextureAsset> finish)
+        void TimeAttackDisplay::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> countdown,
+                                            std::shared_ptr<const Graphics::Assets::Texture> go,
+                                            std::shared_ptr<const Graphics::Assets::Texture> finish)
         {
             if (!countdown || !go || (m_race && !finish))
             {

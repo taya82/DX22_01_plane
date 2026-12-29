@@ -5,12 +5,12 @@
 
 #include "Engine/Graphics/Resources/Texture.h"
 #include "Engine/System/Debug/Logger.h"
-#include "TextureAsset.h"
+#include "Texture.h"
 
 // API
 #include "Engine/API/ThreadPoolAPI.h"
 
-using Texture = Graphics::Resources::Texture;
+using ResourceTexture = Graphics::Resources::Texture;
 
 namespace Graphics
 {
@@ -79,7 +79,7 @@ namespace Graphics
         /// </summary>
         /// <param name="key">ファイルパス、またはメモリ読み込み時に指定したキャッシュキー</param>
         /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
-        std::shared_ptr<const TextureAsset> TextureManager::Get(const std::string& key) const
+        std::shared_ptr<const Texture> TextureManager::Get(const std::string& key) const
         {
             std::shared_lock lock(m_mtx);
             const auto it = m_textureAssets.find(key);
@@ -94,7 +94,7 @@ namespace Graphics
         /// <para>ロードしたテクスチャのアセットのポインタ</para>
         /// <para>失敗したら nullptr を返す</para>
         /// </returns>
-        std::shared_ptr<const TextureAsset> TextureManager::Load(const std::string& fileName)
+        std::shared_ptr<const Texture> TextureManager::Load(const std::string& fileName)
         {
             if (auto asset = Get(fileName))
             {
@@ -106,7 +106,7 @@ namespace Graphics
             int height = 0;
 
             // テクスチャのロード
-            std::unique_ptr<Texture> texture = std::make_unique<Texture>(Texture::PassKey());
+            std::unique_ptr<ResourceTexture> texture = std::make_unique<ResourceTexture>(ResourceTexture::PassKey());
             if (const bool result = texture->Load(fileName, width, height); result == false)
             {
                 return nullptr;
@@ -125,9 +125,9 @@ namespace Graphics
         /// <para>ロードしたテクスチャのポインタ</para>
         /// <para>失敗したら nullptr を返す</para>
         /// </returns>
-        std::shared_ptr<const TextureAsset> TextureManager::LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                                                           int len,
-                                                                           const std::string& cacheKey)
+        std::shared_ptr<const Texture> TextureManager::LoadFromMemory(my::observer_ptr<const unsigned char> pData,
+                                                                      int len,
+                                                                      const std::string& cacheKey)
         {
             if (auto asset = Get(cacheKey))
             {
@@ -139,7 +139,7 @@ namespace Graphics
             int height = 0;
 
             // テクスチャのロード
-            std::unique_ptr<Texture> texture = std::make_unique<Texture>(Texture::PassKey());
+            std::unique_ptr<ResourceTexture> texture = std::make_unique<ResourceTexture>(ResourceTexture::PassKey());
             if (const bool result = texture->LoadFromMemory(pData, len, width, height); result == false)
             {
                 return nullptr;
@@ -156,17 +156,17 @@ namespace Graphics
         /// <param name="width">テクスチャの横幅</param>
         /// <param name="height">テクスチャの縦幅</param>
         /// <returns>読み込み中に同じキーで登録されたアセットがあれば、そのアセットを返す</returns>
-        std::shared_ptr<const TextureAsset> TextureManager::RegisterTexture(std::unique_ptr<Texture> texture,
-                                                                            const std::string& cacheKey,
-                                                                            int width,
-                                                                            int height)
+        std::shared_ptr<const Texture> TextureManager::RegisterTexture(std::unique_ptr<ResourceTexture> texture,
+                                                                       const std::string& cacheKey,
+                                                                       int width,
+                                                                       int height)
         {
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
             if (const auto it = m_textureAssets.find(cacheKey); it != m_textureAssets.end())
             {
-                if (std::shared_ptr<const TextureAsset> asset = it->second.lock())
+                if (std::shared_ptr<const Texture> asset = it->second.lock())
                 {
                     return asset;
                 }
@@ -178,12 +178,12 @@ namespace Graphics
             m_id++;  // 新しいIDを発行
 
             // 所有権をコンテナに移す前に、アセット用の参照を取得する。
-            const auto srv = texture->GetShaderResourceView(Texture::PassKey());
+            const auto srv = texture->GetShaderResourceView(ResourceTexture::PassKey());
             m_container.AddTexture(m_id, std::move(texture));
 
             // アセットの作成
-            std::shared_ptr<const TextureAsset> asset =
-                std::make_shared<const TextureAsset>(TextureAsset::PassKey(), m_id, cacheKey, width, height, srv, *this);
+            std::shared_ptr<const Texture> asset =
+                std::make_shared<const Texture>(Texture::PassKey(), m_id, cacheKey, width, height, srv, *this);
             m_textureAssets.emplace(cacheKey, asset);
 
             return asset;
@@ -220,7 +220,7 @@ namespace Graphics
         /// テクスチャをバインドする
         /// </summary>
         /// <param name="asset">バインドするテクスチャのアセット</param>
-        void TextureManager::Bind(const std::shared_ptr<const TextureAsset>& asset) const
+        void TextureManager::Bind(const std::shared_ptr<const Texture>& asset) const
         {
             if (!asset)
             {
@@ -230,7 +230,7 @@ namespace Graphics
 
             std::shared_lock lock(m_mtx);
 
-            my::observer_ptr<const Texture> texture = m_container.FindTexture(asset->GetId());
+            my::observer_ptr<const ResourceTexture> texture = m_container.FindTexture(asset->GetId());
             if (texture)
             {
                 texture->Bind();

@@ -678,19 +678,19 @@
     <ClCompile Include="Engine\Graphics\Assets\Sprite.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\Assets\TextureAsset.cpp">
+    <ClCompile Include="Engine\Graphics\Assets\Texture.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\TextureManager.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\Assets\ShaderAsset.cpp">
+    <ClCompile Include="Engine\Graphics\Assets\Shader.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\ShaderManager.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Shader</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Graphics\Assets\MeshAsset.cpp">
+    <ClCompile Include="Engine\Graphics\Assets\Mesh.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp">
@@ -1214,13 +1214,13 @@
     <ClInclude Include="Engine\Graphics\Assets\Sprite.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\Assets\TextureAsset.h">
+    <ClInclude Include="Engine\Graphics\Assets\Texture.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\TextureManager.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\Assets\ShaderAsset.h">
+    <ClInclude Include="Engine\Graphics\Assets\Shader.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\ShaderManager.h">
@@ -1229,7 +1229,7 @@
     <ClInclude Include="Engine\Graphics\Assets\ShaderType.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Shader</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Graphics\Assets\MeshAsset.h">
+    <ClInclude Include="Engine\Graphics\Assets\Mesh.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets\Mesh</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h">

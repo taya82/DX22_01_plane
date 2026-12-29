@@ -61,8 +61,8 @@ namespace Game
         /// </summary>
         /// <param name="vertexShader">頂点シェーダー</param>
         /// <param name="pixelShader">ピクセルシェーダー</param>
-        void UIObject::SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
-                                  const std::shared_ptr<const Graphics::Assets::ShaderAsset>& pixelShader)
+        void UIObject::SetShaders(const std::shared_ptr<const Graphics::Assets::Shader>& vertexShader,
+                                  const std::shared_ptr<const Graphics::Assets::Shader>& pixelShader)
         {
             for (const auto& [name, entry] : m_sprites)
             {
@@ -74,7 +74,7 @@ namespace Game
         /// <summary>
         /// テクスチャを設定する
         /// </summary>
-        void UIObject::SetTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture, const std::string& name)
+        void UIObject::SetTexture(std::shared_ptr<const Graphics::Assets::Texture> texture, const std::string& name)
         {
             if (auto it = m_sprites.find(name); it != m_sprites.end())
             {

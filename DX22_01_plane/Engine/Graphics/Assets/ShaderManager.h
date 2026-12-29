@@ -17,7 +17,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class ShaderAsset;
+        class Shader;
 
         enum class ShaderType;
 
@@ -33,22 +33,22 @@ namespace Graphics
             void OnDispose();
 
             // シェーダーをロードし、呼び出し元に共有ポインタを返す。
-            [[nodiscard]] std::shared_ptr<const ShaderAsset> Load(ShaderType type,
-                                                                  const std::string& filePath,
-                                                                  const std::string& entryPoint = "main");
+            [[nodiscard]] std::shared_ptr<const Shader> Load(ShaderType type,
+                                                             const std::string& filePath,
+                                                             const std::string& entryPoint = "main");
 
             // シーンの初期化完了まで、ロードしたシェーダーを一時保持する。
             [[nodiscard]] bool Preload(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
 
             // 同じ種類・ファイルパス・エントリーポイントでロード済みシェーダーを取得する
-            [[nodiscard]] std::shared_ptr<const ShaderAsset> Get(ShaderType type,
-                                                                 const std::string& filePath,
-                                                                 const std::string& entryPoint = "main") const;
+            [[nodiscard]] std::shared_ptr<const Shader> Get(ShaderType type,
+                                                            const std::string& filePath,
+                                                            const std::string& entryPoint = "main") const;
 
             // シェーダーの解放依頼
             void Release(Graphics::Resources::ShaderID id, const std::string& key);
 
-            void Bind(const std::shared_ptr<const ShaderAsset>& asset) const;
+            void Bind(const std::shared_ptr<const Shader>& asset) const;
 
             /// <summary>
             /// シーンの初期化完了後に、事前ロードしたアセットの一時保持を解除する。
@@ -60,14 +60,14 @@ namespace Graphics
             }
 
         private:
-            using ShaderAssetCache = std::unordered_map<std::string, std::weak_ptr<const ShaderAsset>>;
+            using ShaderCache = std::unordered_map<std::string, std::weak_ptr<const Shader>>;
 
         private:
             // シェーダーの実データを格納するコンテナ
             Graphics::Resources::ShaderContainer m_container;
 
             // アセットのキャッシュ
-            ShaderAssetCache m_shaderAssets;
+            ShaderCache m_shaderAssets;
 
             Graphics::Resources::ShaderID m_id;
 
@@ -78,7 +78,7 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            Common::AssetPreloadStore<ShaderAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<Shader> m_preloadedAssets;
 
         private:
             ShaderManager();
@@ -87,7 +87,7 @@ namespace Graphics
         private:
             // シェーダーのロード（共通処理）
             template<typename T>
-            std::shared_ptr<const ShaderAsset> LoadShader(const std::string& cacheKey, const std::string& filePath, const std::string& entryPoint);
+            std::shared_ptr<const Shader> LoadShader(const std::string& cacheKey, const std::string& filePath, const std::string& entryPoint);
         };
     }  // namespace Assets
 }  // namespace Graphics

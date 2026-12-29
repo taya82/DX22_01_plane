@@ -13,7 +13,7 @@ namespace Graphics
         /// <summary>
         /// シェーダーの情報を持つクラス
         /// </summary>
-        class ShaderAsset
+        class Shader
         {
         public:
             /// <summary>
@@ -28,8 +28,8 @@ namespace Graphics
             };
 
         public:
-            ShaderAsset(PassKey, Graphics::Resources::ShaderID id, const std::string& name, const std::string& entryPoint, ShaderManager& manager);
-            ~ShaderAsset();
+            Shader(PassKey, Graphics::Resources::ShaderID id, const std::string& name, const std::string& entryPoint, ShaderManager& manager);
+            ~Shader();
 
         public:
             // --- ゲッター ---

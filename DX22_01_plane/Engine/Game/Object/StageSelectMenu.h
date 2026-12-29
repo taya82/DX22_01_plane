@@ -61,7 +61,7 @@ namespace Game
 
             // --- セッター ---
 
-            void SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
+            void SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::Texture> texture);
 
             // タイトルではメニューが消えた後、リザルトではキャンセル入力時に呼ばれる。
             void SetOnCancel(std::function<void()> onCancel)

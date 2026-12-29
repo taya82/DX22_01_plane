@@ -171,7 +171,7 @@ namespace Game
         /// </summary>
         /// <param name="index">フリーランを0とする項目番号</param>
         /// <param name="texture">選択時に表示する画像</param>
-        void StageSelectMenu::SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        void StageSelectMenu::SetStageTexture(int index, std::shared_ptr<const Graphics::Assets::Texture> texture)
         {
             SetTexture(std::move(texture), GetSpriteName(index));
         }

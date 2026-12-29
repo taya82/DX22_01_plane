@@ -191,8 +191,8 @@ namespace Game
         /// </summary>
         /// <param name="logo">タイトルロゴ</param>
         /// <param name="startText">スタート案内</param>
-        void TitleLogo::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> logo,
-                                    std::shared_ptr<const Graphics::Assets::TextureAsset> startText)
+        void TitleLogo::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> logo,
+                                    std::shared_ptr<const Graphics::Assets::Texture> startText)
         {
             SetTexture(std::move(logo));
             SetTexture(std::move(startText), START_TEXT);

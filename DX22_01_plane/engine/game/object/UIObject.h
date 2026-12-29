@@ -12,9 +12,9 @@ namespace Graphics
 {
     namespace Assets
     {
-        class ShaderAsset;
+        class Shader;
         class Sprite;
-        class TextureAsset;
+        class Texture;
     }  // namespace Assets
 }  // namespace Graphics
 
@@ -43,9 +43,9 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
-                            const std::shared_ptr<const Graphics::Assets::ShaderAsset>& pixelShader);
-            void SetTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture, const std::string& name = DEFAULT_SPRITE);
+            void SetShaders(const std::shared_ptr<const Graphics::Assets::Shader>& vertexShader,
+                            const std::shared_ptr<const Graphics::Assets::Shader>& pixelShader);
+            void SetTexture(std::shared_ptr<const Graphics::Assets::Texture> texture, const std::string& name = DEFAULT_SPRITE);
             void SetFrame(int frame, const std::string& name = DEFAULT_SPRITE);
 
         protected:

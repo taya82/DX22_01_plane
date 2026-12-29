@@ -37,9 +37,9 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> countdown,
-                             std::shared_ptr<const Graphics::Assets::TextureAsset> go,
-                             std::shared_ptr<const Graphics::Assets::TextureAsset> finish = nullptr);
+            void SetTextures(std::shared_ptr<const Graphics::Assets::Texture> countdown,
+                             std::shared_ptr<const Graphics::Assets::Texture> go,
+                             std::shared_ptr<const Graphics::Assets::Texture> finish = nullptr);
 
             // シーンの操作解禁と同じ残り時間を使用する。0秒以降はGOの表示区間。
             void SetCountdown(float remaining)
@@ -63,9 +63,9 @@ namespace Game
             std::string m_stageLabel;
             my::observer_ptr<const StageManager> m_race;  // 同じシーンの走行中だけ参照する
             my::observer_ptr<Component::SpriteRenderer> m_signalRenderer;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_countdownTexture;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_goTexture;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_finishTexture;
+            std::shared_ptr<const Graphics::Assets::Texture> m_countdownTexture;
+            std::shared_ptr<const Graphics::Assets::Texture> m_goTexture;
+            std::shared_ptr<const Graphics::Assets::Texture> m_finishTexture;
             float m_countdown        = 0.0f;
             int m_lastCountdownDigit = -1;  // 未表示は-1、GOは0
             float m_finishProgress   = 0.0f;

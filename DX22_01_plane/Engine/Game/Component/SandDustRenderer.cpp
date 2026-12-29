@@ -9,7 +9,7 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Graphics/Assets/Material.h"
-#include "Engine/Graphics/Assets/TextureAsset.h"
+#include "Engine/Graphics/Assets/Texture.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/Utility/RandomGenerator.h"
@@ -75,7 +75,7 @@ namespace Game
         /// 砂埃のマテリアルにテクスチャを設定する
         /// </summary>
         /// <param name="texture">ロード済みの砂埃テクスチャ。nullptr で描画を解除する。</param>
-        void SandDustRenderer::SetDustTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture)
+        void SandDustRenderer::SetDustTexture(std::shared_ptr<const Graphics::Assets::Texture> texture)
         {
             if (!m_dustMaterial)
             {

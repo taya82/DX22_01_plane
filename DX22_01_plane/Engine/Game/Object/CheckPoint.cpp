@@ -161,9 +161,9 @@ namespace Game
         /// <param name="vertexShader">共通の頂点シェーダー</param>
         /// <param name="gateShader">チェックポイントまたはゴールのピクセルシェーダー</param>
         /// <param name="waveShader">通過演出のピクセルシェーダー</param>
-        void CheckPoint::SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
-                                    const std::shared_ptr<const Graphics::Assets::ShaderAsset>& gateShader,
-                                    const std::shared_ptr<const Graphics::Assets::ShaderAsset>& waveShader)
+        void CheckPoint::SetShaders(const std::shared_ptr<const Graphics::Assets::Shader>& vertexShader,
+                                    const std::shared_ptr<const Graphics::Assets::Shader>& gateShader,
+                                    const std::shared_ptr<const Graphics::Assets::Shader>& waveShader)
         {
             m_renderer->SetShader(vertexShader);
             m_renderer->SetShader(gateShader);

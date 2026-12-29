@@ -8,7 +8,7 @@
 
 #include "Device.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
-#include "Engine/Graphics/Assets/ShaderAsset.h"
+#include "Engine/Graphics/Assets/Shader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Debug/Logger.h"
@@ -73,7 +73,7 @@ namespace System
                 ComPtr<ID3D11RasterizerState> rasterizer;
                 ComPtr<ID3D11DepthStencilState> depthState;
 
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> vs;
+                std::shared_ptr<const Graphics::Assets::Shader> vs;
 
                 Math::Matrix lightViewProjection;
                 ShadowData data;

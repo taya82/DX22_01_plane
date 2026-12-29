@@ -7,7 +7,7 @@
 
 namespace Graphics::Assets
 {
-    class MeshAsset;
+    class Mesh;
 }
 
 namespace Game
@@ -39,7 +39,7 @@ namespace Game
 
             // --- セッター ---
 
-            void SetModel(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh);
+            void SetModel(std::shared_ptr<const Graphics::Assets::Mesh> mesh);
 
         protected:
             void OnAwake() override;

@@ -185,7 +185,7 @@ namespace System
         /// 頂点シェーダーの設定
         /// </summary>
         /// <param name="vs">頂点シェーダーのアセット</param>
-        void Primitive::SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs)
+        void Primitive::SetVertexShader(std::shared_ptr<const Graphics::Assets::Shader> vs)
         {
             s_data.pVS = std::move(vs);
         }
@@ -194,7 +194,7 @@ namespace System
         /// ピクセルシェーダーの設定
         /// </summary>
         /// <param name="ps">ピクセルシェーダーのアセット</param>
-        void Primitive::SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps)
+        void Primitive::SetPixelShader(std::shared_ptr<const Graphics::Assets::Shader> ps)
         {
             s_data.pPS = std::move(ps);
         }

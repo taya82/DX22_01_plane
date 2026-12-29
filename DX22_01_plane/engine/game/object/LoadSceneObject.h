@@ -23,12 +23,12 @@ namespace Game
             /// </summary>
             struct Textures
             {
-                std::shared_ptr<const Graphics::Assets::TextureAsset> background;
-                std::shared_ptr<const Graphics::Assets::TextureAsset> ground;
-                std::shared_ptr<const Graphics::Assets::TextureAsset> pebbles;
-                std::shared_ptr<const Graphics::Assets::TextureAsset> dust;
-                std::shared_ptr<const Graphics::Assets::TextureAsset> car;
-                std::shared_ptr<const Graphics::Assets::TextureAsset> travelText;
+                std::shared_ptr<const Graphics::Assets::Texture> background;
+                std::shared_ptr<const Graphics::Assets::Texture> ground;
+                std::shared_ptr<const Graphics::Assets::Texture> pebbles;
+                std::shared_ptr<const Graphics::Assets::Texture> dust;
+                std::shared_ptr<const Graphics::Assets::Texture> car;
+                std::shared_ptr<const Graphics::Assets::Texture> travelText;
             };
 
         public:

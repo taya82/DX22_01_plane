@@ -11,7 +11,7 @@
 
 namespace Graphics::Assets
 {
-    class TextureAsset;
+    class Texture;
 }
 
 namespace Game
@@ -65,7 +65,7 @@ namespace Game
             my::observer_ptr<Object::PauseButton> m_pauseButton;
             my::observer_ptr<Object::ResultUI> m_resultUI;
             my::observer_ptr<Object::StageSelectMenu> m_menu;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_newRecordTexture;
+            std::shared_ptr<const Graphics::Assets::Texture> m_newRecordTexture;
             float m_startTime      = 0.0f;
             float m_finishTime     = 0.0f;
             bool m_isNewRecord     = false;

@@ -16,7 +16,7 @@ namespace Graphics
 
     namespace Assets
     {
-        class ShaderAsset;
+        class Shader;
         class Material;
     }  // namespace Assets
 }  // namespace Graphics
@@ -36,8 +36,8 @@ namespace System
             static void Init();
             static void Uninit();
 
-            static void SetVertexShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> vs);
-            static void SetPixelShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> ps);
+            static void SetVertexShader(std::shared_ptr<const Graphics::Assets::Shader> vs);
+            static void SetPixelShader(std::shared_ptr<const Graphics::Assets::Shader> ps);
             static void SetColor(const DirectX::SimpleMath::Color& color);
             static void SetWorldMatrix(const DirectX::SimpleMath::Matrix& world);
 
@@ -64,8 +64,8 @@ namespace System
             struct Data
             {
                 static const int LineNum = 10000 * 2;  // 1直線につき、2頂点
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> pVS;
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> pPS;
+                std::shared_ptr<const Graphics::Assets::Shader> pVS;
+                std::shared_ptr<const Graphics::Assets::Shader> pPS;
                 DirectX::SimpleMath::Color color;
                 DirectX::SimpleMath::Matrix world;
                 std::shared_ptr<Graphics::Assets::Material> pMtrl;

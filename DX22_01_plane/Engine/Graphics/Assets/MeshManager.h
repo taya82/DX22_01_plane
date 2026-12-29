@@ -17,7 +17,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class MeshAsset;
+        class Mesh;
 
         /// <summary>
         /// <para>メッシュを管理するクラス</para>
@@ -34,17 +34,17 @@ namespace Graphics
             [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", bool flip = false);
 
             // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
-            [[nodiscard]] std::shared_ptr<const MeshAsset> GetStaticMesh(const std::string& fileName,
-                                                                         const std::string& textureDirectory = "",
-                                                                         bool flip                           = false) const;
+            [[nodiscard]] std::shared_ptr<const Mesh> GetStaticMesh(const std::string& fileName,
+                                                                    const std::string& textureDirectory = "",
+                                                                    bool flip                           = false) const;
 
             // 一辺1のボックスメッシュを生成
-            [[nodiscard]] std::shared_ptr<const MeshAsset> CreateBoxMesh();
+            [[nodiscard]] std::shared_ptr<const Mesh> CreateBoxMesh();
 
             // メッシュの解放依頼
             void Release(Graphics::Resources::MeshID id, const std::string& key);
 
-            void Bind(const std::shared_ptr<const MeshAsset>& asset) const;
+            void Bind(const std::shared_ptr<const Mesh>& asset) const;
 
             /// <summary>
             /// シーンの初期化完了後に、事前ロードしたアセットの一時保持を解除する。
@@ -56,14 +56,14 @@ namespace Graphics
             }
 
         private:
-            using MeshAssetCache = std::unordered_map<std::string, std::weak_ptr<const MeshAsset>>;
+            using MeshCache = std::unordered_map<std::string, std::weak_ptr<const Mesh>>;
 
         private:
             // メッシュの実データを格納するコンテナ
             Graphics::Resources::MeshContainer m_container;
 
             // アセットのキャッシュ
-            MeshAssetCache m_meshAssets;
+            MeshCache m_meshAssets;
 
             Graphics::Resources::MeshID m_id;
 
@@ -74,12 +74,12 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            Common::AssetPreloadStore<MeshAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<Mesh> m_preloadedAssets;
 
         private:
-            [[nodiscard]] std::shared_ptr<const MeshAsset> FindOrLoadStaticMesh(const std::string& fileName,
-                                                                                const std::string& textureDirectory,
-                                                                                bool flip);
+            [[nodiscard]] std::shared_ptr<const Mesh> FindOrLoadStaticMesh(const std::string& fileName,
+                                                                           const std::string& textureDirectory,
+                                                                           bool flip);
 
             MeshManager();
             ~MeshManager() = default;

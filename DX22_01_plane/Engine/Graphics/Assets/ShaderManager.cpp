@@ -4,7 +4,7 @@
 #include "Engine/Graphics/Resources/PixelShader.h"
 #include "Engine/Graphics/Resources/VertexShader.h"
 #include "Engine/System/Debug/Logger.h"
-#include "ShaderAsset.h"
+#include "Shader.h"
 #include "ShaderType.h"
 
 // API
@@ -68,7 +68,7 @@ namespace Graphics
         /// <para>生成されたシェーダーオブジェクトのアセットのポインタ</para>
         /// <para>生成に失敗したら nullptr を返す</para>
         /// </returns>
-        std::shared_ptr<const ShaderAsset> ShaderManager::Load(ShaderType type, const std::string& filePath, const std::string& entryPoint)
+        std::shared_ptr<const Shader> ShaderManager::Load(ShaderType type, const std::string& filePath, const std::string& entryPoint)
         {
             const auto key = MakeShaderKey(type, filePath, entryPoint);
             switch (type)
@@ -105,7 +105,7 @@ namespace Graphics
         /// <param name="filePath">シェーダーファイルのパス</param>
         /// <param name="entryPoint">シェーダーのエントリーポイント（デフォルトは"main"）</param>
         /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
-        std::shared_ptr<const ShaderAsset> ShaderManager::Get(ShaderType type, const std::string& filePath, const std::string& entryPoint) const
+        std::shared_ptr<const Shader> ShaderManager::Get(ShaderType type, const std::string& filePath, const std::string& entryPoint) const
         {
             const auto key = MakeShaderKey(type, filePath, entryPoint);
             std::shared_lock lock(m_mtx);
@@ -144,7 +144,7 @@ namespace Graphics
         /// シェーダーをバインドする
         /// </summary>
         /// <param name="asset">バインドするシェーダーのアセット</param>
-        void ShaderManager::Bind(const std::shared_ptr<const ShaderAsset>& asset) const
+        void ShaderManager::Bind(const std::shared_ptr<const Shader>& asset) const
         {
             if (!asset)
             {
@@ -165,9 +165,9 @@ namespace Graphics
         /// シェーダーをロードする内部関数
         /// </summary>
         template<typename T>
-        std::shared_ptr<const ShaderAsset> ShaderManager::LoadShader(const std::string& cacheKey,
-                                                                     const std::string& filePath,
-                                                                     const std::string& entryPoint)
+        std::shared_ptr<const Shader> ShaderManager::LoadShader(const std::string& cacheKey,
+                                                                const std::string& filePath,
+                                                                const std::string& entryPoint)
         {
             {
                 std::shared_lock lock(m_mtx);
@@ -175,7 +175,7 @@ namespace Graphics
                 // キャッシュのチェック
                 if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
                 {
-                    if (std::shared_ptr<const ShaderAsset> asset = it->second.lock())
+                    if (std::shared_ptr<const Shader> asset = it->second.lock())
                     {
                         return asset;
                     }
@@ -194,7 +194,7 @@ namespace Graphics
             // ダブルチェック
             if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
             {
-                if (std::shared_ptr<const ShaderAsset> asset = it->second.lock())
+                if (std::shared_ptr<const Shader> asset = it->second.lock())
                 {
                     return asset;
                 }
@@ -209,7 +209,7 @@ namespace Graphics
             m_container.AddShader(m_id, std::move(shader));
 
             // アセットの生成
-            std::shared_ptr<const ShaderAsset> asset = std::make_shared<const ShaderAsset>(ShaderAsset::PassKey(), m_id, cacheKey, entryPoint, *this);
+            std::shared_ptr<const Shader> asset = std::make_shared<const Shader>(Shader::PassKey(), m_id, cacheKey, entryPoint, *this);
             m_shaderAssets.emplace(cacheKey, asset);
 
             return asset;

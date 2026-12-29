@@ -23,8 +23,8 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> base,
-                             std::shared_ptr<const Graphics::Assets::TextureAsset> needle);
+            void SetTextures(std::shared_ptr<const Graphics::Assets::Texture> base,
+                             std::shared_ptr<const Graphics::Assets::Texture> needle);
 
             void SetTarget(my::observer_ptr<Car> car);
 

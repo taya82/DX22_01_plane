@@ -27,7 +27,7 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">テクスチャファイルのパス</param>
         /// <returns>テクスチャの共有ポインタ。読み込み失敗時は nullptr</returns>
-        std::shared_ptr<const TextureAsset> LoadTexture(const std::string& fileName)
+        std::shared_ptr<const Texture> LoadTexture(const std::string& fileName)
         {
             return API::Texture().Load(fileName);
         }
@@ -39,7 +39,7 @@ namespace Graphics
         /// <param name="size">データのサイズ</param>
         /// <param name="cacheKey">キャッシュキー</param>
         /// <returns>テクスチャの共有ポインタ。読み込み失敗時は nullptr</returns>
-        std::shared_ptr<const TextureAsset> LoadTextureFromMemory(my::observer_ptr<const unsigned char> pData, int size, const std::string& cacheKey)
+        std::shared_ptr<const Texture> LoadTextureFromMemory(my::observer_ptr<const unsigned char> pData, int size, const std::string& cacheKey)
         {
             return API::Texture().LoadFromMemory(pData, size, cacheKey);
         }
@@ -73,7 +73,7 @@ namespace Graphics
         /// <param name="filePath">シェーダーファイルのパス</param>
         /// <param name="entryPoint">エントリーポイントの関数名</param>
         /// <returns>シェーダーの共有ポインタ。読み込み失敗時は nullptr</returns>
-        std::shared_ptr<const ShaderAsset> LoadShader(ShaderType type, const std::string& filePath, const std::string& entryPoint)
+        std::shared_ptr<const Shader> LoadShader(ShaderType type, const std::string& filePath, const std::string& entryPoint)
         {
             return API::Shader().Load(type, filePath, entryPoint);
         }
@@ -97,7 +97,7 @@ namespace Graphics
         /// <param name="textureDirectory">モデルが参照するテクスチャのディレクトリ</param>
         /// <param name="flip">左手座標系に変換するかどうか</param>
         /// <returns>メッシュの共有ポインタ。キャッシュに有効なアセットがなければ nullptr</returns>
-        std::shared_ptr<const MeshAsset> GetLoadedStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip)
+        std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip)
         {
             return API::Mesh().GetStaticMesh(fileName, textureDirectory, flip);
         }
@@ -106,7 +106,7 @@ namespace Graphics
         /// 原点を中心とする一辺1の立方体メッシュを取得する。キャッシュになければ生成する。
         /// </summary>
         /// <returns>立方体メッシュの共有ポインタ。生成失敗時は nullptr</returns>
-        std::shared_ptr<const MeshAsset> GetBoxMesh()
+        std::shared_ptr<const Mesh> GetBoxMesh()
         {
             return API::Mesh().CreateBoxMesh();
         }
@@ -116,7 +116,7 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">テクスチャファイルのパス</param>
         /// <returns>テクスチャの共有ポインタ。キャッシュに有効なアセットがなければ nullptr</returns>
-        std::shared_ptr<const TextureAsset> GetLoadedTexture(const std::string& fileName)
+        std::shared_ptr<const Texture> GetLoadedTexture(const std::string& fileName)
         {
             return API::Texture().Get(fileName);
         }
@@ -128,7 +128,7 @@ namespace Graphics
         /// <param name="filePath">シェーダーファイルのパス</param>
         /// <param name="entryPoint">エントリーポイントの関数名</param>
         /// <returns>シェーダーの共有ポインタ。キャッシュに有効なアセットがなければ nullptr</returns>
-        std::shared_ptr<const ShaderAsset> GetLoadedShader(ShaderType type, const std::string& filePath, const std::string& entryPoint)
+        std::shared_ptr<const Shader> GetLoadedShader(ShaderType type, const std::string& filePath, const std::string& entryPoint)
         {
             return API::Shader().Get(type, filePath, entryPoint);
         }

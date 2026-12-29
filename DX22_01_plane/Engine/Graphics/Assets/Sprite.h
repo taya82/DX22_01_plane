@@ -11,8 +11,8 @@ namespace Graphics
     namespace Assets
     {
         class Material;
-        class ShaderAsset;
-        class TextureAsset;
+        class Shader;
+        class Texture;
 
         /// <summary>
         /// スプライトを表現するクラス
@@ -56,7 +56,7 @@ namespace Graphics
             }
 
             // --- セッター ---
-            void SetTexture(std::shared_ptr<const TextureAsset> texture);
+            void SetTexture(std::shared_ptr<const Texture> texture);
 
         private:
             // メッシュ・マテリアル

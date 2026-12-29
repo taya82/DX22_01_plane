@@ -10,7 +10,7 @@
 
 namespace Graphics::Assets
 {
-    class TextureAsset;
+    class Texture;
 }
 
 namespace Game
@@ -66,7 +66,7 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetDustTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
+            void SetDustTexture(std::shared_ptr<const Graphics::Assets::Texture> texture);
 
             void SetOwnerCar(my::observer_ptr<Game::Object::Car> car);
 

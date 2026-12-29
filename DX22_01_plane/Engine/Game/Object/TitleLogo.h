@@ -27,8 +27,8 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> logo,
-                             std::shared_ptr<const Graphics::Assets::TextureAsset> startText);
+            void SetTextures(std::shared_ptr<const Graphics::Assets::Texture> logo,
+                             std::shared_ptr<const Graphics::Assets::Texture> startText);
 
         protected:
             void OnAwake() override;

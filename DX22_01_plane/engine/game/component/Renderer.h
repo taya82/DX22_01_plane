@@ -14,7 +14,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class ShaderAsset;
+        class Shader;
         class Material;
         enum class ShaderType;
     }  // namespace Assets
@@ -72,7 +72,7 @@ namespace Game
 
             // --- セッター ---
 
-            void SetShader(std::shared_ptr<const Graphics::Assets::ShaderAsset> shader)
+            void SetShader(std::shared_ptr<const Graphics::Assets::Shader> shader)
             {
                 if (shader)
                 {
@@ -107,7 +107,7 @@ namespace Game
             // マテリアル情報
             std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_materials;
             // シェーダー情報
-            std::vector<std::shared_ptr<const Graphics::Assets::ShaderAsset>> m_shaders;
+            std::vector<std::shared_ptr<const Graphics::Assets::Shader>> m_shaders;
 
             // UV変換行列
             DirectX::SimpleMath::Matrix m_uvMatrix;

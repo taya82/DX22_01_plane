@@ -7,7 +7,7 @@
 
 namespace Graphics::Assets
 {
-    class TextureAsset;
+    class Texture;
 }
 
 namespace Game
@@ -27,7 +27,7 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetNewRecordTexture(std::shared_ptr<const Graphics::Assets::TextureAsset> texture);
+            void SetNewRecordTexture(std::shared_ptr<const Graphics::Assets::Texture> texture);
 
         protected:
             void OnAwake() override;
@@ -38,7 +38,7 @@ namespace Game
             std::string m_panelName;
             std::string m_stageLabel;
             double m_resultTime;
-            std::shared_ptr<const Graphics::Assets::TextureAsset> m_newRecordTexture;
+            std::shared_ptr<const Graphics::Assets::Texture> m_newRecordTexture;
             double m_newRecordStartTime = 0.0;
 
         private:

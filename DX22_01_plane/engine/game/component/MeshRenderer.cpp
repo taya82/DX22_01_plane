@@ -7,7 +7,7 @@
 
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/Graphics/Assets/Material.h"
-#include "Engine/Graphics/Assets/MeshAsset.h"
+#include "Engine/Graphics/Assets/Mesh.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"

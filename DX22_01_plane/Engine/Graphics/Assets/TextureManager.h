@@ -18,7 +18,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class TextureAsset;
+        class Texture;
 
         /// <summary>
         /// <para>テクスチャを管理するクラス</para>
@@ -32,22 +32,22 @@ namespace Graphics
             void OnDispose();
 
             // テクスチャをロードし、その場で共有ポインタを取得する
-            [[nodiscard]] std::shared_ptr<const TextureAsset> Load(const std::string& fileName);
-            [[nodiscard]] std::shared_ptr<const TextureAsset> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                                                             int len,
-                                                                             const std::string& cacheKey);
+            [[nodiscard]] std::shared_ptr<const Texture> Load(const std::string& fileName);
+            [[nodiscard]] std::shared_ptr<const Texture> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
+                                                                        int len,
+                                                                        const std::string& cacheKey);
 
             // テクスチャを事前ロードし、シーンの初期化完了まで一時保持する
             [[nodiscard]] bool Preload(const std::string& fileName);
             [[nodiscard]] bool PreloadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
 
             // ファイル名またはメモリ読み込み時に指定したcacheKeyでロード済みテクスチャを取得する
-            [[nodiscard]] std::shared_ptr<const TextureAsset> Get(const std::string& key) const;
+            [[nodiscard]] std::shared_ptr<const Texture> Get(const std::string& key) const;
 
             // テクスチャの解放依頼
             void Release(Graphics::Resources::TextureID id, const std::string& key);
 
-            void Bind(const std::shared_ptr<const TextureAsset>& asset) const;
+            void Bind(const std::shared_ptr<const Texture>& asset) const;
 
             /// <summary>
             /// シーンの初期化完了後に、事前ロードしたアセットの一時保持を解除する。
@@ -59,14 +59,14 @@ namespace Graphics
             }
 
         private:
-            using TextureAssetCache = std::unordered_map<std::string, std::weak_ptr<const TextureAsset>>;
+            using TextureCache = std::unordered_map<std::string, std::weak_ptr<const Texture>>;
 
         private:
             // テクスチャの実データを格納するコンテナ
             Graphics::Resources::TextureContainer m_container;
 
             // アセットのキャッシュ
-            TextureAssetCache m_textureAssets;
+            TextureCache m_textureAssets;
 
             Graphics::Resources::TextureID m_id;
 
@@ -77,16 +77,16 @@ namespace Graphics
             std::mutex m_releaseTasksMtx;
 
             // シーンの初期化が完了するまで、アセットを強参照で一時保持する。
-            Common::AssetPreloadStore<TextureAsset> m_preloadedAssets;
+            Common::AssetPreloadStore<Texture> m_preloadedAssets;
 
         private:
             TextureManager();
             ~TextureManager() = default;
 
-            [[nodiscard]] std::shared_ptr<const TextureAsset> RegisterTexture(std::unique_ptr<Graphics::Resources::Texture> texture,
-                                                                              const std::string& cacheKey,
-                                                                              int width,
-                                                                              int height);
+            [[nodiscard]] std::shared_ptr<const Texture> RegisterTexture(std::unique_ptr<Graphics::Resources::Texture> texture,
+                                                                         const std::string& cacheKey,
+                                                                         int width,
+                                                                         int height);
         };
     }  // namespace Assets
 }  // namespace Graphics

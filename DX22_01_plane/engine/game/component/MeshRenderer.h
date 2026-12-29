@@ -15,7 +15,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class MeshAsset;
+        class Mesh;
     }
 }  // namespace Graphics
 
@@ -70,7 +70,7 @@ namespace Game
 
             // --- セッター ---
 
-            void SetMesh(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
+            void SetMesh(std::shared_ptr<const Graphics::Assets::Mesh> mesh)
             {
                 m_pMesh = std::move(mesh);
                 RefreshMeshState();
@@ -125,7 +125,7 @@ namespace Game
             bool m_receiveShadow;
 
             // メッシュ情報
-            std::shared_ptr<const Graphics::Assets::MeshAsset> m_pMesh;
+            std::shared_ptr<const Graphics::Assets::Mesh> m_pMesh;
 
             // ノードごとに追加適用するローカル行列
             std::vector<DirectX::SimpleMath::Matrix> m_nodeLocalMatrices;

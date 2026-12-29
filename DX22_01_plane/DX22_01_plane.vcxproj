@@ -143,6 +143,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -159,6 +160,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -303,12 +305,12 @@
     <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\AssimpPerse.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Material.cpp" />
-    <ClCompile Include="Engine\Graphics\Assets\MeshAsset.cpp" />
+    <ClCompile Include="Engine\Graphics\Assets\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp" />
-    <ClCompile Include="Engine\Graphics\Assets\ShaderAsset.cpp" />
+    <ClCompile Include="Engine\Graphics\Assets\Shader.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\ShaderManager.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Sprite.cpp" />
-    <ClCompile Include="Engine\Graphics\Assets\TextureAsset.cpp" />
+    <ClCompile Include="Engine\Graphics\Assets\Texture.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\TextureManager.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\BoxMesh.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\BufferWriter.cpp" />
@@ -416,13 +418,13 @@
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h" />
     <ClInclude Include="Engine\Graphics\Assets\Material.h" />
-    <ClInclude Include="Engine\Graphics\Assets\MeshAsset.h" />
+    <ClInclude Include="Engine\Graphics\Assets\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h" />
-    <ClInclude Include="Engine\Graphics\Assets\ShaderAsset.h" />
+    <ClInclude Include="Engine\Graphics\Assets\Shader.h" />
     <ClInclude Include="Engine\Graphics\Assets\ShaderManager.h" />
     <ClInclude Include="Engine\Graphics\Assets\ShaderType.h" />
     <ClInclude Include="Engine\Graphics\Assets\Sprite.h" />
-    <ClInclude Include="Engine\Graphics\Assets\TextureAsset.h" />
+    <ClInclude Include="Engine\Graphics\Assets\Texture.h" />
     <ClInclude Include="Engine\Graphics\Assets\TextureManager.h" />
     <ClInclude Include="Engine\Graphics\Data\DefaultVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\LitVertex.h" />

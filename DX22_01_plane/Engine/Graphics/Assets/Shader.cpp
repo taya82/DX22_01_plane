@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "ShaderAsset.h"
+#include "Shader.h"
 
 #include "ShaderManager.h"
 
@@ -14,11 +14,11 @@ namespace Graphics
         /// <param name="name">シェーダーの名前</param>
         /// <param name="entryPoint">シェーダーのエントリーポイント</param>
         /// <param name="manager">シェーダーマネージャーの参照</param>
-        ShaderAsset::ShaderAsset(PassKey,
-                                 Graphics::Resources::ShaderID id,
-                                 const std::string& name,
-                                 const std::string& entryPoint,
-                                 ShaderManager& manager) :
+        Shader::Shader(PassKey,
+                       Graphics::Resources::ShaderID id,
+                       const std::string& name,
+                       const std::string& entryPoint,
+                       ShaderManager& manager) :
             m_shaderID(id),
             m_name(name),
             m_entryPoint(entryPoint),
@@ -28,7 +28,7 @@ namespace Graphics
         /// <summary>
         /// シェーダーマネージャーにシェーダーの破棄を依頼する
         /// </summary>
-        ShaderAsset::~ShaderAsset()
+        Shader::~Shader()
         {
             m_manager.Release(m_shaderID, m_name);
         }

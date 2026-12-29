@@ -56,8 +56,8 @@ namespace Game
         /// </summary>
         /// <param name="base">ベースのテクスチャ</param>
         /// <param name="needle">針のテクスチャ</param>
-        void SpeedMeter::SetTextures(std::shared_ptr<const Graphics::Assets::TextureAsset> base,
-                                     std::shared_ptr<const Graphics::Assets::TextureAsset> needle)
+        void SpeedMeter::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> base,
+                                     std::shared_ptr<const Graphics::Assets::Texture> needle)
         {
             SetTexture(std::move(base), DEFAULT_SPRITE);
             SetTexture(std::move(needle), NEEDLE);

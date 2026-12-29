@@ -27,7 +27,7 @@ namespace Graphics
     namespace Assets
     {
         class Material;
-        class TextureAsset;
+        class Texture;
         class MeshManager;
     }  // namespace Assets
 
@@ -39,7 +39,7 @@ namespace Graphics
         class StaticMesh : public Mesh<Data::StandardVertex>
         {
         public:
-            using TextureContainer = std::vector<std::shared_ptr<const Assets::TextureAsset>>;
+            using TextureContainer = std::vector<std::shared_ptr<const Assets::Texture>>;
 
         public:
             /// <summary>

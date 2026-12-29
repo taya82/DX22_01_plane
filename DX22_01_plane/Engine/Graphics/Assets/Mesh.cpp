@@ -1,5 +1,5 @@
 ﻿//インクルード=================================================
-#include "MeshAsset.h"
+#include "Mesh.h"
 
 #include <utility>
 
@@ -20,15 +20,15 @@ namespace Graphics
         /// <param name="materials">メッシュのマテリアル</param>
         /// <param name="bounds">計算されたバウンズ</param>
         /// <param name="manager">メッシュマネージャーへの参照</param>
-        MeshAsset::MeshAsset(PassKey,
-                             Graphics::Resources::MeshID id,
-                             std::string name,
-                             std::vector<Graphics::Data::ModelNode> nodes,
-                             std::size_t rootNodeIndex,
-                             std::vector<Graphics::Data::Subset> subsets,
-                             std::vector<std::shared_ptr<const Assets::Material>> materials,
-                             Game::Math::Bounds bounds,
-                             MeshManager& manager) :
+        Mesh::Mesh(PassKey,
+                   Graphics::Resources::MeshID id,
+                   std::string name,
+                   std::vector<Graphics::Data::ModelNode> nodes,
+                   std::size_t rootNodeIndex,
+                   std::vector<Graphics::Data::Subset> subsets,
+                   std::vector<std::shared_ptr<const Assets::Material>> materials,
+                   Game::Math::Bounds bounds,
+                   MeshManager& manager) :
             m_meshID(id),
             m_name(std::move(name)),
             m_nodes(std::move(nodes)),
@@ -42,7 +42,7 @@ namespace Graphics
         /// <summary>
         /// メッシュマネージャーにメッシュの破棄を依頼する
         /// </summary>
-        MeshAsset::~MeshAsset()
+        Mesh::~Mesh()
         {
             m_manager.Release(m_meshID, m_name);
         }

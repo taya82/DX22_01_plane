@@ -31,7 +31,7 @@ namespace Game
         /// モデルを設定し、新しいモデルを使う派生クラスの初期化処理を呼ぶ
         /// </summary>
         /// <param name="mesh">ロード済みの描画用メッシュ</param>
-        void ModelObject::SetModel(std::shared_ptr<const Graphics::Assets::MeshAsset> mesh)
+        void ModelObject::SetModel(std::shared_ptr<const Graphics::Assets::Mesh> mesh)
         {
             if (m_pMeshRenderer)
             {

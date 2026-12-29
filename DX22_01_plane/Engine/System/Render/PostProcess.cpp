@@ -6,7 +6,7 @@
 #include "Device.h"
 #include "Engine/API/ShaderManagerAPI.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
-#include "Engine/Graphics/Assets/ShaderAsset.h"
+#include "Engine/Graphics/Assets/Shader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Debug/Logger.h"
@@ -25,8 +25,8 @@ namespace System
             /// </summary>
             struct Resources
             {
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> vs;
-                std::shared_ptr<const Graphics::Assets::ShaderAsset> ps;
+                std::shared_ptr<const Graphics::Assets::Shader> vs;
+                std::shared_ptr<const Graphics::Assets::Shader> ps;
                 ComPtr<ID3D11Texture2D> color;
                 ComPtr<ID3D11ShaderResourceView> view;
                 UINT width            = 0;

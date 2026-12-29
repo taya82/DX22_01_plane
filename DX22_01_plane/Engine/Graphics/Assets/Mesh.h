@@ -20,7 +20,7 @@ namespace Graphics
         /// <summary>
         /// メッシュの情報を持つクラス
         /// </summary>
-        class MeshAsset
+        class Mesh
         {
         public:
             /// <summary>
@@ -35,16 +35,16 @@ namespace Graphics
             };
 
         public:
-            MeshAsset(PassKey,
-                      Graphics::Resources::MeshID id,
-                      std::string name,
-                      std::vector<Graphics::Data::ModelNode> nodes,
-                      std::size_t rootNodeIndex,
-                      std::vector<Graphics::Data::Subset> subsets,
-                      std::vector<std::shared_ptr<const Assets::Material>> materials,
-                      Game::Math::Bounds bounds,
-                      MeshManager& manager);
-            ~MeshAsset();
+            Mesh(PassKey,
+                 Graphics::Resources::MeshID id,
+                 std::string name,
+                 std::vector<Graphics::Data::ModelNode> nodes,
+                 std::size_t rootNodeIndex,
+                 std::vector<Graphics::Data::Subset> subsets,
+                 std::vector<std::shared_ptr<const Assets::Material>> materials,
+                 Game::Math::Bounds bounds,
+                 MeshManager& manager);
+            ~Mesh();
 
         public:
             // --- ゲッター ---

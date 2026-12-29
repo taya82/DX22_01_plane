@@ -18,7 +18,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class TextureAsset;
+        class Texture;
 
         /// <summary>
         /// Assimpを使ってモデルデータを読み込むクラス
@@ -138,7 +138,7 @@ namespace Graphics
                 return m_materials;
             }
 
-            [[nodiscard]] auto GetTextures() const -> const std::vector<std::shared_ptr<const TextureAsset>>&
+            [[nodiscard]] auto GetTextures() const -> const std::vector<std::shared_ptr<const Texture>>&
             {
                 return m_textures;
             }
@@ -159,7 +159,7 @@ namespace Graphics
             std::vector<ModelNode> m_nodes;
             std::vector<Subset> m_subsets;
             std::vector<Material> m_materials;
-            std::vector<std::shared_ptr<const TextureAsset>> m_textures;
+            std::vector<std::shared_ptr<const Texture>> m_textures;
 
             std::unordered_map<std::string, BoneData> m_bones;
             std::unordered_map<std::string, int> m_boneIndexMap;

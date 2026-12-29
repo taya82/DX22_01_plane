@@ -12,7 +12,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class ShaderAsset;
+        class Shader;
     }  // namespace Assets
 }  // namespace Graphics
 
@@ -57,9 +57,9 @@ namespace Game
 
             // --- セッター ---
 
-            void SetShaders(const std::shared_ptr<const Graphics::Assets::ShaderAsset>& vertexShader,
-                            const std::shared_ptr<const Graphics::Assets::ShaderAsset>& gateShader,
-                            const std::shared_ptr<const Graphics::Assets::ShaderAsset>& waveShader);
+            void SetShaders(const std::shared_ptr<const Graphics::Assets::Shader>& vertexShader,
+                            const std::shared_ptr<const Graphics::Assets::Shader>& gateShader,
+                            const std::shared_ptr<const Graphics::Assets::Shader>& waveShader);
             void SetHighlighted(bool highlighted);
             void MarkPassed(const DirectX::SimpleMath::Vector3& carVelocity);
             void SetVisible(bool visible);

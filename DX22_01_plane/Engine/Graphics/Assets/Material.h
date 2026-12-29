@@ -15,7 +15,7 @@ namespace Graphics
 {
     namespace Assets
     {
-        class TextureAsset;
+        class Texture;
 
         /// <summary>
         /// <para>マテリアルを表現するクラス</para>
@@ -44,7 +44,7 @@ namespace Graphics
             /// </summary>
             struct TextureData
             {
-                std::shared_ptr<const TextureAsset> pTexture;  // テクスチャ
+                std::shared_ptr<const Texture> pTexture;       // テクスチャ
                 std::string textureName;                       // テクスチャの名前
             };
 
@@ -103,7 +103,7 @@ namespace Graphics
                 m_data.shininess = shininess;
             }
 
-            void SetTexture(std::shared_ptr<const TextureAsset> texture)
+            void SetTexture(std::shared_ptr<const Texture> texture)
             {
                 m_data.textureEnable = (texture != nullptr) ? TRUE : FALSE;
                 m_texture.pTexture   = std::move(texture);
