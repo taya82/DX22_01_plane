@@ -1,31 +1,15 @@
 ﻿#pragma once
 
-#include <cstddef>
-#include <memory>
-#include <vector>
+#include <optional>
 
+#include "Engine/Graphics/Data/MeshBuildResult.h"
 #include "Engine/Graphics/Data/StandardVertex.h"
 #include "Mesh.h"
 
-namespace Game
-{
-    namespace Math
-    {
-        struct Bounds;
-    }
-}  // namespace Game
-
 namespace Graphics
 {
-    namespace Data
-    {
-        struct ModelNode;
-        struct Subset;
-    }  // namespace Data
-
     namespace Assets
     {
-        class Material;
         class MeshManager;
     }  // namespace Assets
 
@@ -52,11 +36,7 @@ namespace Graphics
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit BoxMesh(PassKey) {}
 
-            [[nodiscard]] bool Create(std::vector<Graphics::Data::ModelNode>& outNodes,
-                                      std::size_t& outRootNodeIndex,
-                                      std::vector<Graphics::Data::Subset>& outSubsets,
-                                      std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-                                      Game::Math::Bounds& outBounds);
+            [[nodiscard]] std::optional<Graphics::Data::MeshBuildResult> Create();
         };
     }  // namespace Resources
 }  // namespace Graphics

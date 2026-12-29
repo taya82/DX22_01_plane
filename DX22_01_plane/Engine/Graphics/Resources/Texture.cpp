@@ -21,32 +21,33 @@ namespace Graphics
         /// ファイルからテクスチャをロードする
         /// </summary>
         /// <param name="fileName">ロードするテクスチャのファイル名</param>
-        /// <param name="widthOut">出力用のテクスチャ横幅</param>
-        /// <param name="heightOut">出力用のテクスチャ縦幅</param>
-        /// <returns>ロードに成功したかどうか</returns>
-        bool Texture::Load(const std::string& fileName, int& widthOut, int& heightOut)
+        /// <returns>テクスチャの構築結果。失敗した場合はstd::nullopt</returns>
+        std::optional<Graphics::Data::TextureBuildResult> Texture::Load(const std::string& fileName)
         {
             System::Debug::Logger::Log("Loading texture: " + fileName);
 
+            Graphics::Data::TextureBuildResult buildResult;
+
             // stb_imageでロード
-            unsigned char* pPixels = stbi_load(fileName.c_str(), &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
+            unsigned char* pPixels = stbi_load(fileName.c_str(), &buildResult.width, &buildResult.height, &m_bpp, STBI_rgb_alpha);
             if (pPixels == nullptr)
             {
                 System::Debug::Logger::ErrorToMessageBox("LoadTexture Error");
-                return false;
+                return std::nullopt;
             }
 
-            if (const bool result = CreateTextureResource(pPixels, widthOut, heightOut); result == false)
+            const bool result = CreateTextureResource(pPixels, buildResult.width, buildResult.height);
+            stbi_image_free(pPixels);
+            if (result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("CreateTextureResource Error");
-                stbi_image_free(pPixels);
-                return false;
+                return std::nullopt;
             }
 
-            stbi_image_free(pPixels);
-            System::Debug::Logger::Log("Texture loaded successfully: " + fileName);
+            buildResult.pSRV = m_pSRV.Get();
 
-            return true;
+            System::Debug::Logger::Log("Texture loaded successfully: " + fileName);
+            return buildResult;
         }
 
         /// <summary>
@@ -54,30 +55,32 @@ namespace Graphics
         /// </summary>
         /// <param name="pData">ロードするテクスチャのデータへのポインタ</param>
         /// <param name="len">データの長さ</param>
-        /// <param name="widthOut">出力用のテクスチャ横幅</param>
-        /// <param name="heightOut">出力用のテクスチャ縦幅</param>
-        /// <returns>ロードに成功したかどうか</returns>
-        bool Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, int& widthOut, int& heightOut)
+        /// <returns>テクスチャの構築結果。失敗した場合はstd::nullopt</returns>
+        std::optional<Graphics::Data::TextureBuildResult> Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData,
+                                                                                  int len)
         {
+            Graphics::Data::TextureBuildResult buildResult;
+
             // stb_imageでメモリからロード
-            my::observer_ptr<unsigned char> pPixels = stbi_load_from_memory(pData.get(), len, &widthOut, &heightOut, &m_bpp, STBI_rgb_alpha);
+            unsigned char* pPixels = stbi_load_from_memory(pData.get(), len, &buildResult.width, &buildResult.height, &m_bpp, STBI_rgb_alpha);
             if (pPixels == nullptr)
             {
                 System::Debug::Logger::ErrorToMessageBox("LoadTextureFromMemory Error");
-                return false;
+                return std::nullopt;
             }
 
-            if (const bool result = CreateTextureResource(pPixels, widthOut, heightOut); result == false)
+            const bool result = CreateTextureResource(pPixels, buildResult.width, buildResult.height);
+            stbi_image_free(pPixels);
+            if (result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("CreateTextureResource Error");
-                stbi_image_free(pPixels.get());
-                return false;
+                return std::nullopt;
             }
 
-            stbi_image_free(pPixels.get());
-            System::Debug::Logger::Log("Texture loaded successfully: FromMemory");
+            buildResult.pSRV = m_pSRV.Get();
 
-            return true;
+            System::Debug::Logger::Log("Texture loaded successfully: FromMemory");
+            return buildResult;
         }
 
         /// <summary>

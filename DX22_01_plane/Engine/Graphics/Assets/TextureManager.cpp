@@ -98,16 +98,16 @@ namespace Graphics
                 return asset;
             }
 
-            Texture::Data data;
-
             // テクスチャのロード
             std::unique_ptr<ResourceTexture> texture = std::make_unique<ResourceTexture>(ResourceTexture::PassKey());
-            if (const bool result = texture->Load(fileName, data.width, data.height); result == false)
+
+            auto buildResult = texture->Load(fileName);
+            if (!buildResult)
             {
                 return nullptr;
             }
 
-            return RegisterTexture(std::move(texture), fileName, std::move(data));
+            return RegisterTexture(std::move(texture), fileName, std::move(*buildResult));
         }
 
         /// <summary>
@@ -129,16 +129,16 @@ namespace Graphics
                 return asset;
             }
 
-            Texture::Data data;
-
             // テクスチャのロード
             std::unique_ptr<ResourceTexture> texture = std::make_unique<ResourceTexture>(ResourceTexture::PassKey());
-            if (const bool result = texture->LoadFromMemory(pData, len, data.width, data.height); result == false)
+
+            auto buildResult = texture->LoadFromMemory(pData, len);
+            if (!buildResult)
             {
                 return nullptr;
             }
 
-            return RegisterTexture(std::move(texture), cacheKey, std::move(data));
+            return RegisterTexture(std::move(texture), cacheKey, std::move(*buildResult));
         }
 
         /// <summary>
@@ -206,11 +206,11 @@ namespace Graphics
         /// </summary>
         /// <param name="texture">ロード済みのテクスチャ</param>
         /// <param name="cacheKey">ファイルパスまたはメモリ読み込み時のキャッシュキー</param>
-        /// <param name="data">テクスチャアセット用のデータ</param>
+        /// <param name="buildResult">テクスチャの構築結果</param>
         /// <returns>読み込み中に同じキーで登録されたアセットがあれば、そのアセットを返す</returns>
         std::shared_ptr<const Texture> TextureManager::RegisterTexture(std::unique_ptr<ResourceTexture> texture,
                                                                        const std::string& cacheKey,
-                                                                       Texture::Data data)
+                                                                       Graphics::Data::TextureBuildResult buildResult)
         {
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
@@ -227,11 +227,15 @@ namespace Graphics
             }
 
             m_id++;  // 新しいIDを発行
-            data.id   = m_id;
-            data.name = cacheKey;
 
-            // 所有権をコンテナに移す前に、アセット用の参照を取得する。
-            data.pSRV = texture->GetShaderResourceView(ResourceTexture::PassKey());
+            Texture::Data data;
+            data.id     = m_id;
+            data.name   = cacheKey;
+            data.width  = buildResult.width;
+            data.height = buildResult.height;
+            data.pSRV   = buildResult.pSRV;
+
+            // コンテナに格納
             m_container.AddTexture(m_id, std::move(texture));
 
             // アセットの作成

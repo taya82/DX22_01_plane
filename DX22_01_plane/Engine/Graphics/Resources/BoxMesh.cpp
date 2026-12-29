@@ -2,7 +2,10 @@
 #include "BoxMesh.h"
 
 #include <array>
+#include <cstddef>
+#include <memory>
 #include <utility>
+#include <vector>
 
 #include "Engine/Game/Math/Bounds.h"
 #include "Engine/Graphics/Assets/Material.h"
@@ -49,27 +52,13 @@ namespace Graphics
         /// <summary>
         /// 原点を中心とする一辺1のボックスメッシュを生成する
         /// </summary>
-        /// <param name="outNodes">出力用のノード階層を格納するベクター</param>
-        /// <param name="outRootNodeIndex">出力用のルートノードインデックス</param>
-        /// <param name="outSubsets">出力用のサブセット情報を格納するベクター</param>
-        /// <param name="outMaterials">出力用のマテリアル情報を格納するベクター</param>
-        /// <param name="outBounds">出力用のメッシュの境界情報を格納する構造体</param>
-        /// <returns>生成に成功したかどうか</returns>
-        bool BoxMesh::Create(std::vector<Graphics::Data::ModelNode>& outNodes,
-                             std::size_t& outRootNodeIndex,
-                             std::vector<Graphics::Data::Subset>& outSubsets,
-                             std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-                             Game::Math::Bounds& outBounds)
+        /// <returns>メッシュの構築結果。失敗した場合はstd::nullopt</returns>
+        std::optional<Graphics::Data::MeshBuildResult> BoxMesh::Create()
         {
             System::Debug::Logger::Log("Creating box mesh");
 
             m_vertices.clear();
             m_indices.clear();
-            outNodes.clear();
-            outRootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            outSubsets.clear();
-            outMaterials.clear();
-            outBounds = Game::Math::Bounds();
 
             m_vertices.reserve(24);
             m_indices.reserve(36);
@@ -106,25 +95,27 @@ namespace Graphics
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("BoxMesh Create Error (MeshBuffer)");
-                return false;
+                return std::nullopt;
             }
+
+            Graphics::Data::MeshBuildResult buildResult;
 
             Data::ModelNode rootNode {};
             rootNode.name = "Box";
-            outNodes.emplace_back(std::move(rootNode));
-            outRootNodeIndex = 0;
+            buildResult.nodes.emplace_back(std::move(rootNode));
+            buildResult.rootNodeIndex = 0;
 
             Data::Subset subset {};
             subset.meshName         = "Box";
             subset.materialName     = "DefaultBoxMaterial";
-            subset.nodeIndex        = outRootNodeIndex;
+            subset.nodeIndex        = buildResult.rootNodeIndex;
             subset.useNodeTransform = true;
             subset.vertexBase       = 0;
             subset.vertexNum        = static_cast<unsigned int>(GetVertexCount());
             subset.indexBase        = 0;
             subset.indexNum         = static_cast<unsigned int>(GetIndexCount());
             subset.materialIndex    = 0;
-            outSubsets.emplace_back(std::move(subset));
+            buildResult.subsets.emplace_back(std::move(subset));
 
             Assets::Material::Data materialData {};
             materialData.ambient       = DirectX::SimpleMath::Color(0.2f, 0.2f, 0.2f, 1.0f);
@@ -138,14 +129,14 @@ namespace Graphics
             if (const bool result = material->Create(materialData); result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("BoxMesh Create Error (Material)");
-                return false;
+                return std::nullopt;
             }
-            outMaterials.emplace_back(std::move(material));
+            buildResult.materials.emplace_back(std::move(material));
 
-            outBounds = Game::Math::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
+            buildResult.bounds = Game::Math::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
 
             System::Debug::Logger::Log("BoxMesh created successfully");
-            return true;
+            return buildResult;
         }
     }  // namespace Resources
 }  // namespace Graphics

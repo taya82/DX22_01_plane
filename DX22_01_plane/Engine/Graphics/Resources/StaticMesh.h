@@ -1,32 +1,18 @@
 ﻿#pragma once
 
-#include <cstddef>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "Engine/Graphics/Data/MeshBuildResult.h"
 #include "Engine/Graphics/Data/StandardVertex.h"
 #include "Mesh.h"
 
-namespace Game
-{
-    namespace Math
-    {
-        struct Bounds;
-    }
-}  // namespace Game
-
 namespace Graphics
 {
-    namespace Data
-    {
-        struct ModelNode;
-        struct Subset;
-    }  // namespace Data
-
     namespace Assets
     {
-        class Material;
         class Texture;
         class MeshManager;
     }  // namespace Assets
@@ -57,14 +43,9 @@ namespace Graphics
             // 鍵を持っている人だけが、このオブジェクトを生成できる
             explicit StaticMesh(PassKey) {}
 
-            [[nodiscard]] bool Load(const std::string& filename,
-                                    const std::string& textureDirectory,
-                                    bool flip,
-                                    std::vector<Graphics::Data::ModelNode>& outNodes,
-                                    std::size_t& outRootNodeIndex,
-                                    std::vector<Graphics::Data::Subset>& outSubsets,
-                                    std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-                                    Game::Math::Bounds& outBounds);
+            [[nodiscard]] std::optional<Graphics::Data::MeshBuildResult> Load(const std::string& filename,
+                                                                              const std::string& textureDirectory,
+                                                                              bool flip);
         };
     }  // namespace Resources
 }  // namespace Graphics

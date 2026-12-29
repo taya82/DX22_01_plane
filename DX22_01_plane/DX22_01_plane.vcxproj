@@ -428,10 +428,12 @@
     <ClInclude Include="Engine\Graphics\Assets\TextureManager.h" />
     <ClInclude Include="Engine\Graphics\Data\DefaultVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\LitVertex.h" />
+    <ClInclude Include="Engine\Graphics\Data\MeshBuildResult.h" />
     <ClInclude Include="Engine\Graphics\Data\ModelNode.h" />
     <ClInclude Include="Engine\Graphics\Data\SkinnedVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\StandardVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\Subset.h" />
+    <ClInclude Include="Engine\Graphics\Data\TextureBuildResult.h" />
     <ClInclude Include="Engine\Graphics\Data\UnlitTextureVertex.h" />
     <ClInclude Include="Engine\Graphics\Resources\BoxMesh.h" />
     <ClInclude Include="Engine\Graphics\Resources\BufferWriter.h" />

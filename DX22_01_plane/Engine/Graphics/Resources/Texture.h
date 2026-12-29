@@ -4,10 +4,12 @@
 
 #include <filesystem>
 #include <my/observer_ptr.h>
+#include <optional>
 #include <string>
 #include <wrl/client.h>
 
 #include "Engine/Common/Noncopyable.h"
+#include "Engine/Graphics/Data/TextureBuildResult.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -42,20 +44,14 @@ namespace Graphics
             explicit Texture(PassKey);
 
             // ファイルからロード
-            [[nodiscard]] bool Load(const std::string& fileName, int& widthOut, int& heightOut);
+            [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> Load(const std::string& fileName);
+
             // メモリからロード
-            [[nodiscard]] bool LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len, int& widthOut, int& heightOut);
+            [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
+                                                                                           int len);
 
             // GPUにセット
             void Bind(unsigned int slot = 0) const;
-
-        public:
-            // --- ゲッター ---
-
-            [[nodiscard]] my::observer_ptr<ID3D11ShaderResourceView> GetShaderResourceView(PassKey) const
-            {
-                return m_pSRV.Get();
-            }
 
         private:
             ComPtr<ID3D11ShaderResourceView> m_pSRV;

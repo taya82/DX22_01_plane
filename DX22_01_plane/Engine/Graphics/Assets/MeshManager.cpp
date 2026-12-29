@@ -109,16 +109,16 @@ namespace Graphics
                 return asset;
             }
 
-            Mesh::Data data;
-
             // ボックスメッシュの生成
             std::unique_ptr<BoxMesh> mesh = std::make_unique<BoxMesh>(BoxMesh::PassKey());
-            if (const bool result = mesh->Create(data.nodes, data.rootNodeIndex, data.subsets, data.materials, data.bounds); result == false)
+
+            auto buildResult = mesh->Create();
+            if (!buildResult)
             {
                 return nullptr;
             }
 
-            return RegisterMesh(std::move(mesh), cacheKey, std::move(data));
+            return RegisterMesh(std::move(mesh), cacheKey, std::move(*buildResult));
         }
 
         /// <summary>
@@ -205,18 +205,16 @@ namespace Graphics
                 return asset;
             }
 
-            Mesh::Data data;
-
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result =
-                    mesh->Load(fileName, textureDirectory, flip, data.nodes, data.rootNodeIndex, data.subsets, data.materials, data.bounds);
-                result == false)
+
+            auto buildResult = mesh->Load(fileName, textureDirectory, flip);
+            if (!buildResult)
             {
                 return nullptr;
             }
 
-            return RegisterMesh(std::move(mesh), cacheKey, std::move(data));
+            return RegisterMesh(std::move(mesh), cacheKey, std::move(*buildResult));
         }
 
         /// <summary>
@@ -224,11 +222,11 @@ namespace Graphics
         /// </summary>
         /// <param name="mesh">生成またはロードしたメッシュ</param>
         /// <param name="cacheKey">メッシュのキャッシュキー</param>
-        /// <param name="data">メッシュアセット用のデータ</param>
+        /// <param name="buildResult">メッシュの構築結果</param>
         /// <returns>生成・ロード中に同じキーで登録されたアセットがあれば、そのアセットを返す</returns>
         std::shared_ptr<const Mesh> MeshManager::RegisterMesh(std::unique_ptr<ResourceMesh> mesh,
                                                               const std::string& cacheKey,
-                                                              Mesh::Data data)
+                                                              Graphics::Data::MeshBuildResult buildResult)
         {
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
@@ -245,8 +243,15 @@ namespace Graphics
             }
 
             m_id++;  // 新しいIDを発行
-            data.id   = m_id;
-            data.name = cacheKey;
+
+            Mesh::Data data;
+            data.id            = m_id;
+            data.name          = cacheKey;
+            data.nodes         = std::move(buildResult.nodes);
+            data.rootNodeIndex = buildResult.rootNodeIndex;
+            data.subsets       = std::move(buildResult.subsets);
+            data.materials     = std::move(buildResult.materials);
+            data.bounds        = std::move(buildResult.bounds);
 
             // コンテナに格納
             m_container.AddMesh(m_id, std::move(mesh));

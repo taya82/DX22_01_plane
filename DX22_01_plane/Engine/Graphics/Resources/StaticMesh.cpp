@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "StaticMesh.h"
 
+#include <cstddef>
 #include <utility>
 
 #include "Engine/Game/Math/Bounds.h"
@@ -86,20 +87,10 @@ namespace Graphics
         /// <param name="filename">ファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
         /// <param name="flip">座標系を左手系に変換するかどうか</param>
-        /// <param name="outNodes">出力用のノード階層を格納するベクター</param>
-        /// <param name="outRootNodeIndex">出力用のルートノードインデックス</param>
-        /// <param name="outSubsets">出力用のサブセット情報を格納するベクター</param>
-        /// <param name="outMaterials">出力用のマテリアル情報を格納するベクター</param>
-        /// <param name="outBounds">出力用のメッシュの境界情報を格納する構造体</param>
-        /// <returns>ロード成功に成功したかどうか</returns>
-        bool StaticMesh::Load(const std::string& filename,
-                              const std::string& textureDirectory,
-                              bool flip,
-                              std::vector<Graphics::Data::ModelNode>& outNodes,
-                              std::size_t& outRootNodeIndex,
-                              std::vector<Graphics::Data::Subset>& outSubsets,
-                              std::vector<std::shared_ptr<const Assets::Material>>& outMaterials,
-                              Game::Math::Bounds& outBounds)
+        /// <returns>メッシュの構築結果。失敗した場合はstd::nullopt</returns>
+        std::optional<Graphics::Data::MeshBuildResult> StaticMesh::Load(const std::string& filename,
+                                                                        const std::string& textureDirectory,
+                                                                        bool flip)
         {
             System::Debug::Logger::Log("Loading staticmesh: " + filename);
 
@@ -107,7 +98,7 @@ namespace Graphics
             if (const bool result = parser.LoadModel(filename, textureDirectory, flip); result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("StaticMesh Load Error: " + filename);
-                return false;
+                return std::nullopt;
             }
 
             const auto& assimpVertices  = parser.GetVertices();
@@ -120,10 +111,6 @@ namespace Graphics
 
             m_vertices.clear();
             m_indices.clear();
-            outNodes.clear();
-            outRootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            outSubsets.clear();
-            outMaterials.clear();
 
             std::vector<DirectX::SimpleMath::Vector3> positions;
 
@@ -180,11 +167,13 @@ namespace Graphics
             if (const bool result = m_meshBuffer.Create(desc); result == false)
             {
                 System::Debug::Logger::ErrorToMessageBox("StaticMesh Load Error (MeshBuffer): " + filename);
-                return false;
+                return std::nullopt;
             }
 
+            Graphics::Data::MeshBuildResult buildResult;
+
             // ノード階層データ作成
-            outNodes.reserve(assimpNodes.size());
+            buildResult.nodes.reserve(assimpNodes.size());
             for (const auto& sourceNode : assimpNodes)
             {
                 Data::ModelNode node {};
@@ -192,15 +181,15 @@ namespace Graphics
                 node.initialLocalTransform = ToSimpleMathMatrix(sourceNode.initialLocalTransform);
                 node.parentIndex           = sourceNode.parentIndex;
                 node.childIndices          = sourceNode.childIndices;
-                outNodes.emplace_back(std::move(node));
+                buildResult.nodes.emplace_back(std::move(node));
             }
-            outRootNodeIndex = parser.GetRootNodeIndex();
+            buildResult.rootNodeIndex = parser.GetRootNodeIndex();
 
             // Bounds計算で使用する、初期状態のノードグローバル行列を作成する。
-            const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices = CreateInitialGlobalMatrices(outNodes);
+            const std::vector<DirectX::SimpleMath::Matrix> initialGlobalMatrices = CreateInitialGlobalMatrices(buildResult.nodes);
 
             // サブセットデータ作成
-            outSubsets.reserve(assimpSubsets.size());
+            buildResult.subsets.reserve(assimpSubsets.size());
             for (const auto& sub : assimpSubsets)
             {
                 Data::Subset subset {};
@@ -213,7 +202,7 @@ namespace Graphics
                 subset.indexBase        = sub.indexBase;         // インデックスの開始位置
                 subset.indexNum         = sub.indexNum;          // サブセット内のインデックス数
                 subset.materialIndex    = sub.materialIndex;     // マテリアル配列のインデックス
-                outSubsets.emplace_back(subset);
+                buildResult.subsets.emplace_back(subset);
 
                 // Boundsだけは、初期ノード階層を適用したモデル空間上の位置から計算する。
                 DirectX::SimpleMath::Matrix initialNodeGlobal = DirectX::SimpleMath::Matrix::Identity;
@@ -233,9 +222,9 @@ namespace Graphics
                         const auto& position = m_vertices[vertexIndex].position;
                         positions.emplace_back(DirectX::SimpleMath::Vector3::Transform(position, initialNodeGlobal));
 
-                        if (sub.useNodeTransform && sub.nodeIndex < outNodes.size())
+                        if (sub.useNodeTransform && sub.nodeIndex < buildResult.nodes.size())
                         {
-                            auto& bounds       = outNodes[sub.nodeIndex].localBounds;
+                            auto& bounds       = buildResult.nodes[sub.nodeIndex].localBounds;
                             const auto minimum = bounds ? DirectX::SimpleMath::Vector3::Min(bounds->GetMin(), position) : position;
                             const auto maximum = bounds ? DirectX::SimpleMath::Vector3::Max(bounds->GetMax(), position) : position;
                             bounds             = Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
@@ -247,7 +236,7 @@ namespace Graphics
             // マテリアルデータ作成
             std::vector<Assets::Material::Data> materials {};
             std::vector<Assets::Material::TextureData> textureData {};
-            outMaterials.reserve(assimpMaterials.size());
+            buildResult.materials.reserve(assimpMaterials.size());
             textureData.reserve(assimpMaterials.size());
             for (size_t i = 0; i < assimpMaterials.size(); ++i)
             {
@@ -296,24 +285,22 @@ namespace Graphics
                 if (const bool result = mat->Create(matData, std::move(textureData[i])); result == false)
                 {
                     System::Debug::Logger::ErrorToMessageBox("StaticMesh Error (Failed to create material : " + std::to_string(i) + ")");
-                    return false;
+                    return std::nullopt;
                 }
 
-                outMaterials.emplace_back(std::move(mat));
+                buildResult.materials.emplace_back(std::move(mat));
             }
 
             // ローカル空間のバウンディングボックスをロード時に計算しておく
-            outBounds = Game::Math::Bounds();
             DirectX::BoundingBox bounds {};
             if (!positions.empty())
             {
                 DirectX::BoundingBox::CreateFromPoints(bounds, positions.size(), positions.data(), sizeof(DirectX::SimpleMath::Vector3));
             }
-            outBounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
+            buildResult.bounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
 
             System::Debug::Logger::Log("StaticMesh loaded successfully: " + filename);
-
-            return true;
+            return buildResult;
         }
     }  // namespace Resources
 }  // namespace Graphics

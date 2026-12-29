@@ -1181,10 +1181,16 @@
     <ClInclude Include="Engine\Graphics\Resources\MeshID.h">
       <Filter>ヘッダー ファイル\05_Graphics\Resources\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\MeshBuildResult.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Graphics\Data\ModelNode.h">
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Data\Subset.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\TextureBuildResult.h">
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Data\DefaultVertex.h">

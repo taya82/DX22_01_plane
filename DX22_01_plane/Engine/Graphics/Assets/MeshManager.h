@@ -9,6 +9,7 @@
 
 #include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
+#include "Engine/Graphics/Data/MeshBuildResult.h"
 #include "Engine/Graphics/Resources/MeshContainer.h"
 #include "Engine/Graphics/Resources/MeshID.h"
 #include "Engine/System/Thread/TaskHandle.h"
@@ -87,7 +88,7 @@ namespace Graphics
 
             [[nodiscard]] std::shared_ptr<const Mesh> RegisterMesh(std::unique_ptr<Graphics::Resources::IMesh> mesh,
                                                                    const std::string& cacheKey,
-                                                                   Mesh::Data data);
+                                                                   Graphics::Data::MeshBuildResult buildResult);
         };
     }  // namespace Assets
 }  // namespace Graphics

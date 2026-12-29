@@ -10,6 +10,7 @@
 
 #include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
+#include "Engine/Graphics/Data/TextureBuildResult.h"
 #include "Engine/Graphics/Resources/TextureContainer.h"
 #include "Engine/Graphics/Resources/TextureID.h"
 #include "Engine/System/Thread/TaskHandle.h"
@@ -86,7 +87,7 @@ namespace Graphics
 
             [[nodiscard]] std::shared_ptr<const Texture> RegisterTexture(std::unique_ptr<Graphics::Resources::Texture> texture,
                                                                          const std::string& cacheKey,
-                                                                         Texture::Data data);
+                                                                         Graphics::Data::TextureBuildResult buildResult);
         };
     }  // namespace Assets
 }  // namespace Graphics
