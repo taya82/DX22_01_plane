@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <memory>
 #include <span>
 #include <string_view>
 
@@ -7,6 +8,11 @@
 #include "Engine/Game/Object/CheckPoint.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "GameScene.h"
+
+namespace Graphics::Assets
+{
+    class TextureAsset;
+}
 
 namespace Game
 {
@@ -59,8 +65,10 @@ namespace Game
             my::observer_ptr<Object::PauseButton> m_pauseButton;
             my::observer_ptr<Object::ResultUI> m_resultUI;
             my::observer_ptr<Object::StageSelectMenu> m_menu;
-            float m_startTime  = 0.0f;
-            float m_finishTime = 0.0f;
+            std::shared_ptr<const Graphics::Assets::TextureAsset> m_newRecordTexture;
+            float m_startTime      = 0.0f;
+            float m_finishTime     = 0.0f;
+            bool m_isNewRecord     = false;
             bool m_windPlaying     = false;
             bool m_stageBgmPlaying = false;
             bool m_resultBgmFading = false;

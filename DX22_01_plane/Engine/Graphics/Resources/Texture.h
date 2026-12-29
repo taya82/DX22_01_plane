@@ -49,6 +49,14 @@ namespace Graphics
             // GPUにセット
             void Bind(unsigned int slot = 0) const;
 
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] my::observer_ptr<ID3D11ShaderResourceView> GetShaderResourceView(PassKey) const
+            {
+                return m_pSRV.Get();
+            }
+
         private:
             ComPtr<ID3D11ShaderResourceView> m_pSRV;
             ComPtr<ID3D11Texture2D> m_pTexture2D;

@@ -82,6 +82,11 @@ namespace Graphics
         private:
             TextureManager();
             ~TextureManager() = default;
+
+            [[nodiscard]] std::shared_ptr<const TextureAsset> RegisterTexture(std::unique_ptr<Graphics::Resources::Texture> texture,
+                                                                              const std::string& cacheKey,
+                                                                              int width,
+                                                                              int height);
         };
     }  // namespace Assets
 }  // namespace Graphics

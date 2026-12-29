@@ -44,8 +44,9 @@ namespace Game
             constexpr float STAGE_BGM_FADE_SECONDS      = 2.5f;
             constexpr float TRANSITION_BGM_FADE_SECONDS = 1.0f;
 
-            // ゴールの合図とリザルトのステージ選択
-            const std::string FINISH_TEXTURE = "Assets/Sprite/FINISHText.png";
+            // ゴールの合図、自己ベスト更新の表示、リザルトのステージ選択
+            const std::string FINISH_TEXTURE     = "Assets/Sprite/FINISHText.png";
+            const std::string NEW_RECORD_TEXTURE = "Assets/Sprite/NEWRECORDText.png";
             const std::array<std::string, Object::StageSelectMenu::STAGE_COUNT> RESULT_MENU_SPRITES {
                 "Assets/Sprite/StageSelectInResult/FreeRun.png",
                 "Assets/Sprite/StageSelectInResult/Stage01.png",
@@ -109,7 +110,7 @@ namespace Game
                     return false;
                 }
             }
-            return Graphics::Assets::PreloadTexture(FINISH_TEXTURE);
+            return Graphics::Assets::PreloadTexture(FINISH_TEXTURE) && Graphics::Assets::PreloadTexture(NEW_RECORD_TEXTURE);
         }
 
         /// <summary>
@@ -177,6 +178,9 @@ namespace Game
                                    Graphics::Assets::GetLoadedTexture(UIAssets::GO_TEXTURE),
                                    Graphics::Assets::GetLoadedTexture(FINISH_TEXTURE));
             m_display->SetCountdown(COUNTDOWN);
+
+            // リザルトはゴール後に生成するため、シーンの初期化時に画像を保持しておく。
+            m_newRecordTexture = Graphics::Assets::GetLoadedTexture(NEW_RECORD_TEXTURE);
 
             m_pauseButton = AddGameObject<Object::PauseButton>("PauseButton", Core::Layer::UI);
             if (!m_pauseButton)
@@ -285,7 +289,7 @@ namespace Game
         {
             if (m_finishTime == 0.0f)
             {
-                Data::BestTimeIO::Update(GetName(), m_manager->GetTime());
+                m_isNewRecord = Data::BestTimeIO::Update(GetName(), m_manager->GetTime());
                 API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
                 m_course.car->FadeOutDrivingSounds(FINISH_SHOT);
                 m_windPlaying = false;
@@ -315,6 +319,10 @@ namespace Game
                 m_resultUI = AddGameObject<Object::ResultUI>("ResultUI", Core::Layer::UI, m_layout.stageLabel, m_manager->GetTime());
                 if (m_resultUI)
                 {
+                    if (m_isNewRecord)
+                    {
+                        m_resultUI->SetNewRecordTexture(m_newRecordTexture);
+                    }
                     m_display->Deactivation();
                     API::Audio().StopAll();
                     API::Audio().Play("ResultBGM");
