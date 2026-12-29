@@ -15,7 +15,7 @@
 | 05 | 着地 | `Landing.wav` | 単発 | ジャンプ後の最初の接地で、車重を感じる低い衝撃と砂の音。タイトルの車が落ちてくる演出にも使う。 |
 | 06 | カウントダウン | `Countdown.wav` | 単発 | ロード画面が消え、「3」「2」「1」が表示されるたびに同じ短い電子音を1回。両モード共通。 |
 | 07 | スタート | `Go.wav` | 単発 | 「GO」と操作解禁に同期。06より高く長い音で、同時に始まるBGMの中でも聞き取れるようにする。 |
-| 08 | チェックポイント通過 | `Checkpoint.wav` | 単発 | 順番どおりの通過が成立し、ゲートが青く光る瞬間。アーチの間隔に合わせた金属音と風の音。 |
+| 08 | チェックポイント通過 | `Checkpoint.wav` | 単発 | 順番どおりの通過が成立し、ゲートが青く光る瞬間。短く高い「ピコッ」という音で通過を知らせる。 |
 | 09 | ゴール | `Finish.wav` | 単発 | タイムが確定し「FINISH」が出る瞬間。08と区別できる華やかな音。余韻を含めて2.5秒以内に収める。 |
 | 10 | 選択移動 | `UiMove.wav` | 単発 | ステージ、ポーズ項目、プリセット、タブ、確認画面の選択が変わった瞬間。小さく短いクリック音。 |
 | 11 | 決定 | `UiConfirm.wav` | 単発 | タイトル開始、ステージ決定、リトライ、リザルトから次の選択画面へ進む操作、確認の承認。明るい音。 |
@@ -47,7 +47,7 @@
 |---|---:|---|---|
 | [Countdown.wav](../Assets/SE/Countdown.wav) | 0.520 | K / countdown、U / switch26 | 1回分を切り出し、低域の偏りを除去。毎秒の合図の後に間を残す。 |
 | [Go.wav](../Assets/SE/Go.wav) | 0.800 | K / countdown、U / switch7、P / impactSoft_heavy_000 | 終わりの高い合図を切り出し、GOの表示時間に合わせた。 |
-| [Checkpoint.wav](../Assets/SE/Checkpoint.wav) | 0.480 | P / impactBell_heavy_002・impactBell_heavy_000・impactMetal_medium_000、I / open_001 | 0.09秒間隔の金属音と、open_001を細かく分割・再配置した風の音を合わせた。 |
+| [Checkpoint.wav](../Assets/SE/Checkpoint.wav) | 0.240 | P / impactMetal_medium_000 | 音程の異なる2音をアーチの間隔に合わせて0.09秒ずらし、余韻を短くした。 |
 | [Finish.wav](../Assets/SE/Finish.wav) | 1.720 | P / impactPunch_heavy_001・impactPlate_light_001・impactBell_heavy_000、I / confirmation_004・open_001 | 低い打音に上昇音と風の音を重ね、リザルトBGM開始前に余韻を収めた。 |
 | [UiMove.wav](../Assets/SE/UiMove.wav) | 0.096 | U / switch26・click4 | 素早い連続操作でも輪郭が残る短いクリック音。 |
 | [UiConfirm.wav](../Assets/SE/UiConfirm.wav) | 0.216 | U / switch7、I / confirmation_001 | スイッチ音に短い上昇音を合わせた。 |
