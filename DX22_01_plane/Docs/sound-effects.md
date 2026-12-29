@@ -2,7 +2,7 @@
 
 フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。素材の保存先は `Assets/SE/`。各行を1素材として数え、同じ音を使う場面をまとめた。
 
-**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では計20音を使用する。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では計19音を使用する。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
 
 ## 優先度A　最初に揃える12種
 
@@ -69,7 +69,7 @@
 | エンジン | 低回転 0〜0.40、高回転 0〜0.44 |
 | 走行 | 砂地の走行 0〜0.19、タイトル専用の空転 0.32、着地 0.66、風切り 0〜0.28、砂の蹴り出し 0.46 |
 | UI | 選択移動 0.62、決定 0.68、キャンセル 0.62、パネル表示 0.55、プリセット成功 0.60、失敗 0.64 |
-| 演出 | 砂漠の環境風 0.21、調整ダイヤル 0.44、リザルト表示 0.71 |
+| 演出 | 砂漠の環境風 0.21、調整ダイヤル 0.44 |
 
 試聴ページの `gains` にも同じ値を設定している。風切りはゲームでは無音から開始し、試聴ページでは最大音量に加減速の係数を掛ける。試聴ページの音量スライダーはBGMとSEの両方にかかる。
 
@@ -112,29 +112,27 @@
 - **成功**　Interfaceの `confirm` を2音に切り分け、音程を下げて間隔を短縮。Uの `switch7` と `switch27` で既存の決定音やダイヤル音と音色を揃えた。
 - **失敗**　Interfaceの `error` の前半にUの `switch20` と `switch30` を重ね、高域を抑えた。
 
-## 優先度C　演出を加える3種
+## 優先度C　演出を加える2種
 
-試聴ページの「演出 3音」では、タイトル、フリーランの調整画面、ゴールからリザルトへの切り替えを約14秒にまとめた。各ファイルは44.1 kHz、16 bit、モノラルのPCM WAV。以下の音量はゲーム本体と試聴ページで共通。
+試聴ページの「演出 2音」では、タイトル、フリーランの調整画面、ゴールからリザルトへの切り替えを約14秒にまとめた。各ファイルは44.1 kHz、16 bit、モノラルのPCM WAV。以下の音量はゲーム本体と試聴ページで共通。
 
 | No. | SE | ファイル | 長さ | 音量 | 再生タイミングと選定理由 |
 |---|---|---|---:|---:|---|
 | 18 | 砂漠の環境風 | [DesertWind.wav](../Assets/SE/DesertWind.wav) | 24秒 | 0.21 | タイトル・ステージ選択はイントロ開始時、フリーラン・タイムアタックはカウントダウン開始時からループ。走行中も流し、ゴールとシーン遷移でフェードアウトする。 |
 | 19 | 調整ダイヤル | [UiTick.wav](../Assets/SE/UiTick.wav) | 0.046秒 | 0.44 | サスペンションの設定値が変化したときの小さな機械音。選択移動音の半分ほどの長さにして、連続操作時は0.13秒以上の間隔を空ける。 |
-| 20 | リザルト表示 | [ResultTime.wav](../Assets/SE/ResultTime.wav) | 0.490秒 | 0.71 | ゴールの2.5秒後、全音声停止後にリザルトBGMと同時に鳴らす。時計の刻みと短い2音でタイム確定を伝える。 |
 
-### 演出3音の素材と加工
+### 演出2音の素材と加工
 
-いずれもCC0公開素材を使用。UとPは上記のKenneyの効果音集を指す。
+いずれもCC0公開素材を使用。Uは上記のKenneyの効果音集を指す。
 
 - **環境風**　SpritePilot [Desert wind](https://spritepilot.com/free-game-assets/sound-effects/ambient) と Mildly Useless [Wind Loop](https://mildlyuseless.com/res/ambience-wind-loop) を帯域別に調整。各素材の再生速度と開始位置をずらし、24秒で元の位置に戻るようにした。
 - **ダイヤル**　Uの `switch27` と Mildly Useless [Typing Tick](https://mildlyuseless.com/res/ui-typing-tick) のアタックを使い、後半を短くフェードアウトした。
-- **リザルト**　Mildly Useless [Clock Tick](https://mildlyuseless.com/res/foley-clock-tick) と [Copy Confirm](https://mildlyuseless.com/res/ui-copy-confirm) にPの `impactBell_heavy_002` と `impactMetal_medium_002` を合わせた。リザルトBGM冒頭の音程に合わせて短い響きを調整した。
 
 ## 再生タイミングの確認先
 
 - **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) で車速と接地状態に合わせて砂の走行音を調整する。空転音は [TitleCar.cpp](../Engine/Game/Object/TitleCar.cpp) が発進前の演出中だけ再生し、フリーランとタイムアタックでは使用しない。
 - **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ更新で車体1台につき1回鳴らす。タイトルでは車が落下したときだけ着地音を鳴らし、空転終了時に発進音を鳴らす。フリーランの車体リセット時には接地履歴をクリアする。
 - **スタート**　[TimeAttackDisplay.cpp](../Engine/Game/Object/TimeAttackDisplay.cpp) の表示に同期し、各数字への切り替わりで1回だけ鳴らす。最初の「3」はロード解除時。フリーランとタイムアタックで共用する。
-- **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。タイム確定音は全停止後、リザルトの初回表示時にだけ鳴らす。
+- **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。
 - **UI**　[StageSelectMenu.cpp](../Engine/Game/Object/StageSelectMenu.cpp)、[PausePanel.cpp](../Engine/Game/Object/PausePanel.cpp)、[FreeRunReturnPanel.cpp](../Engine/Game/Object/FreeRunReturnPanel.cpp)、[SuspensionTuningPanel.cpp](../Engine/Game/Object/SuspensionTuningPanel.cpp) で、入力を受け付けて状態が変わったときだけ鳴らす。保存・読込の成否を鳴らす場合は同時の決定音を省く。
 - **ループ音**　[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `Play()` は同じキーを先頭から再生し直す。共通の走行音はタイトルのイントロ開始時または走行前のカウントダウン開始時に1回呼び、走行中は `SetVolume()`、エンジンの音程は `SetFrequencyRatio()` で調整する。ポーズ中は走行ループを消音し、再開後の固定更新で戻す。ゴールやシーン遷移では走行音の更新を止めてフェードアウトする。

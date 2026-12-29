@@ -52,7 +52,7 @@ footer{border-top:1px solid #665d50;margin:20px 0;padding:12px 0;color:#c4b79f;f
   <section id="player">
     <div class="controls">
       <button id="tuning">▶　走行・調整 5音</button>
-      <button id="effects">▶　演出 3音</button>
+      <button id="effects">▶　演出 2音</button>
       <button id="play">▶　レース・UI 7音</button>
       <label><input type="checkbox" id="music" checked> BGMあり</label>
       <label>音量 <input id="level" type="range" value="55" aria-label="全体音量"></label>
@@ -111,11 +111,11 @@ const sandNames={
 const gains={
   EngineIdle:.40,EngineDrive:.44,SandRoll:.19,SandSlip:.32,Landing:.66,
   Title:.48,Stage:.60,FreeRun:.64,Result:.50,Countdown:.48,Go:.64,Checkpoint:.68,Finish:.58,
-  UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,UiTick:.44,ResultTime:.71,
+  UiMove:.62,UiConfirm:.68,UiBack:.62,DesertWind:.21,UiTick:.44,
   WindSpeed:.28,SandLaunch:.46,UiOpen:.55,PresetSuccess:.60,UiError:.64
 };
 const driveKeys=['WindSpeed','SandLaunch','UiOpen','PresetSuccess','UiError'];
-const effectsKeys=['DesertWind','UiTick','ResultTime'];
+const effectsKeys=['DesertWind','UiTick'];
 const road=byId('road');
 const vehicleKeys=['EngineIdle','EngineDrive','SandRoll','SandSlip','Landing'];
 // 走行デモの各ループに対する、経過秒と音量倍率の組。
@@ -173,7 +173,7 @@ const raceDemo={button:play,duration:13,events:[
 const effectsDemo={button:effects,duration:14.4,events:[
   [0,'DesertWind'],[2.7,'Title'],[5.6,'DesertWind'],[5.6,'FreeRun'],[5.95,'UiOpen'],[6.54,'UiMove'],
   ...[6.96,7.09,7.22,7.35,7.48,7.94,8.07].map(t=>[t,'UiTick']),
-  [8.56,'UiBack'],[9.4,'DesertWind'],[9.4,'Stage'],[9.4,'Finish'],[11.9,'Result'],[11.9,'ResultTime']
+  [8.56,'UiBack'],[9.4,'DesertWind'],[9.4,'Stage'],[9.4,'Finish'],[11.9,'Result']
 ],fades:[[4.9,5.3],[8.8,9.2],[9.4,11.9],[13.85,14.4]]};
 function volume(){
   for(const [key,a] of Object.entries(clips)){
@@ -199,7 +199,7 @@ function stop(msg='停止しました。'){
   compareAll.textContent='▶　順番に比較';
   tuning.textContent='▶　走行・調整 5音';
   play.textContent='▶　レース・UI 7音';
-  effects.textContent='▶　演出 3音';
+  effects.textContent='▶　演出 2音';
   byId('bar').style.width='0';
   statusText.textContent=msg;
 }
@@ -255,7 +255,7 @@ for(const [key,name] of Object.entries({
   EngineIdle:'エンジン低回転',EngineDrive:'エンジン高回転',SandRoll:'砂地の走行',SandSlip:'空転（タイトル専用）',Landing:'着地',
   WindSpeed:'風切り',SandLaunch:'砂の蹴り出し',
   UiOpen:'パネル表示',PresetSuccess:'プリセット操作成功',UiError:'プリセット操作失敗',
-  DesertWind:'砂漠の風',UiTick:'調整ダイヤル',ResultTime:'タイム確定',
+  DesertWind:'砂漠の風',UiTick:'調整ダイヤル',
   Countdown:'カウントダウン',Go:'スタート',Checkpoint:'チェックポイント通過',Finish:'ゴール',
   UiMove:'選択移動',UiConfirm:'決定',UiBack:'キャンセル・戻る'
 })){

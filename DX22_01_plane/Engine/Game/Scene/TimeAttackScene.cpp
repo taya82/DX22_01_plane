@@ -326,7 +326,6 @@ namespace Game
                     m_display->Deactivation();
                     API::Audio().StopAll();
                     API::Audio().Play("ResultBGM");
-                    API::Audio().Play("ResultTimeSE");
                 }
             }
         }
