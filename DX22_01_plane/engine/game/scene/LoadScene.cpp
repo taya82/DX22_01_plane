@@ -94,5 +94,13 @@ namespace Game
                     break;
             }
         }
+
+        /// <summary>
+        /// 遷移元のUIに適用する暗転率を取得する
+        /// </summary>
+        float LoadScene::GetSourceFadeProgress() const
+        {
+            return m_loadingUI ? m_loadingUI->GetSourceFadeProgress() : 0.0f;
+        }
     }  // namespace Scene
 }  // namespace Game

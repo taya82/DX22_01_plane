@@ -131,8 +131,7 @@ namespace Game
                 m_fadeTime = (std::min)(m_fadeTime + deltaTime, DRIVING_START);
                 if (m_fadeRenderer)
                 {
-                    const float alpha = (std::min)(m_fadeTime / FADE_DURATION, 1.0f);
-                    m_fadeRenderer->SetColor(0.0f, 0.0f, 0.0f, alpha);
+                    m_fadeRenderer->SetColor(0.0f, 0.0f, 0.0f, GetSourceFadeProgress());
                 }
                 if (m_fadeTime >= DRIVING_START)
                 {
@@ -201,6 +200,14 @@ namespace Game
             const float alpha = 1.0f - m_gameFadeInTime / GAME_FADE_IN_DURATION;
             m_fadeRenderer->SetColor(0.0f, 0.0f, 0.0f, alpha);
             return m_gameFadeInTime >= GAME_FADE_IN_DURATION;
+        }
+
+        /// <summary>
+        /// 遷移元の画面の暗転率を返す。ロード演出が始まっても暗転完了後は1のままにする
+        /// </summary>
+        float LoadSceneObject::GetSourceFadeProgress() const
+        {
+            return (std::min)(m_fadeTime / FADE_DURATION, 1.0f);
         }
 
         /// <summary>

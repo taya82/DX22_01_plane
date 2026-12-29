@@ -74,7 +74,8 @@ namespace System
             requires std::is_base_of_v<Scene, T>
             [[nodiscard]] my::observer_ptr<T> Find(std::string_view sceneName) const
             {
-                return FindSceneByType(sceneName, T::s_typeInfo);
+                // FindSceneByTypeで継承関係を確認済みのシーンを、要求された型で返す。
+                return static_cast<T*>(FindSceneByType(sceneName, T::s_typeInfo).get());
             }
 
             /// <summary>

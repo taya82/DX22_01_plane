@@ -20,6 +20,11 @@ namespace Game
         public:
             LoadScene();
 
+        public:
+            // --- ゲッター ---
+
+            [[nodiscard]] float GetSourceFadeProgress() const;
+
         private:
             System::Scene::SceneLoadHandle m_loadHandle;
             my::observer_ptr<Object::LoadSceneObject> m_loadingUI;

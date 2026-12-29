@@ -39,6 +39,10 @@ namespace Game
             [[nodiscard]] bool UpdateGameFadeIn();
 
         public:
+            // --- ゲッター ---
+
+            [[nodiscard]] float GetSourceFadeProgress() const;
+
             // --- セッター ---
 
             void SetTextures(const Textures& textures);

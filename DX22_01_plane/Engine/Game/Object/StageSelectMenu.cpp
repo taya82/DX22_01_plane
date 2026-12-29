@@ -10,6 +10,7 @@
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
+#include "Engine/Game/Scene/LoadScene.h"
 #include "Engine/Game/Scene/SceneTypes.h"
 #include "Engine/System/Debug/Logger.h"
 
@@ -303,9 +304,20 @@ namespace Game
         void StageSelectMenu::DrawSelectionDetail() const
         {
             using namespace TimeAttackCanvas;
-            if (!IsActive() || !IsExistence() || m_state == State::Closed || API::Scene().GetTransitionLoadHandle().pStatus)
+            if (!IsActive() || !IsExistence() || m_state == State::Closed)
             {
                 return;
+            }
+
+            // ImGuiの文字は暗転用スプライトより後に描画されるため、選択枠と同じ割合で文字色を暗くする。
+            float brightness = 1.0f;
+            if (const auto loadScene = API::Scene().FindScene<Scene::LoadScene>(Scene::LOAD_SCENE))
+            {
+                brightness -= loadScene->GetSourceFadeProgress();
+                if (brightness <= 0.0f)
+                {
+                    return;
+                }
             }
 
             // スプライトと同じ画面中央を原点にして、メニューの移動に追従する。
@@ -329,7 +341,10 @@ namespace Game
             const auto size     = m_pTransform->GetScale();
             const float x       = position.x + (DETAIL_X / TEXTURE_WIDTH - 0.5f) * size.x;
             const float y       = ((DETAIL_Y + ROW_HEIGHT * m_selectedStage) / TEXTURE_HEIGHT - 0.5f) * size.y - position.y;
-            const ImU32 color   = IM_COL32(32, 30, 27, static_cast<int>(m_menuAlpha * 255.0f));
+            const ImU32 color   = IM_COL32(static_cast<int>(32 * brightness),
+                                           static_cast<int>(30 * brightness),
+                                           static_cast<int>(27 * brightness),
+                                           static_cast<int>(m_menuAlpha * 255.0f));
             if (m_selectedStage == 0)
             {
                 // 英数字と日本語の字面の中心を揃える。
