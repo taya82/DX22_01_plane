@@ -34,16 +34,22 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
+            /// <summary>
+            /// メッシュアセットの初期化データ
+            /// </summary>
+            struct Data
+            {
+                Graphics::Resources::MeshID id = 0;
+                std::string name;
+                std::vector<Graphics::Data::ModelNode> nodes;
+                std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
+                std::vector<Graphics::Data::Subset> subsets;
+                std::vector<std::shared_ptr<const Assets::Material>> materials;
+                Game::Math::Bounds bounds;  // バウンディングボックス（ローカル）
+            };
+
         public:
-            Mesh(PassKey,
-                 Graphics::Resources::MeshID id,
-                 std::string name,
-                 std::vector<Graphics::Data::ModelNode> nodes,
-                 std::size_t rootNodeIndex,
-                 std::vector<Graphics::Data::Subset> subsets,
-                 std::vector<std::shared_ptr<const Assets::Material>> materials,
-                 Game::Math::Bounds bounds,
-                 MeshManager& manager);
+            Mesh(PassKey, Data data, MeshManager& manager);
             ~Mesh();
 
         public:
@@ -51,49 +57,41 @@ namespace Graphics
 
             [[nodiscard]] auto GetId() const -> Graphics::Resources::MeshID
             {
-                return m_meshID;
+                return m_data.id;
             }
 
             [[nodiscard]] auto GetName() const -> const std::string&
             {
-                return m_name;
+                return m_data.name;
             }
 
             [[nodiscard]] auto GetNodes() const -> const std::vector<Graphics::Data::ModelNode>&
             {
-                return m_nodes;
+                return m_data.nodes;
             }
 
             [[nodiscard]] std::size_t GetRootNodeIndex() const
             {
-                return m_rootNodeIndex;
+                return m_data.rootNodeIndex;
             }
 
             [[nodiscard]] auto GetSubsets() const -> const std::vector<Graphics::Data::Subset>&
             {
-                return m_subsets;
+                return m_data.subsets;
             }
 
             [[nodiscard]] auto GetMaterials() const -> const std::vector<std::shared_ptr<const Assets::Material>>&
             {
-                return m_materials;
+                return m_data.materials;
             }
 
             [[nodiscard]] auto GetBounds() const -> const Game::Math::Bounds&
             {
-                return m_bounds;
+                return m_data.bounds;
             }
 
         private:
-            Graphics::Resources::MeshID m_meshID;
-            std::string m_name;
-
-            std::vector<Graphics::Data::ModelNode> m_nodes;
-            std::size_t m_rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> m_subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> m_materials;
-            Game::Math::Bounds m_bounds;  // バウンディングボックス（ローカル）
-
+            Data m_data;
             MeshManager& m_manager;
         };
     }  // namespace Assets

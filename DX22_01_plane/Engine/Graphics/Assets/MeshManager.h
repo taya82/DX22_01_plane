@@ -12,13 +12,12 @@
 #include "Engine/Graphics/Resources/MeshContainer.h"
 #include "Engine/Graphics/Resources/MeshID.h"
 #include "Engine/System/Thread/TaskHandle.h"
+#include "Mesh.h"
 
 namespace Graphics
 {
     namespace Assets
     {
-        class Mesh;
-
         /// <summary>
         /// <para>メッシュを管理するクラス</para>
         /// <para>メッシュの実データはコンテナに格納し、メッシュアセットの管理を行う</para>
@@ -77,12 +76,18 @@ namespace Graphics
             Common::AssetPreloadStore<Mesh> m_preloadedAssets;
 
         private:
+            MeshManager();
+            ~MeshManager() = default;
+
+            [[nodiscard]] std::shared_ptr<const Mesh> FindByKey(const std::string& cacheKey) const;
+
             [[nodiscard]] std::shared_ptr<const Mesh> FindOrLoadStaticMesh(const std::string& fileName,
                                                                            const std::string& textureDirectory,
                                                                            bool flip);
 
-            MeshManager();
-            ~MeshManager() = default;
+            [[nodiscard]] std::shared_ptr<const Mesh> RegisterMesh(std::unique_ptr<Graphics::Resources::IMesh> mesh,
+                                                                   const std::string& cacheKey,
+                                                                   Mesh::Data data);
         };
     }  // namespace Assets
 }  // namespace Graphics

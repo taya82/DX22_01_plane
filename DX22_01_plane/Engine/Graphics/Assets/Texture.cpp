@@ -1,6 +1,8 @@
 ﻿//インクルード=================================================
 #include "Texture.h"
 
+#include <utility>
+
 #include "TextureManager.h"
 
 namespace Graphics
@@ -10,24 +12,10 @@ namespace Graphics
         /// <summary>
         /// メンバ変数の初期化
         /// </summary>
-        /// <param name="id">テクスチャのID</param>
-        /// <param name="name">テクスチャの名前</param>
-        /// <param name="width">テクスチャの横幅</param>
-        /// <param name="height">テクスチャの縦幅</param>
-        /// <param name="srv">テクスチャが所有するシェーダーリソースビュー</param>
+        /// <param name="data">テクスチャアセットの初期化データ</param>
         /// <param name="manager">テクスチャマネージャーの参照</param>
-        Texture::Texture(PassKey,
-                         Graphics::Resources::TextureID id,
-                         const std::string& name,
-                         int width,
-                         int height,
-                         my::observer_ptr<ID3D11ShaderResourceView> srv,
-                         TextureManager& manager) :
-            m_textureID(id),
-            m_name(name),
-            m_width(width),
-            m_height(height),
-            m_pSRV(srv),
+        Texture::Texture(PassKey, Data data, TextureManager& manager) :
+            m_data(std::move(data)),
             m_manager(manager)
         {}
 
@@ -36,7 +24,7 @@ namespace Graphics
         /// </summary>
         Texture::~Texture()
         {
-            m_manager.Release(m_textureID, m_name);
+            m_manager.Release(m_data.id, m_data.name);
         }
     }  // namespace Assets
 }  // namespace Graphics

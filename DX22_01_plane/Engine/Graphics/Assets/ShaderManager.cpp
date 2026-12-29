@@ -1,14 +1,18 @@
 ﻿//インクルード=================================================
 #include "ShaderManager.h"
 
+#include <utility>
+
 #include "Engine/Graphics/Resources/PixelShader.h"
+#include "Engine/Graphics/Resources/Shader.h"
 #include "Engine/Graphics/Resources/VertexShader.h"
 #include "Engine/System/Debug/Logger.h"
-#include "Shader.h"
 #include "ShaderType.h"
 
 // API
 #include "Engine/API/ThreadPoolAPI.h"
+
+using ResourceShader = Graphics::Resources::Shader;
 
 namespace Graphics
 {
@@ -108,9 +112,7 @@ namespace Graphics
         std::shared_ptr<const Shader> ShaderManager::Get(ShaderType type, const std::string& filePath, const std::string& entryPoint) const
         {
             const auto key = MakeShaderKey(type, filePath, entryPoint);
-            std::shared_lock lock(m_mtx);
-            const auto it = m_shaderAssets.find(key);
-            return it != m_shaderAssets.end() ? it->second.lock() : nullptr;
+            return FindByKey(key);
         }
 
         /// <summary>
@@ -154,11 +156,23 @@ namespace Graphics
 
             std::shared_lock lock(m_mtx);
 
-            my::observer_ptr<const Graphics::Resources::Shader> shader = m_container.FindShader(asset->GetId());
+            my::observer_ptr<const ResourceShader> shader = m_container.FindShader(asset->GetId());
             if (shader)
             {
                 shader->Bind();
             }
+        }
+
+        /// <summary>
+        /// キャッシュキーに対応するアセットを取得する内部関数
+        /// </summary>
+        /// <param name="cacheKey">アセットのキャッシュキー</param>
+        /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
+        std::shared_ptr<const Shader> ShaderManager::FindByKey(const std::string& cacheKey) const
+        {
+            std::shared_lock lock(m_mtx);
+            const auto it = m_shaderAssets.find(cacheKey);
+            return it != m_shaderAssets.end() ? it->second.lock() : nullptr;
         }
 
         /// <summary>
@@ -169,17 +183,9 @@ namespace Graphics
                                                                 const std::string& filePath,
                                                                 const std::string& entryPoint)
         {
+            if (auto asset = FindByKey(cacheKey))
             {
-                std::shared_lock lock(m_mtx);
-
-                // キャッシュのチェック
-                if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
-                {
-                    if (std::shared_ptr<const Shader> asset = it->second.lock())
-                    {
-                        return asset;
-                    }
-                }
+                return asset;
             }
 
             // シェーダーの生成
@@ -189,7 +195,24 @@ namespace Graphics
                 return nullptr;
             }
 
-            std::unique_lock lock(m_mtx);
+            Shader::Data data;
+            data.entryPoint = entryPoint;
+
+            return RegisterShader(std::move(shader), cacheKey, std::move(data));
+        }
+
+        /// <summary>
+        /// 生成したシェーダーをコンテナに格納し、アセットを登録する内部関数
+        /// </summary>
+        /// <param name="shader">生成したシェーダー</param>
+        /// <param name="cacheKey">シェーダーのキャッシュキー</param>
+        /// <param name="data">シェーダーアセット用のデータ</param>
+        /// <returns>生成中に同じキーで登録されたアセットがあれば、そのアセットを返す</returns>
+        std::shared_ptr<const Shader> ShaderManager::RegisterShader(std::unique_ptr<ResourceShader> shader,
+                                                                    const std::string& cacheKey,
+                                                                    Shader::Data data)
+        {
+            std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
             if (const auto it = m_shaderAssets.find(cacheKey); it != m_shaderAssets.end())
@@ -204,12 +227,14 @@ namespace Graphics
             }
 
             m_id++;  // 新しいIDを発行
+            data.id   = m_id;
+            data.name = cacheKey;
 
             // コンテナに格納
             m_container.AddShader(m_id, std::move(shader));
 
-            // アセットの生成
-            std::shared_ptr<const Shader> asset = std::make_shared<const Shader>(Shader::PassKey(), m_id, cacheKey, entryPoint, *this);
+            // アセットの作成
+            std::shared_ptr<const Shader> asset = std::make_shared<const Shader>(Shader::PassKey(), std::move(data), *this);
             m_shaderAssets.emplace(cacheKey, asset);
 
             return asset;

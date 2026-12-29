@@ -1,17 +1,17 @@
 ﻿//インクルード=================================================
 #include "MeshManager.h"
 
-#include "Engine/Game/Math/Bounds.h"
-#include "Engine/Graphics/Data/ModelNode.h"
-#include "Engine/Graphics/Data/Subset.h"
+#include <utility>
+
 #include "Engine/Graphics/Resources/BoxMesh.h"
 #include "Engine/Graphics/Resources/IMesh.h"
 #include "Engine/Graphics/Resources/StaticMesh.h"
 #include "Engine/System/Debug/Logger.h"
-#include "Mesh.h"
 
 // API
 #include "Engine/API/ThreadPoolAPI.h"
+
+using ResourceMesh = Graphics::Resources::IMesh;
 
 namespace Graphics
 {
@@ -88,9 +88,7 @@ namespace Graphics
         std::shared_ptr<const Mesh> MeshManager::GetStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip) const
         {
             const auto key = MakeStaticMeshKey(fileName, textureDirectory, flip);
-            std::shared_lock lock(m_mtx);
-            const auto it = m_meshAssets.find(key);
-            return it != m_meshAssets.end() ? it->second.lock() : nullptr;
+            return FindByKey(key);
         }
 
         /// <summary>
@@ -106,58 +104,21 @@ namespace Graphics
 
             static const std::string cacheKey = "@primitive:box";
 
+            if (auto asset = FindByKey(cacheKey))
             {
-                std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-                if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
-                {
-                    if (std::shared_ptr<const Mesh> asset = it->second.lock())
-                    {
-                        return asset;
-                    }
-                }
+                return asset;
             }
 
-            std::vector<Graphics::Data::ModelNode> nodes;
-            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> materials;
-            Game::Math::Bounds bounds;
+            Mesh::Data data;
 
+            // ボックスメッシュの生成
             std::unique_ptr<BoxMesh> mesh = std::make_unique<BoxMesh>(BoxMesh::PassKey());
-            if (const bool result = mesh->Create(nodes, rootNodeIndex, subsets, materials, bounds); result == false)
+            if (const bool result = mesh->Create(data.nodes, data.rootNodeIndex, data.subsets, data.materials, data.bounds); result == false)
             {
                 return nullptr;
             }
 
-            std::unique_lock<std::shared_mutex> lock(m_mtx);
-
-            // ダブルチェック
-            if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
-            {
-                if (std::shared_ptr<const Mesh> asset = it->second.lock())
-                {
-                    return asset;
-                }
-
-                m_meshAssets.erase(it);
-            }
-
-            m_id++;
-            m_container.AddMesh(m_id, std::move(mesh));
-
-            std::shared_ptr<const Mesh> asset = std::make_shared<const Mesh>(Mesh::PassKey(),
-                                                                             m_id,
-                                                                             cacheKey,
-                                                                             std::move(nodes),
-                                                                             rootNodeIndex,
-                                                                             std::move(subsets),
-                                                                             std::move(materials),
-                                                                             std::move(bounds),
-                                                                             *this);
-            m_meshAssets.emplace(cacheKey, asset);
-
-            return asset;
+            return RegisterMesh(std::move(mesh), cacheKey, std::move(data));
         }
 
         /// <summary>
@@ -199,13 +160,25 @@ namespace Graphics
                 return;
             }
 
-            std::shared_lock<std::shared_mutex> lock(m_mtx);
+            std::shared_lock lock(m_mtx);
 
-            my::observer_ptr<const Graphics::Resources::IMesh> mesh = m_container.FindMesh(asset->GetId());
+            my::observer_ptr<const ResourceMesh> mesh = m_container.FindMesh(asset->GetId());
             if (mesh)
             {
                 mesh->BindBuffer();
             }
+        }
+
+        /// <summary>
+        /// キャッシュキーに対応するアセットを取得する内部関数
+        /// </summary>
+        /// <param name="cacheKey">アセットのキャッシュキー</param>
+        /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
+        std::shared_ptr<const Mesh> MeshManager::FindByKey(const std::string& cacheKey) const
+        {
+            std::shared_lock lock(m_mtx);
+            const auto it = m_meshAssets.find(cacheKey);
+            return it != m_meshAssets.end() ? it->second.lock() : nullptr;
         }
 
         /// <summary>
@@ -227,33 +200,36 @@ namespace Graphics
             // 同じファイルでも座標系変換の有無で内容が異なるため、flipもキャッシュキーへ含める。
             const std::string cacheKey = MakeStaticMeshKey(fileName, textureDirectory, flip);
 
+            if (auto asset = FindByKey(cacheKey))
             {
-                std::shared_lock<std::shared_mutex> lock(m_mtx);
-
-                // キャッシュのチェック
-                if (const auto it = m_meshAssets.find(cacheKey); it != m_meshAssets.end())
-                {
-                    if (std::shared_ptr<const Mesh> asset = it->second.lock())
-                    {
-                        return asset;
-                    }
-                }
+                return asset;
             }
 
-            // メッシュアセット用のデータを格納する変数
-            std::vector<Graphics::Data::ModelNode> nodes;
-            std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
-            std::vector<Graphics::Data::Subset> subsets;
-            std::vector<std::shared_ptr<const Assets::Material>> materials;
-            Game::Math::Bounds bounds;
+            Mesh::Data data;
 
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
-            if (const bool result = mesh->Load(fileName, textureDirectory, flip, nodes, rootNodeIndex, subsets, materials, bounds); result == false)
+            if (const bool result =
+                    mesh->Load(fileName, textureDirectory, flip, data.nodes, data.rootNodeIndex, data.subsets, data.materials, data.bounds);
+                result == false)
             {
                 return nullptr;
             }
 
+            return RegisterMesh(std::move(mesh), cacheKey, std::move(data));
+        }
+
+        /// <summary>
+        /// 生成またはロードしたメッシュをコンテナに格納し、アセットを登録する内部関数
+        /// </summary>
+        /// <param name="mesh">生成またはロードしたメッシュ</param>
+        /// <param name="cacheKey">メッシュのキャッシュキー</param>
+        /// <param name="data">メッシュアセット用のデータ</param>
+        /// <returns>生成・ロード中に同じキーで登録されたアセットがあれば、そのアセットを返す</returns>
+        std::shared_ptr<const Mesh> MeshManager::RegisterMesh(std::unique_ptr<ResourceMesh> mesh,
+                                                              const std::string& cacheKey,
+                                                              Mesh::Data data)
+        {
             std::unique_lock<std::shared_mutex> lock(m_mtx);
 
             // ダブルチェック
@@ -269,20 +245,14 @@ namespace Graphics
             }
 
             m_id++;  // 新しいIDを発行
+            data.id   = m_id;
+            data.name = cacheKey;
 
             // コンテナに格納
             m_container.AddMesh(m_id, std::move(mesh));
 
             // アセットの作成
-            std::shared_ptr<const Mesh> asset = std::make_shared<const Mesh>(Mesh::PassKey(),
-                                                                             m_id,
-                                                                             cacheKey,
-                                                                             std::move(nodes),
-                                                                             rootNodeIndex,
-                                                                             std::move(subsets),
-                                                                             std::move(materials),
-                                                                             std::move(bounds),
-                                                                             *this);
+            std::shared_ptr<const Mesh> asset = std::make_shared<const Mesh>(Mesh::PassKey(), std::move(data), *this);
             m_meshAssets.emplace(cacheKey, asset);
 
             return asset;

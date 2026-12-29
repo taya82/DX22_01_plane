@@ -31,14 +31,20 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
+            /// <summary>
+            /// テクスチャアセットの初期化データ
+            /// </summary>
+            struct Data
+            {
+                Graphics::Resources::TextureID id = 0;
+                std::string name;
+                int width  = 0;
+                int height = 0;
+                my::observer_ptr<ID3D11ShaderResourceView> pSRV = nullptr;
+            };
+
         public:
-            Texture(PassKey,
-                    Graphics::Resources::TextureID id,
-                    const std::string& name,
-                    int width,
-                    int height,
-                    my::observer_ptr<ID3D11ShaderResourceView> srv,
-                    TextureManager& manager);
+            Texture(PassKey, Data data, TextureManager& manager);
             ~Texture();
 
         public:
@@ -46,22 +52,22 @@ namespace Graphics
 
             [[nodiscard]] auto GetId() const -> Graphics::Resources::TextureID
             {
-                return m_textureID;
+                return m_data.id;
             }
 
             [[nodiscard]] auto GetName() const -> const std::string&
             {
-                return m_name;
+                return m_data.name;
             }
 
             [[nodiscard]] auto GetWidth() const -> int
             {
-                return m_width;
+                return m_data.width;
             }
 
             [[nodiscard]] auto GetHeight() const -> int
             {
-                return m_height;
+                return m_data.height;
             }
 
             /// <summary>
@@ -69,16 +75,11 @@ namespace Graphics
             /// </summary>
             [[nodiscard]] auto GetShaderResourceView() const -> my::observer_ptr<ID3D11ShaderResourceView>
             {
-                return m_pSRV;
+                return m_data.pSRV;
             }
 
         private:
-            Graphics::Resources::TextureID m_textureID;
-            std::string m_name;
-            int m_width;
-            int m_height;
-            my::observer_ptr<ID3D11ShaderResourceView> m_pSRV;
-
+            Data m_data;
             TextureManager& m_manager;
         };
     }  // namespace Assets

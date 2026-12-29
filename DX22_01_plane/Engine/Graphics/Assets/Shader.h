@@ -27,8 +27,18 @@ namespace Graphics
                 explicit PassKey() = default;
             };
 
+            /// <summary>
+            /// シェーダーアセットの初期化データ
+            /// </summary>
+            struct Data
+            {
+                Graphics::Resources::ShaderID id = 0;
+                std::string name;
+                std::string entryPoint;
+            };
+
         public:
-            Shader(PassKey, Graphics::Resources::ShaderID id, const std::string& name, const std::string& entryPoint, ShaderManager& manager);
+            Shader(PassKey, Data data, ShaderManager& manager);
             ~Shader();
 
         public:
@@ -36,24 +46,21 @@ namespace Graphics
 
             [[nodiscard]] auto GetId() const -> Graphics::Resources::ShaderID
             {
-                return m_shaderID;
+                return m_data.id;
             }
 
             [[nodiscard]] auto GetName() const -> const std::string&
             {
-                return m_name;
+                return m_data.name;
             }
 
             [[nodiscard]] auto GetEntryPoint() const -> const std::string&
             {
-                return m_entryPoint;
+                return m_data.entryPoint;
             }
 
         private:
-            Graphics::Resources::ShaderID m_shaderID;
-            std::string m_name;
-            std::string m_entryPoint;
-
+            Data m_data;
             ShaderManager& m_manager;
         };
     }  // namespace Assets

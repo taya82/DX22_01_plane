@@ -13,13 +13,12 @@
 #include "Engine/Graphics/Resources/TextureContainer.h"
 #include "Engine/Graphics/Resources/TextureID.h"
 #include "Engine/System/Thread/TaskHandle.h"
+#include "Texture.h"
 
 namespace Graphics
 {
     namespace Assets
     {
-        class Texture;
-
         /// <summary>
         /// <para>テクスチャを管理するクラス</para>
         /// <para>テクスチャの実データはコンテナに格納し、テクスチャアセットの管理を行う</para>
@@ -83,10 +82,11 @@ namespace Graphics
             TextureManager();
             ~TextureManager() = default;
 
+            [[nodiscard]] std::shared_ptr<const Texture> FindByKey(const std::string& cacheKey) const;
+
             [[nodiscard]] std::shared_ptr<const Texture> RegisterTexture(std::unique_ptr<Graphics::Resources::Texture> texture,
                                                                          const std::string& cacheKey,
-                                                                         int width,
-                                                                         int height);
+                                                                         Texture::Data data);
         };
     }  // namespace Assets
 }  // namespace Graphics

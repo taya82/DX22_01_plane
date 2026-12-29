@@ -12,13 +12,12 @@
 #include "Engine/Graphics/Resources/ShaderContainer.h"
 #include "Engine/Graphics/Resources/ShaderID.h"
 #include "Engine/System/Thread/TaskHandle.h"
+#include "Shader.h"
 
 namespace Graphics
 {
     namespace Assets
     {
-        class Shader;
-
         enum class ShaderType;
 
         /// <summary>
@@ -33,9 +32,7 @@ namespace Graphics
             void OnDispose();
 
             // シェーダーをロードし、呼び出し元に共有ポインタを返す。
-            [[nodiscard]] std::shared_ptr<const Shader> Load(ShaderType type,
-                                                             const std::string& filePath,
-                                                             const std::string& entryPoint = "main");
+            [[nodiscard]] std::shared_ptr<const Shader> Load(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
 
             // シーンの初期化完了まで、ロードしたシェーダーを一時保持する。
             [[nodiscard]] bool Preload(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
@@ -84,10 +81,17 @@ namespace Graphics
             ShaderManager();
             ~ShaderManager() = default;
 
-        private:
+            [[nodiscard]] std::shared_ptr<const Shader> FindByKey(const std::string& cacheKey) const;
+
             // シェーダーのロード（共通処理）
             template<typename T>
-            std::shared_ptr<const Shader> LoadShader(const std::string& cacheKey, const std::string& filePath, const std::string& entryPoint);
+            [[nodiscard]] std::shared_ptr<const Shader> LoadShader(const std::string& cacheKey,
+                                                                   const std::string& filePath,
+                                                                   const std::string& entryPoint);
+
+            [[nodiscard]] std::shared_ptr<const Shader> RegisterShader(std::unique_ptr<Graphics::Resources::Shader> shader,
+                                                                       const std::string& cacheKey,
+                                                                       Shader::Data data);
         };
     }  // namespace Assets
 }  // namespace Graphics
