@@ -534,6 +534,9 @@
     <ClCompile Include="Engine\Game\Object\UIObject.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Data\BestTimeIO.cpp">
+      <Filter>ソース ファイル\04_Game\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
@@ -936,6 +939,9 @@
       <Filter>ヘッダー ファイル\04_Game\Object\Objects</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\CameraSettings.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\BestTimeIO.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h">

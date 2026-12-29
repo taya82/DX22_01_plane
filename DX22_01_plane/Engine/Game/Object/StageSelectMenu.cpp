@@ -9,6 +9,7 @@
 #include "Engine/API/TimerAPI.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Scene/SceneTypes.h"
 #include "Engine/System/Debug/Logger.h"
 
@@ -25,9 +26,9 @@ namespace Game
 
             constexpr float START_LOAD_DELAY = 3.5f;  // 入力からロード開始までの時間（秒）
 
-            constexpr float MENU_FADE_TIME  = 0.20f;   // メニューの開閉にかける時間（秒）
-            constexpr float MENU_X          = 350.0f;  // 1280×720 の中央を原点とする UI 座標
-            constexpr float MENU_SLIDE      = 24.0f;   // 表示時に右から移動する距離
+            constexpr float MENU_FADE_TIME = 0.20f;   // メニューの開閉にかける時間（秒）
+            constexpr float MENU_X         = 350.0f;  // 1280×720 の中央を原点とする UI 座標
+            constexpr float MENU_SLIDE     = 24.0f;   // 表示時に右から移動する距離
 
             /// <summary>
             /// 先頭の項目はUIObjectが用意したスプライトを使用する
@@ -68,6 +69,9 @@ namespace Game
         {
             UIObject::OnAwake();
 
+            TimeAttackCanvas::RegisterFont();
+            m_panelName = "StageSelectMenu##" + std::to_string(GetId());
+
             m_pTransform->SetScale(556.0f, 594.0f, 1.0f);
             for (int index = 0; index < STAGE_COUNT; ++index)
             {
@@ -83,6 +87,26 @@ namespace Game
                 }
             }
             SetMenuProgress(0.0f);
+        }
+
+        /// <summary>
+        /// メニューを有効にしたときに説明文と自己ベストの描画を登録する
+        /// </summary>
+        void StageSelectMenu::OnEnable()
+        {
+            System::UI::RegisterPanel(m_panelName,
+                                      [this]()
+                                      {
+                                          DrawSelectionDetail();
+                                      });
+        }
+
+        /// <summary>
+        /// 非表示またはシーン終了時に説明文と自己ベストの描画を解除する
+        /// </summary>
+        void StageSelectMenu::OnDisable()
+        {
+            System::UI::UnregisterPanel(m_panelName);
         }
 
         /// <summary>
@@ -133,6 +157,8 @@ namespace Game
         {
             if (m_state == State::Closed && m_menuRenderers[0])
             {
+                // リザルト用のメニューはレース開始前に生成されるため、開くときに直前の記録を反映する。
+                Data::BestTimeIO::Load(m_bestTimes);
                 SelectStage(0);
                 SetMenuProgress(0.0f);
                 m_stateTime = 0.0f;
@@ -167,11 +193,10 @@ namespace Game
             }
             else
             {
-                auto renderer = m_menuRenderers[m_selectedStage];
-                renderer->SetColor(1.0f, 1.0f, 1.0f, 1.0f - progress);
+                SetMenuAlpha(1.0f - progress);
                 if (progress >= 1.0f)
                 {
-                    renderer->Deactivation();
+                    m_menuRenderers[m_selectedStage]->Deactivation();
                     m_state = State::Closed;
                     if (m_onCancel)
                     {
@@ -244,7 +269,7 @@ namespace Game
                 m_menuRenderers[m_selectedStage]->Deactivation();
             }
             m_selectedStage = index;
-            next->SetColor(1.0f, 1.0f, 1.0f, 1.0f);
+            SetMenuAlpha(1.0f);
             next->Activation();
         }
 
@@ -258,7 +283,72 @@ namespace Game
             {
                 const float remaining = 1.0f - progress;
                 m_pTransform->SetPosition(MENU_X + MENU_SLIDE * remaining * remaining, 0.0f, 0.0f);
-                m_menuRenderers[m_selectedStage]->SetColor(1.0f, 1.0f, 1.0f, progress);
+                SetMenuAlpha(progress);
+            }
+        }
+
+        /// <summary>
+        /// 選択中の画像とその下段の文字に同じ不透明度を設定する
+        /// </summary>
+        /// <param name="alpha">不透明度</param>
+        void StageSelectMenu::SetMenuAlpha(float alpha)
+        {
+            m_menuAlpha = alpha;
+            m_menuRenderers[m_selectedStage]->SetColor(1.0f, 1.0f, 1.0f, alpha);
+        }
+
+        /// <summary>
+        /// 選択中の項目名の下に、フリーランの説明文またはステージの自己ベストを表示する
+        /// </summary>
+        void StageSelectMenu::DrawSelectionDetail() const
+        {
+            using namespace TimeAttackCanvas;
+            if (!IsActive() || !IsExistence() || m_state == State::Closed || API::Scene().GetTransitionLoadHandle().pStatus)
+            {
+                return;
+            }
+
+            // スプライトと同じ画面中央を原点にして、メニューの移動に追従する。
+            auto* view = ImGui::GetMainViewport();
+            const Canvas ui {.view = view, .origin = view->GetCenter(), .shadow = false};
+            if (ui.scale <= 0.0f)
+            {
+                return;
+            }
+
+            // メニュー画像上の先頭行を基準に、説明文と自己ベストの位置を揃える [px]。
+            constexpr float TEXTURE_WIDTH    = 912.0f;
+            constexpr float TEXTURE_HEIGHT   = 988.0f;
+            constexpr float DETAIL_X         = 93.0f;
+            constexpr float DETAIL_Y         = 275.0f;
+            constexpr float ROW_HEIGHT       = 168.0f;
+            constexpr float DESCRIPTION_SIZE = 16.0f;
+            constexpr float TIME_SIZE        = 32.0f;
+
+            const auto position = m_pTransform->GetPosition();
+            const auto size     = m_pTransform->GetScale();
+            const float x       = position.x + (DETAIL_X / TEXTURE_WIDTH - 0.5f) * size.x;
+            const float y       = ((DETAIL_Y + ROW_HEIGHT * m_selectedStage) / TEXTURE_HEIGHT - 0.5f) * size.y - position.y;
+            const ImU32 color   = IM_COL32(32, 30, 27, static_cast<int>(m_menuAlpha * 255.0f));
+            if (m_selectedStage == 0)
+            {
+                // 英数字と日本語の字面の中心を揃える。
+                ui.Text(ui.Point(x, y - DESCRIPTION_SIZE * 0.5f + 2.0f), DESCRIPTION_SIZE, color, "自由に走って足回りを試そう");
+                return;
+            }
+
+            ImVec2 cursor = ui.Point(x, y - TIME_SIZE * 0.5f);
+            ui.Text(cursor, TIME_SIZE, color, "BEST");
+            cursor.x += ui.TextWidth(TIME_SIZE, "BEST") + 16.0f * ui.scale;
+
+            const auto it = m_bestTimes.find(DESTINATIONS[m_selectedStage]);
+            if (it != m_bestTimes.end())
+            {
+                ui.DrawTime(cursor, TIME_SIZE, color, it->second);
+            }
+            else
+            {
+                ui.Text(cursor, TIME_SIZE, color, "NO RECORD");
             }
         }
     }  // namespace Object

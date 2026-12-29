@@ -253,6 +253,7 @@
     <ClCompile Include="Engine\Game\Component\CarLight.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
+    <ClCompile Include="Engine\Game\Data\BestTimeIO.cpp" />
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp" />
     <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="Engine\Game\Game.cpp" />
@@ -449,6 +450,7 @@
     <ClInclude Include="Engine\System\Object\Behaviour.h" />
     <ClInclude Include="Engine\Game\Core\Layer.h" />
     <ClInclude Include="Engine\Game\Data\AnimationClip2D.h" />
+    <ClInclude Include="Engine\Game\Data\BestTimeIO.h" />
     <ClInclude Include="Engine\Game\Data\CameraSettings.h" />
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />

@@ -14,7 +14,7 @@ namespace Game
     namespace Object
     {
         /// <summary>
-        /// 走行HUDとリザルトに共通する座標変換、配色、タイムの書式。
+        /// 走行HUD、リザルト、ステージ選択に共通する座標変換、配色、タイムの書式。
         /// 見た目はSuspensionTuningPanelと揃える
         /// </summary>
         namespace TimeAttackCanvas
@@ -66,6 +66,7 @@ namespace Game
                 ImDrawList* draw    = ImGui::GetForegroundDrawList(view);
                 ImFont* font        = System::UI::GetFont(FONT_NAME);
                 float scale         = (std::min)(view->Size.x / 1280.0f, view->Size.y / 720.0f);
+                bool shadow         = true;
 
                 /// <summary>
                 /// 位置を変換する
@@ -132,7 +133,10 @@ namespace Game
                     {
                         pos.x -= TextWidth(size, value) * 0.5f;
                     }
-                    draw->AddText(face, size * scale, {pos.x + scale, pos.y + scale}, IM_COL32(0, 0, 0, 160), value.data(), end);
+                    if (shadow)
+                    {
+                        draw->AddText(face, size * scale, {pos.x + scale, pos.y + scale}, IM_COL32(0, 0, 0, 160), value.data(), end);
+                    }
                     draw->AddText(face, size * scale, pos, color, value.data(), end);
                 }
 

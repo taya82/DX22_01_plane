@@ -2,8 +2,10 @@
 
 #include <array>
 #include <functional>
+#include <string>
 #include <utility>
 
+#include "Engine/Game/Data/BestTimeIO.h"
 #include "Engine/System/Scene/SceneLoadHandle.h"
 #include "UIObject.h"
 
@@ -69,6 +71,8 @@ namespace Game
 
         protected:
             void OnAwake() override;
+            void OnEnable() override;
+            void OnDisable() override;
 
         private:
             System::Scene::SceneLoadHandle m_loadHandle;
@@ -78,12 +82,17 @@ namespace Game
             int m_selectedStage;
             std::function<void()> m_onCancel;
             std::array<my::observer_ptr<Component::SpriteRenderer>, STAGE_COUNT> m_menuRenderers {};
+            std::string m_panelName;
+            Data::BestTimeIO::Records m_bestTimes;
+            float m_menuAlpha = 0.0f;
 
         private:
             void UpdateMenuTransition(float deltaTime);
             void UpdateSelection();
             void SelectStage(int index);
             void SetMenuProgress(float progress);
+            void SetMenuAlpha(float alpha);
+            void DrawSelectionDetail() const;
         };
     }  // namespace Object
 }  // namespace Game

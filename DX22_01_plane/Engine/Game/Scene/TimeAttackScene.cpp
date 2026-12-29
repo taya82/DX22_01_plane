@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Game/Data/BestTimeIO.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Object/Car.h"
@@ -284,6 +285,7 @@ namespace Game
         {
             if (m_finishTime == 0.0f)
             {
+                Data::BestTimeIO::Update(GetName(), m_manager->GetTime());
                 API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
                 m_course.car->FadeOutDrivingSounds(FINISH_SHOT);
                 m_windPlaying = false;
