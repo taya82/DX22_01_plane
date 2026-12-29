@@ -2,6 +2,7 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <string>
+#include <vector>
 
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
@@ -37,7 +38,7 @@ namespace Game
             float longitudinalSlip  = 0.0f;
             float longitudinalForce = 0.0f;
             float lateralForce      = 0.0f;
-            float antiRollGripScale = 1.0f;  // スタビライザによる横グリップ倍率
+            float lateralGripScale  = 1.0f;  // 旋回時の横グリップ倍率
         };
 
         /// <summary>
@@ -105,19 +106,20 @@ namespace Game
             float m_maxSpeed;
             float m_steeringAngle;
             bool m_wasBrakingOnGround;
+            float m_brakeGripScale;  // 制動開始時の前輪の横力上限倍率
 
             const bool m_isFront;
 
         private:
             void Simulate(float deltaTime, float assistForce);
-            void ApplyVehicleLateralCorrection(float deltaTime);
+            void ApplyVehicleLateralCorrection(const std::vector<my::observer_ptr<Wheel>>& wheels, float deltaTime);
 
             bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward, DirectX::SimpleMath::Vector3& right) const;
             DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(const DirectX::SimpleMath::Vector3& forward,
                                                                          const DirectX::SimpleMath::Vector3& right) const;
 
             [[nodiscard]] float CalculateLaunchGripScale(float assistForce, float frictionLimit) const;
-            [[nodiscard]] float CalculateAntiRollGripScale() const;
+            [[nodiscard]] float CalculateRearGripScale(const std::vector<my::observer_ptr<Wheel>>& wheels) const;
 
         public:
             void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);

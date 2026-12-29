@@ -76,10 +76,7 @@ namespace Game
                 return m_wheels;
             }
 
-            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const
-            {
-                return CollectTuning();
-            }
+            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
 
             // --- セッター ---
 
@@ -126,8 +123,6 @@ namespace Game
             float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
 
         private:
-            [[nodiscard]] Data::SuspensionTuningProfile CollectTuning() const;
-
             void UpdateWheelSteering(float steeringInput, float deltaTime);
             void UpdateTailLamps();
 

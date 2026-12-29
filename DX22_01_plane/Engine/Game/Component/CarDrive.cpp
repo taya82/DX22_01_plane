@@ -20,11 +20,12 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 駆動力と発進補助の状態を初期化する。
+        /// 駆動力・制動力と発進補助の状態を初期化する。
         /// </summary>
         void CarDrive::ResetState()
         {
             m_driveForce          = 0.0f;
+            m_brakeElapsed        = 0.0f;
             m_launchAssistActive  = false;
             m_launchAssistElapsed = 0.0f;
         }
@@ -63,9 +64,26 @@ namespace Game
             constexpr float FORWARD_MAX_SPEED = 300.0f;
             constexpr float REVERSE_MAX_SPEED = 10.0f;
             constexpr float BRAKE_FORCE       = 3000.0f;
+            constexpr float BRAKE_RAMP_TIME   = 0.15f;  // 最大制動力に達するまでの時間 [秒]
 
             const float maxSpeed = state == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
-            const float brake    = !controlsEnabled || state == State::CarDriveState::State::Braking ? BRAKE_FORCE : 0.0f;
+
+            // 短いブレーキ入力で急に前輪へ荷重が移らないよう、制動力を滑らかに立ち上げる。
+            // 操作を無効にしたときは従来どおり即座に最大制動力を使う。
+            if (!controlsEnabled)
+            {
+                m_brakeElapsed = BRAKE_RAMP_TIME;
+            }
+            else if (state == State::CarDriveState::State::Braking && std::isfinite(deltaTime) && deltaTime > 0.0f)
+            {
+                m_brakeElapsed = (std::min)(m_brakeElapsed + deltaTime, BRAKE_RAMP_TIME);
+            }
+            else
+            {
+                m_brakeElapsed = 0.0f;
+            }
+            const float brakeProgress = m_brakeElapsed / BRAKE_RAMP_TIME;
+            const float brake         = BRAKE_FORCE * brakeProgress * brakeProgress * (3.0f - 2.0f * brakeProgress);
 
             // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
             const float speedLimit        = (std::max)(maxSpeed, 0.01f);

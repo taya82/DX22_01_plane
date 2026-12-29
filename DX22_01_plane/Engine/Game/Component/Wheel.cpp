@@ -31,41 +31,12 @@ namespace Game
 
             constexpr float LAUNCH_MAX_GRIP_SCALE = 3.0f;  // 前進の発進補助中に使える前後グリップの最大倍率
 
-            // スタビライザの旋回特性用の簡略モデル。硬い側だけ横グリップを落とす。
-            constexpr float ANTI_ROLL_MAX_GRIP_LOSS      = 0.45f;
-            constexpr float ANTI_ROLL_BALANCE_FLOOR      = 1000.0f;  // 微小な硬さの差が過大に効くのを防ぐ
-            constexpr float ANTI_ROLL_START_ACCELERATION = 1.0f;     // 効果が出始める旋回加速度 [m/s^2]
-            constexpr float ANTI_ROLL_FULL_ACCELERATION  = 6.0f;     // 効果が最大になる旋回加速度 [m/s^2]
+            constexpr float BRAKE_GRIP_RECOVERY_TIME = 0.08f;  // 制動開始時に前輪の横力が戻るまでの時間 [秒]
 
-            /// <summary>
-            /// ホイール設定を作成する
-            /// </summary>
-            /// <param name="tuning">サスペンションチューニング設定</param>
-            /// <param name="localAnchor">ローカルアンカー位置</param>
-            /// <returns>サスペンションホイール設定</returns>
-            SuspensionWheelSettings CreateWheelSettings(const Data::SuspensionAxleTuning& tuning, const DSMath::Vector3& localAnchor)
-            {
-                return SuspensionWheelSettings {
-                    .localAnchor                  = localAnchor,
-                    .springStiffness              = tuning.springStiffness,
-                    .strokeLength                 = tuning.strokeLength,
-                    .compressionDamperCoefficient = tuning.compressionDamping,
-                    .reboundDamperCoefficient     = tuning.reboundDamping,
-                    .bumpStopMaxForce             = tuning.bumpStopMaxForce,
-                    .maxForce                     = tuning.maxForce,
-                };
-            }
-
-            /// <summary>
-            /// アンチロール設定を作成する
-            /// </summary>
-            /// <param name="tuning">サスペンションアンチロールチューニング設定</param>
-            /// <param name="isFront">前輪かどうか</param>
-            /// <returns>アンチロール設定</returns>
-            AntiRollSettings CreateAntiRollSettings(const Data::SuspensionAntiRollTuning& tuning, bool isFront)
-            {
-                return AntiRollSettings {isFront ? tuning.frontStiffness : tuning.rearStiffness, tuning.maxForce};
-            }
+            // 全速度域で旋回の強さに応じて後輪の横グリップを抑え、前輪は通常の摩擦限界を保つ。
+            constexpr float CORNERING_START_ACCELERATION = 1.0f;   // 効果が出始める旋回加速度 [m/s^2]
+            constexpr float CORNERING_FULL_ACCELERATION  = 6.0f;   // 効果が最大になる旋回加速度 [m/s^2]
+            constexpr float REAR_MIN_LATERAL_GRIP_SCALE  = 0.55f;  // 旋回時の後輪の横グリップ倍率の下限
 
             /// <summary>
             /// ある接地点への単位力積が、別の接地点の速度をどれだけ変えるかを求める
@@ -116,6 +87,7 @@ namespace Game
             m_maxSpeed(25.0f),
             m_steeringAngle(0.0f),
             m_wasBrakingOnGround(false),
+            m_brakeGripScale(1.0f),
             m_isFront(isFront)
         {
             SetName(std::string(wheelName));
@@ -142,18 +114,8 @@ namespace Game
             collider->SetStaticFriction(0.8f);
             collider->SetDynamicFriction(0.7f);
 
-            const Data::SuspensionTuningProfile defaultTuning;
-
-            // サスペンションの初期設定
-            // 前輪・後輪に応じた既定のチューニングを取得する
-            const Data::SuspensionAxleTuning& tuning = m_isFront ? defaultTuning.front : defaultTuning.rear;
-            const SuspensionWheelSettings settings   = CreateWheelSettings(tuning, m_settings.mountPosition);
-
-            // 前輪・後輪に応じたアンチロール設定
-            const AntiRollSettings antiRoll = CreateAntiRollSettings(defaultTuning.antiRoll, m_isFront);
-
             // この車輪専用のサスペンションを追加する
-            m_suspension = m_owner->AddComponent<Suspension>(collider, settings, antiRoll);
+            m_suspension = m_owner->AddComponent<Suspension>(collider, m_settings.mountPosition, m_isFront);
             m_suspension->SetName(GetName() + " Suspension");
 
 #ifdef _DEBUG
@@ -213,12 +175,6 @@ namespace Game
         {
             const auto wheels = vehicle.FindComponents<Wheel>();
 
-            // 横速度の補正前に全輪の倍率を確定し、更新順による差をなくす。
-            for (const auto wheel : wheels)
-            {
-                wheel->m_state.antiRollGripScale = wheel->CalculateAntiRollGripScale();
-            }
-
             // 車体の要求加速度を力に換算し、通常の駆動力と同じく全輪に均等配分する。
             float assistForce = 0.0f;
             for (const auto wheel : wheels)
@@ -229,7 +185,8 @@ namespace Game
                     {
                         assistForce = wheel->m_rigidbody->GetMass() * assistAcceleration / static_cast<float>(wheels.size());
                     }
-                    wheel->ApplyVehicleLateralCorrection(deltaTime);
+
+                    wheel->ApplyVehicleLateralCorrection(wheels, deltaTime);
                     break;
                 }
             }
@@ -248,8 +205,11 @@ namespace Game
         /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
         void Wheel::Simulate(float deltaTime, float assistForce)
         {
-            // 状態をリセットする
-            m_state.longitudinalSlip = m_state.longitudinalForce = m_state.lateralForce = 0.0f;
+            // 制動開始直前の横力を保持してから、このステップの状態をリセットする。
+            const float previousLateralForce = m_state.lateralForce;
+            m_state.longitudinalSlip         = 0.0f;
+            m_state.longitudinalForce        = 0.0f;
+            m_state.lateralForce             = 0.0f;
 
             // このWheelの階層が有効で、かつRigidbodyが非キネマティックであれば、力を加える
             const bool isHierarchyActive = IsReady() && IsActiveInHierarchy() && m_rigidbody->IsActiveInHierarchy()
@@ -271,6 +231,15 @@ namespace Game
                 ApplyContactForce(contact.hitNormal * contact.normalLoad);
             }
 
+            // 制動開始時に空転を取り除いても、前輪の横力だけが一瞬で最大にならないようにする。
+            // 短い入力でも、ブレーキを離した後まで同じ速度で上限を戻す。
+            if (m_isFront && m_brakeForce > 0.0f && !m_wasBrakingOnGround && contact.grounded)
+            {
+                const float frictionLimit = GetCollider()->GetDynamicfriction() * contact.normalLoad;
+                m_brakeGripScale          = frictionLimit > 0.0f ? std::clamp(std::abs(previousLateralForce) / frictionLimit, 0.0f, 1.0f) : 1.0f;
+            }
+            m_brakeGripScale = (std::min)(m_brakeGripScale + deltaTime / BRAKE_GRIP_RECOVERY_TIME, 1.0f);
+
             // タイヤの回転速度を駆動・制動トルクから求め、接地していれば摩擦力を加える
             float angularVelocity = CalculateInputRotation(deltaTime, assistForce);
             if (contact.grounded)
@@ -285,22 +254,26 @@ namespace Game
         }
 
         /// <summary>
-        /// 接地輪の補正量を荷重で平均し、路面に対する車体の横速度を補正する。
+        /// 各輪の横グリップ倍率を確定し、接地荷重に応じて車体の横速度を補正する。
         /// </summary>
+        /// <param name="wheels">車体に取り付けられた全車輪</param>
         /// <param name="deltaTime">固定更新間隔 [秒]</param>
-        void Wheel::ApplyVehicleLateralCorrection(float deltaTime)
+        void Wheel::ApplyVehicleLateralCorrection(const std::vector<my::observer_ptr<Wheel>>& wheels, float deltaTime)
         {
             if (!IsReady() || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
                 return;
             }
 
+            const float rearGripScale      = CalculateRearGripScale(wheels);
             float totalLoad                = 0.0f;
             float weightedAmount           = 0.0f;
             DSMath::Vector3 normal         = DSMath::Vector3::Zero;
             DSMath::Vector3 groundVelocity = DSMath::Vector3::Zero;
-            for (const auto wheel : m_owner->FindComponents<Wheel>())
+            for (const auto wheel : wheels)
             {
+                wheel->m_state.lateralGripScale = wheel->m_isFront ? 1.0f : rearGripScale;
+
                 DSMath::Vector3 forward, right;
                 if (!wheel->TryGetFrictionDirections(forward, right))
                 {
@@ -308,7 +281,7 @@ namespace Game
                 }
                 const auto& contact = wheel->m_suspension->GetState();
                 totalLoad += contact.normalLoad;
-                weightedAmount += wheel->m_settings.lateralCorrection * wheel->m_state.antiRollGripScale * contact.normalLoad;
+                weightedAmount += wheel->m_settings.lateralCorrection * wheel->m_state.lateralGripScale * contact.normalLoad;
                 normal += contact.hitNormal * contact.normalLoad;
                 groundVelocity += contact.groundVelocity * contact.normalLoad;
             }
@@ -341,72 +314,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 前後スタビライザのバランスと旋回の強さから横グリップ倍率を求める
-        /// </summary>
-        /// <returns>横グリップ倍率</returns>
-        float Wheel::CalculateAntiRollGripScale() const
-        {
-            DSMath::Vector3 forward, right;
-            if (!TryGetFrictionDirections(forward, right))
-            {
-                return 1.0f;
-            }
-
-            float stiffness[2]  = {};
-            float position[2]   = {};
-            float steering[2]   = {};
-            int count[2]        = {};
-            auto groundVelocity = DSMath::Vector3::Zero;
-            for (const auto wheel : m_owner->FindComponents<Wheel>())
-            {
-                if (!wheel->TryGetFrictionDirections(forward, right))
-                {
-                    continue;
-                }
-                const int axle       = wheel->m_isFront ? 0 : 1;
-                const auto& antiRoll = wheel->m_suspension->GetAntiRollSettings();
-                // 力の上限が0なら、そのスタビライザは無効として扱う。
-                stiffness[axle] += antiRoll.maxForce > 0.0f ? antiRoll.stiffness : 0.0f;
-                position[axle] += wheel->m_settings.mountPosition.z;
-                steering[axle] += wheel->m_steeringAngle;
-                groundVelocity += wheel->m_suspension->GetState().groundVelocity;
-                ++count[axle];
-            }
-            // 前後いずれかの車軸が浮いている間は、追加の旋回特性を与えない。
-            if (count[0] == 0 || count[1] == 0)
-            {
-                return 1.0f;
-            }
-            for (int axle = 0; axle < 2; ++axle)
-            {
-                stiffness[axle] /= count[axle];
-                position[axle] /= count[axle];
-                steering[axle] /= count[axle];
-            }
-            const float wheelbase = std::abs(position[0] - position[1]);
-            if (wheelbase < 0.01f)
-            {
-                return 1.0f;
-            }
-            groundVelocity /= static_cast<float>(count[0] + count[1]);
-            const float speed = (m_rigidbody->GetVelocity() - groundVelocity).Dot(m_transform->GetForward());
-            const float steer = std::clamp(steering[0] - steering[1], -1.2f, 1.2f);
-            // 操舵からの要求と実際の旋回の両方を使い、ハンドルを戻した瞬間のグリップ復帰を抑える。
-            const float yawRate      = m_rigidbody->GetAngularVelocity().Dot(m_transform->GetUp());
-            const float acceleration = (std::max)(speed * speed * std::abs(std::tan(steer)) / wheelbase, std::abs(speed * yawRate));
-            if (!std::isfinite(acceleration))
-            {
-                return 1.0f;
-            }
-            float cornering =
-                std::clamp((acceleration - ANTI_ROLL_START_ACCELERATION) / (ANTI_ROLL_FULL_ACCELERATION - ANTI_ROLL_START_ACCELERATION), 0.0f, 1.0f);
-            cornering            = cornering * cornering * (3.0f - 2.0f * cornering);
-            const float balance  = (stiffness[0] - stiffness[1]) / (std::max)(stiffness[0] + stiffness[1], ANTI_ROLL_BALANCE_FLOOR);
-            const float hardSide = std::clamp(m_isFront ? balance : -balance, 0.0f, 1.0f);
-            return 1.0f - ANTI_ROLL_MAX_GRIP_LOSS * hardSide * cornering;
-        }
-
-        /// <summary>
         /// ホイールの設定を適用する
         /// </summary>
         /// <param name="settings">適用する設定</param>
@@ -435,10 +342,7 @@ namespace Game
             // サスペンションが生成済みなら、取付位置を反映する
             if (m_suspension)
             {
-                auto suspensionSettings        = m_suspension->GetSettings();
-                suspensionSettings.localAnchor = m_settings.mountPosition;
-
-                m_suspension->ApplySettings(suspensionSettings, m_suspension->GetAntiRollSettings());
+                m_suspension->SetLocalAnchor(m_settings.mountPosition);
             }
         }
 
@@ -449,6 +353,7 @@ namespace Game
         {
             m_state              = {};
             m_wasBrakingOnGround = false;
+            m_brakeGripScale     = 1.0f;
         }
 
         /// <summary>
@@ -613,16 +518,22 @@ namespace Game
             float longitudinal = solveFriction(m_settings.longitudinalStiffness, slip, responseBounds.x);
             float lateral      = solveFriction(m_settings.lateralStiffness, -velocity.Dot(right), responseBounds.y);
 
-            // 前後力と横力は摩擦楕円を分け合う。スタビライザは横方向の限界だけを下げる。
-            // 発進補助中は前進方向の軸を広げる。横力と制動力には通常の摩擦限界を使う。
+            // 摩擦楕円の前後方向には発進補助、横方向には旋回時の倍率を反映する。
             const float frictionLimit = GetCollider()->GetDynamicfriction() * contact.normalLoad;
             const float launchScale   = longitudinal > 0.0f ? CalculateLaunchGripScale(assistForce, frictionLimit) : 1.0f;
-            const float magnitude     = std::hypot(longitudinal / launchScale, lateral / m_state.antiRollGripScale);
+            const float magnitude     = std::hypot(longitudinal / launchScale, lateral / m_state.lateralGripScale);
             if (magnitude > frictionLimit && magnitude > 0.0f)
             {
                 const float scale = frictionLimit / magnitude;
                 longitudinal *= scale;
                 lateral *= scale;
+            }
+
+            // 摩擦楕円で求めた制動力を維持し、横力の立ち上がりだけを制限する。
+            if (m_brakeGripScale < 1.0f)
+            {
+                const float lateralLimit = frictionLimit * m_brakeGripScale;
+                lateral                  = std::clamp(lateral, -lateralLimit, lateralLimit);
             }
 
             // --- 結果の反映 ---
@@ -738,6 +649,64 @@ namespace Game
         }
 
         /// <summary>
+        /// 接地している前後輪の舵角と車体の旋回速度から、後輪の横グリップ倍率を求める。
+        /// </summary>
+        /// <param name="wheels">車体に取り付けられた全車輪</param>
+        /// <returns>後輪の横グリップ倍率</returns>
+        float Wheel::CalculateRearGripScale(const std::vector<my::observer_ptr<Wheel>>& wheels) const
+        {
+            float position[2]   = {};
+            float steering[2]   = {};
+            int count[2]        = {};
+            auto groundVelocity = DSMath::Vector3::Zero;
+            for (const auto wheel : wheels)
+            {
+                DSMath::Vector3 forward, right;
+                if (!wheel->TryGetFrictionDirections(forward, right))
+                {
+                    continue;
+                }
+                const int axle = wheel->m_isFront ? 0 : 1;
+                position[axle] += wheel->m_settings.mountPosition.z;
+                steering[axle] += wheel->m_steeringAngle;
+                groundVelocity += wheel->m_suspension->GetState().groundVelocity;
+                ++count[axle];
+            }
+
+            // 前後いずれかの車軸が浮いている間は通常のグリップを使う。
+            if (count[0] == 0 || count[1] == 0)
+            {
+                return 1.0f;
+            }
+            for (int axle = 0; axle < 2; ++axle)
+            {
+                position[axle] /= count[axle];
+                steering[axle] /= count[axle];
+            }
+            groundVelocity /= static_cast<float>(count[0] + count[1]);
+            const float speed     = (m_rigidbody->GetVelocity() - groundVelocity).Dot(m_transform->GetForward());
+            const float wheelbase = std::abs(position[0] - position[1]);
+            if (wheelbase < 0.01f)
+            {
+                return 1.0f;
+            }
+
+            // 操舵からの要求と実際の旋回の両方を使い、ハンドルを戻した瞬間のグリップ復帰を抑える。
+            const float steer        = std::clamp(steering[0] - steering[1], -1.2f, 1.2f);
+            const float yawRate      = m_rigidbody->GetAngularVelocity().Dot(m_transform->GetUp());
+            const float acceleration = (std::max)(speed * speed * std::abs(std::tan(steer)) / wheelbase, std::abs(speed * yawRate));
+            if (!std::isfinite(acceleration))
+            {
+                return 1.0f;
+            }
+
+            const float ratio =
+                std::clamp((acceleration - CORNERING_START_ACCELERATION) / (CORNERING_FULL_ACCELERATION - CORNERING_START_ACCELERATION), 0.0f, 1.0f);
+            const float cornering = ratio * ratio * (3.0f - 2.0f * ratio);
+            return std::lerp(1.0f, REAR_MIN_LATERAL_GRIP_SCALE, cornering);
+        }
+
+        /// <summary>
         /// 駆動・制動トルクによる回転速度を求める内部関数
         /// </summary>
         /// <param name="deltaTime">経過時間 [s]</param>
@@ -808,7 +777,7 @@ namespace Game
                             m_state.longitudinalForce,
                             m_state.lateralForce,
                             m_settings.lateralCorrection);
-                ImGui::Text("Anti-roll lateral grip: %.2f", m_state.antiRollGripScale);
+                ImGui::Text("Lateral grip scale: %.2f", m_state.lateralGripScale);
             }
             ImGui::End();
         }

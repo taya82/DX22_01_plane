@@ -54,8 +54,7 @@ namespace Game
 
             // 開発側の横速度補正 [0, 1]。0=補正なし、1=全除去。
             // 接地輪の値を荷重で平均して車体に1回適用する。中間値は60Hzでの除去割合。
-            constexpr float FRONT_LATERAL_CORRECTION = 0.3f;
-            constexpr float REAR_LATERAL_CORRECTION  = 0.3f;
+            constexpr float LATERAL_CORRECTION = 0.3f;
 
             // 車輪の名前（前右、後右、前左、後左）
             constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right", "Rear Right", "Front Left", "Rear Left"};
@@ -125,11 +124,11 @@ namespace Game
                 const bool isFront = i == 0 || i == 2;
 
                 Component::WheelSettings settings;
-                settings.mountPosition = Math::CarSteering::WHEEL_POSITIONS[i];
+                settings.mountPosition     = Math::CarSteering::WHEEL_POSITIONS[i];
+                settings.lateralCorrection = LATERAL_CORRECTION;
 
                 // 車輪コンポーネントを追加と初期化
                 m_wheels[i] = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
-                m_wheels[i]->SetLateralCorrection(isFront ? FRONT_LATERAL_CORRECTION : REAR_LATERAL_CORRECTION);
 
                 // サスペンションコンポーネントを保存
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
@@ -345,8 +344,7 @@ namespace Game
                     continue;
                 }
                 const bool front = i == 0 || i == 2;
-                m_suspensions[i]->ApplyTuning(front ? profile.front : profile.rear,
-                                              {front ? profile.antiRoll.frontStiffness : profile.antiRoll.rearStiffness, profile.antiRoll.maxForce});
+                m_suspensions[i]->ApplyTuning(front ? profile.front : profile.rear);
             }
         }
 
@@ -438,22 +436,19 @@ namespace Game
         }
 
         /// <summary>
-        /// サスペンションのチューニング情報を収集する内部関数
+        /// サスペンションのチューニング情報を取得する
         /// </summary>
         /// <returns>収集したサスペンションチューニングプロファイル</returns>
-        Data::SuspensionTuningProfile Car::CollectTuning() const
+        Data::SuspensionTuningProfile Car::GetTuningProfile() const
         {
             Data::SuspensionTuningProfile profile;
             if (m_suspensions[0])
             {
-                profile.front                   = m_suspensions[0]->GetTuning();
-                profile.antiRoll.frontStiffness = m_suspensions[0]->GetAntiRollSettings().stiffness;
-                profile.antiRoll.maxForce       = m_suspensions[0]->GetAntiRollSettings().maxForce;
+                profile.front = m_suspensions[0]->GetTuning();
             }
             if (m_suspensions[1])
             {
-                profile.rear                   = m_suspensions[1]->GetTuning();
-                profile.antiRoll.rearStiffness = m_suspensions[1]->GetAntiRollSettings().stiffness;
+                profile.rear = m_suspensions[1]->GetTuning();
             }
             return profile;
         }

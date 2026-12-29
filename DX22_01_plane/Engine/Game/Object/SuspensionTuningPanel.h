@@ -47,8 +47,6 @@ namespace Game
                 SUSPENSION_STROKE,
                 DAMPER_STRENGTH,
                 BUMP_STOP_MAX_FORCE,
-                FRONT_ANTI_ROLL_STIFFNESS,
-                REAR_ANTI_ROLL_STIFFNESS,
             };
 
             // --- UIの状態管理用列挙型 ---
@@ -56,7 +54,6 @@ namespace Game
             {
                 FRONT,
                 REAR,
-                ANTI_ROLL,
             };
 
         private:

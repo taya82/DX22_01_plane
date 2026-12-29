@@ -26,21 +26,7 @@ namespace Game
         {
             DirectX::SimpleMath::Vector3 localAnchor = DirectX::SimpleMath::Vector3::Zero;  // サスペンションの取り付け位置（ローカル座標）
             float restLength                         = 0.9f;                                // サスペンションの自然長（最大ストロークを収容する）
-            float springStiffness                    = 1200.0f;                             // スプリングの剛性（バネ定数）
-            float strokeLength                       = 0.55f;                               // 最大圧縮ストローク
-            float compressionDamperCoefficient       = 140.0f;                              // 縮み側のダンパー係数
-            float reboundDamperCoefficient           = 220.0f;                              // 伸び側のダンパー係数
-            float bumpStopMaxForce                   = 3000.0f;                             // 完全圧縮時の追加支持力
-            float maxForce                           = 5000.0f;                             // ばね・ダンパー力の上限
-        };
-
-        /// <summary>
-        /// 同じ車軸の左右で共有するアンチロール設定
-        /// </summary>
-        struct AntiRollSettings
-        {
-            float stiffness = 500.0f;
-            float maxForce  = 1000.0f;
+            Data::SuspensionAxleTuning tuning;                                              // 車軸ごとのばね・ダンパー設定
         };
 
         /// <summary>
@@ -77,15 +63,15 @@ namespace Game
         public:
             Suspension(Game::Object::GameObject& owner,
                        my::observer_ptr<WheelCollider> collider,
-                       const SuspensionWheelSettings& settings,
-                       const AntiRollSettings& antiRoll);
+                       const DirectX::SimpleMath::Vector3& localAnchor,
+                       bool isFront);
 
             void FixedUpdate() override;
 
             void ResetState();
 
-            void ApplyTuning(const Data::SuspensionAxleTuning& tuning, const AntiRollSettings& antiRoll);
-            void ApplySettings(const SuspensionWheelSettings& settings, const AntiRollSettings& antiRoll);
+            void ApplyTuning(const Data::SuspensionAxleTuning& tuning);
+            void SetLocalAnchor(const DirectX::SimpleMath::Vector3& localAnchor);
             void ApplyAntiRoll(Suspension& other);
 
             [[nodiscard]] bool IsReady() const;
@@ -95,19 +81,14 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] Data::SuspensionAxleTuning GetTuning() const
+            [[nodiscard]] const Data::SuspensionAxleTuning& GetTuning() const
             {
-                return BuildTuning();
+                return m_settings.tuning;
             }
 
             [[nodiscard]] const SuspensionWheelSettings& GetSettings() const
             {
                 return m_settings;
-            }
-
-            [[nodiscard]] const AntiRollSettings& GetAntiRollSettings() const
-            {
-                return m_antiRoll;
             }
 
             [[nodiscard]] const SuspensionWheelState& GetState() const
@@ -137,14 +118,12 @@ namespace Game
             my::observer_ptr<Transform> m_transform;
 
             SuspensionWheelSettings m_settings;
-            AntiRollSettings m_antiRoll;
+            const float m_antiRollStiffness;
             SuspensionWheelState m_state;
 
         private:
             void UpdateOffset();
             void UpdateNormalLoad();
-
-            [[nodiscard]] Data::SuspensionAxleTuning BuildTuning() const;
 
 #ifdef _DEBUG
             static constexpr std::size_t HISTORY_SIZE                = 300;

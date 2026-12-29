@@ -21,21 +21,32 @@ namespace Game
 {
     namespace Component
     {
+        namespace
+        {
+            // アンチロールバーは車軸ごとに固定し、左右の支持力の配分にだけ使う。
+            constexpr float FRONT_ANTI_ROLL_STIFFNESS = 500.0f;   // 前輪の剛性 [N/m]
+            constexpr float REAR_ANTI_ROLL_STIFFNESS  = 1000.0f;  // 後輪の剛性 [N/m]
+            constexpr float ANTI_ROLL_MAX_FORCE       = 500.0f;   // 左右で移す支持力の上限 [N]
+        }  // namespace
+
         /// <summary>
-        /// セッティングを適用するコンストラクタ
+        /// 車軸に応じたサスペンションの初期設定を適用する
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
         /// <param name="collider">ホイールコライダーへの参照</param>
-        /// <param name="settings">サスペンションの設定</param>
-        /// <param name="antiRoll">アンチロールバーの設定</param>
+        /// <param name="localAnchor">車体のローカル座標での取付位置</param>
+        /// <param name="isFront">前輪かどうか</param>
         Suspension::Suspension(Game::Object::GameObject& owner,
                                my::observer_ptr<WheelCollider> collider,
-                               const SuspensionWheelSettings& settings,
-                               const AntiRollSettings& antiRoll) :
+                               const DSMath::Vector3& localAnchor,
+                               bool isFront) :
             Component(owner),
-            m_collider(collider)
+            m_collider(collider),
+            m_antiRollStiffness(isFront ? FRONT_ANTI_ROLL_STIFFNESS : REAR_ANTI_ROLL_STIFFNESS)
         {
-            ApplySettings(settings, antiRoll);
+            const Data::SuspensionTuningProfile defaults {};
+            m_settings.localAnchor = localAnchor;
+            ApplyTuning(isFront ? defaults.front : defaults.rear);
         }
 
         /// <summary>
@@ -127,11 +138,12 @@ namespace Game
                 m_state.groundVelocity = hit->velocity;
 
                 // --- ストローク量の計算 ---
+                const auto& tuning = m_settings.tuning;
                 // 自然長からヒット距離を引いた分だけ縮んでいるとみなし、ストローク範囲内にクランプ
                 const float requiredCompression = m_settings.restLength - hit->distance;
-                m_state.overtravel              = (std::max)(requiredCompression - m_settings.strokeLength, 0.0f);
-                m_state.compression             = std::clamp(requiredCompression, 0.0f, m_settings.strokeLength);
-                m_state.compressionRatio        = m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+                m_state.overtravel              = (std::max)(requiredCompression - tuning.strokeLength, 0.0f);
+                m_state.compression             = std::clamp(requiredCompression, 0.0f, tuning.strokeLength);
+                m_state.compressionRatio        = tuning.strokeLength > 0.0f ? m_state.compression / tuning.strokeLength : 0.0f;
 
                 // --- 圧縮速度の計算 ---
                 // 距離の飛びを微分せず、接地点における相対速度を法線方向へ投影して求める。
@@ -142,7 +154,7 @@ namespace Game
 
                 // --- 減衰係数の選択 ---
                 // 圧縮中(compressionSpeed >= 0)は圧側、伸長中は伸側の減衰係数を使う
-                const float damping = compressionSpeed >= 0.0f ? m_settings.compressionDamperCoefficient : m_settings.reboundDamperCoefficient;
+                const float damping = compressionSpeed >= 0.0f ? tuning.compressionDamping : tuning.reboundDamping;
 
                 // --- バンプストップ係数 ---
                 // ストロークの75%から作動し、終端までに0→1へ立ち上がる。
@@ -151,14 +163,14 @@ namespace Game
 
                 // --- 支持力の計算 ---
                 // ばね反力(kx) + バンプストップ反力(終端付近で急増する非線形項)
-                m_state.springForce = m_settings.springStiffness * m_state.compression + m_settings.bumpStopMaxForce * bump * bump;
+                m_state.springForce = tuning.springStiffness * m_state.compression + tuning.bumpStopMaxForce * bump * bump;
                 // ダンパー反力(圧縮/伸び速度に比例)
                 m_state.damperForce = damping * compressionSpeed;
 
                 // --- 支持力の合計 ---
                 // タイヤと地面の垂直抗力は0以上(押す方向にしか働かない)
                 // 異常値を防ぐために、maxForceで上限をかける
-                m_state.suspensionForce = std::clamp(m_state.springForce + m_state.damperForce, 0.0f, m_settings.maxForce);
+                m_state.suspensionForce = std::clamp(m_state.springForce + m_state.damperForce, 0.0f, tuning.maxForce);
 
                 // ストローク終端を超えた分は、通常のばねとは別の硬いばねと減衰で押し戻す。
                 // 伸び側では減衰で反力を弱めるが、路面を引っ張る力にはしない。
@@ -198,38 +210,26 @@ namespace Game
         /// 保存データの1アクスル分の調整値を、この1輪へ反映する。
         /// </summary>
         /// <param name="tuning">サスペンションの調整値</param>
-        /// <param name="antiRoll">アンチロールバーの設定</param>
-        void Suspension::ApplyTuning(const Data::SuspensionAxleTuning& tuning, const AntiRollSettings& antiRoll)
+        void Suspension::ApplyTuning(const Data::SuspensionAxleTuning& tuning)
         {
-            auto settings                         = m_settings;
-            settings.springStiffness              = tuning.springStiffness;
-            settings.strokeLength                 = tuning.strokeLength;
-            settings.compressionDamperCoefficient = tuning.compressionDamping;
-            settings.reboundDamperCoefficient     = tuning.reboundDamping;
-            settings.bumpStopMaxForce             = tuning.bumpStopMaxForce;
-            settings.maxForce                     = tuning.maxForce;
+            auto& settings              = m_settings.tuning;
+            settings.springStiffness    = (std::max)(tuning.springStiffness, 0.0f);
+            settings.strokeLength       = std::clamp(tuning.strokeLength, 0.0f, m_settings.restLength);
+            settings.compressionDamping = (std::max)(tuning.compressionDamping, 0.0f);
+            settings.reboundDamping     = (std::max)(tuning.reboundDamping, 0.0f);
+            settings.bumpStopMaxForce   = (std::max)(tuning.bumpStopMaxForce, 0.0f);
+            settings.maxForce           = (std::max)(tuning.maxForce, 0.0f);
 
-            ApplySettings(settings, antiRoll);
+            UpdateOffset();
         }
 
         /// <summary>
-        /// サスペンションの設定を適用する。
+        /// サスペンションの取付位置を更新する
         /// </summary>
-        /// <param name="settings">サスペンションの設定</param>
-        /// <param name="antiRoll">アンチロールバーの設定</param>
-        void Suspension::ApplySettings(const SuspensionWheelSettings& settings, const AntiRollSettings& antiRoll)
+        /// <param name="localAnchor">車体のローカル座標での取付位置</param>
+        void Suspension::SetLocalAnchor(const DSMath::Vector3& localAnchor)
         {
-            m_settings                              = settings;
-            m_settings.restLength                   = (std::max)(m_settings.restLength, 0.0f);
-            m_settings.strokeLength                 = std::clamp(m_settings.strokeLength, 0.0f, m_settings.restLength);
-            m_settings.springStiffness              = (std::max)(m_settings.springStiffness, 0.0f);
-            m_settings.compressionDamperCoefficient = (std::max)(m_settings.compressionDamperCoefficient, 0.0f);
-            m_settings.reboundDamperCoefficient     = (std::max)(m_settings.reboundDamperCoefficient, 0.0f);
-            m_settings.bumpStopMaxForce             = (std::max)(m_settings.bumpStopMaxForce, 0.0f);
-            m_settings.maxForce                     = (std::max)(m_settings.maxForce, 0.0f);
-            m_antiRoll.stiffness                    = (std::max)(antiRoll.stiffness, 0.0f);
-            m_antiRoll.maxForce                     = (std::max)(antiRoll.maxForce, 0.0f);
-
+            m_settings.localAnchor = localAnchor;
             UpdateOffset();
         }
 
@@ -256,9 +256,9 @@ namespace Game
             }
 
             // 左右の圧縮差に比例してアンチロール力を発生(差が同じなら無効、片輪だけ沈むと反応)
-            const float force = std::clamp(m_antiRoll.stiffness * (m_state.compression - other.m_state.compression),
-                                           -(std::min)(m_antiRoll.maxForce, m_state.suspensionForce),
-                                           (std::min)(m_antiRoll.maxForce, other.m_state.suspensionForce));
+            const float force = std::clamp(m_antiRollStiffness * (m_state.compression - other.m_state.compression),
+                                           -(std::min)(ANTI_ROLL_MAX_FORCE, m_state.suspensionForce),
+                                           (std::min)(ANTI_ROLL_MAX_FORCE, other.m_state.suspensionForce));
 
             // 左右の支持力を移す
             m_state.antiRollForce       = force;
@@ -305,9 +305,10 @@ namespace Game
         /// </summary>
         void Suspension::UpdateOffset()
         {
-            m_state.compression      = std::clamp(m_state.compression, 0.0f, m_settings.strokeLength);
+            const float strokeLength = m_settings.tuning.strokeLength;
+            m_state.compression      = std::clamp(m_state.compression, 0.0f, strokeLength);
             m_state.currentLength    = m_settings.restLength - m_state.compression;
-            m_state.compressionRatio = m_settings.strokeLength > 0.0f ? m_state.compression / m_settings.strokeLength : 0.0f;
+            m_state.compressionRatio = strokeLength > 0.0f ? m_state.compression / strokeLength : 0.0f;
 
             if (m_collider)
             {
@@ -333,22 +334,6 @@ namespace Game
             const float t = std::clamp((alignment - FADE_END_COS) / (FADE_START_COS - FADE_END_COS), 0.0f, 1.0f);
             const float supportScale = t * t * (3.0f - 2.0f * t);
             m_state.normalLoad = m_state.totalForce / (std::max)(alignment, FADE_START_COS) * supportScale;
-        }
-
-        /// <summary>
-        /// 現在のサスペンション設定から調整値を構築する内部関数
-        /// </summary>
-        /// <returns>サスペンションの調整値</returns>
-        Data::SuspensionAxleTuning Suspension::BuildTuning() const
-        {
-            Data::SuspensionAxleTuning tuning;
-            tuning.springStiffness    = m_settings.springStiffness;
-            tuning.strokeLength       = m_settings.strokeLength;
-            tuning.compressionDamping = m_settings.compressionDamperCoefficient;
-            tuning.reboundDamping     = m_settings.reboundDamperCoefficient;
-            tuning.bumpStopMaxForce   = m_settings.bumpStopMaxForce;
-            tuning.maxForce           = m_settings.maxForce;
-            return tuning;
         }
 
 #ifdef _DEBUG
@@ -406,7 +391,7 @@ namespace Game
                     ImGui::PlotLines("Stroke", m_compressionHistory.data(), COUNT, offset, nullptr, 0, 1, ImVec2(0, 55));
                     // 底つき反力や法線方向への変換で通常の上限を超えても表示する。
                     const float loadRange =
-                        (std::max)(m_settings.maxForce + m_antiRoll.maxForce, *std::max_element(m_forceHistory.begin(), m_forceHistory.end()));
+                        (std::max)(m_settings.tuning.maxForce + ANTI_ROLL_MAX_FORCE, *std::max_element(m_forceHistory.begin(), m_forceHistory.end()));
                     ImGui::PlotLines("Load", m_forceHistory.data(), COUNT, offset, nullptr, 0, (std::max)(loadRange, 1.0f), ImVec2(0, 55));
 
                     ImGui::Text("Spring %.1f N | Damper %.1f N | Anti-roll %.1f N", m_state.springForce, m_state.damperForce, m_state.antiRollForce);
@@ -415,7 +400,7 @@ namespace Game
 
                     // 同じ縦軸で比較し、減衰力・アンチロール力の負方向も表示する。
                     // クランプ前の力が上限を超えても、履歴がグラフからはみ出さないようにする。
-                    float forceRange = (std::max)(m_settings.maxForce + m_antiRoll.maxForce, 1.0f);
+                    float forceRange = (std::max)(m_settings.tuning.maxForce + ANTI_ROLL_MAX_FORCE, 1.0f);
                     for (std::size_t i = 0; i < HISTORY_SIZE; ++i)
                     {
                         forceRange = (std::max)({forceRange,

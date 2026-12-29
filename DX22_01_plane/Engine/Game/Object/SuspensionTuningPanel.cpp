@@ -25,35 +25,6 @@ namespace Game
         namespace
         {
             /// <summary>
-            /// 物理計算用の連続値を、プレイヤー向けの指定段階数へ変換する
-            /// </summary>
-            /// <param name="value">変換する物理計算用の値</param>
-            /// <param name="minimum">物理計算用の最小値</param>
-            /// <param name="maximum">物理計算用の最大値</param>
-            /// <returns>変換された段階の調整値</returns>
-            [[nodiscard]] int PhysicsValueToTuningLevel(float value, float minimum, float maximum, int maximumLevel = 5)
-            {
-                constexpr int MINIMUM_LEVEL = 1;
-                const float ratio           = std::clamp((value - minimum) / (maximum - minimum), 0.0f, 1.0f);
-                return MINIMUM_LEVEL + static_cast<int>(std::lround(ratio * static_cast<float>(maximumLevel - MINIMUM_LEVEL)));
-            }
-
-            /// <summary>
-            /// プレイヤー向けの段階値を、物理計算用の連続値へ戻す
-            /// </summary>
-            /// <param name="level">変換する段階の調整値</param>
-            /// <param name="minimum">物理計算用の最小値</param>
-            /// <param name="maximum">物理計算用の最大値</param>
-            /// <returns>変換された物理計算用の連続値</returns>
-            [[nodiscard]] float TuningLevelToPhysicsValue(int level, float minimum, float maximum, int maximumLevel = 5)
-            {
-                constexpr int MINIMUM_LEVEL = 1;
-                const int sanitizedLevel    = std::clamp(level, MINIMUM_LEVEL, maximumLevel);
-                const float ratio           = static_cast<float>(sanitizedLevel - MINIMUM_LEVEL) / static_cast<float>(maximumLevel - MINIMUM_LEVEL);
-                return minimum + (maximum - minimum) * ratio;
-            }
-
-            /// <summary>
             /// N/mで保持しているばね定数を、実車で使われるN/mmのスプリングレートとして操作する
             /// </summary>
             /// <param name="springStiffness">操作するばね定数</param>
@@ -94,39 +65,50 @@ namespace Game
             }
 
             /// <summary>
-            /// ダンパーやスタビライザーの内部値を、指定段階数の調整値として操作する
+            /// ダンパーとバンプラバーの強さを5段階で操作し、変更時だけ0～1の割合に戻す。
             /// </summary>
-            /// <param name="physicsValue">操作する物理計算用の値</param>
-            /// <param name="minimum">物理計算用の最小値</param>
-            /// <param name="maximum">物理計算用の最大値</param>
-            /// <returns>スライダーの操作結果</returns>
-            bool DrawTuningLevelSlider(float& physicsValue, float minimum, float maximum, int maximumLevel = 5)
+            /// <param name="ratio">最大値に対する割合</param>
+            /// <returns>スライダーの値が変更された場合はtrue</returns>
+            bool DrawTuningLevelSlider(float& ratio)
             {
-                int level = PhysicsValueToTuningLevel(physicsValue, minimum, maximum, maximumLevel);
-
-                if (!ImGui::SliderInt("##Value", &level, 1, maximumLevel, "%d / 5"))
-                {
-                    return false;
-                }
-
-                physicsValue = TuningLevelToPhysicsValue(level, minimum, maximum, maximumLevel);
-                return true;
-            }
-
-            /// <summary>
-            /// 1つの段階で縮み側・伸び側の減衰を連動させる。
-            /// 既存プリセットの個別値は、プレイヤーが操作するまで保持する。
-            /// </summary>
-            bool DrawDamperStrengthSlider(Data::SuspensionAxleTuning& tuning)
-            {
-                int level = PhysicsValueToTuningLevel(tuning.compressionDamping, 0.0f, 1000.0f, 5);
+                int level = 1 + static_cast<int>(std::lround(std::clamp(ratio, 0.0f, 1.0f) * 4.0f));
                 if (!ImGui::SliderInt("##Value", &level, 1, 5, "%d / 5"))
                 {
                     return false;
                 }
 
-                tuning.compressionDamping = TuningLevelToPhysicsValue(level, 0.0f, 1000.0f, 5);
-                tuning.reboundDamping     = TuningLevelToPhysicsValue(level, 0.0f, 1500.0f, 5);
+                ratio = static_cast<float>(std::clamp(level, 1, 5) - 1) / 4.0f;
+                return true;
+            }
+
+            /// <summary>
+            /// 既存プリセットの個別値を保ち、操作時だけ縮み側・伸び側の減衰を連動させる。
+            /// </summary>
+            bool DrawDamperStrengthSlider(Data::SuspensionAxleTuning& tuning)
+            {
+                float ratio = tuning.compressionDamping / 1000.0f;
+                if (!DrawTuningLevelSlider(ratio))
+                {
+                    return false;
+                }
+
+                tuning.compressionDamping = ratio * 1000.0f;
+                tuning.reboundDamping     = ratio * 1500.0f;
+                return true;
+            }
+
+            /// <summary>
+            /// バンプラバーの硬さを5段階で操作する。
+            /// </summary>
+            bool DrawBumpStopSlider(float& bumpStopMaxForce)
+            {
+                float ratio = bumpStopMaxForce / 10000.0f;
+                if (!DrawTuningLevelSlider(ratio))
+                {
+                    return false;
+                }
+
+                bumpStopMaxForce = ratio * 10000.0f;
                 return true;
             }
         }  // namespace
@@ -342,14 +324,6 @@ namespace Game
                 "ストローク終端付近で働くバンプラバーの硬さを1～5段階で設定します。",
             };
 
-            static constexpr HelpContent FRONT_ANTI_ROLL_HELP {
-                "フロント側のスタビライザーの効きを1～5段階で設定します。",
-            };
-
-            static constexpr HelpContent REAR_ANTI_ROLL_HELP {
-                "リア側のスタビライザーの効きを1～5段階で設定します。",
-            };
-
             // 現在選択されている項目の説明を取得する。
             const HelpContent* help = nullptr;
             switch (m_selectedHelpItem)
@@ -368,14 +342,6 @@ namespace Game
 
                 case TuningHelpItem::BUMP_STOP_MAX_FORCE:
                     help = &BUMP_FORCE_HELP;
-                    break;
-
-                case TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS:
-                    help = &FRONT_ANTI_ROLL_HELP;
-                    break;
-
-                case TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS:
-                    help = &REAR_ANTI_ROLL_HELP;
                     break;
 
                 case TuningHelpItem::NONE:
@@ -666,9 +632,9 @@ namespace Game
 
             ImGui::Spacing();
 
-            // --- 調整対象：フロント・リア・スタビライザーの切り替え ---
+            // --- 調整対象：フロント・リアの切り替え ---
             const float sectionSpacing   = ImGui::GetStyle().ItemSpacing.x;
-            const float sectionWidth     = (ImGui::GetContentRegionAvail().x - sectionSpacing * 2.0f) / 3.0f;
+            const float sectionWidth     = (ImGui::GetContentRegionAvail().x - sectionSpacing) / 2.0f;
             const auto drawSectionButton = [this, sectionWidth, uiScale](const char* label, TuningSection section)
             {
                 const bool selected = m_selectedSection == section;
@@ -697,8 +663,6 @@ namespace Game
             drawSectionButton("フロント", TuningSection::FRONT);
             ImGui::SameLine();
             drawSectionButton("リア", TuningSection::REAR);
-            ImGui::SameLine();
-            drawSectionButton("スタビライザー", TuningSection::ANTI_ROLL);
 
             // --- 調整行：項目名・スライダー・説明ボタンを共通描画 ---
             bool changed = false;
@@ -833,97 +797,57 @@ namespace Game
                 // BeginChildは独立したImGuiウィンドウになるため、親と同じ文字倍率を明示的に設定する。
                 ImGui::SetWindowFontScale(uiScale);
 
-                switch (m_selectedSection)
+                const bool front                   = m_selectedSection == TuningSection::FRONT;
+                Data::SuspensionAxleTuning& tuning = front ? m_tuningProfile.front : m_tuningProfile.rear;
+                ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), front ? "フロントサスペンション" : "リアサスペンション");
+                ImGui::TextDisabled("値は現在の車へリアルタイムで反映されます");
+                ImGui::Separator();
+                ImGui::PushID(front ? "Front" : "Rear");
+                if (beginTuningTable())
                 {
-                    case TuningSection::FRONT:
-                    case TuningSection::REAR:
-                    {
-                        const bool front                   = m_selectedSection == TuningSection::FRONT;
-                        Data::SuspensionAxleTuning& tuning = front ? m_tuningProfile.front : m_tuningProfile.rear;
-                        ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), front ? "フロントサスペンション" : "リアサスペンション");
-                        ImGui::TextDisabled("値は現在の車へリアルタイムで反映されます");
-                        ImGui::Separator();
-                        ImGui::PushID(front ? "Front" : "Rear");
-                        if (beginTuningTable())
+                    drawTuningRow(
+                        "ばねの硬さ",
+                        [&tuning]()
                         {
-                            drawTuningRow(
-                                "ばねの硬さ",
-                                [&tuning]()
-                                {
-                                    return DrawSpringRateSlider(tuning.springStiffness);
-                                },
-                                "ソフト",
-                                "ハード",
-                                TuningHelpItem::SPRING_STIFFNESS);
+                            return DrawSpringRateSlider(tuning.springStiffness);
+                        },
+                        "ソフト",
+                        "ハード",
+                        TuningHelpItem::SPRING_STIFFNESS);
 
-                            drawTuningRow(
-                                "ストローク",
-                                [&tuning]()
-                                {
-                                    return DrawSuspensionStrokeSlider(tuning.strokeLength);
-                                },
-                                "短い",
-                                "長い",
-                                TuningHelpItem::SUSPENSION_STROKE);
-
-                            drawTuningRow(
-                                "ダンパーの強さ",
-                                [&tuning]()
-                                {
-                                    return DrawDamperStrengthSlider(tuning);
-                                },
-                                "弱い",
-                                "強い",
-                                TuningHelpItem::DAMPER_STRENGTH);
-
-                            drawTuningRow(
-                                "バンプラバーの硬さ",
-                                [&tuning]()
-                                {
-                                    return DrawTuningLevelSlider(tuning.bumpStopMaxForce, 0.0f, 10000.0f, 5);
-                                },
-                                "ソフト",
-                                "ハード",
-                                TuningHelpItem::BUMP_STOP_MAX_FORCE);
-
-                            ImGui::EndTable();
-                        }
-                        ImGui::PopID();
-                        break;
-                    }
-
-                    case TuningSection::ANTI_ROLL:
-                        ImGui::TextColored(ImVec4(0.82f, 0.31f, 0.04f, 1.00f), "スタビライザー");
-                        ImGui::TextDisabled("前を強くするとアンダー寄り、後ろを強くするとオーバー寄り");
-                        ImGui::Separator();
-                        ImGui::PushID("AntiRoll");
-                        if (beginTuningTable())
+                    drawTuningRow(
+                        "ストローク",
+                        [&tuning]()
                         {
-                            drawTuningRow(
-                                "フロントスタビライザー",
-                                [this]()
-                                {
-                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.frontStiffness, 0.0f, 2000.0f, 5);
-                                },
-                                "弱い",
-                                "強い",
-                                TuningHelpItem::FRONT_ANTI_ROLL_STIFFNESS);
+                            return DrawSuspensionStrokeSlider(tuning.strokeLength);
+                        },
+                        "短い",
+                        "長い",
+                        TuningHelpItem::SUSPENSION_STROKE);
 
-                            drawTuningRow(
-                                "リアスタビライザー",
-                                [this]()
-                                {
-                                    return DrawTuningLevelSlider(m_tuningProfile.antiRoll.rearStiffness, 0.0f, 2000.0f, 5);
-                                },
-                                "弱い",
-                                "強い",
-                                TuningHelpItem::REAR_ANTI_ROLL_STIFFNESS);
+                    drawTuningRow(
+                        "ダンパーの強さ",
+                        [&tuning]()
+                        {
+                            return DrawDamperStrengthSlider(tuning);
+                        },
+                        "弱い",
+                        "強い",
+                        TuningHelpItem::DAMPER_STRENGTH);
 
-                            ImGui::EndTable();
-                        }
-                        ImGui::PopID();
-                        break;
+                    drawTuningRow(
+                        "バンプラバーの硬さ",
+                        [&tuning]()
+                        {
+                            return DrawBumpStopSlider(tuning.bumpStopMaxForce);
+                        },
+                        "ソフト",
+                        "ハード",
+                        TuningHelpItem::BUMP_STOP_MAX_FORCE);
+
+                    ImGui::EndTable();
                 }
+                ImGui::PopID();
             }
             ImGui::EndChild();
             ImGui::PopStyleVar();

@@ -1,5 +1,5 @@
 {
-    "version": 7,
+    "version": 8,
     "activePresetIndex": 0,
     "presets": [
         {
@@ -21,11 +21,6 @@
                     "reboundLevel": 3,
                     "bumpRubberLevel": 1,
                     "maxForce": 4500.0
-                },
-                "antiRoll": {
-                    "frontLevel": 2,
-                    "rearLevel": 3,
-                    "maxForce": 500.0
                 }
             }
         },
@@ -48,11 +43,6 @@
                     "reboundLevel": 3,
                     "bumpRubberLevel": 1,
                     "maxForce": 4500.0
-                },
-                "antiRoll": {
-                    "frontLevel": 2,
-                    "rearLevel": 3,
-                    "maxForce": 500.0
                 }
             }
         },
@@ -75,11 +65,6 @@
                     "reboundLevel": 3,
                     "bumpRubberLevel": 1,
                     "maxForce": 4500.0
-                },
-                "antiRoll": {
-                    "frontLevel": 2,
-                    "rearLevel": 3,
-                    "maxForce": 500.0
                 }
             }
         }

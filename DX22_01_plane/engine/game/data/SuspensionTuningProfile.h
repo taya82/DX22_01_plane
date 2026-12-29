@@ -27,31 +27,11 @@ namespace Game
         };
 
         /// <summary>
-        /// アンチロールバーのプレイヤー調整項目
-        /// </summary>
-        struct SuspensionAntiRollTuning
-        {
-            float frontStiffness = 600.0f;
-            float rearStiffness  = 1000.0f;
-            float maxForce       = 500.0f;
-        };
-
-        /// <summary>
         /// フリー走行で編集し、タイムアタックへ引き継ぐサスペンション設定
         /// </summary>
         struct SuspensionTuningProfile
         {
-            static constexpr int CURRENT_VERSION = 7;
-
-            int version = CURRENT_VERSION;
-            SuspensionAxleTuning front {
-                3200.0f,
-                0.55f,
-                400.0f,
-                700.0f,
-                1000.0f,
-                4000.0f,
-            };
+            SuspensionAxleTuning front;
             SuspensionAxleTuning rear {
                 3000.0f,
                 0.55f,
@@ -60,7 +40,6 @@ namespace Game
                 1200.0f,
                 4500.0f,
             };
-            SuspensionAntiRollTuning antiRoll;
         };
 
         /// <summary>
@@ -78,10 +57,9 @@ namespace Game
         /// </summary>
         struct SuspensionPresetCollection
         {
-            static constexpr int CURRENT_VERSION      = 7;
+            static constexpr int CURRENT_VERSION      = 8;
             static constexpr std::size_t PRESET_COUNT = 3;
 
-            int version                   = CURRENT_VERSION;
             std::size_t activePresetIndex = 0;
             std::array<SuspensionPresetSlot, PRESET_COUNT> presets;
         };

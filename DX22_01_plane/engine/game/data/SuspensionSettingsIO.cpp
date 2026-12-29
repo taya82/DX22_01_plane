@@ -39,7 +39,7 @@ namespace Game
             /// <param name="value">変換する内部値（有限値かつ0～maximumの範囲に補正済みであること）</param>
             /// <param name="maximum">レベルmaximumLevelに対応する内部値の最大値（正の有限値）</param>
             /// <returns>内部値に対応する1～maximumLevelの整数レベル</returns>
-            int WriteLevel(float value, float maximum, int maximumLevel = 20)
+            int WriteLevel(float value, float maximum, int maximumLevel)
             {
                 return 1 + static_cast<int>(std::lround(value / maximum * static_cast<float>(maximumLevel - 1)));
             }
@@ -52,7 +52,7 @@ namespace Game
             /// <param name="maximum">レベルmaximumLevelに対応する内部値の最大値（正の有限値）</param>
             /// <param name="fallback">キー欠落時や非有限値の代わりに使う内部値（有限値かつ0～maximumの範囲）</param>
             /// <returns>レベルに対応する内部値。キー欠落時はfallbackをそのまま返し、非有限値の場合はfallbackを最も近いレベルへ丸めて変換する</returns>
-            float ReadLevel(const Json& json, const char* key, float maximum, float fallback, int maximumLevel = 20)
+            float ReadLevel(const Json& json, const char* key, float maximum, float fallback, int maximumLevel)
             {
                 if (!json.contains(key))
                 {
@@ -79,24 +79,22 @@ namespace Game
 
                 axle.strokeLength = version >= 3 ? json.value("strokeLengthMm", axle.strokeLength * 1000.0f) / 1000.0f
                                                  : json.value("strokeLength", axle.strokeLength);
+                axle.maxForce     = json.value("maxForce", axle.maxForce);
                 if (version < 4)
                 {
                     axle.springStiffness    = json.value("springStiffness", axle.springStiffness);
                     axle.compressionDamping = json.value("compressionDamping", axle.compressionDamping);
                     axle.reboundDamping     = json.value("reboundDamping", axle.reboundDamping);
                     axle.bumpStopMaxForce   = json.value("bumpStopMaxForce", axle.bumpStopMaxForce);
+                    return;
                 }
-                axle.maxForce = json.value("maxForce", axle.maxForce);
-                if (version >= 4)
-                {
-                    axle.springStiffness = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
-                    axle.compressionDamping =
-                        ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
-                    axle.reboundDamping = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
-                    axle.bumpStopMaxForce =
-                        ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, version >= 7 ? 5 : (version >= 5 ? 10 : 20));
-                    // 旧設定のクリアランスは読み込まない。作動開始率は物理計算内で75%固定。
-                }
+
+                // 旧形式の段階数で読み戻し、保存時に現在の5段階へ変換する。
+                const int maximumLevel  = version >= 7 ? 5 : (version >= 5 ? 10 : 20);
+                axle.springStiffness    = json.value("springRateNPerMm", axle.springStiffness / 1000.0f) * 1000.0f;
+                axle.compressionDamping = ReadLevel(json, "compressionLevel", 1000.0f, axle.compressionDamping, maximumLevel);
+                axle.reboundDamping     = ReadLevel(json, "reboundLevel", 1500.0f, axle.reboundDamping, maximumLevel);
+                axle.bumpStopMaxForce   = ReadLevel(json, "bumpRubberLevel", 10000.0f, axle.bumpStopMaxForce, maximumLevel);
             }
 
             /// <summary>
@@ -121,24 +119,6 @@ namespace Game
                 if (const auto rear = json.find("rear"); rear != json.end())
                 {
                     ReadAxle(*rear, profile.rear, version);
-                }
-
-                if (const auto antiRoll = json.find("antiRoll"); antiRoll != json.end() && antiRoll->is_object())
-                {
-                    if (version >= 3)
-                    {
-                        profile.antiRoll.frontStiffness =
-                            ReadLevel(*antiRoll, "frontLevel", 2000.0f, profile.antiRoll.frontStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
-                        profile.antiRoll.rearStiffness =
-                            ReadLevel(*antiRoll, "rearLevel", 2000.0f, profile.antiRoll.rearStiffness, version >= 7 ? 5 : (version >= 6 ? 10 : 20));
-                    }
-                    else
-                    {
-                        profile.antiRoll.frontStiffness = antiRoll->value("frontStiffness", profile.antiRoll.frontStiffness);
-                        profile.antiRoll.rearStiffness  = antiRoll->value("rearStiffness", profile.antiRoll.rearStiffness);
-                    }
-
-                    profile.antiRoll.maxForce = antiRoll->value("maxForce", profile.antiRoll.maxForce);
                 }
 
                 return SuspensionSettingsIO::Sanitize(profile);
@@ -172,12 +152,6 @@ namespace Game
                 return Json {
                     {"front", WriteAxle(profile.front)},
                     {"rear", WriteAxle(profile.rear)},
-                    {"antiRoll",
-                     {
-                         {"frontLevel", WriteLevel(profile.antiRoll.frontStiffness, 2000.0f, 5)},
-                         {"rearLevel", WriteLevel(profile.antiRoll.rearStiffness, 2000.0f, 5)},
-                         {"maxForce", profile.antiRoll.maxForce},
-                     }},
                 };
             }
         }  // namespace
@@ -220,7 +194,6 @@ namespace Game
                 if (presetsJson != root.end() && presetsJson->is_array())
                 {
                     SuspensionPresetCollection loaded = GetDefaultPresets();
-                    loaded.version                    = SuspensionPresetCollection::CURRENT_VERSION;
                     const int activeIndex             = root.value("activePresetIndex", 0);
                     loaded.activePresetIndex          = activeIndex < 0 ? 0 : static_cast<std::size_t>(activeIndex);
 
@@ -246,14 +219,13 @@ namespace Game
                     result.collection           = Sanitize(loaded);
                     result.succeeded            = true;
                     result.migratedLegacyFormat = version < SuspensionPresetCollection::CURRENT_VERSION;
-                    result.message = result.migratedLegacyFormat ? "旧バージョンのプリセットを読み込みました。保存するとダンパー・バンプラバー・スタ"
-                                                                   "ビライザーが5段階の新形式へ変換されます。"
+                    result.message = result.migratedLegacyFormat ? "旧バージョンのプリセットを読み込みました。保存すると新形式へ変換されます。"
                                                                  : "サスペンションのプリセットを読み込みました。";
                     return result;
                 }
 
-                // 旧形式にはfront/rear/antiRollがルート直下にある。
-                if (root.find("front") != root.end() || root.find("rear") != root.end() || root.find("antiRoll") != root.end())
+                // 旧形式にはfront/rearがルート直下にある。
+                if (root.find("front") != root.end() || root.find("rear") != root.end())
                 {
                     result.collection.presets[0].profile = ReadProfile(root, version);
                     result.collection.presets[0].used    = true;
@@ -313,7 +285,7 @@ namespace Game
             }
 
             const Json root {
-                {"version", sanitized.version},
+                {"version", SuspensionPresetCollection::CURRENT_VERSION},
                 {"activePresetIndex", sanitized.activePresetIndex},
                 {"presets", std::move(presets)},
             };
@@ -355,7 +327,6 @@ namespace Game
         {
             const SuspensionTuningProfile defaults = GetDefaultProfile();
             SuspensionTuningProfile sanitized      = profile;
-            sanitized.version                      = SuspensionTuningProfile::CURRENT_VERSION;
 
             const auto sanitizeAxle = [](SuspensionAxleTuning& axle, const SuspensionAxleTuning& fallback)
             {
@@ -372,9 +343,6 @@ namespace Game
 
             sanitizeAxle(sanitized.front, defaults.front);
             sanitizeAxle(sanitized.rear, defaults.rear);
-            sanitized.antiRoll.frontStiffness = ClampFinite(sanitized.antiRoll.frontStiffness, 0.0f, 2000.0f, defaults.antiRoll.frontStiffness);
-            sanitized.antiRoll.rearStiffness  = ClampFinite(sanitized.antiRoll.rearStiffness, 0.0f, 2000.0f, defaults.antiRoll.rearStiffness);
-            sanitized.antiRoll.maxForce       = ClampFinite(sanitized.antiRoll.maxForce, 0.0f, 5000.0f, defaults.antiRoll.maxForce);
             return sanitized;
         }
 
@@ -386,7 +354,6 @@ namespace Game
         SuspensionPresetCollection SuspensionSettingsIO::Sanitize(const SuspensionPresetCollection& collection)
         {
             SuspensionPresetCollection sanitized = collection;
-            sanitized.version                    = SuspensionPresetCollection::CURRENT_VERSION;
 
             bool hasUsedPreset = false;
             for (std::size_t index = 0; index < sanitized.presets.size(); ++index)

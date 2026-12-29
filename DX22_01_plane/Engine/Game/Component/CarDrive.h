@@ -41,7 +41,8 @@ namespace Game
                                                                   float deltaTime);
 
         private:
-            float m_driveForce = 0.0f;
+            float m_driveForce   = 0.0f;
+            float m_brakeElapsed = 0.0f;  // ブレーキ入力の継続時間 [秒]
 
             // 発進補助
             bool m_launchAssistActive   = false;
