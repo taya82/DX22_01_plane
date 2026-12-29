@@ -189,9 +189,10 @@ namespace System
             LoadSound("PresetSuccessSE", "Assets/SE/PresetSuccess.wav", false, 0.60f);
             LoadSound("UiErrorSE", "Assets/SE/UiError.wav", false, 0.64f);
 
-            // 砂漠の環境音、サスペンション調整
+            // 砂漠の環境音、サスペンション調整、自己ベスト更新
             LoadSound("DesertWindSE", "Assets/SE/DesertWind.wav", true, 0.21f);
             LoadSound("UiTickSE", "Assets/SE/UiTick.wav", false, 0.44f);
+            LoadSound("NewRecordSE", "Assets/SE/NewRecord.wav", false, 1.00f);
 
             return S_OK;
         }

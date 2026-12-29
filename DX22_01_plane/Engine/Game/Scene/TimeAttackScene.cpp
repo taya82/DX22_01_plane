@@ -319,13 +319,14 @@ namespace Game
                 m_resultUI = AddGameObject<Object::ResultUI>("ResultUI", Core::Layer::UI, m_layout.stageLabel, m_manager->GetTime());
                 if (m_resultUI)
                 {
-                    if (m_isNewRecord)
-                    {
-                        m_resultUI->SetNewRecordTexture(m_newRecordTexture);
-                    }
                     m_display->Deactivation();
                     API::Audio().StopAll();
                     API::Audio().Play("ResultBGM");
+                    if (m_isNewRecord)
+                    {
+                        m_resultUI->SetNewRecordTexture(m_newRecordTexture);
+                        API::Audio().Play("NewRecordSE");
+                    }
                 }
             }
         }
