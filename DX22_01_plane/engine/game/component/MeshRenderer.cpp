@@ -17,6 +17,7 @@
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Render/Device.h"
+#include "Engine/System/Scene/RenderCamera.h"
 #include "Transform.h"
 
 // API
@@ -50,7 +51,8 @@ namespace Game
         /// <summary>
         /// メッシュを描画する
         /// </summary>
-        void MeshRenderer::Draw()
+        /// <param name="camera">区画の表示判定に使用するカメラ</param>
+        void MeshRenderer::Draw(const System::Scene::RenderCamera& camera)
         {
             const DSMath::Vector4 settings(m_receiveShadow ? 1.0f : 0.0f, 0, 0, 0);
             Graphics::Resources::BufferWriter::WriteBuffer("ShadowObjectBuffer", settings);
@@ -72,36 +74,77 @@ namespace Game
             const DSMath::Matrix objectWorld = m_pTransform->GetWorldMatrix(false);
             const auto& subsets              = m_pMesh->GetSubsets();
 
+            const auto context                                = System::Render::GetDeviceContext();
+            const Graphics::Assets::Material* currentMaterial = nullptr;
+            const DSMath::Matrix* currentNode                 = nullptr;
+            const auto identity                               = DSMath::Matrix::Identity;
+            DSMath::Matrix subsetWorld;
+
             // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
             for (const auto& subset : subsets)
             {
-                DSMath::Matrix nodeGlobal = DSMath::Matrix::Identity;
-
-                // 静的メッシュは、所属ノードの現在グローバル行列を使用して
-                // メッシュローカル空間からモデル空間へ配置する。
-                if (subset.useNodeTransform && subset.nodeIndex < m_nodeGlobalMatrices.size())
+                // 同じノードが続く場合、ワールド行列と逆行列は設定済み。
+                const auto* node =
+                    subset.useNodeTransform && subset.nodeIndex < m_nodeGlobalMatrices.size() ? &m_nodeGlobalMatrices[subset.nodeIndex] : &identity;
+                if (node != currentNode)
                 {
-                    nodeGlobal = m_nodeGlobalMatrices[subset.nodeIndex];
+                    currentNode = node;
+                    subsetWorld = *node * objectWorld;
+                    WriteWorldBuffer(subsetWorld);
                 }
 
-                const DSMath::Matrix subsetWorld = nodeGlobal * objectWorld;
-                WriteWorldBuffer(subsetWorld);
-
-                // ノードに指定されたマテリアルを優先し、未指定ならサブセットのマテリアルを使う。
-                if (subset.nodeIndex < m_nodeMaterialOverrides.size() && m_nodeMaterialOverrides[subset.nodeIndex])
+                // ノード固有の指定を優先し、連続する同一マテリアルの再設定を省く。
+                const Graphics::Assets::Material* material = nullptr;
+                if (subset.nodeIndex < m_nodeMaterialOverrides.size())
                 {
-                    m_nodeMaterialOverrides[subset.nodeIndex]->Bind();
+                    material = m_nodeMaterialOverrides[subset.nodeIndex].get();
                 }
-                else if (subset.materialIndex < m_materials.size() && m_materials[subset.materialIndex])
+                if (!material && subset.materialIndex < m_materials.size())
                 {
-                    m_materials[subset.materialIndex]->Bind();
+                    material = m_materials[subset.materialIndex].get();
+                }
+                if (material && material != currentMaterial)
+                {
+                    material->Bind();
+                    currentMaterial = material;
                 }
 
-                // 描画実行
-                PROFILE_COUNT(draws++);
-                System::Render::GetDeviceContext()->DrawIndexed(subset.indexNum,     // 描画するインデックス数
-                                                                subset.indexBase,    // 最初のインデックスバッファの位置
-                                                                subset.vertexBase);  // 頂点バッファの最初の要素番号
+                const auto draw = [&](unsigned int first, unsigned int count)
+                {
+                    PROFILE_COUNT(draws++);
+                    context->DrawIndexed(count, first, subset.vertexBase);
+                };
+                if (subset.ranges.empty() || !IsFrustumCullingEnabled())
+                {
+                    draw(subset.indexBase, subset.indexNum);
+                    continue;
+                }
+
+                // インデックスが連続する可視区画は1回の描画命令にまとめる。
+                unsigned int first = 0;
+                unsigned int count = 0;
+                for (const auto& range : subset.ranges)
+                {
+                    DirectX::BoundingBox worldBounds;
+                    range.bounds.Transform(worldBounds, subsetWorld);
+                    if (camera.Intersects(worldBounds))
+                    {
+                        if (count == 0)
+                        {
+                            first = range.indexBase;
+                        }
+                        count += range.indexNum;
+                    }
+                    else if (count != 0)
+                    {
+                        draw(first, count);
+                        count = 0;
+                    }
+                }
+                if (count != 0)
+                {
+                    draw(first, count);
+                }
             }
         }
 

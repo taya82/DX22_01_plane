@@ -55,7 +55,7 @@ namespace Game
                 return m_frustumCullingEnabled;
             }
 
-            void Draw() override = 0;
+            void Draw(const System::Scene::RenderCamera& camera) override = 0;
 
         public:
             // --- ゲッター ---

@@ -156,7 +156,7 @@ namespace Game
         /// <summary>
         /// 各粒子の大きさと透明度を更新し、カメラを向く板をまとめて描画する
         /// </summary>
-        void SandDustRenderer::Draw()
+        void SandDustRenderer::Draw(const System::Scene::RenderCamera&)
         {
             PROFILE_COUNT(dust += static_cast<unsigned>(m_particles.size()));
             if (m_particles.empty() || m_materials.empty())

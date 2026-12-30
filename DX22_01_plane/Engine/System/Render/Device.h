@@ -19,6 +19,7 @@ namespace System
 
         // スワップチェインのバッファを画面に表示する
         void Present();
+        void LimitFrameQueue();  // FPS上限を外した場合のGPU完了待ち
         [[nodiscard]] bool IsVSyncEnabled();
         void SetVSyncEnabled(bool enabled);
 

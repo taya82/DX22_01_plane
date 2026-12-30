@@ -45,7 +45,8 @@ namespace Graphics
 
             [[nodiscard]] std::optional<Graphics::Data::MeshBuildResult> Load(const std::string& filename,
                                                                               const std::string& textureDirectory,
-                                                                              bool flip);
+                                                                              bool flip,
+                                                                              unsigned int gridDivisions);
         };
     }  // namespace Resources
 }  // namespace Graphics

@@ -42,6 +42,7 @@ namespace Game
                 const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
                 const std::string CAR_MODEL_DIR  = "Assets/Model/Car";
 
+                constexpr unsigned int GROUND_GRID_DIVISIONS = 16;  // 地形描画の視錐台カリング用
                 const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
                 const std::string GROUND_MODEL_DIR  = "Assets/Model/Terrain";
 
@@ -87,7 +88,7 @@ namespace Game
             /// <returns>ロードに成功したかどうか</returns>
             bool LoadGroundAssets(const std::string& sceneName)
             {
-                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true)
+                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true, GROUND_GRID_DIVISIONS)
                     || !API::Physics().PreloadCollisionMesh(GROUND_MODEL_PATH, GROUND_COLLISION_OPTIONS))
                 {
                     System::Debug::Logger::Warn("Failed to preload required asset in ", sceneName, ": ", GROUND_MODEL_PATH);
@@ -112,7 +113,7 @@ namespace Game
                     throw std::runtime_error("Failed to create ground");
                 }
 
-                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true));
+                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true, GROUND_GRID_DIVISIONS));
                 if (auto renderer = ground->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));

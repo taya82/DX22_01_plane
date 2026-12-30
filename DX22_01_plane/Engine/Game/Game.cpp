@@ -200,6 +200,10 @@ namespace Game
             Draw();
 
             PROFILE_CPU(Wait);
+            if (!API::Timer().IsFrameLimitEnabled())
+            {
+                System::Render::LimitFrameQueue();
+            }
             API::Timer().EndFrame();
         }
 

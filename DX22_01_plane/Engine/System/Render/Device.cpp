@@ -1,6 +1,7 @@
 ﻿//インクルード=================================================
 #include "Device.h"
-#include <d3d11.h>
+#include <d3d11_4.h>
+#include <wrl/wrappers/corewrappers.h>
 
 #include <wrl/client.h>
 
@@ -31,6 +32,11 @@ namespace System
                 ComPtr<ID3D11Device> pDevice;
                 ComPtr<ID3D11DeviceContext> pDeviceContext;
                 ComPtr<IDXGISwapChain> pSwapChain;
+                // FPS制限と垂直同期を両方外したときに、未完了の描画が溜まるのを防ぐ。
+                ComPtr<ID3D11DeviceContext4> pQueueContext;
+                ComPtr<ID3D11Fence> pFrameFence;
+                Microsoft::WRL::Wrappers::Event frameEvent;
+                UINT64 submittedFrames = 0;
                 bool vSync = false;  // 通常はTimerでFPSの上限を制御する
             } g;
         }  // namespace
@@ -76,7 +82,49 @@ namespace System
                 return false;
             }
 
+            // フェンス非対応環境では従来の描画経路を使用する。
+            ComPtr<ID3D11Device5> device;
+            if (SUCCEEDED(g.pDevice.As(&device)) && SUCCEEDED(g.pDeviceContext.As(&g.pQueueContext))
+                && SUCCEEDED(device->CreateFence(0, D3D11_FENCE_FLAG_NONE, IID_PPV_ARGS(g.pFrameFence.GetAddressOf()))))
+            {
+                g.frameEvent.Attach(CreateEventW(nullptr, FALSE, FALSE, nullptr));
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// 画面提示後のGPU処理の先行投入を2フレームまでに抑える
+        /// </summary>
+        void LimitFrameQueue()
+        {
+            if (g.vSync || !g.pFrameFence || !g.frameEvent.IsValid())
+            {
+                return;
+            }
+
+            constexpr UINT64 MAX_PENDING_FRAMES = 2;
+            if (FAILED(g.pQueueContext->Signal(g.pFrameFence.Get(), ++g.submittedFrames)))
+            {
+                g.pFrameFence.Reset();
+                return;
+            }
+            if (g.submittedFrames <= MAX_PENDING_FRAMES)
+            {
+                return;
+            }
+
+            const UINT64 target = g.submittedFrames - MAX_PENDING_FRAMES;
+            if (g.pFrameFence->GetCompletedValue() < target)
+            {
+                // 描画命令の送信を保証してからイベントで待つ。デバイス異常時は待機を打ち切る。
+                g.pQueueContext->Flush();
+                if (FAILED(g.pFrameFence->SetEventOnCompletion(target, g.frameEvent.Get()))
+                    || WaitForSingleObject(g.frameEvent.Get(), 1000) != WAIT_OBJECT_0)
+                {
+                    g.pFrameFence.Reset();
+                }
+            }
         }
 
         /// <summary>
@@ -84,6 +132,10 @@ namespace System
         /// </summary>
         void ShutdownDirectX()
         {
+            g.pFrameFence.Reset();
+            g.pQueueContext.Reset();
+            g.frameEvent.Close();
+            g.submittedFrames = 0;
             if (g.pDeviceContext)
             {
                 g.pDeviceContext->ClearState();

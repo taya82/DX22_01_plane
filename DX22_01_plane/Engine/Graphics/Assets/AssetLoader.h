@@ -13,7 +13,10 @@ namespace Graphics
         enum class ShaderType;
 
         // メッシュロード
-        [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", bool flip = false);
+        [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
+                                          const std::string& textureDirectory = "",
+                                          bool flip                           = false,
+                                          unsigned int gridDivisions          = 0);
 
         // テクスチャロード
         [[nodiscard]] std::shared_ptr<const Texture> LoadTexture(const std::string& fileName);
@@ -32,7 +35,8 @@ namespace Graphics
         // メッシュ取得
         [[nodiscard]] std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName,
                                                                       const std::string& textureDirectory = "",
-                                                                      bool flip                           = false);
+                                                                      bool flip                           = false,
+                                                                      unsigned int gridDivisions          = 0);
         [[nodiscard]] std::shared_ptr<const Mesh> GetBoxMesh();
 
         // テクスチャ取得

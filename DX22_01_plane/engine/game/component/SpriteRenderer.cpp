@@ -42,7 +42,7 @@ namespace Game
         /// <summary>
         /// スプライトの描画
         /// </summary>
-        void SpriteRenderer::Draw()
+        void SpriteRenderer::Draw(const System::Scene::RenderCamera&)
         {
             if (!m_pSprite || !m_pTransform)
             {

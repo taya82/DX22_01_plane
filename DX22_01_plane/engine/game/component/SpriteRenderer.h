@@ -30,7 +30,7 @@ namespace Game
         public:
             SpriteRenderer(Game::Object::GameObject& owner);
 
-            void Draw() override;
+            void Draw(const System::Scene::RenderCamera& camera) override;
 
         public:
             // --- セッター ---

@@ -30,13 +30,11 @@ namespace Graphics
 
             struct Vertex
             {
-                std::string meshName;      // メッシュ名
-                aiVector3D pos;            // 位置
-                aiVector3D normal;         // 法線
-                aiColor4D color;           // 頂点カラー
-                aiVector3D texCoord;       // テクスチャ座標
-                int materialIndex;         // マテリアルインデックス
-                std::string materialName;  // マテリアル名
+                // メッシュ名とマテリアルはサブセット単位で保持する。
+                aiVector3D pos;       // 位置
+                aiVector3D normal;    // 法線
+                aiColor4D color;      // 頂点カラー
+                aiVector3D texCoord;  // テクスチャ座標
 
                 // ボーンスキニング用
                 int boneIndex[4]    = {-1, -1, -1, -1};

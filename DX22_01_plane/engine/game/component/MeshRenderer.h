@@ -33,7 +33,7 @@ namespace Game
         public:
             explicit MeshRenderer(Game::Object::GameObject& owner);
 
-            void Draw() override;
+            void Draw(const System::Scene::RenderCamera& camera) override;
 
             [[nodiscard]] bool IsRenderEnabled() const override
             {

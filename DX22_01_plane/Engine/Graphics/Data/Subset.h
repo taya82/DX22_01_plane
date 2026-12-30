@@ -1,7 +1,10 @@
 ﻿#pragma once
 
+#include <DirectXCollision.h>
+
 #include <cstddef>
 #include <string>
+#include <vector>
 
 #include "ModelNode.h"
 
@@ -9,6 +12,16 @@ namespace Graphics
 {
     namespace Data
     {
+        /// <summary>
+        /// 単一の描画区画が参照する連続したインデックスとメッシュローカル空間での境界
+        /// </summary>
+        struct DrawRange
+        {
+            unsigned int indexBase;
+            unsigned int indexNum;
+            DirectX::BoundingBox bounds;
+        };
+
         /// <summary>
         /// サブセット構造体
         /// </summary>
@@ -28,6 +41,7 @@ namespace Graphics
             unsigned int indexBase     = 0;  // インデックスの開始位置
             unsigned int vertexBase    = 0;  // 頂点の開始位置
             unsigned int materialIndex = 0;  // マテリアル配列のインデックス
+            std::vector<DrawRange> ranges;   // 空の場合はサブセット全体を一括で描画する
         };
     }  // namespace Data
 }  // namespace Graphics

@@ -25,7 +25,7 @@ namespace Game
             explicit DesertRenderer(Game::Object::GameObject& owner);
 
             void FixedUpdate() override;
-            void Draw() override;
+            void Draw(const System::Scene::RenderCamera& camera) override;
 
             void Stamp(DirectX::SimpleMath::Vector2 from, DirectX::SimpleMath::Vector2 to, float width, float travelSign, float& phase);
 
@@ -56,6 +56,7 @@ namespace Game
             // タイヤ跡のテクスチャ配列と、区画座標から配列の層を引く索引。
             UINT m_capacity;
             bool m_directoryDirty;
+            DirectX::SimpleMath::Vector4 m_trackBounds {};  // 記録区画の全体を囲むテクセル座標の範囲
             Microsoft::WRL::ComPtr<ID3D11Texture2D> m_texture;
             Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_view;
             Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_directory;

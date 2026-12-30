@@ -225,7 +225,7 @@ namespace System
                 {
                     if (object->IsRenderEnabled() && (!object->IsFrustumCullingEnabled() || camera.Intersects(object->GetRenderBounds())))
                     {
-                        object->Draw();
+                        object->Draw(camera);
                     }
                 }
             }

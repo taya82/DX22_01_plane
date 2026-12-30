@@ -220,7 +220,10 @@ void ApplyDesertDetail(
     // 跡の深さで砂の明暗を変え、深さの勾配で溝の縁に傾きを付ける。
     float track = 0.0f;
     float2 trackSlope = 0.0f;
-    if (trackLayout.z > 0 && sand > 0)
+    // 隣のテクセルを読む補間分を含めても跡がない領域では、区画の二分探索を省略する。
+    float2 trackPixel = worldPos.xz * trackLayout.x - 0.5f;
+    [branch]
+    if (trackLayout.z > 0 && sand > 0 && all(trackPixel >= trackBounds.xy - 1.0f) && all(trackPixel < trackBounds.zw))
     {
         float3 imprint = SampleTracks(worldPos.xz);
         track = sand * imprint.x;
@@ -229,8 +232,11 @@ void ApplyDesertDetail(
     }
 
     // 同じノイズで砂紋の頂をゆがめ、露出した岩にも風化による細かな変化を付ける。
-    float4 stone = TerrainNoise(p / 0.70f + float3(3, 41, 19));
     float stoneWeight = VisibleDetail(footprint / 0.70f);
+    float4 stone = 0.0f;
+    [branch]
+    if (stoneWeight > 0.0f)
+        stone = TerrainNoise(p / 0.70f + float3(3, 41, 19));
     float stoneValue = (2.0f * stone.w - 1.0f) * stoneWeight;
     float3 stoneGradient = stone.xyz * (2.0f * stoneWeight / 0.70f);
 
@@ -294,9 +300,12 @@ void ApplyDesertDetail(
 
         // 砂が厚い場所には細かな砂紋を残し、硬い地面が出た場所には小石の起伏を加える。
         rippleAmount *= lerp(1.0f, 0.12f + 0.70f * cover, saturate(bedWeight) * bedVisibility);
-        float4 chips = TerrainNoise(p / 0.24f + float3(57, 31, 9));
         float hardpan = bedWeight * smoothstep(0.18f, 0.88f, exposed);
         float chipWeight = hardpan * VisibleDetail(footprint / 0.24f);
+        float4 chips = 0.0f;
+        [branch]
+        if (chipWeight > 0.0f)
+            chips = TerrainNoise(p / 0.24f + float3(57, 31, 9));
         float pebbleT = saturate((chips.w - 0.50f) / 0.34f);
         float pebbles = pebbleT * pebbleT * (3.0f - 2.0f * pebbleT);
         sandBedTone += 0.14f * hardpan * stoneValue + 0.20f * chipWeight * (pebbles - 0.18f);

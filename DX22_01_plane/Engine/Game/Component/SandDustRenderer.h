@@ -35,7 +35,7 @@ namespace Game
             SandDustRenderer(Game::Object::GameObject& owner, my::observer_ptr<Rigidbody> groundBody);
 
             void FixedUpdate() override;
-            void Draw() override;
+            void Draw(const System::Scene::RenderCamera& camera) override;
 
             // 空中配置の落下演出では、離地を待たずに最初の滞空時間を測る。
             void BeginInitialFall()

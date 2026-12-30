@@ -31,12 +31,16 @@ namespace Graphics
             void OnDispose();
 
             // メッシュをロードし、シーンの初期化完了まで一時保持する
-            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", bool flip = false);
+            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
+                                              const std::string& textureDirectory = "",
+                                              bool flip                           = false,
+                                              unsigned int gridDivisions          = 0);
 
             // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
             [[nodiscard]] std::shared_ptr<const Mesh> GetStaticMesh(const std::string& fileName,
                                                                     const std::string& textureDirectory = "",
-                                                                    bool flip                           = false) const;
+                                                                    bool flip                           = false,
+                                                                    unsigned int gridDivisions          = 0) const;
 
             // 一辺1のボックスメッシュを生成
             [[nodiscard]] std::shared_ptr<const Mesh> CreateBoxMesh();
@@ -84,7 +88,8 @@ namespace Graphics
 
             [[nodiscard]] std::shared_ptr<const Mesh> FindOrLoadStaticMesh(const std::string& fileName,
                                                                            const std::string& textureDirectory,
-                                                                           bool flip);
+                                                                           bool flip,
+                                                                           unsigned int gridDivisions);
 
             [[nodiscard]] std::shared_ptr<const Mesh> RegisterMesh(std::unique_ptr<Graphics::Resources::IMesh> mesh,
                                                                    const std::string& cacheKey,

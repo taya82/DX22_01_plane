@@ -61,7 +61,8 @@ namespace Game
         /// <summary>
         /// タイヤ跡の描画資源を設定して地形を描画する
         /// </summary>
-        void DesertRenderer::Draw()
+        /// <param name="camera">区画の表示判定に使用するカメラ</param>
+        void DesertRenderer::Draw(const System::Scene::RenderCamera& camera)
         {
             const bool ready = Upload();
             PROFILE_COUNT(tiles += static_cast<unsigned>(m_tiles.size()));
@@ -71,7 +72,7 @@ namespace Game
             // 区画数がゼロなら、地形シェーダーはタイヤ跡の検索を省略する。
             const DSMath::Vector4 layout(1.0f / METRES_PER_PIXEL, TILE_SIZE, ready ? float(m_tiles.size()) : 0.0f, 0);
             const DSMath::Vector4 timing(float(m_time), FADE_START, LIFETIME, TREAD_PITCH);
-            const std::array<DSMath::Vector4, 2> mapping {layout, timing};
+            const std::array<DSMath::Vector4, 3> mapping {layout, timing, m_trackBounds};
             Graphics::Resources::BufferWriter::WriteBuffer("TireTrackBuffer", mapping);
 
             // 地形シェーダーのスロット2に跡の配列、スロット3に区画の索引を渡す。
@@ -80,7 +81,7 @@ namespace Game
             context->PSSetShaderResources(2, 2, views);
 
             PROFILE_GPU(Desert);
-            MeshRenderer::Draw();
+            MeshRenderer::Draw(camera);
 
             // 後続の描画に地形専用の設定を持ち越さないよう、使用したスロットを空ける。
             ID3D11ShaderResourceView* empty[2] {};
@@ -284,6 +285,9 @@ namespace Game
                 }
 
                 std::vector<std::array<int, 4>> entries;
+                entries.reserve(m_tiles.size());
+                auto minZ = m_tiles.begin()->first.second;
+                auto maxZ = minZ;
                 int next = 0;
                 for (auto& [key, tile] : m_tiles)
                 {
@@ -299,6 +303,8 @@ namespace Game
 
                     // シェーダーの二分探索に合わせ、区画座標の順に対応する層番号を並べる。
                     entries.push_back({key.first, key.second, tile.slice, 0});
+                    minZ = (std::min)(minZ, key.second);
+                    maxZ = (std::max)(maxZ, key.second);
                 }
 
                 D3D11_TEXTURE1D_DESC desc {};
@@ -315,6 +321,9 @@ namespace Game
                     return false;
                 }
                 PROFILE_COUNT(uploadBytes += data.SysMemPitch);
+                // Xは索引の先頭と末尾から取得できる。右端と下端は範囲に含めない。
+                m_trackBounds =
+                    DSMath::Vector4(float(entries.front()[0]), float(minZ), float(entries.back()[0] + 1), float(maxZ + 1)) * float(TILE_SIZE);
                 m_directoryDirty = false;
             }
 

@@ -1,7 +1,9 @@
 ﻿//インクルード=================================================
 #include "AssimpPerse.h"
 
+#include <bit>
 #include <cassert>
+#include <functional>
 #include <utility>
 
 #include "AssetLoader.h"
@@ -13,6 +15,70 @@ namespace Graphics
 {
     namespace Assets
     {
+        namespace
+        {
+            /// <summary>
+            /// メッシュローカルの頂点を構築し、元の頂点番号から描画用の頂点番号への対応表を返す
+            /// </summary>
+            /// <param name="mesh">読み込み元のメッシュ</param>
+            /// <param name="vertices">描画用の頂点の格納先</param>
+            /// <returns>頂点番号の対応表。ボーン付きメッシュでは元の番号を維持するため空</returns>
+            std::vector<unsigned int> BuildVertices(const aiMesh& mesh, std::vector<AssimpParser::Vertex>& vertices)
+            {
+                const std::size_t count = mesh.mNumVertices;
+                vertices.reserve(count);
+
+                // ボーンウェイトは元の頂点番号を参照する。静的なメッシュだけを共有対象とする。
+                std::vector<unsigned int> remap;
+                std::vector<unsigned int> slots;
+                constexpr auto EMPTY = (std::numeric_limits<unsigned int>::max)();
+                if (!mesh.HasBones())
+                {
+                    remap.resize(count);
+                    // 頂点ごとの動的確保を避け、空きが常に残る2の累乗サイズにする。
+                    slots.assign(std::bit_ceil(count + count / 2 + 1), EMPTY);
+                }
+
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    AssimpParser::Vertex vertex {};
+                    vertex.pos      = mesh.mVertices[i];
+                    vertex.normal   = mesh.HasNormals() ? mesh.mNormals[i] : aiVector3D(0, 0, 0);
+                    vertex.color    = mesh.HasVertexColors(0) ? mesh.mColors[0][i] : aiColor4D(1, 1, 1, 1);
+                    vertex.texCoord = mesh.HasTextureCoords(0) ? mesh.mTextureCoords[0][i] : aiVector3D(0, 0, 0);
+                    if (slots.empty())
+                    {
+                        vertices.emplace_back(vertex);
+                        continue;
+                    }
+
+                    // 位置で候補を絞り、法線やUVの継ぎ目、頂点色の違いを残す。
+                    const std::hash<float> hash;
+                    const auto& pos = vertex.pos;
+                    const auto mask = slots.size() - 1;
+                    auto slot       = (hash(pos.x) ^ std::rotl(hash(pos.y), 11) ^ std::rotl(hash(pos.z), 23)) & mask;
+                    while (slots[slot] != EMPTY)
+                    {
+                        const auto& other = vertices[slots[slot]];
+                        if (other.pos == vertex.pos && other.normal == vertex.normal && other.color == vertex.color
+                            && other.texCoord == vertex.texCoord)
+                        {
+                            break;
+                        }
+                        slot = (slot + 1) & mask;
+                    }
+
+                    if (slots[slot] == EMPTY)
+                    {
+                        slots[slot] = static_cast<unsigned int>(vertices.size());
+                        vertices.emplace_back(vertex);
+                    }
+                    remap[i] = slots[slot];
+                }
+                return remap;
+            }
+        }  // namespace
+
         /// <summary>
         /// モデルデータの読み込み
         /// </summary>
@@ -80,32 +146,7 @@ namespace Graphics
             {
                 const aiMesh* mesh = pScene->mMeshes[m];
 
-                // 頂点データ自体はノード変換を焼き込まず、
-                // DCCツール上のメッシュローカル空間のまま保持する。
-                const std::string meshname = mesh->mName.C_Str();
-
-                m_vertices[m].reserve(mesh->mNumVertices);
-                m_indices[m].reserve(mesh->mNumFaces * 3);
-
-                // 頂点データの取得
-                for (unsigned int vidx = 0; vidx < mesh->mNumVertices; vidx++)
-                {
-                    Vertex v {};
-                    v.meshName = meshname;
-
-                    // ノード変換はModelNode側へ保存するため、頂点へは適用しない。
-                    v.pos = mesh->mVertices[vidx];
-
-                    v.materialIndex = mesh->mMaterialIndex;
-                    v.materialName  = m_materials[mesh->mMaterialIndex].materialName;
-
-                    // 法線もメッシュローカル空間のまま保持する。
-                    v.normal = mesh->HasNormals() ? mesh->mNormals[vidx] : aiVector3D(0, 0, 0);
-
-                    v.color    = mesh->HasVertexColors(0) ? mesh->mColors[0][vidx] : aiColor4D(1, 1, 1, 1);
-                    v.texCoord = mesh->HasTextureCoords(0) ? mesh->mTextureCoords[0][vidx] : aiVector3D(0, 0, 0);
-                    m_vertices[m].emplace_back(v);
-                }
+                const auto remap = BuildVertices(*mesh, m_vertices[m]);
 
                 // ボーン情報を解析して頂点へ紐づけ
                 ParseBoneData(mesh);
@@ -132,13 +173,20 @@ namespace Graphics
                 }
 
                 // インデックスデータの取得
+                m_indices[m].reserve(mesh->mNumFaces * 3);
                 for (unsigned int fidx = 0; fidx < mesh->mNumFaces; fidx++)
                 {
-                    aiFace face = mesh->mFaces[fidx];
+                    const aiFace& face = mesh->mFaces[fidx];
                     assert(face.mNumIndices == 3);
                     for (unsigned int i = 0; i < face.mNumIndices; i++)
                     {
-                        m_indices[m].emplace_back(face.mIndices[i]);
+                        const auto index = face.mIndices[i];
+                        if (index >= mesh->mNumVertices)
+                        {
+                            System::Debug::Logger::Log("Invalid mesh vertex index: " + filename);
+                            return false;
+                        }
+                        m_indices[m].emplace_back(remap.empty() ? index : remap[index]);
                     }
                 }
             }

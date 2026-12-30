@@ -12,6 +12,7 @@ namespace System
     namespace Scene
     {
         class Scene;
+        class RenderCamera;
 
         /// <summary>
         /// 描画機能を持つオブジェクトの登録を管理する基底クラス
@@ -45,7 +46,7 @@ namespace System
             [[nodiscard]] virtual RenderLayer GetRenderLayer() const           = 0;
             [[nodiscard]] virtual DirectX::BoundingBox GetRenderBounds() const = 0;
 
-            virtual void Draw() = 0;
+            virtual void Draw(const RenderCamera& camera) = 0;
 
         private:
             // 登録先は生存中に変えない。Sceneより先に破棄する。
