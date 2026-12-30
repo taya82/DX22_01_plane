@@ -531,6 +531,9 @@
     <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Object\RecoveryDisplay.cpp">
+      <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Object\UIObject.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\UI</Filter>
     </ClCompile>
@@ -721,6 +724,9 @@
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarRecovery.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\CarLight.cpp">
@@ -1001,6 +1007,9 @@
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Object\RecoveryDisplay.h">
+      <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Object\UIObject.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\UI</Filter>
     </ClInclude>
@@ -1268,6 +1277,9 @@
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Data\RecoveryPoint.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Scene\StageSelectScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
@@ -1275,6 +1287,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarDrive.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarRecovery.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarLight.h">

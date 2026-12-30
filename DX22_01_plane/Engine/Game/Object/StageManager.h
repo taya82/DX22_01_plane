@@ -43,6 +43,7 @@ namespace Game
             void FixedUpdate() override;
 
             void StartRace();
+            void ResetCrossingOrigin();
 
         public:
             // --- ゲッター ---
@@ -79,6 +80,7 @@ namespace Game
 
         private:
             [[nodiscard]] CheckPoint& GetGate(std::size_t index) const;
+            [[nodiscard]] DirectX::SimpleMath::Vector3 GetCrossingPosition() const;
             void RefreshGates();
         };
     }  // namespace Object

@@ -53,8 +53,7 @@ namespace Game
                 return;
             }
 
-            // 車の原点は車体下部にあるため、通過の基準を車体中央寄りに置く。
-            const auto position = m_car->GetPosition() + DirectX::SimpleMath::Vector3::UnitY;
+            const auto position = GetCrossingPosition();
             const auto previous = std::exchange(m_previousPosition, position);
             if (!previous)
             {
@@ -91,6 +90,23 @@ namespace Game
                 m_state = State::Running;
                 RefreshGates();
             }
+        }
+
+        /// <summary>
+        /// 瞬間移動した区間を通過判定に含めず、計測と通過順を維持する
+        /// </summary>
+        void StageManager::ResetCrossingOrigin()
+        {
+            m_previousPosition = GetCrossingPosition();
+        }
+
+        /// <summary>
+        /// 車の原点は車体下部にあるため、通過の基準を車体中央寄りに置く
+        /// </summary>
+        /// <returns>通過判定に使う車体の位置</returns>
+        DirectX::SimpleMath::Vector3 StageManager::GetCrossingPosition() const
+        {
+            return m_car->GetPosition() + DirectX::SimpleMath::Vector3::UnitY;
         }
 
         /// <summary>

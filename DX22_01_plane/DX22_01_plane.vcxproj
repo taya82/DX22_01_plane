@@ -252,6 +252,7 @@
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp" />
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarRecovery.cpp" />
     <ClCompile Include="Engine\Game\Component\CarLight.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
@@ -285,6 +286,7 @@
     <ClCompile Include="Engine\Game\Object\SuspensionTuningPanel.cpp" />
     <ClCompile Include="Engine\Game\Object\ResultUI.cpp" />
     <ClCompile Include="Engine\Game\Object\TimeAttackDisplay.cpp" />
+    <ClCompile Include="Engine\Game\Object\RecoveryDisplay.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\TitleLogo.cpp" />
     <ClCompile Include="Engine\Game\Object\UICamera.cpp" />
@@ -400,10 +402,12 @@
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\CarAudio.h" />
     <ClInclude Include="Engine\Game\Component\CarDrive.h" />
+    <ClInclude Include="Engine\Game\Component\CarRecovery.h" />
     <ClInclude Include="Engine\Game\Component\CarLight.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h" />
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
+    <ClInclude Include="Engine\Game\Data\RecoveryPoint.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\CheckPoint.h" />
     <ClInclude Include="Engine\Game\Object\StageWall.h" />
@@ -483,6 +487,7 @@
     <ClInclude Include="Engine\Game\Object\SuspensionTuningPanel.h" />
     <ClInclude Include="Engine\Game\Object\ResultUI.h" />
     <ClInclude Include="Engine\Game\Object\TimeAttackDisplay.h" />
+    <ClInclude Include="Engine\Game\Object\RecoveryDisplay.h" />
     <ClInclude Include="Engine\Game\Object\UICamera.h" />
     <ClInclude Include="Engine\Game\Object\UIObject.h" />
     <ClInclude Include="Engine\Game\Scene\GameScene.h" />

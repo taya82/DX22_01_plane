@@ -3,15 +3,18 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+#include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Data/BestTimeIO.h"
+#include "Engine/Game/Data/RecoveryPoint.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
-#include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Goal.h"
 #include "Engine/Game/Object/PauseButton.h"
@@ -167,7 +170,6 @@ namespace Game
             }
             m_camera->SetTarget(target);
 
-            Object::TimeAttackCanvas::RegisterFont();
             m_display = AddGameObject<Object::TimeAttackDisplay>("TimeAttackDisplay", Core::Layer::UI, m_layout.stageLabel, *m_manager);
             if (!m_display)
             {
@@ -279,6 +281,48 @@ namespace Game
                     m_stageBgmPlaying = true;
                 }
             }
+            else if (m_course.recovery->UpdateRecovery(dt))
+            {
+                RecoverCar();
+            }
+        }
+
+        /// <summary>
+        /// 最後に通過したゲートの手前に戻す。未通過ならスタート地点から再開する
+        /// </summary>
+        void TimeAttackScene::RecoverCar()
+        {
+            constexpr float APPROACH_DISTANCE = 10.0f;  // ゲートまでの助走距離 [m]
+            const auto passed                 = m_manager->GetPassedCount();
+            std::optional<Data::RecoveryPoint> point;
+            if (passed > 0)
+            {
+                const auto& gate = m_layout.checkPoints[passed - 1];
+                point            = gate.recoveryPoint;
+                if (!point)
+                {
+                    const float yaw = DirectX::XMConvertToRadians(gate.yaw);
+                    const DirectX::SimpleMath::Vector3 forward {std::sin(yaw), 0.0f, std::cos(yaw)};
+                    point = m_course.recovery->FindGroundPoint(gate.base - forward * APPROACH_DISTANCE, gate.yaw);
+                    if (!point)
+                    {
+                        // 手前が急斜面の場合はゲート直下の地面を使う。
+                        point = m_course.recovery->FindGroundPoint(gate.base, gate.yaw);
+                    }
+                }
+            }
+            if (point)
+            {
+                m_course.car->ResetVehiclePose(point->position, point->yaw);
+            }
+            else
+            {
+                m_course.car->ResetVehiclePose();
+            }
+
+            // 瞬間移動前の座標を通過判定と追従カメラに持ち越さない。
+            m_manager->ResetCrossingOrigin();
+            m_camera->SetTarget(m_course.car->GetTransform());
         }
 
         /// <summary>
@@ -299,6 +343,7 @@ namespace Game
                     m_stageBgmPlaying = false;
                 }
                 m_course.car->SetControlsEnabled(false);
+                m_course.recovery->Deactivation();
                 m_course.speedMeter->Deactivation();
                 m_pauseButton->Deactivation();
             }

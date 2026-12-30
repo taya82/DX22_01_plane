@@ -70,7 +70,7 @@ namespace Game
         Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const DSMath::Vector3& startPosition, float startYaw) :
             ModelObject(layer, scene),
             m_startPosition(startPosition),
-            m_startRotation(DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(startYaw))),
+            m_startYaw(startYaw),
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
@@ -92,7 +92,7 @@ namespace Game
             ModelObject::OnAwake();
 
             m_pTransform->SetPosition(m_startPosition);
-            m_pTransform->SetRotation(m_startRotation);
+            m_pTransform->SetRotation(0.0f, m_startYaw, 0.0f);
             m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
 
             if (auto renderer = GetModelRenderer())
@@ -273,9 +273,19 @@ namespace Game
         }
 
         /// <summary>
-        /// フリーランで車体と車輪の姿勢をリセットする
+        /// 車をスタート位置に戻す
         /// </summary>
         void Car::ResetVehiclePose()
+        {
+            ResetVehiclePose(m_startPosition, m_startYaw);
+        }
+
+        /// <summary>
+        /// 車体を指定地点に戻し、移動前の速度と足回りの状態をリセットする
+        /// </summary>
+        /// <param name="position">復帰位置</param>
+        /// <param name="yaw">復帰時の車の向き（度）</param>
+        void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
         {
             ResetControls();
             if (m_pCarAudio)
@@ -290,7 +300,8 @@ namespace Game
             {
                 return;
             }
-            m_pRigidbody->SetPose(m_startPosition, m_startRotation);
+            const auto rotation = DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
+            m_pRigidbody->SetPose(position, rotation);
             m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
             m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)

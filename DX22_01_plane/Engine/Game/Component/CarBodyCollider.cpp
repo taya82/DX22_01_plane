@@ -15,10 +15,7 @@ namespace Game
     {
         namespace
         {
-            // 車体の中心を基準とした当たり判定の寸法 [m]
-            constexpr float HALF_WIDTH  = 2.0f;
-            constexpr float HALF_HEIGHT = 1.05f;
-            constexpr float HALF_LENGTH = 4.25f;
+            constexpr float HALF_HEIGHT = 1.05f;  // 車体中心から上端までの高さ [m]
 
             // 前後の斜面の水平距離と、端での底面の持ち上げ量 [m]
             constexpr float SLOPE_LENGTH = 1.6f;

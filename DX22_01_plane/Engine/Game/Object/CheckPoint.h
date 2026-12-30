@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 
+#include "Engine/Game/Data/RecoveryPoint.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "GameObject.h"
 
@@ -38,9 +39,10 @@ namespace Game
             /// </summary>
             struct Placement
             {
-                DirectX::SimpleMath::Vector3 base;  // 開口部の下辺中央（ワールド座標）
-                float yaw;                          // 正方向が+Zのときを0度とする
-                float radius;                       // 開口部の内半径 [m]
+                DirectX::SimpleMath::Vector3 base;                                // 開口部の下辺中央（ワールド座標）
+                float yaw;                                                        // 正方向が+Zのときを0度とする
+                float radius;                                                     // 開口部の内半径 [m]
+                std::optional<Data::RecoveryPoint> recoveryPoint = std::nullopt;  // 省略時はゲート手前の地面から求める
             };
 
         public:

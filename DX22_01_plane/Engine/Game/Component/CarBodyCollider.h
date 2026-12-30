@@ -15,6 +15,10 @@ namespace Game
             TYPE_INFO(CarBodyCollider, &Collider::s_typeInfo);
 
         public:
+            // 車体の当たり判定と復帰地点の検索に共通の寸法 [m]
+            static constexpr float HALF_WIDTH  = 2.0f;
+            static constexpr float HALF_LENGTH = 4.25f;
+
             explicit CarBodyCollider(Game::Object::GameObject& owner);
 
         protected:

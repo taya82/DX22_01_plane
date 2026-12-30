@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
@@ -11,8 +12,10 @@
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
+#include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Ground.h"
+#include "Engine/Game/Object/RecoveryDisplay.h"
 #include "Engine/Game/Object/SkyBox.h"
 #include "Engine/Game/Object/SpeedMeter.h"
 #include "Engine/Game/Object/StageWall.h"
@@ -213,9 +216,11 @@ namespace Game
                 auto ground = CreateGround(scene);
 
                 // 操作する車
+                my::observer_ptr<Component::CarRecovery> recovery;
                 auto car = scene.AddGameObject<Object::Car>("Car", Core::Layer::WORLD_OBJECT, startPosition, startYaw);
                 if (car)
                 {
+                    recovery = car->AddComponent<Component::CarRecovery>(WALL_DISTANCE, WALL_CENTER_Y - WALL_HEIGHT * 0.5f);
                     car->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
                     if (auto renderer = car->GetModelRenderer())
                     {
@@ -265,6 +270,14 @@ namespace Game
 
                 // 走行UI
                 Object::FreeRunPanelStyle::RegisterFont();
+                Object::TimeAttackCanvas::RegisterFont();
+                auto display = scene.AddGameObject<Object::RecoveryDisplay>("RecoveryDisplay", Core::Layer::UI);
+                if (!recovery || !display)
+                {
+                    throw std::runtime_error("Failed to initialize car recovery");
+                }
+                display->SetTarget(recovery);
+
                 auto speedMeter = scene.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI);
                 if (speedMeter)
                 {
@@ -276,7 +289,7 @@ namespace Game
                 }
 
                 scene.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
-                return {car, speedMeter};
+                return {car, speedMeter, recovery};
             }
         }  // namespace DrivingCourse
     }  // namespace Scene

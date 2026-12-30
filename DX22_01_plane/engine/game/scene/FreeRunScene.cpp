@@ -5,6 +5,8 @@
 #include <stdexcept>
 
 #include "DrivingCourse.h"
+#include "Engine/Game/Component/CarRecovery.h"
+#include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/FreeRunReturnPanel.h"
 #include "Engine/Game/Object/SpeedMeter.h"
@@ -18,7 +20,6 @@
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
-#include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 
@@ -34,7 +35,9 @@ namespace Game
             // 北東の盆地から正面の小砂丘へ向いて発進する。
             constexpr DirectX::SimpleMath::Vector3 START_POSITION {1330.0f, 63.38f, 1370.0f};
 
-            constexpr float COUNTDOWN = DrivingCourse::COUNTDOWN_SECONDS;
+            constexpr float COUNTDOWN       = DrivingCourse::COUNTDOWN_SECONDS;
+            constexpr float RECORD_INTERVAL = 1.0f;  // 復帰地点の記録間隔 [s]
+            constexpr float REWIND_SECONDS  = 3.0f;  // 最後に安全に走行できた時点から戻る時間 [s]
         }  // namespace
 
         /// <summary>
@@ -65,7 +68,10 @@ namespace Game
             {
                 throw std::runtime_error("Failed to initialize free run start");
             }
-            m_startTime = 0.0f;
+            m_startTime      = 0.0f;
+            m_driveTime      = 0.0f;
+            m_nextRecordTime = 0.0f;
+            m_recoveryHistory.clear();
             m_course.car->SetControlsEnabled(false);
             m_camera->SetTarget(m_course.car->GetTransform());
 
@@ -96,18 +102,13 @@ namespace Game
         }
 
         /// <summary>
-        /// 車のリセット入力と走行開始のカウントダウンを処理する
+        /// カウントダウン後に車の復帰判定と安全な地点の記録を開始する
         /// </summary>
         void FreeRunScene::OnUpdate()
         {
             if (API::Scene().GetTransitionLoadHandle().pStatus)
             {
                 return;
-            }
-
-            if (m_course.car && API::Input().IsKeyTrigger(VK_O))
-            {
-                m_course.car->ResetVehiclePose();
             }
 
             const float dt = API::Timer().GetDeltaTime();
@@ -130,8 +131,10 @@ namespace Game
                     m_course.car->SetControlsEnabled(true);
                     API::Audio().Play("FreeRunBGM");
                 }
+                return;
             }
-            else if (m_display->IsActive())
+
+            if (m_display->IsActive())
             {
                 m_startTime += dt;
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
@@ -140,6 +143,70 @@ namespace Game
                     m_display->Deactivation();
                 }
             }
+
+            if (m_course.recovery->UpdateRecovery(dt))
+            {
+                RecoverCar();
+            }
+            else
+            {
+                RecordRecoveryPoint(dt);
+            }
+        }
+
+        /// <summary>
+        /// 接地して走行中の地点を記録する。停止、ジャンプ、横転中は履歴を進めない
+        /// </summary>
+        /// <param name="dt">デルタタイム [s]</param>
+        void FreeRunScene::RecordRecoveryPoint(float dt)
+        {
+            constexpr float MIN_UP    = 0.85f;
+            constexpr float MIN_SPEED = 1.0f;  // 停車中に同じ地点で履歴を埋めないための最低速度 [m/s]
+            m_driveTime += dt;
+            if (m_driveTime < m_nextRecordTime || m_course.recovery->GetHoldProgress() > 0.0f)
+            {
+                return;
+            }
+
+            const auto transform = m_course.car->GetTransform();
+            if (transform->GetUp().y < MIN_UP || m_course.car->CountGroundedWheels() < 3 || m_course.car->CalculatePlanarSpeedMps() < MIN_SPEED)
+            {
+                return;
+            }
+
+            m_nextRecordTime = m_driveTime + RECORD_INTERVAL;
+            const auto point = m_course.recovery->FindGroundPoint(transform->GetPosition(), transform->GetRotation().y);
+            if (!point)
+            {
+                return;
+            }
+
+            // 新しい安全地点を記録できたときだけ古い履歴を捨て、転覆後の待ち時間で復帰先が変わらないようにする。
+            m_recoveryHistory.push_back({m_driveTime, *point});
+            while (m_driveTime - m_recoveryHistory.front().time > REWIND_SECONDS + RECORD_INTERVAL * 0.5f)
+            {
+                m_recoveryHistory.pop_front();
+            }
+        }
+
+        /// <summary>
+        /// 約3秒前の走行地点に戻り、そこから先の履歴を破棄する。記録がなければ初期位置に戻す
+        /// </summary>
+        void FreeRunScene::RecoverCar()
+        {
+            if (m_recoveryHistory.empty())
+            {
+                m_course.car->ResetVehiclePose();
+            }
+            else
+            {
+                const auto point = m_recoveryHistory.front().point;
+                m_course.car->ResetVehiclePose(point.position, point.yaw);
+                m_recoveryHistory.clear();
+                m_recoveryHistory.push_back({m_driveTime, point});
+            }
+            m_nextRecordTime = m_driveTime + RECORD_INTERVAL;
+            m_camera->SetTarget(m_course.car->GetTransform());
         }
     }  // namespace Scene
 }  // namespace Game

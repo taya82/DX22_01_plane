@@ -43,6 +43,7 @@ namespace Game
             void FixedUpdate() override;
 
             void ResetVehiclePose();
+            void ResetVehiclePose(const DirectX::SimpleMath::Vector3& position, float yaw);
 
             void StartDrivingSounds();
             void FadeOutDrivingSounds(float seconds);
@@ -102,7 +103,7 @@ namespace Game
 
         private:
             DirectX::SimpleMath::Vector3 m_startPosition;
-            DirectX::SimpleMath::Quaternion m_startRotation;
+            float m_startYaw;
 
             // 車体と足回り。両配列の順序は前右・後右・前左・後左。
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;

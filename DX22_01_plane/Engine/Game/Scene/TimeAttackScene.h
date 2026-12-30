@@ -76,6 +76,7 @@ namespace Game
         private:
             void OnInitialize() override;
             void OnUpdate() override;
+            void RecoverCar();
             void UpdateFinish(float dt);
             void UpdateResultInput();
             void FadeOutResultBgm();

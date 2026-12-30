@@ -6,6 +6,11 @@
 
 namespace Game
 {
+    namespace Component
+    {
+        class CarRecovery;
+    }
+
     namespace Object
     {
         class Car;
@@ -31,6 +36,7 @@ namespace Game
             {
                 my::observer_ptr<Object::Car> car;
                 my::observer_ptr<Object::SpeedMeter> speedMeter;
+                my::observer_ptr<Component::CarRecovery> recovery;
             };
 
             [[nodiscard]] bool LoadGroundAssets(const std::string& sceneName);
