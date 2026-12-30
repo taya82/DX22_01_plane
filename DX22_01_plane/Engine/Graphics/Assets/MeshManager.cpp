@@ -24,15 +24,13 @@ namespace Graphics
             /// </summary>
             /// <param name="fileName">メッシュのファイル名</param>
             /// <param name="textureDirectory">テクスチャのディレクトリ</param>
-            /// <param name="flip">座標系を左手系に変換するかどうか</param>
-            /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+            /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
             /// <returns>生成されたキー</returns>
-            std::string MakeStaticMeshKey(const std::string& fileName, const std::string& textureDirectory, bool flip, unsigned int gridDivisions)
+            std::string MakeStaticMeshKey(const std::string& fileName, const std::string& textureDirectory, unsigned int gridDivisions)
             {
-                // 同じファイルでもテクスチャの場所や座標系変換の有無で内容が異なる。
+                // 同じファイルでもテクスチャの場所や地形の分割数で内容が異なる。
                 // ファイル名の長さを含め、パス中の区切り文字による衝突も防ぐ。
-                return std::to_string(fileName.size()) + ":" + fileName + textureDirectory + (flip ? "@flip" : "@no_flip") + "@"
-                       + std::to_string(gridDivisions);
+                return std::to_string(fileName.size()) + ":" + fileName + textureDirectory + "@" + std::to_string(gridDivisions);
             }
         }  // namespace
 
@@ -69,15 +67,14 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">メッシュのファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
-        /// <param name="flip">座標系を左手系に変換するかどうか</param>
-        /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+        /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>アセットを保持できた場合はtrue、失敗した場合はfalse</returns>
-        bool MeshManager::LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip, unsigned int gridDivisions)
+        bool MeshManager::LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, unsigned int gridDivisions)
         {
             return m_preloadedAssets.Load(
                 [&]()
                 {
-                    return FindOrLoadStaticMesh(fileName, textureDirectory, flip, gridDivisions);
+                    return FindOrLoadStaticMesh(fileName, textureDirectory, gridDivisions);
                 });
         }
 
@@ -86,15 +83,13 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">メッシュのファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
-        /// <param name="flip">座標系を左手系に変換するかどうか</param>
-        /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+        /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>アセットの共有ポインタ。未登録または期限切れの場合はnullptr</returns>
         std::shared_ptr<const Mesh> MeshManager::GetStaticMesh(const std::string& fileName,
                                                                const std::string& textureDirectory,
-                                                               bool flip,
                                                                unsigned int gridDivisions) const
         {
-            const auto key = MakeStaticMeshKey(fileName, textureDirectory, flip, gridDivisions);
+            const auto key = MakeStaticMeshKey(fileName, textureDirectory, gridDivisions);
             return FindByKey(key);
         }
 
@@ -193,21 +188,19 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">メッシュのファイルパス</param>
         /// <param name="textureDirectory">テクスチャのディレクトリパス</param>
-        /// <param name="flip">座標系を左手系に変換するかどうか</param>
-        /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+        /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>
         /// <para>ロードしたメッシュのアセットのポインタ</para>
         /// <para>失敗したら nullptr を返す</para>
         /// </returns>
         std::shared_ptr<const Mesh> MeshManager::FindOrLoadStaticMesh(const std::string& fileName,
                                                                       const std::string& textureDirectory,
-                                                                      bool flip,
                                                                       unsigned int gridDivisions)
         {
             using StaticMesh = Graphics::Resources::StaticMesh;
 
-            // 座標系変換や区画分割の異なるメッシュは別々に保持する。
-            const std::string cacheKey = MakeStaticMeshKey(fileName, textureDirectory, flip, gridDivisions);
+            // テクスチャの場所や区画分割の異なるメッシュは別々に保持する。
+            const std::string cacheKey = MakeStaticMeshKey(fileName, textureDirectory, gridDivisions);
 
             if (auto asset = FindByKey(cacheKey))
             {
@@ -217,7 +210,7 @@ namespace Graphics
             // メッシュのロード
             std::unique_ptr<StaticMesh> mesh = std::make_unique<StaticMesh>(StaticMesh::PassKey());
 
-            auto buildResult = mesh->Load(fileName, textureDirectory, flip, gridDivisions);
+            auto buildResult = mesh->Load(fileName, textureDirectory, gridDivisions);
             if (!buildResult)
             {
                 return nullptr;

@@ -39,15 +39,16 @@ namespace Game
             namespace
             {
                 // 車と地形のモデル、テクスチャディレクトリ
-                const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
+                const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.mesh";
                 const std::string CAR_MODEL_DIR  = "Assets/Model/Car";
 
-                constexpr unsigned int GROUND_GRID_DIVISIONS = 16;  // 地形描画の視錐台カリング用
-                const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
+                // 衝突判定に使う三角形の順序を維持するため、区画分割は描画用の読み込み時だけ行う。
+                constexpr unsigned int GROUND_GRID_DIVISIONS = 16;
+                const std::string GROUND_MODEL_PATH          = "Assets/Model/Terrain/Desert.mesh";
                 const std::string GROUND_MODEL_DIR  = "Assets/Model/Terrain";
 
                 // 描画側のTransformと大きさを揃えるため、Cooking前にゲーム単位へ変換する。
-                constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.flip = true, .unitScale = 0.01f};
+                constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.unitScale = 0.01f};
 
                 // 約5km四方の砂漠の端から約20m内側を囲む。地形の下からジャンプ時の高さまで覆う。
                 constexpr float WALL_DISTANCE = 2480.0f;
@@ -88,7 +89,7 @@ namespace Game
             /// <returns>ロードに成功したかどうか</returns>
             bool LoadGroundAssets(const std::string& sceneName)
             {
-                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true, GROUND_GRID_DIVISIONS)
+                if (!Graphics::Assets::LoadStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, GROUND_GRID_DIVISIONS)
                     || !API::Physics().PreloadCollisionMesh(GROUND_MODEL_PATH, GROUND_COLLISION_OPTIONS))
                 {
                     System::Debug::Logger::Warn("Failed to preload required asset in ", sceneName, ": ", GROUND_MODEL_PATH);
@@ -113,7 +114,7 @@ namespace Game
                     throw std::runtime_error("Failed to create ground");
                 }
 
-                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, true, GROUND_GRID_DIVISIONS));
+                ground->SetModel(Graphics::Assets::GetLoadedStaticMesh(GROUND_MODEL_PATH, GROUND_MODEL_DIR, GROUND_GRID_DIVISIONS));
                 if (auto renderer = ground->GetModelRenderer())
                 {
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
@@ -144,7 +145,7 @@ namespace Game
                     return false;
                 };
 
-                if (!Graphics::Assets::LoadStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true))
+                if (!Graphics::Assets::LoadStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR))
                 {
                     return failed(CAR_MODEL_PATH);
                 }
@@ -222,7 +223,7 @@ namespace Game
                 if (car)
                 {
                     recovery = car->AddComponent<Component::CarRecovery>(WALL_DISTANCE, WALL_CENTER_Y - WALL_HEIGHT * 0.5f);
-                    car->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
+                    car->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR));
                     if (auto renderer = car->GetModelRenderer())
                     {
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));

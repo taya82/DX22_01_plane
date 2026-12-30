@@ -1,9 +1,7 @@
 ﻿#pragma once
 
-#include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "Engine/Graphics/Data/MeshBuildResult.h"
 #include "Engine/Graphics/Data/StandardVertex.h"
@@ -13,7 +11,6 @@ namespace Graphics
 {
     namespace Assets
     {
-        class Texture;
         class MeshManager;
     }  // namespace Assets
 
@@ -24,9 +21,6 @@ namespace Graphics
         /// </summary>
         class StaticMesh : public Mesh<Data::StandardVertex>
         {
-        public:
-            using TextureContainer = std::vector<std::shared_ptr<const Assets::Texture>>;
-
         public:
             /// <summary>
             /// MeshManager だけがこのクラスのインスタンスを生成・破棄できるようにするための鍵クラス
@@ -45,8 +39,11 @@ namespace Graphics
 
             [[nodiscard]] std::optional<Graphics::Data::MeshBuildResult> Load(const std::string& filename,
                                                                               const std::string& textureDirectory,
-                                                                              bool flip,
                                                                               unsigned int gridDivisions);
+
+        private:
+            // バイナリメッシュの読み込み
+            [[nodiscard]] std::optional<Graphics::Data::MeshBuildResult> LoadBinary(const std::string& filename, const std::string& textureDirectory);
         };
     }  // namespace Resources
 }  // namespace Graphics

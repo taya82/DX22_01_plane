@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <my/observer_ptr.h>
 #include <optional>
+#include <span>
 #include <string>
 #include <wrl/client.h>
 
@@ -50,6 +51,11 @@ namespace Graphics
             [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
                                                                                            int len);
 
+            // 展開済みの内蔵テクスチャをロード
+            [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromBGRA(std::span<const unsigned char> pixels,
+                                                                                         unsigned int width,
+                                                                                         unsigned int height);
+
             // GPUにセット
             void Bind(unsigned int slot = 0) const;
 
@@ -61,7 +67,10 @@ namespace Graphics
 
         private:
             // 共通リソース作成
-            bool CreateTextureResource(my::observer_ptr<const unsigned char> pPixels, int width, int height);
+            bool CreateTextureResource(my::observer_ptr<const unsigned char> pPixels,
+                                       int width,
+                                       int height,
+                                       DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM);
         };
     }  // namespace Resources
 }  // namespace Graphics

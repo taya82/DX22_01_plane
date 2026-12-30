@@ -15,12 +15,11 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">モデルファイルのパス</param>
         /// <param name="textureDirectory">モデルが参照するテクスチャのディレクトリ</param>
-        /// <param name="flip">左手座標系に変換するかどうか</param>
-        /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+        /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>アセットを一時保持できた場合は true、失敗した場合は false</returns>
-        bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, bool flip, unsigned int gridDivisions)
+        bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory, unsigned int gridDivisions)
         {
-            return API::Mesh().LoadStaticMesh(fileName, textureDirectory, flip, gridDivisions);
+            return API::Mesh().LoadStaticMesh(fileName, textureDirectory, gridDivisions);
         }
 
         /// <summary>
@@ -96,15 +95,13 @@ namespace Graphics
         /// </summary>
         /// <param name="fileName">モデルファイルのパス</param>
         /// <param name="textureDirectory">モデルが参照するテクスチャのディレクトリ</param>
-        /// <param name="flip">左手座標系に変換するかどうか</param>
-        /// <param name="gridDivisions">不透明地形の各軸の分割数。0の場合は分割しない</param>
+        /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>メッシュの共有ポインタ。キャッシュに有効なアセットがなければ nullptr</returns>
         std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName,
                                                         const std::string& textureDirectory,
-                                                        bool flip,
                                                         unsigned int gridDivisions)
         {
-            return API::Mesh().GetStaticMesh(fileName, textureDirectory, flip, gridDivisions);
+            return API::Mesh().GetStaticMesh(fileName, textureDirectory, gridDivisions);
         }
 
         /// <summary>

@@ -142,6 +142,39 @@ namespace Graphics
         }
 
         /// <summary>
+        /// メッシュに内蔵された非圧縮テクスチャのロード
+        /// </summary>
+        /// <param name="pixels">BGRA8形式のピクセルデータ</param>
+        /// <param name="width">画像の幅</param>
+        /// <param name="height">画像の高さ</param>
+        /// <param name="cacheKey">キャッシュ用の独自キー</param>
+        /// <returns>
+        /// <para>ロードしたテクスチャのポインタ</para>
+        /// <para>失敗したら nullptr を返す</para>
+        /// </returns>
+        std::shared_ptr<const Texture> TextureManager::LoadFromBGRA(std::span<const unsigned char> pixels,
+                                                                    unsigned int width,
+                                                                    unsigned int height,
+                                                                    const std::string& cacheKey)
+        {
+            if (auto asset = FindByKey(cacheKey))
+            {
+                return asset;
+            }
+
+            // テクスチャのロード
+            std::unique_ptr<ResourceTexture> texture = std::make_unique<ResourceTexture>(ResourceTexture::PassKey());
+
+            auto buildResult = texture->LoadFromBGRA(pixels, width, height);
+            if (!buildResult)
+            {
+                return nullptr;
+            }
+
+            return RegisterTexture(std::move(texture), cacheKey, std::move(*buildResult));
+        }
+
+        /// <summary>
         /// テクスチャの解放依頼
         /// </summary>
         /// <param name="id">解放するテクスチャのID</param>

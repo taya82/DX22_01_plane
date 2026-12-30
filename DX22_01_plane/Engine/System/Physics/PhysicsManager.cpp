@@ -26,7 +26,7 @@ namespace System
         namespace
         {
             /// <summary>
-            /// ファイルのパス、座標系、単位倍率から衝突メッシュのキーを生成する
+            /// ファイルのパスと単位倍率から衝突メッシュのキーを生成する
             /// </summary>
             std::string MakeCollisionMeshKey(const std::string& filename, const CollisionMeshLoadOptions& options)
             {
@@ -46,7 +46,7 @@ namespace System
                 }
 
                 // 倍率はfloatのビット表現を使い、小数文字列の丸めによるキーの衝突を避ける。
-                return path.generic_string() + (options.flip ? "@flip@" : "@no_flip@") + std::to_string(std::bit_cast<uint32_t>(options.unitScale));
+                return path.generic_string() + "@" + std::to_string(std::bit_cast<uint32_t>(options.unitScale));
             }
 
             /// <summary>
@@ -413,7 +413,7 @@ namespace System
             // ファイルの読み込みとCooking中はキャッシュをロックしない。
             Utility::TriangleMeshData data;
             auto cooked = std::make_unique<physx::PxDefaultMemoryOutputStream>();
-            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data) || !CookCollisionMesh(data, *cooked))
+            if (!Utility::LoadTriangleMeshData(filename, options.unitScale, data) || !CookCollisionMesh(data, *cooked))
             {
                 return false;
             }
@@ -506,7 +506,7 @@ namespace System
 
             Utility::TriangleMeshData data;
             physx::PxDefaultMemoryOutputStream cooked;
-            if (!Utility::LoadTriangleMeshData(filename, options.flip, options.unitScale, data) || !CookCollisionMesh(data, cooked))
+            if (!Utility::LoadTriangleMeshData(filename, options.unitScale, data) || !CookCollisionMesh(data, cooked))
             {
                 return {};
             }

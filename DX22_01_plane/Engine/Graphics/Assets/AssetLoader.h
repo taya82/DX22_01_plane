@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <memory>
 #include <my/observer_ptr.h>
 #include <string>
 
@@ -15,7 +16,6 @@ namespace Graphics
         // メッシュロード
         [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
                                           const std::string& textureDirectory = "",
-                                          bool flip                           = false,
                                           unsigned int gridDivisions          = 0);
 
         // テクスチャロード
@@ -35,7 +35,6 @@ namespace Graphics
         // メッシュ取得
         [[nodiscard]] std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName,
                                                                       const std::string& textureDirectory = "",
-                                                                      bool flip                           = false,
                                                                       unsigned int gridDivisions          = 0);
         [[nodiscard]] std::shared_ptr<const Mesh> GetBoxMesh();
 

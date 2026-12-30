@@ -17,6 +17,6 @@ namespace Utility
         std::vector<uint32_t> indices;
     };
 
-    // 指定されたファイルから三角形メッシュデータを読み込む。
-    [[nodiscard]] bool LoadTriangleMeshData(const std::string& filename, bool flip, float unitScale, TriangleMeshData& output);
+    // バイナリメッシュから衝突判定用の三角形データを読み込む。
+    [[nodiscard]] bool LoadTriangleMeshData(const std::string& filename, float unitScale, TriangleMeshData& output);
 }  // namespace Utility

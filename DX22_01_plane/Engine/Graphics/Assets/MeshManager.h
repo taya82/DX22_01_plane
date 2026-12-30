@@ -33,13 +33,11 @@ namespace Graphics
             // メッシュをロードし、シーンの初期化完了まで一時保持する
             [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
                                               const std::string& textureDirectory = "",
-                                              bool flip                           = false,
                                               unsigned int gridDivisions          = 0);
 
             // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
             [[nodiscard]] std::shared_ptr<const Mesh> GetStaticMesh(const std::string& fileName,
                                                                     const std::string& textureDirectory = "",
-                                                                    bool flip                           = false,
                                                                     unsigned int gridDivisions          = 0) const;
 
             // 一辺1のボックスメッシュを生成
@@ -88,7 +86,6 @@ namespace Graphics
 
             [[nodiscard]] std::shared_ptr<const Mesh> FindOrLoadStaticMesh(const std::string& fileName,
                                                                            const std::string& textureDirectory,
-                                                                           bool flip,
                                                                            unsigned int gridDivisions);
 
             [[nodiscard]] std::shared_ptr<const Mesh> RegisterMesh(std::unique_ptr<Graphics::Resources::IMesh> mesh,

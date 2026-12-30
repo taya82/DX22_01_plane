@@ -84,6 +84,38 @@ namespace Graphics
         }
 
         /// <summary>
+        /// 非圧縮のBGRA8データからテクスチャをロードする
+        /// </summary>
+        /// <param name="pixels">BGRA8形式のピクセルデータ</param>
+        /// <param name="width">画像の幅</param>
+        /// <param name="height">画像の高さ</param>
+        /// <returns>テクスチャの構築結果。失敗した場合はstd::nullopt</returns>
+        std::optional<Graphics::Data::TextureBuildResult> Texture::LoadFromBGRA(std::span<const unsigned char> pixels,
+                                                                                unsigned int width,
+                                                                                unsigned int height)
+        {
+            if (width == 0 || height == 0 || width > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION || height > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION
+                || pixels.size() != width * height * 4)
+            {
+                return std::nullopt;
+            }
+
+            Graphics::Data::TextureBuildResult buildResult {};
+            buildResult.width  = static_cast<int>(width);
+            buildResult.height = static_cast<int>(height);
+            m_bpp              = 4;
+
+            const bool result = CreateTextureResource(pixels.data(), buildResult.width, buildResult.height, DXGI_FORMAT_B8G8R8A8_UNORM);
+            if (result == false)
+            {
+                return std::nullopt;
+            }
+
+            buildResult.pSRV = m_pSRV.Get();
+            return buildResult;
+        }
+
+        /// <summary>
         /// GPUにテクスチャをセットする
         /// </summary>
         void Texture::Bind(unsigned int slot) const
@@ -99,9 +131,14 @@ namespace Graphics
         }
 
         /// <summary>
-        /// リソース作成処理を行う内部関数
+        /// テクスチャリソースとシェーダーリソースビューを作成する
         /// </summary>
-        bool Texture::CreateTextureResource(my::observer_ptr<const unsigned char> pPixels, int width, int height)
+        /// <param name="pPixels">ピクセルデータの先頭ポインタ</param>
+        /// <param name="width">画像の幅</param>
+        /// <param name="height">画像の高さ</param>
+        /// <param name="format">ピクセルデータのフォーマット</param>
+        /// <returns>作成に成功した場合はtrue</returns>
+        bool Texture::CreateTextureResource(my::observer_ptr<const unsigned char> pPixels, int width, int height, DXGI_FORMAT format)
         {
             if (!pPixels)
             {
@@ -120,7 +157,7 @@ namespace Graphics
             desc.Height           = static_cast<UINT>(height);
             desc.MipLevels        = 1;
             desc.ArraySize        = 1;
-            desc.Format           = DXGI_FORMAT_R8G8B8A8_UNORM;
+            desc.Format           = format;
             desc.SampleDesc.Count = 1;
             desc.Usage            = D3D11_USAGE_DEFAULT;
             desc.BindFlags        = D3D11_BIND_SHADER_RESOURCE;
@@ -128,7 +165,7 @@ namespace Graphics
 
             D3D11_SUBRESOURCE_DATA subResource {};
             subResource.pSysMem          = pPixels.get();
-            subResource.SysMemPitch      = width * 4;  // RGBA = 4 bytes
+            subResource.SysMemPitch      = width * 4;  // RGBA8 / BGRA8
             subResource.SysMemSlicePitch = 0;
 
             HRESULT hr = pDevice->CreateTexture2D(&desc, &subResource, m_pTexture2D.ReleaseAndGetAddressOf());

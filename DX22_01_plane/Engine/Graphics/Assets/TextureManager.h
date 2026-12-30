@@ -4,6 +4,7 @@
 #include <mutex>
 #include <my/observer_ptr.h>
 #include <shared_mutex>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -36,6 +37,12 @@ namespace Graphics
             [[nodiscard]] std::shared_ptr<const Texture> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
                                                                         int len,
                                                                         const std::string& cacheKey);
+
+            // メッシュに内蔵された非圧縮テクスチャをロード
+            [[nodiscard]] std::shared_ptr<const Texture> LoadFromBGRA(std::span<const unsigned char> pixels,
+                                                                      unsigned int width,
+                                                                      unsigned int height,
+                                                                      const std::string& cacheKey);
 
             // テクスチャを事前ロードし、シーンの初期化完了まで一時保持する
             [[nodiscard]] bool Preload(const std::string& fileName);

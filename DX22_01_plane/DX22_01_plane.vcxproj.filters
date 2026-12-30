@@ -268,6 +268,9 @@
     <Filter Include="ヘッダー ファイル\05_Graphics\Resources\Mesh\Meshes">
       <UniqueIdentifier>{cd1e5bfc-f1ba-4698-99b9-65d7227f5a35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\05_Graphics\Data">
+      <UniqueIdentifier>{6A45D74B-BEE2-4010-BEB0-47C110464C72}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ヘッダー ファイル\05_Graphics\Data">
       <UniqueIdentifier>{4d8b0c4c-215c-4cec-870c-d4e8356bc61c}</UniqueIdentifier>
     </Filter>
@@ -678,6 +681,12 @@
     <ClCompile Include="Engine\Graphics\Resources\StaticMesh.cpp">
       <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Graphics\Resources\StaticMeshBinary.cpp">
+      <Filter>ソース ファイル\05_Graphics\Resources\Mesh\Meshes</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Graphics\Data\BinaryMeshData.cpp">
+      <Filter>ソース ファイル\05_Graphics\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Graphics\Resources\MeshBuffer.cpp">
       <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
     </ClCompile>
@@ -685,9 +694,6 @@
       <Filter>ソース ファイル\05_Graphics\Resources\Mesh</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp">
-      <Filter>ソース ファイル\05_Graphics\Assets</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Graphics\Assets\AssimpPerse.cpp">
       <Filter>ソース ファイル\05_Graphics\Assets</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Assets\Material.cpp">
@@ -1217,6 +1223,12 @@
     <ClInclude Include="Engine\Graphics\Data\MeshBuildResult.h">
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\BinaryMeshData.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Graphics\Data\MeshFormat.h">
+      <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Graphics\Data\ModelNode.h">
       <Filter>ヘッダー ファイル\05_Graphics\Data</Filter>
     </ClInclude>
@@ -1242,9 +1254,6 @@
       <Filter>ヘッダー ファイル\05_Graphics\Data\Vertex</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h">
-      <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h">
       <Filter>ヘッダー ファイル\05_Graphics\Assets</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Graphics\Assets\Material.h">

@@ -18,7 +18,7 @@ CollisionMeshはゲーム側のクラスを知る必要がなく、GetNativeMesh
 
 PhysicsManagerのメッシュ処理はPhysicsManager.cppにまとめています。
 管理クラスは追加せず、読み込みとCookingをPhysicsManagerのAPIから呼び出します。
-描画ローダーは既存のままなので、同じファイルを描画にも使う場合は別々に読み込みます。
+[MESH v1の読み込み](binary-mesh.md)と検証処理を描画と共有します。ファイルの読み込みは別々に行い、描画用の区画分割で衝突判定の三角形順が変わらないようにしています。
 
 ## シーンでの事前ロード
 
@@ -26,8 +26,8 @@ PhysicsManagerのメッシュ処理はPhysicsManager.cppにまとめています
 読み込み時と取得時には、同じパスと取り込み設定を指定します。
 
 ```cpp
-const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.fbx";
-constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.flip = true, .unitScale = 0.01f};
+const std::string GROUND_MODEL_PATH = "Assets/Model/Terrain/Desert.mesh";
+constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.unitScale = 0.01f};
 ```
 
 1. `OnLoadAsync()` から `PreloadCollisionMesh` を呼びます。ワーカーで三角形データを読み込み、`PxCookTriangleMesh` でメモリに書き出します。生存中のメッシュがある場合は、そのまま共有します。
@@ -64,7 +64,7 @@ Createはキャッシュしないため、生成結果を必要なColliderへ共
 - 初期ノード変換と複数ノードからのメッシュ参照を読み込み中に解決します。
 - ボーン付きモデルは非対応です。ノードアニメーションやモーフには追従しません。
 - 不正なインデックス、非有限の座標、空形状などは拒否します。
-- キャッシュは弱参照です。絶対パスを文字列上で正規化し、パス・flip・unitScaleが同じ生存中メッシュを共有します。
+- キャッシュは弱参照です。絶対パスを文字列上で正規化し、パスとunitScaleが同じ生存中メッシュを共有します。
 - Shapeは各Colliderが所有し、SetMesh失敗時は既存Shapeを維持します。
 - 地形はKinematicなRigidbodyに接続します。Trigger化とDynamic化は受け付けません。
 - Collider破棄時はShapeを外してからメッシュ参照を解放します。

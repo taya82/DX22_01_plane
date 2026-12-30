@@ -164,16 +164,16 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>C:\assimp\5.2.5\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
-    <LibraryPath>C:\assimp\5.2.5\lib;C:\directxtk\lib\x64\Debug;C:\PhysX\physx\bin\win.x86_64.vc143.mt\debug;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
+    <LibraryPath>C:\directxtk\lib\x64\Debug;C:\PhysX\physx\bin\win.x86_64.vc143.mt\debug;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>C:\assimp\5.2.5\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
-    <LibraryPath>C:\assimp\5.2.5\lib;C:\directxtk\lib\x64\Release;C:\PhysX\physx\bin\win.x86_64.vc143.mt\release;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
+    <LibraryPath>C:\directxtk\lib\x64\Release;C:\PhysX\physx\bin\win.x86_64.vc143.mt\release;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">
-    <IncludePath>C:\assimp\5.2.5\include;$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
-    <LibraryPath>C:\assimp\5.2.5\lib;C:\directxtk\lib\x64\Release;C:\PhysX\physx\bin\win.x86_64.vc143.mt\release;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);C:\directxtk\include;C:\PhysX\physx\include;$(IncludePath)</IncludePath>
+    <LibraryPath>C:\directxtk\lib\x64\Release;C:\PhysX\physx\bin\win.x86_64.vc143.mt\release;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -368,7 +368,6 @@
     <ClCompile Include="Engine\Game\Scene\TitleScene.cpp" />
     <ClCompile Include="Engine\Game\State\CarDriveState.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp" />
-    <ClCompile Include="Engine\Graphics\Assets\AssimpPerse.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\MeshManager.cpp" />
@@ -385,6 +384,8 @@
     <ClCompile Include="Engine\Graphics\Resources\Shader.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\ShaderContainer.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\StaticMesh.cpp" />
+    <ClCompile Include="Engine\Graphics\Resources\StaticMeshBinary.cpp" />
+    <ClCompile Include="Engine\Graphics\Data\BinaryMeshData.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\Texture.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\TextureContainer.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\VertexShader.cpp" />
@@ -486,7 +487,6 @@
     <ClInclude Include="Engine\Game\Object\TitleLogo.h" />
     <ClInclude Include="Engine\Game\Scene\StageSelectScene.h" />
     <ClInclude Include="Engine\Graphics\Assets\AssetLoader.h" />
-    <ClInclude Include="Engine\Graphics\Assets\AssimpPerse.h" />
     <ClInclude Include="Engine\Graphics\Assets\Material.h" />
     <ClInclude Include="Engine\Graphics\Assets\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Assets\MeshManager.h" />
@@ -499,6 +499,8 @@
     <ClInclude Include="Engine\Graphics\Data\DefaultVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\LitVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\MeshBuildResult.h" />
+    <ClInclude Include="Engine\Graphics\Data\BinaryMeshData.h" />
+    <ClInclude Include="Engine\Graphics\Data\MeshFormat.h" />
     <ClInclude Include="Engine\Graphics\Data\ModelNode.h" />
     <ClInclude Include="Engine\Graphics\Data\SkinnedVertex.h" />
     <ClInclude Include="Engine\Graphics\Data\StandardVertex.h" />
@@ -739,7 +741,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="CopyProfileRuntime" AfterTargets="Build" Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">
     <ItemGroup>
-      <ProfileRuntime Include="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysX*_64.dll;$(ProjectDir)assimp-vc143-mtd.dll"
+      <ProfileRuntime Include="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysX*_64.dll"
                       Exclude="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysXGpu_64.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(ProfileRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />

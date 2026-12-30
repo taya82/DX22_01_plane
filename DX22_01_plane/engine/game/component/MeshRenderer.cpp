@@ -258,7 +258,7 @@ namespace Game
             }
 
             const auto worldInverse = m_pTransform->GetWorldMatrix(false).Invert();
-            // AssimpParserは親ノードを子ノードより先に登録するため、
+            // モデルのノード配列は親ノードが子ノードより前にあるため、
             // 先頭から順番に計算すれば親の現在グローバル行列を参照できる。
             for (std::size_t i = 0; i < nodes.size(); ++i)
             {

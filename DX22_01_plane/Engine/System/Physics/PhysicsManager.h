@@ -34,7 +34,6 @@ namespace System
         /// </summary>
         struct CollisionMeshLoadOptions
         {
-            bool flip       = false;
             float unitScale = 1.0f;
         };
 

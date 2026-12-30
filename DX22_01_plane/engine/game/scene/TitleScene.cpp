@@ -51,7 +51,7 @@ namespace Game
 
             //Carアセット
             //3Dモデルデータ
-            const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.fbx";
+            const std::string CAR_MODEL_PATH = "Assets/Model/Car/Tinker.mesh";
             //テクスチャディレクトリ
             const std::string CAR_MODEL_DIR = "Assets/Model/Car";
 
@@ -119,7 +119,7 @@ namespace Game
                 return false;
             };
 
-            if (!Graphics::Assets::LoadStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true))
+            if (!Graphics::Assets::LoadStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR))
             {
                 return failed(CAR_MODEL_PATH);
             }
@@ -189,7 +189,7 @@ namespace Game
             m_titleCar = m_container.AddGameObject<Object::TitleCar>("Car", Core::Layer::WORLD_OBJECT, this);
             if (m_titleCar)
             {
-                m_titleCar->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR, true));
+                m_titleCar->SetModel(Graphics::Assets::GetLoadedStaticMesh(CAR_MODEL_PATH, CAR_MODEL_DIR));
                 const auto settings = Data::SuspensionSettingsIO::Load();
                 m_titleCar->ApplyTuningProfile(settings.collection.presets[settings.collection.activePresetIndex].profile);
                 if (auto renderer = m_titleCar->GetModelRenderer())
