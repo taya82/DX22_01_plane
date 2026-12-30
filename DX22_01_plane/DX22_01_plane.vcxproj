@@ -21,6 +21,7 @@
   <ItemGroup>
     <ResourceCompile Include="Resource.rc" />
     <ClInclude Include="Resource.h" />
+    <Image Include="Assets\Cursor\DamperDrive.cur" />
     <Image Include="Assets\Icon\DamperDrive.ico" />
   </ItemGroup>
   <ItemGroup>

@@ -1,3 +1,4 @@
 #include "Resource.h"
 
 IDI_DAMPER_DRIVE ICON "Assets\\Icon\\DamperDrive.ico"
+IDC_DAMPER_DRIVE CURSOR "Assets\\Cursor\\DamperDrive.cur"

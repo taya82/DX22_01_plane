@@ -13,6 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="リソース ファイル\Cursor">
+      <UniqueIdentifier>{fd44c640-5550-455a-80c3-42e095275554}</UniqueIdentifier>
+    </Filter>
     <Filter Include="リソース ファイル\Icon">
       <UniqueIdentifier>{b62b7bdd-f5fe-4f76-9784-e4456eacdd55}</UniqueIdentifier>
     </Filter>
@@ -1395,6 +1398,9 @@
     <ClInclude Include="Resource.h">
       <Filter>リソース ファイル</Filter>
     </ClInclude>
+    <Image Include="Assets\Cursor\DamperDrive.cur">
+      <Filter>リソース ファイル\Cursor</Filter>
+    </Image>
     <Image Include="Assets\Icon\DamperDrive.ico">
       <Filter>リソース ファイル\Icon</Filter>
     </Image>

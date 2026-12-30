@@ -218,11 +218,16 @@ namespace System
             wc.style         = CS_HREDRAW | CS_VREDRAW;
             wc.lpfnWndProc   = System::Window::WndProc;
             wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_DAMPER_DRIVE));
-            wc.hCursor       = LoadCursor(nullptr, IDC_ARROW);
+            wc.hCursor       = LoadCursorW(hInst, MAKEINTRESOURCEW(IDC_DAMPER_DRIVE));
             wc.hbrBackground = nullptr;  // 背景塗りつぶしなし（チラつき防止）
             wc.lpszMenuName  = nullptr;
             wc.lpszClassName = ClassName;
             wc.hIconSm       = nullptr;  // hIconと同じリソースからWindowsが小さいサイズを選択
+
+            if (!wc.hCursor)
+            {
+                wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+            }
 
             // ウィンドウクラスの登録
             if (!RegisterClassExW(&wc))

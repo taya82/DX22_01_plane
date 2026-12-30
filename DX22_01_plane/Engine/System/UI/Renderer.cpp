@@ -115,6 +115,7 @@ namespace System
             io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
             io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
             io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+            io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;  // ゲームウィンドウのカーソルを維持
 
             // ImGuiの標準フォントは日本語を含まないため、Windows標準の日本語フォントを使用する。
             // PCによってインストール状況が異なるので、候補を上から順番に探す。
