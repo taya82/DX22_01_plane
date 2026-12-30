@@ -19,6 +19,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
+    <ClInclude Include="Resource.h" />
+    <Image Include="Assets\Icon\DamperDrive.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <FxCompile Include="Assets\Shader\Common\Common.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -222,7 +227,7 @@
     <ClCompile Include="Engine\API\TextureManagerAPI.cpp" />
     <ClCompile Include="Engine\API\ThreadPoolAPI.cpp" />
     <ClCompile Include="Engine\API\TimerAPI.cpp" />
-    <ClCompile Include="Engine\Application.cpp" />
+    <ClCompile Include="Application.cpp" />
     <ClCompile Include="Engine\Common\FixedStep.cpp" />
     <ClCompile Include="Engine\Common\PathUtils.cpp" />
     <ClCompile Include="Engine\Common\SingletonLocator.cpp" />
@@ -325,7 +330,7 @@
     <ClCompile Include="Engine\Graphics\Resources\Texture.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\TextureContainer.cpp" />
     <ClCompile Include="Engine\Graphics\Resources\VertexShader.cpp" />
-    <ClCompile Include="Engine\main.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Engine\System\Audio\AudioManager.cpp" />
     <ClCompile Include="Engine\System\Debug\Logger.cpp" />
     <ClCompile Include="Engine\System\Debug\Primitive.cpp" />
@@ -366,7 +371,7 @@
     <ClInclude Include="Engine\API\TextureManagerAPI.h" />
     <ClInclude Include="Engine\API\ThreadPoolAPI.h" />
     <ClInclude Include="Engine\API\TimerAPI.h" />
-    <ClInclude Include="Engine\Application.h" />
+    <ClInclude Include="Application.h" />
     <ClInclude Include="Engine\Common\AssetPreloadStore.h" />
     <ClInclude Include="Engine\Common\FixedStep.h" />
     <ClInclude Include="Engine\Common\ISingleton.h" />
@@ -504,7 +509,7 @@
     <ClInclude Include="Engine\Game\Scene\UIAssets.h" />
     <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
     <ClInclude Include="Engine\Game\State\CarDriveState.h" />
-    <ClInclude Include="Engine\main.h" />
+    <ClInclude Include="main.h" />
     <ClInclude Include="Engine\System\Audio\AudioManager.h" />
     <ClInclude Include="Engine\System\Debug\Logger.h" />
     <ClInclude Include="Engine\System\Debug\Primitive.h" />

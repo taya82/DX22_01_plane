@@ -13,6 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="リソース ファイル\Icon">
+      <UniqueIdentifier>{b62b7bdd-f5fe-4f76-9784-e4456eacdd55}</UniqueIdentifier>
+    </Filter>
     <Filter Include="リソース ファイル\Shader">
       <UniqueIdentifier>{b39d3404-9bb1-4765-9c6f-bd7bdf39d981}</UniqueIdentifier>
     </Filter>
@@ -372,10 +375,10 @@
     <ClCompile Include="Engine\Utility\Timer.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Application.cpp">
+    <ClCompile Include="Application.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\main.cpp">
+    <ClCompile Include="main.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Common\FixedStep.cpp">
@@ -800,10 +803,10 @@
     <ClInclude Include="Engine\Utility\Timer.h">
       <Filter>ヘッダー ファイル\02_Utility</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Application.h">
+    <ClInclude Include="Application.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\main.h">
+    <ClInclude Include="main.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Common\AssetPreloadStore.h">
@@ -1384,5 +1387,16 @@
     <FxCompile Include="Assets\Shader\PS\PS_Car.hlsl">
       <Filter>リソース ファイル\Shader\PixelShader</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc">
+      <Filter>リソース ファイル</Filter>
+    </ResourceCompile>
+    <ClInclude Include="Resource.h">
+      <Filter>リソース ファイル</Filter>
+    </ClInclude>
+    <Image Include="Assets\Icon\DamperDrive.ico">
+      <Filter>リソース ファイル\Icon</Filter>
+    </Image>
   </ItemGroup>
 </Project>

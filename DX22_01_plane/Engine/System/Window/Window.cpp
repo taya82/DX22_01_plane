@@ -4,12 +4,13 @@
 #include <external/ImGui/imgui.h>
 #include <utility>
 
+#include "Resource.h"
+
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-constexpr wchar_t ClassName[]                  = L"2026 framework 就職作品";  //ウィンドウクラス名
-constexpr wchar_t WindowName[]                 = L"2026 framework 就職作品";  //ウィンドウ名
-constexpr WORD DEFAULT_APPLICATION_RESOURCE_ID = 32512;                       //標準アイコン・矢印カーソルのID
+constexpr wchar_t ClassName[]  = L"DAMPER DRIVE";  //ウィンドウクラス名
+constexpr wchar_t WindowName[] = L"DAMPER DRIVE";  //ウィンドウ名
 
 namespace System
 {
@@ -216,12 +217,12 @@ namespace System
             wc.cbSize        = sizeof(WNDCLASSEXW);
             wc.style         = CS_HREDRAW | CS_VREDRAW;
             wc.lpfnWndProc   = System::Window::WndProc;
-            wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
-            wc.hCursor       = LoadCursorW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
+            wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_DAMPER_DRIVE));
+            wc.hCursor       = LoadCursor(nullptr, IDC_ARROW);
             wc.hbrBackground = nullptr;  // 背景塗りつぶしなし（チラつき防止）
             wc.lpszMenuName  = nullptr;
             wc.lpszClassName = ClassName;
-            wc.hIconSm       = LoadIconW(hInst, MAKEINTRESOURCEW(DEFAULT_APPLICATION_RESOURCE_ID));
+            wc.hIconSm       = nullptr;  // hIconと同じリソースからWindowsが小さいサイズを選択
 
             // ウィンドウクラスの登録
             if (!RegisterClassExW(&wc))
