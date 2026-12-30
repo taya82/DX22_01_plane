@@ -39,9 +39,19 @@ namespace Utility
             return m_totalTime;
         }
 
+        [[nodiscard]] bool IsFrameLimitEnabled() const
+        {
+            return m_frameLimitEnabled;
+        }
+
         // --- セッター ---
 
         void SetTargetFPS(float fps);
+
+        void SetFrameLimitEnabled(bool enabled)
+        {
+            m_frameLimitEnabled = enabled;
+        }
 
     private:
         using Clock = std::chrono::steady_clock;
@@ -53,7 +63,8 @@ namespace Utility
         float m_deltaTime;   // デルタタイム
         double m_totalTime;  // 合計時間
 
-        float m_targetFps;  // 目標FPS
+        float m_targetFps;                // 目標FPS
+        bool m_frameLimitEnabled = true;  // 目標FPSに合わせて待機するか
 
     private:
         Timer();

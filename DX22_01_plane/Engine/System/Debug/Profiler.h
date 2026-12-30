@@ -90,6 +90,7 @@ namespace System
                 double fetchMs             = 0.0;  // Physicsのうち、結果の取得に要した時間（ミリ秒）
                 bool gpuDynamics           = false;
                 bool vSync                 = false;  // Presentで指定した垂直同期の有無
+                bool frameLimitEnabled     = true;   // EndFrameでのFPS制限の有無
                 int grounded               = -1;     // 接地輪数。車両を更新していない場合は-1
 
                 // 砂埃とタイヤ跡

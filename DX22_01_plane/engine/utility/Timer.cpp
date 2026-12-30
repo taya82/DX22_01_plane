@@ -83,6 +83,13 @@ namespace Utility
     /// </summary>
     void Timer::EndFrame()
     {
+        // 上限を外しても、固定更新の間隔とプロファイラーの目標時間は維持する。
+        PROFILE_COUNT(frameLimitEnabled = m_frameLimitEnabled);
+        if (!m_frameLimitEnabled)
+        {
+            return;
+        }
+
         // Presentを含めて目標時間を超えた場合は、そのまま次のフレームに進む。
         const auto deadline  = m_frameStart + m_frameTime;
         const auto remaining = deadline - Clock::now();

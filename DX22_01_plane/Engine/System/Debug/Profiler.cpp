@@ -308,7 +308,7 @@ namespace System
                     file << ",gpu_" << name << "_ms";
                 }
                 file << ",ia_vertices,ia_primitives,draws,fixed_steps,physics_steps,sweeps,grounded_wheels,dust,tiles,capacity,"
-                        "track_texture_bytes,track_upload_bytes,reallocations,bloom,blur,physics_fetch_ms,gpu_dynamics,vsync\n";
+                        "track_texture_bytes,track_upload_bytes,reallocations,bloom,blur,physics_fetch_ms,gpu_dynamics,vsync,fps_limit_enabled\n";
 
                 for (const Frame& frame : frames)
                 {
@@ -346,7 +346,8 @@ namespace System
                     file << ',' << counters.draws << ',' << counters.fixedSteps << ',' << counters.physicsSteps << ',' << counters.sweeps << ','
                          << counters.grounded << ',' << counters.dust << ',' << counters.tiles << ',' << counters.capacity << ','
                          << counters.textureBytes << ',' << counters.uploadBytes << ',' << counters.reallocations << ',' << counters.bloom << ','
-                         << counters.blur << ',' << counters.fetchMs << ',' << counters.gpuDynamics << ',' << counters.vSync << '\n';
+                         << counters.blur << ',' << counters.fetchMs << ',' << counters.gpuDynamics << ',' << counters.vSync << ','
+                         << counters.frameLimitEnabled << '\n';
                 }
 
                 file.close();
