@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "ShadowMap.h"
+#include "Engine/System/Debug/Profiler.h"
 #include <d3d11.h>
 
 #include <cmath>
@@ -301,6 +302,7 @@ namespace System
 
             // 6面 × 2三角形 × 3頂点
             auto context = GetDeviceContext();
+            PROFILE_COUNT(draws++);
             context->Draw(36, 0);
         }
 

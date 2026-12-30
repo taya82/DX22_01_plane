@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "DesertRenderer.h"
+#include "Engine/System/Render/GPUProfiler.h"
 
 #include <algorithm>
 #include <array>
@@ -63,6 +64,9 @@ namespace Game
         void DesertRenderer::Draw()
         {
             const bool ready = Upload();
+            PROFILE_COUNT(tiles += static_cast<unsigned>(m_tiles.size()));
+            PROFILE_COUNT(capacity += m_capacity);
+            PROFILE_COUNT(textureBytes += m_capacity * TILE_SIZE * TILE_SIZE * 4u);
 
             // 区画数がゼロなら、地形シェーダーはタイヤ跡の検索を省略する。
             const DSMath::Vector4 layout(1.0f / METRES_PER_PIXEL, TILE_SIZE, ready ? float(m_tiles.size()) : 0.0f, 0);
@@ -75,6 +79,7 @@ namespace Game
             const auto context = System::Render::GetDeviceContext();
             context->PSSetShaderResources(2, 2, views);
 
+            PROFILE_GPU(Desert);
             MeshRenderer::Draw();
 
             // 後続の描画に地形専用の設定を持ち越さないよう、使用したスロットを空ける。
@@ -208,6 +213,7 @@ namespace Game
         /// <returns>描画に使用できる区画データがある場合は true</returns>
         bool DesertRenderer::Upload()
         {
+            PROFILE_CPU(TrackUpload);
             // 最後の接地から寿命を過ぎた区画は、すべての跡が消えているため索引からも外す。
             if (std::erase_if(m_tiles,
                               [this](const auto& item)
@@ -255,6 +261,7 @@ namespace Game
                 m_texture  = std::move(texture);
                 m_view     = std::move(view);
                 m_capacity = capacity;
+                PROFILE_COUNT(reallocations++);
 
                 // 作り直した配列には跡が入っていない。全区画を再割り当てと再転送の対象にする。
                 for (auto& [key, tile] : m_tiles)
@@ -307,6 +314,7 @@ namespace Game
                 {
                     return false;
                 }
+                PROFILE_COUNT(uploadBytes += data.SysMemPitch);
                 m_directoryDirty = false;
             }
 
@@ -321,6 +329,7 @@ namespace Game
                 const auto& box   = *tile.dirty;
                 const auto* first = tile.pixels.data() + box.top * TILE_SIZE + box.left;
                 System::Render::GetDeviceContext()->UpdateSubresource(m_texture.Get(), tile.slice, &box, first, TILE_SIZE * sizeof(*first), 0);
+                PROFILE_COUNT(uploadBytes += (box.right - box.left) * (box.bottom - box.top) * 4u);
                 tile.dirty.reset();
             }
             return true;

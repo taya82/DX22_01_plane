@@ -6,6 +6,7 @@
 #include "Engine/Game/Scene/SceneTypes.h"
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Debug/Primitive.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/System/Render/Pipeline.h"
 #include "Engine/System/Scene/Renderer.h"
@@ -68,6 +69,10 @@ namespace Game
         {
             System::Debug::Primitive::Init();
             System::Debug::Logger::StartCommandLineListener();
+
+#if defined(ENABLE_PROFILER)
+            System::Debug::Profiler::Initialize();
+#endif
         }
 
         /// <summary>
@@ -75,6 +80,10 @@ namespace Game
         /// </summary>
         void FinalizeDebug()
         {
+#if defined(ENABLE_PROFILER)
+            System::Debug::Profiler::Shutdown();
+#endif
+
             System::Debug::Logger::ShutdownAndSaveLog();
             System::Debug::Primitive::Uninit();
         }
@@ -121,6 +130,7 @@ namespace Game
         /// </summary>
         void Update()
         {
+            PROFILE_CPU(Update);
             API::Input().Update();
             API::Audio().Update(API::Timer().GetDeltaTime());
 
@@ -138,12 +148,22 @@ namespace Game
         /// </summary>
         void Draw()
         {
-            System::Render::Begin();
-
-            System::Scene::Render();
-
-            System::UI::Render();
-
+            {
+                PROFILE_CPU(Render);
+#if defined(ENABLE_PROFILER)
+                System::Debug::Profiler::BeginScene();
+#endif
+                System::Render::Begin();
+                System::Scene::Render();
+#if defined(ENABLE_PROFILER)
+                System::Debug::Profiler::EndScene();
+#endif
+            }
+            {
+                PROFILE_CPU(UI);
+                System::UI::Render();
+            }
+            PROFILE_CPU(Present);
             System::Render::End();
         }
     }  // namespace
@@ -179,6 +199,7 @@ namespace Game
             Update();
             Draw();
 
+            PROFILE_CPU(Wait);
             API::Timer().EndFrame();
         }
 

@@ -1,5 +1,9 @@
 ﻿//インクルード=================================================
 #include "MeshRenderer.h"
+#include "Engine/System/Render/GPUProfiler.h"
+#if defined(ENABLE_PROFILER)
+#include "Engine/Game/Object/Car.h"
+#endif
 #include <d3d11.h>
 
 #include <algorithm>
@@ -58,6 +62,9 @@ namespace Game
             // 描画状態のオーバーライドをスコープ内で適用する
             const System::Render::RenderStateScope renderStateScope(m_renderSettings);
 
+#if defined(ENABLE_PROFILER)
+            System::Render::GPUProfiler::Scope carPass(System::Debug::Profiler::GPU::Car, m_owner->GetTypeInfo().is_derived_from(::Game::Object::Car::s_typeInfo));
+#endif
             BeforeDraw();
             UpdateNodeMatrices();
 
@@ -90,6 +97,7 @@ namespace Game
                 }
 
                 // 描画実行
+                PROFILE_COUNT(draws++);
                 System::Render::GetDeviceContext()->DrawIndexed(subset.indexNum,     // 描画するインデックス数
                                                                 subset.indexBase,    // 最初のインデックスバッファの位置
                                                                 subset.vertexBase);  // 頂点バッファの最初の要素番号

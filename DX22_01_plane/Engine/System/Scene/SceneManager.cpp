@@ -1,5 +1,6 @@
 ﻿// インクルード=================================================
 #include "SceneManager.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <chrono>
 #include <exception>
@@ -233,10 +234,16 @@ namespace System
 
             for (int i = 0; i < fixedUpdateCount; ++i)
             {
-                m_sceneStack.FixedUpdate();
+                {
+                    PROFILE_CPU(FixedUpdate);
+                    PROFILE_COUNT(fixedSteps++);
+                    m_sceneStack.FixedUpdate();
+                }
 
                 if (shouldStepPhysics)
                 {
+                    PROFILE_CPU(Physics);
+                    PROFILE_COUNT(physicsSteps++);
                     API::Physics().Step();
                 }
             }

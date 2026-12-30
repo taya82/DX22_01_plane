@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "Renderer.h"
+#include "Engine/System/Render/GPUProfiler.h"
 
 #include <algorithm>
 #include <map>
@@ -260,6 +261,7 @@ namespace System
                         // 対象が存在し、シャドウマップへの描画を開始できた場合に影を更新する。
                         if (hasShadowCasters && System::Render::BeginShadowMap(camera->GetShadowFocus()))
                         {
+                            PROFILE_GPU(Shadow);
                             for (auto object : renderables)
                             {
                                 if (!castsForCamera(object))

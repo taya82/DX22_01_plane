@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "Timer.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <external/ImGui/imgui.h>
 #include <immintrin.h>
@@ -50,6 +51,10 @@ namespace Utility
 
         std::chrono::duration<float> elapsed = currentTime - m_previousTime;
         float elapsedSec                     = elapsed.count();
+#if defined(ENABLE_PROFILER)
+        // ゲーム用の上限を適用する前に、直前のフレームの実時間を記録する。
+        System::Debug::Profiler::BeginFrame(elapsedSec * 1000.0, m_targetFps);
+#endif
 
         constexpr float MAX_DELTA_TIME = 0.05f;
         m_deltaTime                    = std::min(elapsedSec, MAX_DELTA_TIME);

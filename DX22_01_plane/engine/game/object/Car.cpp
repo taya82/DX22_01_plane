@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "Car.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <algorithm>
 #include <cmath>
@@ -190,6 +191,7 @@ namespace Game
         /// </summary>
         void Car::Update()
         {
+            PROFILE_COUNT(grounded = static_cast<int>(CountGroundedWheels()));
             ReadControlInput();
 
             GameObject::Update();

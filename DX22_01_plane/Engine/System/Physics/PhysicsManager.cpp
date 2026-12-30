@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "PhysicsManager.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <PxPhysicsAPI.h>
 #include <bit>
@@ -230,7 +231,17 @@ namespace System
                 m_pScene->simulate(Utility::Timer::FIXED_DELTA_TIME);
 
                 // 計算が完了するのを待つ
+#if defined(ENABLE_PROFILER)
+                const auto fetchStart = std::chrono::steady_clock::now();
+#endif
                 m_pScene->fetchResults(true);
+#if defined(ENABLE_PROFILER)
+                // Physics に含まれる結果取得時間。メインスレッドの合計には再加算しない。
+                const std::chrono::duration<double, std::milli> fetchTime = std::chrono::steady_clock::now() - fetchStart;
+                auto& counters = Debug::Profiler::Counts();
+                counters.fetchMs += fetchTime.count();
+                counters.gpuDynamics = m_pCudaContextManager != nullptr;
+#endif
 
                 const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(), m_resultReceivers.end());
                 for (IPhysicsResultReceiver* receiver : receivers)
@@ -352,6 +363,7 @@ namespace System
             physx::PxSweepBuffer buffer;
 
             // フィルターを通過した最も近いヒットを取得する。支持面がなければ結果を返さない。
+            PROFILE_COUNT(sweeps++);
             if (!m_pScene->sweep(geometry, pose, unitDirection, maxDistance, buffer, hitFlags, queryData, &filter) || !buffer.hasBlock)
             {
                 return std::nullopt;

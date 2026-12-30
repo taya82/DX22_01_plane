@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "SandDustRenderer.h"
+#include "Engine/System/Render/GPUProfiler.h"
 
 #include <algorithm>
 #include <array>
@@ -157,6 +158,7 @@ namespace Game
         /// </summary>
         void SandDustRenderer::Draw()
         {
+            PROFILE_COUNT(dust += static_cast<unsigned>(m_particles.size()));
             if (m_particles.empty() || m_materials.empty())
             {
                 return;
@@ -188,6 +190,7 @@ namespace Game
                 instances[i]        = {{centre.x, centre.y, centre.z, radius}, {particle.angle, opacity, 0.0f, 0.0f}};
             }
 
+            PROFILE_GPU(SandDust);
             const System::Render::RenderStateScope renderStateScope(m_renderSettings);
             Graphics::Resources::BufferWriter::WriteBuffer("SandDustBuffer", instances);
             for (const auto& shader : m_shaders)
@@ -198,6 +201,7 @@ namespace Game
 
             const auto context = System::Render::GetDeviceContext();
             context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+            PROFILE_COUNT(draws++);
             context->DrawInstanced(4, static_cast<UINT>(m_particles.size()), 0, 0);
         }
 

@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "SpriteRenderer.h"
+#include "Engine/System/Debug/Profiler.h"
 #include <d3d11.h>
 
 #include <algorithm>
@@ -54,6 +55,7 @@ namespace Game
             // 描画前の処理
             BeforeDraw();
 
+            PROFILE_COUNT(draws++);
             System::Render::GetDeviceContext()->Draw(m_pSprite->GetBufferDesc().vertexCount,  // 頂点数
                                                      0);
         }

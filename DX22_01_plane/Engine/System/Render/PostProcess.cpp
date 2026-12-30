@@ -1,5 +1,6 @@
 ﻿//インクルード=================================================
 #include "PostProcess.h"
+#include "Engine/System/Render/GPUProfiler.h"
 
 #include <wrl/client.h>
 
@@ -124,6 +125,9 @@ namespace System
             }
 
             // 描画先を一度外し、ポストプロセス適用前の色を読み取り用テクスチャに退避する。
+            PROFILE_GPU(PostProcess);
+            PROFILE_COUNT(bloom |= bloomEnabled);
+            PROFILE_COUNT(blur |= blurWidth > 0.0f);
             context->OMSetRenderTargets(0, nullptr, nullptr);
             context->CopyResource(g.color.Get(), texture.Get());
 
@@ -168,6 +172,7 @@ namespace System
             context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
             context->RSSetState(nullptr);
             context->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+            PROFILE_COUNT(draws++);
             context->Draw(3, 0);
 
             // 元のシェーダーと、PS のスロット 0 にバインドされていたリソースを戻す。
