@@ -89,7 +89,8 @@ namespace System
                 std::uint32_t sweeps       = 0;
                 double fetchMs             = 0.0;  // Physicsのうち、結果の取得に要した時間（ミリ秒）
                 bool gpuDynamics           = false;
-                int grounded               = -1;  // 接地輪数。車両を更新していない場合は-1
+                bool vSync                 = false;  // Presentで指定した垂直同期の有無
+                int grounded               = -1;     // 接地輪数。車両を更新していない場合は-1
 
                 // 砂埃とタイヤ跡
                 std::uint32_t dust          = 0;

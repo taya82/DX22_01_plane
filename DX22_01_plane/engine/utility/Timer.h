@@ -1,6 +1,7 @@
 ﻿#pragma once
 
-#include <algorithm>
+#include <Windows.h>
+
 #include <chrono>
 
 #include "Engine/Common/Singleton.h"
@@ -20,6 +21,7 @@ namespace Utility
 
     public:
         void OnAwake();
+        void OnDispose();
 
         void BeginFrame();
         void EndFrame();
@@ -39,30 +41,22 @@ namespace Utility
 
         // --- セッター ---
 
-        void SetTargetFPS(float fps)
-        {
-            m_targetFps = std::max(fps, 1.0f);
-            m_frameTime = 1.0f / m_targetFps;
-        }
+        void SetTargetFPS(float fps);
 
     private:
-        std::chrono::high_resolution_clock::time_point m_previousTime;  // 前フレームの時間
+        using Clock = std::chrono::steady_clock;
 
-        float m_deltaTime;   //デルタタイム
+        Clock::time_point m_frameStart;  // 現在のフレームの開始時刻
+        Clock::duration m_frameTime;     // 目標フレーム時間
+        HANDLE m_waitableTimer = nullptr;
+
+        float m_deltaTime;   // デルタタイム
         double m_totalTime;  // 合計時間
 
-        float m_targetFps;  // ターゲットfps
-        float m_frameTime;  // 1フレームあたりの時間
-
-        float m_minFps;
-        float m_maxFps;
+        float m_targetFps;  // 目標FPS
 
     private:
         Timer();
         ~Timer() = default;
-
-#ifdef _DEBUG
-        void DebugFPS();
-#endif
     };
 }  // namespace Utility

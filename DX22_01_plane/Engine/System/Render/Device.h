@@ -19,6 +19,8 @@ namespace System
 
         // スワップチェインのバッファを画面に表示する
         void Present();
+        [[nodiscard]] bool IsVSyncEnabled();
+        void SetVSyncEnabled(bool enabled);
 
         // スワップチェインのバッファサイズを変更する
         [[nodiscard]] HRESULT ResizeSwapChain(int width, int height);

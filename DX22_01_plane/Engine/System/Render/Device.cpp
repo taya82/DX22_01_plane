@@ -5,6 +5,7 @@
 #include <wrl/client.h>
 
 #include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Window/Window.h"
 
 #pragma comment(lib, "DirectXTK.lib")
@@ -30,6 +31,7 @@ namespace System
                 ComPtr<ID3D11Device> pDevice;
                 ComPtr<ID3D11DeviceContext> pDeviceContext;
                 ComPtr<IDXGISwapChain> pSwapChain;
+                bool vSync = false;  // 通常はTimerでFPSの上限を制御する
             } g;
         }  // namespace
 
@@ -95,8 +97,27 @@ namespace System
         {
             if (g.pSwapChain)
             {
-                g.pSwapChain->Present(1, 0);
+                PROFILE_COUNT(vSync = g.vSync);
+                g.pSwapChain->Present(g.vSync ? 1 : 0, 0);
             }
+        }
+
+        /// <summary>
+        /// 垂直同期の設定を取得する
+        /// </summary>
+        /// <returns>垂直同期が有効な場合はtrue</returns>
+        bool IsVSyncEnabled()
+        {
+            return g.vSync;
+        }
+
+        /// <summary>
+        /// 次の画面表示から垂直同期の設定を変更する
+        /// </summary>
+        /// <param name="enabled">垂直同期を有効にする場合はtrue</param>
+        void SetVSyncEnabled(bool enabled)
+        {
+            g.vSync = enabled;
         }
 
         /// <summary>

@@ -1,15 +1,12 @@
 ﻿//インクルード=================================================
 #include "Timer.h"
-#include "Engine/System/Debug/Profiler.h"
 
-#include <external/ImGui/imgui.h>
+#include <algorithm>
+#include <cmath>
 #include <immintrin.h>
-#include <limits>
 #include <thread>
 
-#include "Engine/System/UI/Renderer.h"
-
-using Clock = std::chrono::high_resolution_clock;
+#include "Engine/System/Debug/Profiler.h"
 
 namespace Utility
 {
@@ -17,29 +14,49 @@ namespace Utility
     /// メンバ変数の初期化
     /// </summary>
     Timer::Timer() :
+        m_frameStart(Clock::now()),
         m_deltaTime(0.0f),
-        m_totalTime(0.0),
-        m_targetFps(60.0f),
-        m_frameTime(1.0f / m_targetFps),
-        m_minFps(std::numeric_limits<float>::max()),
-        m_maxFps(0.0f),
-        m_previousTime(Clock::now())
-    {}
+        m_totalTime(0.0)
+    {
+        SetTargetFPS(60.0f);
+    }
 
     /// <summary>
     /// ゲームタイマーの初期化
     /// </summary>
     void Timer::OnAwake()
     {
-        m_previousTime = Clock::now();
+        if (!m_waitableTimer)
+        {
+            m_waitableTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE);
+        }
+        m_frameStart = Clock::now();
+    }
 
-#ifdef _DEBUG
-        System::UI::RegisterPanel("FPS Monitoring",
-                                  [this]()
-                                  {
-                                      DebugFPS();
-                                  });
-#endif
+    /// <summary>
+    /// 待機用タイマーの解放
+    /// </summary>
+    void Timer::OnDispose()
+    {
+        if (m_waitableTimer)
+        {
+            CloseHandle(m_waitableTimer);
+            m_waitableTimer = nullptr;
+        }
+    }
+
+    /// <summary>
+    /// 目標FPSからフレーム開始間隔を設定する
+    /// </summary>
+    /// <param name="fps">目標FPS</param>
+    void Timer::SetTargetFPS(float fps)
+    {
+        if (!std::isfinite(fps))
+        {
+            return;
+        }
+        m_targetFps = std::max(fps, 1.0f);
+        m_frameTime = std::chrono::ceil<Clock::duration>(std::chrono::duration<double>(1.0 / m_targetFps));
     }
 
     /// <summary>
@@ -47,27 +64,18 @@ namespace Utility
     /// </summary>
     void Timer::BeginFrame()
     {
-        auto currentTime = Clock::now();
-
-        std::chrono::duration<float> elapsed = currentTime - m_previousTime;
-        float elapsedSec                     = elapsed.count();
+        const auto currentTime = Clock::now();
+        const auto elapsed     = currentTime - m_frameStart;
+        m_frameStart           = currentTime;
+        const float elapsedSec = std::chrono::duration<float>(elapsed).count();
 #if defined(ENABLE_PROFILER)
         // ゲーム用の上限を適用する前に、直前のフレームの実時間を記録する。
-        System::Debug::Profiler::BeginFrame(elapsedSec * 1000.0, m_targetFps);
+        System::Debug::Profiler::BeginFrame(std::chrono::duration<double, std::milli>(elapsed).count(), m_targetFps);
 #endif
 
         constexpr float MAX_DELTA_TIME = 0.05f;
         m_deltaTime                    = std::min(elapsedSec, MAX_DELTA_TIME);
         m_totalTime += static_cast<double>(m_deltaTime);
-        m_previousTime = currentTime;
-
-        // --- FPS最小・最大を更新 ---
-        if (elapsedSec > 0.0f)
-        {
-            float fps = 1.0f / elapsedSec;
-            m_minFps  = std::min(m_minFps, fps);
-            m_maxFps  = std::max(m_maxFps, fps);
-        }
     }
 
     /// <summary>
@@ -75,52 +83,33 @@ namespace Utility
     /// </summary>
     void Timer::EndFrame()
     {
-        // フレーム開始時刻と目標フレーム時間をロック内で取得
-        Clock::time_point frameEnd = m_previousTime + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<float>(m_frameTime));
-
-        float sleepSec = std::chrono::duration<float>(frameEnd - Clock::now()).count();
-
-        // sleep_for はOS精度の都合で数ms遅れて起きることがある
-        // そのため 1ms 手前で起こし、残りをビジーループで正確に待つ
-        if (sleepSec > 0.002f)  // 2ms未満はsleepのオーバーヘッドが無駄なのでスキップ
+        // Presentを含めて目標時間を超えた場合は、そのまま次のフレームに進む。
+        const auto deadline  = m_frameStart + m_frameTime;
+        const auto remaining = deadline - Clock::now();
+        if (remaining <= Clock::duration::zero())
         {
-            std::this_thread::sleep_for(std::chrono::duration<float>(sleepSec - 0.001f));
+            return;
         }
 
-        // 指定時間が来るまで待機
-        while (Clock::now() < frameEnd)
+        // 起床の遅れを見込んで少し早めに待機を解除し、最後の短い区間だけスピンする。
+        constexpr auto SPIN_MARGIN = std::chrono::microseconds(650);
+        if (remaining > SPIN_MARGIN)
+        {
+            // Windowsの相対時刻は100 ns単位の負数で指定する。
+            using TimerTick = std::chrono::duration<LONGLONG, std::ratio<1, 10000000>>;
+            LARGE_INTEGER dueTime {};
+            dueTime.QuadPart = -std::chrono::ceil<TimerTick>(remaining - SPIN_MARGIN).count();
+            if (!m_waitableTimer || !SetWaitableTimer(m_waitableTimer, &dueTime, 0, nullptr, nullptr, FALSE)
+                || WaitForSingleObject(m_waitableTimer, INFINITE) != WAIT_OBJECT_0)
+            {
+                // 高精度タイマーを使えない環境では従来のスリープで待機する。
+                std::this_thread::sleep_until(deadline - std::chrono::milliseconds(1));
+            }
+        }
+
+        while (Clock::now() < deadline)
         {
             _mm_pause();
         }
     }
-
-#ifdef _DEBUG
-    /// <summary>
-    /// デバッグ用のFPS表示関数
-    /// </summary>
-    void Timer::DebugFPS()
-    {
-        ImGui::Begin("FPS Monitoring");
-
-        float dt  = GetDeltaTime();
-        float fps = (dt > 0.0f) ? (1.0f / dt) : 0.0f;
-
-        ImGui::Text("DeltaTime : %.4f sec", dt);
-        ImGui::Text("FPS       : %.1f", fps);
-
-        {
-            float displayMin = (m_minFps < std::numeric_limits<float>::max()) ? m_minFps : 0.0f;
-            ImGui::Text("Min FPS   : %.1f", displayMin);
-            ImGui::Text("Max FPS   : %.1f", m_maxFps);
-        }
-
-        if (ImGui::Button("Reset Min/Max"))
-        {
-            m_minFps = std::numeric_limits<float>::max();
-            m_maxFps = 0.0f;
-        }
-
-        ImGui::End();
-    }
-#endif
 }  // namespace Utility

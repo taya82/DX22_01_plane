@@ -9,6 +9,7 @@
     #include <external/ImGui/imgui.h>
     #include <future>
 
+    #include "Engine/System/Render/Device.h"
     #include "Profiler.h"
 
 namespace System
@@ -132,6 +133,13 @@ namespace System
                                        Profiler::IsPaused() ? "PAUSED" : "LIVE",
                                        Profiler::Size(),
                                        Profiler::Capacity);
+                    ImGui::SameLine();
+                    bool vSync = Render::IsVSyncEnabled();
+                    if (ImGui::Checkbox("VSync", &vSync))
+                    {
+                        Render::SetVSyncEnabled(vSync);
+                    }
+
                     if (g.remainingWaitFrames > 0 || g.exportTask.valid())
                     {
                         ImGui::TextDisabled("Saving to Logs...");
@@ -242,7 +250,12 @@ namespace System
                     const auto& gpu            = frame.gpu;
                     const auto& counters       = frame.counters;
                     const double targetFrameMs = 1000.0 / frame.targetFPS;
-                    ImGui::Text("#%llu    %.2f ms    %.1f FPS    Budget %.2f ms", frame.id, frame.elapsedMs, 1000.0 / frame.elapsedMs, targetFrameMs);
+                    ImGui::Text("#%llu    %.2f ms    %.1f FPS    Budget %.2f ms    VSync %s",
+                                frame.id,
+                                frame.elapsedMs,
+                                1000.0 / frame.elapsedMs,
+                                targetFrameMs,
+                                counters.vSync ? "on" : "off");
 
                     if (ImGui::BeginTable("Timings", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame))
                     {
