@@ -81,7 +81,7 @@ namespace Game
 
             if (drivingIn)
             {
-                Component::Wheel::SimulateVehicle(*this, dt);
+                Component::Wheel::SimulateVehicle(wheels, dt);
                 UpdateDrivingSounds(dt, false);
                 return;
             }
@@ -110,7 +110,7 @@ namespace Game
                 wheels[i]->SetDriveForces(DRIVE_FORCE / WHEEL_COUNT, 0.0f, wheelSpeed);
             }
 
-            Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
+            Component::Wheel::SimulateVehicle(wheels, dt, assistAcceleration);
             UpdateDrivingSounds(dt, false);
 
             if (spinning)

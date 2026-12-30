@@ -7,6 +7,7 @@
 #include <d3d11.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #include "Engine/Game/Object/GameObject.h"
@@ -179,13 +180,8 @@ namespace Game
             // --- ボーン行列を定数バッファに書き込む ---
             if (!m_boneMatrices.empty())
             {
-                std::vector<DSMath::Matrix> boneMatrix(400);
-                const std::size_t copyCount = (std::min)(m_boneMatrices.size(), std::size_t(400));
-                for (std::size_t i = 0; i < copyCount; ++i)
-                {
-                    boneMatrix[i] = m_boneMatrices[i];
-                }
-
+                std::array<DSMath::Matrix, 400> boneMatrix;
+                std::copy_n(m_boneMatrices.begin(), (std::min)(m_boneMatrices.size(), boneMatrix.size()), boneMatrix.begin());
                 BufferWriter::WriteBuffer("BoneBuffer", boneMatrix);
             }
 

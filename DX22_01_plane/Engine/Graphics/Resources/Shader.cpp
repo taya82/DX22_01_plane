@@ -23,26 +23,6 @@ namespace Graphics
         }
 
         /// <summary>
-        /// 定数バッファの書き込みを行う
-        /// </summary>
-        /// <param name="slot">定数バッファのスロット番号</param>
-        /// <param name="pData">書き込むデータへのポインタ</param>
-        void Shader::WriteBuffer(UINT slot, my::observer_ptr<const void> pData)
-        {
-            my::observer_ptr<ID3D11DeviceContext> pContext = System::Render::GetDeviceContext();
-            if (!pContext)
-            {
-                System::Debug::Logger::ErrorToMessageBox("Shader::WriteBuffer: Failed to get device context.");
-                return;
-            }
-
-            if (slot < m_buffers.size())
-            {
-                pContext->UpdateSubresource(m_buffers[slot].Get(), 0, nullptr, pData.get(), 0, 0);
-            }
-        }
-
-        /// <summary>
         /// シェーダーのコンパイルを行う
         /// </summary>
         /// <param name="filePath">シェーダーファイルのパス</param>
@@ -132,26 +112,13 @@ namespace Graphics
                 pReflection->GetResourceBindingDescByName(shaderBufDesc.Name, &bindDesc);
                 m_bufferSlots[i] = bindDesc.BindPoint;
 
-                // 作成するバッファの情報
-                D3D11_BUFFER_DESC bufDesc = {};
-                bufDesc.ByteWidth         = shaderBufDesc.Size;
-                bufDesc.Usage             = D3D11_USAGE_DEFAULT;
-                bufDesc.BindFlags         = D3D11_BIND_CONSTANT_BUFFER;
-
-                std::vector<unsigned char> zeroData(shaderBufDesc.Size, 0);
-                D3D11_SUBRESOURCE_DATA initialData {};
-                initialData.pSysMem = zeroData.data();
-
-                // バッファの作成
-                hr = pDevice->CreateBuffer(&bufDesc, &initialData, m_buffers[i].GetAddressOf());
-                if (FAILED(hr))
+                // スロットはシェーダーごとに保持し、書き込み先だけを共有する。
+                m_buffers[i] = BufferWriter::RegisterShader(this, shaderBufDesc.Name, shaderBufDesc.Size);
+                if (!m_buffers[i])
                 {
                     System::Debug::Logger::ErrorToMessageBox("CreateBuffer(constant buffer) Error");
                     return false;
                 }
-
-                // BufferWriterに登録
-                BufferWriter::RegisterShader(this, shaderBufDesc.Name, i);
             }
 
             return true;

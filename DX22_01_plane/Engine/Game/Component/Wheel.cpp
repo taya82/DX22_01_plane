@@ -168,13 +168,11 @@ namespace Game
         /// <summary>
         /// 車体の横速度補正と全輪のシミュレーションを順に実行する。
         /// </summary>
-        /// <param name="vehicle">接地・アンチロール計算済みの車体</param>
+        /// <param name="wheels">接地・アンチロール計算済みの全輪（車体への登録順）</param>
         /// <param name="deltaTime">固定更新間隔 [秒]</param>
         /// <param name="assistAcceleration">全輪に配分する発進補助の要求加速度 [m/s^2]。前進が正</param>
-        void Wheel::SimulateVehicle(Game::Object::GameObject& vehicle, float deltaTime, float assistAcceleration)
+        void Wheel::SimulateVehicle(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime, float assistAcceleration)
         {
-            const auto wheels = vehicle.FindComponents<Wheel>();
-
             // 車体の要求加速度を力に換算し、通常の駆動力と同じく全輪に均等配分する。
             float assistForce = 0.0f;
             for (const auto wheel : wheels)
@@ -194,16 +192,17 @@ namespace Game
             // 全輪が同じ補正後の速度を参照するよう、補正と各輪の更新を分離する。
             for (const auto wheel : wheels)
             {
-                wheel->Simulate(deltaTime, assistForce);
+                wheel->Simulate(wheels, deltaTime, assistForce);
             }
         }
 
         /// <summary>
         /// サスペンションが計算した支持力と、このタイヤの摩擦力を適用する。
         /// </summary>
+        /// <param name="wheels">同じ車体に属する全輪</param>
         /// <param name="deltaTime">デルタタイム [秒]</param>
         /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
-        void Wheel::Simulate(float deltaTime, float assistForce)
+        void Wheel::Simulate(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime, float assistForce)
         {
             // 制動開始直前の横力を保持してから、このステップの状態をリセットする。
             const float previousLateralForce = m_state.lateralForce;
@@ -244,7 +243,7 @@ namespace Game
             float angularVelocity = CalculateInputRotation(deltaTime, assistForce);
             if (contact.grounded)
             {
-                ApplyTireFriction(deltaTime, angularVelocity, assistForce);
+                ApplyTireFriction(wheels, deltaTime, angularVelocity, assistForce);
             }
 
             // タイヤの回転角度を更新する
@@ -258,7 +257,7 @@ namespace Game
         /// </summary>
         /// <param name="wheels">車体に取り付けられた全車輪</param>
         /// <param name="deltaTime">固定更新間隔 [秒]</param>
-        void Wheel::ApplyVehicleLateralCorrection(const std::vector<my::observer_ptr<Wheel>>& wheels, float deltaTime)
+        void Wheel::ApplyVehicleLateralCorrection(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime)
         {
             if (!IsReady() || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
             {
@@ -488,10 +487,11 @@ namespace Game
         /// <summary>
         /// 周速度と路面に対する速度の差を摩擦力へ変換し、反作用でタイヤ回転を更新する内部関数
         /// </summary>
+        /// <param name="wheels">同じ車体に属する全輪</param>
         /// <param name="deltaTime">経過時間 [s]</param>
         /// <param name="angularVelocity">タイヤの角速度 [rad/s]</param>
         /// <param name="assistForce">この車輪に配分した発進補助の駆動力 [N]</param>
-        void Wheel::ApplyTireFriction(float deltaTime, float& angularVelocity, float assistForce)
+        void Wheel::ApplyTireFriction(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime, float& angularVelocity, float assistForce)
         {
             const auto& contact = m_suspension->GetState();
             const float radius  = GetCollider()->GetRadius();
@@ -509,7 +509,7 @@ namespace Game
 
             // 各輪が同じ更新前の速度を参照するため、自輪だけの有効質量では
             // 全輪の合力による速度変化を過小評価する。全接地輪の応答から上限を求める。
-            const auto responseBounds = CalculateFrictionResponseBounds(forward, right);
+            const auto responseBounds = CalculateFrictionResponseBounds(wheels, forward, right);
             const auto solveFriction  = [deltaTime](float stiffness, float slipVelocity, float inverseMassBound)
             {
                 // 実際の応答以上の値を分母に使い、剛性を上げても修正力の過剰な増加を抑える。
@@ -581,10 +581,13 @@ namespace Game
         /// <summary>
         /// 全輪の摩擦力積による接地速度の変化を、応答行列の絶対行和で保守的に見積もる内部関数
         /// </summary>
+        /// <param name="wheels">同じ車体に属する全輪</param>
         /// <param name="forward">前後方向の単位ベクトル</param>
         /// <param name="right">左右方向の単位ベクトル</param>
         /// <returns>前後・左右方向の摩擦力による接地速度の変化の上限</returns>
-        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(const DSMath::Vector3& forward, const DSMath::Vector3& right) const
+        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(std::span<const my::observer_ptr<Wheel>> wheels,
+                                                               const DSMath::Vector3& forward,
+                                                               const DSMath::Vector3& right) const
         {
             const auto& contact    = m_suspension->GetState();
             const auto position    = System::Physics::ToPxVec3(contact.hitPosition);
@@ -598,7 +601,7 @@ namespace Game
             const float radius         = GetCollider()->GetRadius();
             float longitudinalResponse = m_settings.longitudinalStiffness > 0.0f ? radius * radius / m_settings.tireInertia : 0.0f;
             float lateralResponse      = 0.0f;
-            for (const auto wheel : m_owner->FindComponents<Wheel>())
+            for (const auto wheel : wheels)
             {
                 DSMath::Vector3 otherForward, otherRight;
                 if (!wheel->TryGetFrictionDirections(otherForward, otherRight))
@@ -653,7 +656,7 @@ namespace Game
         /// </summary>
         /// <param name="wheels">車体に取り付けられた全車輪</param>
         /// <returns>後輪の横グリップ倍率</returns>
-        float Wheel::CalculateRearGripScale(const std::vector<my::observer_ptr<Wheel>>& wheels) const
+        float Wheel::CalculateRearGripScale(std::span<const my::observer_ptr<Wheel>> wheels) const
         {
             float position[2]   = {};
             float steering[2]   = {};

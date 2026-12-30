@@ -27,8 +27,6 @@ namespace Graphics
             // シェーダーの生成
             [[nodiscard]] virtual bool Create(const std::string& filePath, const std::string& entryPoint) = 0;
 
-            // 定数バッファの書き込み
-            void WriteBuffer(UINT slot, my::observer_ptr<const void> pData);
             // シェーダーを描画に使用
             virtual void Bind() const = 0;
 

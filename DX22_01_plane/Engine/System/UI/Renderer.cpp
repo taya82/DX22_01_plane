@@ -36,6 +36,7 @@ namespace System
             struct UIResource
             {
                 PanelMap panels;
+                std::vector<PanelDrawFunction> panelSnapshot;
                 bool initialized = false;
                 std::unordered_map<std::string, RegisteredFont> fonts;
             } g;
@@ -169,6 +170,7 @@ namespace System
         void Shutdown()
         {
             g.panels.clear();
+            g.panelSnapshot = {};
 
             if (!g.initialized)
             {
@@ -202,13 +204,12 @@ namespace System
             ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
 
             // 登録・解除・描画はメインスレッド専用。コールバック内の一覧変更に備えてコピーする。
-            std::vector<PanelDrawFunction> snapshot;
+            auto& snapshot = g.panelSnapshot;
+            snapshot.clear();
+            snapshot.reserve(g.panels.size());
+            for (const auto& [name, drawFunction] : g.panels)
             {
-                snapshot.reserve(g.panels.size());
-                for (const auto& [name, drawFunction] : g.panels)
-                {
-                    snapshot.emplace_back(drawFunction);
-                }
+                snapshot.emplace_back(drawFunction);
             }
 
             for (auto& drawFunction : snapshot)
@@ -219,6 +220,8 @@ namespace System
                 }
             }
 
+            // 関数が捕捉した参照は次のフレームに持ち越さない。
+            snapshot.clear();
             ImGui::Render();
             ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 

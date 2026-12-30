@@ -9,6 +9,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "Engine/Common/AssetPreloadStore.h"
 #include "Engine/Common/Singleton.h"
@@ -110,6 +111,7 @@ namespace System
             PxUniquePtr<physx::PxScene> m_pScene;
             PhysicsEventCallback m_eventCallback;
             std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
+            std::vector<my::observer_ptr<IPhysicsResultReceiver>> m_receiverSnapshot;
 
             // 登録前はCooking済みデータ、登録後はシーン初期化までメッシュの強参照を保持する。
             mutable std::mutex m_collisionMeshMtx;

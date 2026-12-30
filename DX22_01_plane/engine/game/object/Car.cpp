@@ -246,7 +246,7 @@ namespace Game
             // 発進補助を含む駆動力は、各輪の回転と接地摩擦を通じて車体に伝える。
             const float assistAcceleration =
                 m_pCarDrive->CalculateLaunchAssistAcceleration(currentState, *m_pRigidbody, grounded, forces.speedLimit, dt);
-            Component::Wheel::SimulateVehicle(*this, dt, assistAcceleration);
+            Component::Wheel::SimulateVehicle(m_wheels, dt, assistAcceleration);
 
             if (m_controlsEnabled && !API::Scene().GetTransitionLoadHandle().pStatus)
             {

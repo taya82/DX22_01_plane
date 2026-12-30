@@ -1,12 +1,13 @@
 #pragma once
 
 #include <algorithm>
+#include <string>
 
 #include "Engine/System/UI/Renderer.h"
 
 namespace Game::Object::FreeRunPanelStyle
 {
-    inline constexpr const char* FONT_NAME = "SuspensionTuningPanel";
+    inline const std::string FONT_NAME     = "SuspensionTuningPanel";
     inline constexpr int STYLE_COLOR_COUNT = 25;
     inline constexpr int STYLE_VAR_COUNT   = 13;
     inline constexpr float HUD_MARGIN      = 16.0f;

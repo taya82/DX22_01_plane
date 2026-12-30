@@ -195,6 +195,7 @@ namespace System
                 m_collisionMeshes.clear();
             }
             m_resultReceivers.clear();
+            m_receiverSnapshot.clear();
 
             // --- PhysXの解放（作成と逆順） ---
             m_pScene.reset();
@@ -226,14 +227,16 @@ namespace System
                 counters.gpuDynamics = m_pScene->getFlags().isSet(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
 #endif
 
-                const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(), m_resultReceivers.end());
-                for (IPhysicsResultReceiver* receiver : receivers)
+                // 通知中に登録先が変わっても、今回の走査対象と順序は維持する。
+                m_receiverSnapshot.assign(m_resultReceivers.begin(), m_resultReceivers.end());
+                for (auto receiver : m_receiverSnapshot)
                 {
                     if (receiver && m_resultReceivers.contains(receiver))
                     {
                         receiver->ApplyPhysicsResult();
                     }
                 }
+                m_receiverSnapshot.clear();
             }
         }
 

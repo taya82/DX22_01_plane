@@ -3,8 +3,7 @@
 #include "Engine/System/Render/GPUProfiler.h"
 
 #include <algorithm>
-#include <map>
-#include <mutex>
+#include <span>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -39,9 +38,16 @@ namespace System
             /// </summary>
             struct LayerObjects
             {
-                RenderLayer layer;
+                RenderLayer layer {};
                 std::vector<my::observer_ptr<Renderable>> objects;
             };
+
+            // シーンは順番に描画するため、登録一覧のコピーとレイヤーの格納領域を共用する。
+            struct RenderWorkspace
+            {
+                RenderEntries entries;
+                std::vector<LayerObjects> layers;
+            } g;
 
             /// <summary>
             /// シーンごとの描画対象の登録情報を取得する
@@ -57,13 +63,19 @@ namespace System
             /// シーンに登録された描画対象の情報を取得する
             /// </summary>
             /// <param name="scene">対象のシーン</param>
-            /// <returns>シーンに登録された描画対象の情報</returns>
-            RenderEntries GetRenderEntries(const Scene& scene)
+            /// <returns>描画開始時点の登録情報</returns>
+            const RenderEntries& GetRenderEntries(const Scene& scene)
             {
                 const auto& registrations = GetRegistrations();
                 const auto it             = registrations.find(my::observer_ptr<const Scene>(&scene));
+                if (it == registrations.end())
+                {
+                    static const RenderEntries empty;
+                    return empty;
+                }
 
-                return it == registrations.end() ? RenderEntries {} : it->second;
+                g.entries = it->second;
+                return g.entries;
             }
 
             /// <summary>
@@ -140,36 +152,47 @@ namespace System
             /// </summary>
             /// <param name="renderables">登録された描画対象</param>
             /// <returns>レイヤーごとにまとめられたオブジェクトのリスト</returns>
-            std::vector<LayerObjects> CollectLayers(const std::vector<my::observer_ptr<Renderable>>& renderables)
+            std::span<const LayerObjects> CollectLayers(const std::vector<my::observer_ptr<Renderable>>& renderables)
             {
-                // 同じレイヤーIDのオブジェクトをまとめる
-                std::map<RenderLayerId, LayerObjects> groups;
+                // 有効なレイヤーは先頭に詰め、前回より少ない場合も残りの領域を保持する。
+                auto& layers      = g.layers;
+                std::size_t count = 0;
                 for (auto object : renderables)
                 {
-                    // 描画対象が有効であれば、レイヤーIDごとにグループ化する
-                    if (object->IsRenderEnabled())
+                    if (!object->IsRenderEnabled())
                     {
-                        const auto layer    = object->GetRenderLayer();
-                        auto [it, inserted] = groups.try_emplace(layer.id, LayerObjects {layer, {}});
-                        it->second.objects.emplace_back(object);
+                        continue;
                     }
+
+                    const auto layer  = object->GetRenderLayer();
+                    std::size_t index = 0;
+                    while (index < count && layers[index].layer.id != layer.id)
+                    {
+                        ++index;
+                    }
+
+                    if (index == count)
+                    {
+                        if (count == layers.size())
+                        {
+                            layers.emplace_back();
+                        }
+                        layers[index].layer = layer;
+                        layers[index].objects.clear();
+                        ++count;
+                    }
+                    layers[index].objects.emplace_back(object);
                 }
 
-                // レイヤーIDの昇順でソートする
-                std::vector<LayerObjects> layers;
-                for (auto& [id, group] : groups)
-                {
-                    layers.emplace_back(std::move(group));
-                }
-
-                std::stable_sort(layers.begin(),
-                                 layers.end(),
-                                 [](const auto& a, const auto& b)
-                                 {
-                                     return a.layer.order < b.layer.order;
-                                 });
-
-                return layers;
+                // 同じ描画順のレイヤーはIDの昇順とし、レイヤー内は登録順を保つ。
+                auto active = std::span(layers).first(count);
+                std::sort(active.begin(),
+                          active.end(),
+                          [](const auto& a, const auto& b)
+                          {
+                              return std::tie(a.layer.order, a.layer.id) < std::tie(b.layer.order, b.layer.id);
+                          });
+                return active;
             }
 
             /// <summary>
@@ -214,7 +237,7 @@ namespace System
             void RenderObjects(const Scene& scene)
             {
                 // 描画中の追加は次回から反映する。型判定や全Object走査は不要。
-                const auto [cameras, renderables, lights] = GetRenderEntries(scene);
+                const auto& [cameras, renderables, lights] = GetRenderEntries(scene);
                 System::Render::DisableShadowMap();
 
                 // DirectionalLightBufferに最初に見つかった有効なライトの情報を書き込む
@@ -363,6 +386,8 @@ namespace System
         /// </summary>
         void FinalizeRenderer()
         {
+            g = {};
+
             // ShaderManagerとThreadPoolが有効な間に影用シェーダーの参照を解放する。
             System::Render::FinalizeShadowMap();
             System::Render::FinalizePostProcess();
