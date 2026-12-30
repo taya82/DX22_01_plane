@@ -135,7 +135,7 @@ namespace System
         /// <summary>
         /// PhysXの初期化処理
         /// </summary>
-        void PhysicsManager::OnAwake(bool useGPU)
+        void PhysicsManager::OnAwake()
         {
             if (m_pFoundation)
             {
@@ -156,45 +156,29 @@ namespace System
                 return;
             }
 
-            // GPUを利用する場合はCUDAコンテキストマネージャを作成する
-            if (useGPU)
+            // 車1台での走行計測に基づき、CPUワーカーを1つに固定する。
+            m_pDispatcher.reset(physx::PxDefaultCpuDispatcherCreate(1));
+            if (!m_pDispatcher)
             {
-                const physx::PxCudaContextManagerDesc cudaDesc;
-                m_pCudaContextManager.reset(PxCreateCudaContextManager(*m_pFoundation, cudaDesc, PxGetProfilerCallback()));
-                if (m_pCudaContextManager && !m_pCudaContextManager->contextIsValid())
-                {
-                    m_pCudaContextManager.reset();
-                }
+                OnDispose();
+                return;
             }
 
             // シーン（物理空間）の設定
             physx::PxSceneDesc sceneDesc(m_pPhysics->getTolerancesScale());
-            sceneDesc.gravity = physx::PxVec3(0.0f, -9.81f, 0.0f);        // 重力
-            m_pDispatcher.reset(physx::PxDefaultCpuDispatcherCreate(1));  // 1スレッド
+            sceneDesc.gravity                 = physx::PxVec3(0.0f, -9.81f, 0.0f);
             sceneDesc.cpuDispatcher           = m_pDispatcher.get();
             sceneDesc.filterShader            = CollisionFilterShader;
             sceneDesc.simulationEventCallback = &m_eventCallback;
+            sceneDesc.broadPhaseType          = physx::PxBroadPhaseType::ePABP;
+            sceneDesc.solverType              = physx::PxSolverType::eTGS;
+            sceneDesc.flags |= physx::PxSceneFlag::eENABLE_PCM;
 
-            // GPUを利用する場合はGPUシミュレーションを有効化する
-            if (m_pCudaContextManager)
-            {
-                sceneDesc.cudaContextManager = m_pCudaContextManager.get();
-                sceneDesc.flags |= physx::PxSceneFlag::eENABLE_GPU_DYNAMICS | physx::PxSceneFlag::eENABLE_PCM;
-                sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eGPU;
-                sceneDesc.solverType     = physx::PxSolverType::eTGS;
-            }
-
-            // シーン作成
             m_pScene.reset(m_pPhysics->createScene(sceneDesc));
-            if (!m_pScene && m_pCudaContextManager)
+            if (!m_pScene)
             {
-                // GPUシーンを作れない環境でも従来の剛体シミュレーションは利用できる。
-                sceneDesc.cudaContextManager = nullptr;
-                sceneDesc.flags.clear(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
-                sceneDesc.broadPhaseType = physx::PxBroadPhaseType::eABP;
-                sceneDesc.solverType     = physx::PxSolverType::ePGS;
-                m_pCudaContextManager.reset();
-                m_pScene.reset(m_pPhysics->createScene(sceneDesc));
+                OnDispose();
+                return;
             }
         }
 
@@ -216,7 +200,6 @@ namespace System
             m_pScene.reset();
             m_pDispatcher.reset();
             m_pPhysics.reset();
-            m_pCudaContextManager.reset();
             m_pFoundation.reset();
         }
 
@@ -240,7 +223,7 @@ namespace System
                 const std::chrono::duration<double, std::milli> fetchTime = std::chrono::steady_clock::now() - fetchStart;
                 auto& counters = Debug::Profiler::Counts();
                 counters.fetchMs += fetchTime.count();
-                counters.gpuDynamics = m_pCudaContextManager != nullptr;
+                counters.gpuDynamics = m_pScene->getFlags().isSet(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
 #endif
 
                 const std::vector<IPhysicsResultReceiver*> receivers(m_resultReceivers.begin(), m_resultReceivers.end());
@@ -591,8 +574,7 @@ namespace System
             desc.triangles.stride = 3 * sizeof(uint32_t);
             desc.triangles.data   = data.indices.data();
 
-            physx::PxCookingParams params(m_tolerancesScale);
-            params.buildGPUData = true;
+            const physx::PxCookingParams params(m_tolerancesScale);
             if (!PxCookTriangleMesh(params, desc, output))
             {
                 Debug::Logger::Error("CookCollisionMesh: cooking failed");

@@ -57,8 +57,7 @@ namespace System
             friend class Common::Singleton<PhysicsManager>;
 
         public:
-            // GPUを使用するかを指定する。利用できない場合はCPUシーンへ切り替える。
-            void OnAwake(bool useGPU = true);
+            void OnAwake();
             void OnDispose();
 
             void Step();
@@ -109,7 +108,6 @@ namespace System
             PxUniquePtr<physx::PxPhysics> m_pPhysics;
             PxUniquePtr<physx::PxDefaultCpuDispatcher> m_pDispatcher;
             PxUniquePtr<physx::PxScene> m_pScene;
-            PxUniquePtr<physx::PxCudaContextManager> m_pCudaContextManager;
             PhysicsEventCallback m_eventCallback;
             std::unordered_set<my::observer_ptr<IPhysicsResultReceiver>> m_resultReceivers;
 

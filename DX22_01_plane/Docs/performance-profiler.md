@@ -23,7 +23,7 @@
 | IA vertices / IA primitives | DirectX 11 の入力アセンブラーで処理した頂点数とプリミティブ数。重複や画面外に消える形状も含む |
 | Draw calls | メッシュのサブセット、スプライト、影、砂埃、ポスト処理が発行した描画命令数。ImGui とデバッグ用の補助描画は除外 |
 | Fixed / Physics / Sweeps / Grounded | 固定更新回数、PhysX ステップ数、形状スイープ回数、接地輪数。車の更新がない場合は接地輪数をハイフンで示す（CSV では -1） |
-| PhysX / Fetch | 物理シーンが使用している CPU または GPU、Physics を実行回数で割った所要時間、結果待ちを含む fetchResults のフレーム内合計。Fetch は Physics に含まれる |
+| PhysX / Fetch | 物理シーンの実行方式、Physics を実行回数で割った所要時間、結果待ちを含む fetchResults のフレーム内合計。ゲーム本体は CPU 1ワーカー、TGS、120 Hz 固定。CSV の `gpu_dynamics` は CPU で 0。Fetch は Physics に含まれる |
 | Track tiles / Upload / Allocations | 描画時の使用区画数と容量、タイヤ跡の区画索引と変更矩形の転送バイト数、跡のテクスチャ配列を確保した回数（初回を含む）。MiB は配列サイズの概算 |
 
 CPU と GPU は並行して動くため合算しない。下段は同じフレーム番号の CPU と GPU を表示するので、最新の FPS より数フレーム遅れる場合がある。**TrackUpload** は CPU から転送を指示する処理時間。GPU の転送完了までの時間ではない。
