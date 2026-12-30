@@ -35,14 +35,8 @@ namespace Game
             void OnAwake() override;
 
         private:
-            static constexpr float MOVE_SPEED        = 10.0f;
-            static constexpr float MOUSE_SENSITIVITY = 0.0025f;
-
             float m_yaw   = 0.0f;
             float m_pitch = 0.0f;
-
-            DirectX::SimpleMath::Vector3 m_forward = DirectX::SimpleMath::Vector3::UnitZ;
-            DirectX::SimpleMath::Vector3 m_right   = DirectX::SimpleMath::Vector3::UnitX;
 
             my::observer_ptr<Component::PerspectiveCamera> m_pCamera;
 
@@ -54,8 +48,6 @@ namespace Game
             float m_launchShakeTime                          = 0.0f;
             DirectX::SimpleMath::Vector3 m_launchShakeOffset = DirectX::SimpleMath::Vector3::Zero;
 
-            bool m_wasWindowActive = false;
-
         private:
             void UpdateLanding(float deltaTime);
 
@@ -63,11 +55,7 @@ namespace Game
 
             void UpdateLaunchShake(float deltaTime);
 
-            void RotateByMouseInput();
-
             void UpdateLookDirection();
-
-            void MoveByKeyInput(float deltaTime);
         };
     }  // namespace Object
 }  // namespace Game
