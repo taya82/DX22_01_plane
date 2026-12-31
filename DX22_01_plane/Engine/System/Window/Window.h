@@ -32,6 +32,8 @@ namespace System
 
         // --- セッター ---
 
+        void SetCursorVisible(bool visible);
+
         void SetResizeCallback(ResizeCallback callback);
     }  // namespace Window
 }  // namespace System

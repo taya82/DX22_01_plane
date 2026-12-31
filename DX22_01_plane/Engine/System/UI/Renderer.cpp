@@ -186,6 +186,38 @@ namespace System
         }
 
         /// <summary>
+        /// ImGuiのビューポートに対応するウィンドウか判定する
+        /// </summary>
+        /// <param name="hWnd">ウィンドウハンドル</param>
+        /// <returns>ImGuiのビューポートかどうか</returns>
+        bool IsViewportWindow(HWND hWnd)
+        {
+            return g.initialized && hWnd != nullptr && ImGui::FindViewportByPlatformHandle(hWnd) != nullptr;
+        }
+
+        /// <summary>
+        /// ImGuiのマウス入力の有効・無効を切り替える
+        /// </summary>
+        /// <param name="enabled">マウス入力を有効にするかどうか</param>
+        void SetMouseInputEnabled(bool enabled)
+        {
+            if (!g.initialized)
+            {
+                return;
+            }
+
+            ImGuiIO& io = ImGui::GetIO();
+            if (enabled)
+            {
+                io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+            }
+            else
+            {
+                io.ConfigFlags |= ImGuiConfigFlags_NoMouse;
+            }
+        }
+
+        /// <summary>
         /// ImGuiフレームを開始し、登録されたゲームUIとデバッグUIを描画する
         /// </summary>
         void Render()
@@ -199,6 +231,16 @@ namespace System
             ImGui_ImplDX11_NewFrame();
             ImGui_ImplWin32_NewFrame();
             ImGui::NewFrame();
+
+            // NoMouseでも残るクリックやドラッグの状態を、パネルの入力判定前に解除する
+            ImGuiIO& io = ImGui::GetIO();
+            if (io.ConfigFlags & ImGuiConfigFlags_NoMouse)
+            {
+                // 同じ位置でのクリックから操作を再開できるように座標は保持する
+                const ImVec2 mousePosition = io.MousePos;
+                io.ClearInputMouse();
+                io.MousePos = mousePosition;
+            }
 
             // 画面端へのドッキングを受け付け、中央のゲーム描画とマウス操作は透過する。
             ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
@@ -225,7 +267,6 @@ namespace System
             ImGui::Render();
             ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-            ImGuiIO& io = ImGui::GetIO();
             if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
             {
                 ImGui::UpdatePlatformWindows();

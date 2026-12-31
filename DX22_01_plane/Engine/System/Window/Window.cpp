@@ -29,6 +29,9 @@ namespace System
                 uint32_t width  = 0;
                 uint32_t height = 0;
 
+                // カーソル制御用
+                bool isCursorVisible = true;
+
                 // フルスクリーン制御用
                 bool isFullscreen        = false;                      // 現在フルスクリーンかどうか
                 WINDOWPLACEMENT wndPlace = {sizeof(WINDOWPLACEMENT)};  // ウィンドウモード時の位置保存用
@@ -55,18 +58,20 @@ namespace System
                 {
                     // --- アプリケーション終了フロー ---
                     case WM_DESTROY:
+                        SetCursorVisible(true);
                         PostQuitMessage(0);
                         return 0;
 
                     // --- 終了確認 ---
                     case WM_CLOSE:
+                        SetCursorVisible(true);
                         if (MessageBoxW(nullptr, L"終了しますか？", L"確認", MB_OKCANCEL) == IDOK)
                         {
                             DestroyWindow(hWnd);
                         }
                         return 0;
 
-                    // --- キー入力制御---
+                    // --- キー入力制御 ---
                     case WM_KEYDOWN:
                         if (wParam == VK_ESCAPE)
                         {
@@ -81,10 +86,15 @@ namespace System
                     // --- ウィンドウステート制御・安全性確保 ---
                     case WM_ACTIVATE:
                     {
-                        // フルスクリーン時、非アクティブになったら最小化してフォーカスを譲る
-                        if (LOWORD(wParam) == WA_INACTIVE && IsFullscreen())
+                        if (LOWORD(wParam) == WA_INACTIVE)
                         {
-                            ShowWindow(hWnd, SW_MINIMIZE);
+                            SetCursorVisible(true);
+
+                            // フルスクリーン時、非アクティブになったら最小化してフォーカスを譲る
+                            if (IsFullscreen())
+                            {
+                                ShowWindow(hWnd, SW_MINIMIZE);
+                            }
                         }
                         return 0;
                     }
@@ -422,6 +432,38 @@ namespace System
         HWND GetWindow()
         {
             return g.hWnd;
+        }
+
+        /// <summary>
+        /// ゲーム画面のカーソルの表示を切り替える
+        /// </summary>
+        /// <param name="visible">表示するかどうか</param>
+        void SetCursorVisible(bool visible)
+        {
+            // ShowCursorの表示カウントは切り替え時だけ変更する
+            if (g.isCursorVisible == visible)
+            {
+                return;
+            }
+
+            if (!visible)
+            {
+                // 非アクティブ時やゲーム画面外ではカーソルを隠さない
+                POINT position {};
+                if (GetForegroundWindow() != g.hWnd || !GetCursorPos(&position) || WindowFromPoint(position) != g.hWnd)
+                {
+                    return;
+                }
+
+                RECT clientRect {};
+                if (!ScreenToClient(g.hWnd, &position) || !GetClientRect(g.hWnd, &clientRect) || !PtInRect(&clientRect, position))
+                {
+                    return;
+                }
+            }
+
+            ShowCursor(visible);
+            g.isCursorVisible = visible;
         }
 
         /// <summary>

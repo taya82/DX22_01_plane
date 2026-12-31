@@ -66,6 +66,16 @@ namespace System
     namespace Input
     {
         /// <summary>
+        /// 最後に操作した入力デバイス
+        /// </summary>
+        enum class InputDevice
+        {
+            Mouse,
+            Keyboard,
+            Gamepad
+        };
+
+        /// <summary>
         /// スティックの方向を表す列挙型
         /// </summary>
         enum class StickDirection
@@ -93,14 +103,21 @@ namespace System
             friend class Common::Singleton<InputManager>;
 
         public:
+            void ProcessMessage(const MSG& message);
             void Update();  //更新
 
+            [[nodiscard]] InputDevice GetLastInputDevice() const;
             [[nodiscard]] bool IsGameplayInputBlocked() const;
 
-            //キー入力
+            // キー入力・マウスボタン入力（VK_LBUTTON、VK_RBUTTONなど）
             [[nodiscard]] bool IsKeyPress(int key);    //プレス(押している間ずっと)
             [[nodiscard]] bool IsKeyTrigger(int key, InputContext context = InputContext::Gameplay);  //トリガー(押し始めた時)
             [[nodiscard]] bool IsKeyRelease(int key);  //リリース(押し終わった時)
+
+            // マウス入力
+            [[nodiscard]] POINT GetMousePosition() const;
+            [[nodiscard]] DirectX::XMFLOAT2 GetMouseWheel(InputContext context = InputContext::Gameplay) const;
+            void SetMousePosition(POINT position);
 
             //ボタン入力(コントローラー)
             [[nodiscard]] bool IsButtonPress(WORD btn);    //プレス(押している間ずっと)
@@ -130,6 +147,13 @@ namespace System
             void SetVibration(int frame = 1, float powor = 1);
 
         private:
+            InputDevice m_lastInputDevice = InputDevice::Mouse;
+
+            // マウスのスクリーン座標とホイールの移動量
+            POINT m_mousePosition {};
+            DirectX::XMFLOAT2 m_mouseWheel {};
+            DirectX::XMFLOAT2 m_pendingMouseWheel {};
+
             //キー入力情報を保存する変数
             BYTE keyState[256] {};
             BYTE keyState_old[256] {};
@@ -144,6 +168,8 @@ namespace System
         private:
             InputManager();   //コンストラクタ
             ~InputManager();  //デストラクタ
+
+            [[nodiscard]] bool IsGamepadInputStarted() const;
         };
     }  // namespace Input
 }  // namespace System

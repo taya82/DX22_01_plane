@@ -10,6 +10,14 @@ namespace System
             constexpr int STICK_TRIGGER_THRESHOLD = 16384;  // 軸の最大入力の約50%
 
             /// <summary>
+            /// スティックやトリガーがデッドゾーンを超えた瞬間を判定する
+            /// </summary>
+            bool IsAxisInputStarted(int current, int previous, int deadZone)
+            {
+                return (current > deadZone && previous <= deadZone) || (current < -deadZone && previous >= -deadZone);
+            }
+
+            /// <summary>
             /// スティックが指定された方向に傾いているかを判定する
             /// </summary>
             /// <param name="x">スティックのX軸の値</param>
@@ -34,7 +42,9 @@ namespace System
         /// </summary>
         InputManager::InputManager() :
             VibrationTime(0)
-        {}
+        {
+            GetCursorPos(&m_mousePosition);
+        }
 
         /// <summary>
         /// 振動を止める
@@ -47,6 +57,55 @@ namespace System
             vibration.wLeftMotorSpeed  = 0;
             vibration.wRightMotorSpeed = 0;
             XInputSetState(0, &vibration);
+        }
+
+        /// <summary>
+        /// キーボードとマウスの入力をメッセージの受信順に反映する
+        /// </summary>
+        /// <param name="message">ゲームウィンドウのメッセージ</param>
+        void InputManager::ProcessMessage(const MSG& message)
+        {
+            switch (message.message)
+            {
+                case WM_KEYDOWN:
+                case WM_SYSKEYDOWN:
+                    // キーを押し続けている間のリピートは新しい操作に含めない
+                    if ((HIWORD(message.lParam) & KF_REPEAT) == 0)
+                    {
+                        m_lastInputDevice = InputDevice::Keyboard;
+                    }
+                    return;
+
+                case WM_MOUSEMOVE:
+                case WM_NCMOUSEMOVE:
+                    // ウィンドウの移動やカメラ操作による同一座標への通知を除外する
+                    if (message.pt.x == m_mousePosition.x && message.pt.y == m_mousePosition.y)
+                    {
+                        return;
+                    }
+                    break;
+
+                case WM_LBUTTONDOWN:
+                case WM_RBUTTONDOWN:
+                case WM_MBUTTONDOWN:
+                case WM_XBUTTONDOWN:
+                    break;
+
+                case WM_MOUSEWHEEL:
+                    // トラックパッドなどの細かいスクロールもフレーム単位で合算する
+                    m_pendingMouseWheel.y += static_cast<float>(GET_WHEEL_DELTA_WPARAM(message.wParam)) / WHEEL_DELTA;
+                    break;
+
+                case WM_MOUSEHWHEEL:
+                    m_pendingMouseWheel.x += static_cast<float>(GET_WHEEL_DELTA_WPARAM(message.wParam)) / WHEEL_DELTA;
+                    break;
+
+                default:
+                    return;
+            }
+
+            m_mousePosition   = message.pt;
+            m_lastInputDevice = InputDevice::Mouse;
         }
 
         /// <summary>
@@ -64,10 +123,19 @@ namespace System
             //キー入力を更新
             BOOL hr = GetKeyboardState(keyState);
 
+            // ホイールの移動量はこのフレームでのみ使用する
+            m_mouseWheel        = m_pendingMouseWheel;
+            m_pendingMouseWheel = {};
+
             //コントローラー入力を更新(XInput)
             if (XInputGetState(0, &controllerState) != ERROR_SUCCESS)
             {
                 controllerState = {};
+            }
+
+            if (IsGamepadInputStarted())
+            {
+                m_lastInputDevice = InputDevice::Gamepad;
             }
 
             //振動継続時間をカウント
@@ -83,6 +151,15 @@ namespace System
                     XInputSetState(0, &vibration);
                 }
             }
+        }
+
+        /// <summary>
+        /// 最後に操作した入力デバイスを取得する
+        /// </summary>
+        /// <returns>最後に操作した入力デバイス</returns>
+        InputDevice InputManager::GetLastInputDevice() const
+        {
+            return m_lastInputDevice;
         }
 
         /// <summary>
@@ -138,6 +215,60 @@ namespace System
             }
 
             return !(keyState[key] & 0x80) && (keyState_old[key] & 0x80);
+        }
+
+        /// <summary>
+        /// マウスの位置を取得する
+        /// </summary>
+        /// <returns>スクリーン座標でのマウスの位置</returns>
+        POINT InputManager::GetMousePosition() const
+        {
+            return m_mousePosition;
+        }
+
+        /// <summary>
+        /// マウスホイールの移動量を取得する
+        /// </summary>
+        /// <param name="context">入力を使用する操作の種類</param>
+        /// <returns>このフレームの横方向と縦方向のスクロール量</returns>
+        DirectX::XMFLOAT2 InputManager::GetMouseWheel(InputContext context) const
+        {
+            if (m_gameplayInputBlocked && context == InputContext::Gameplay)
+            {
+                return {};
+            }
+
+            return m_mouseWheel;
+        }
+
+        /// <summary>
+        /// ゲーム側からの移動をマウス操作として扱わないように位置を更新する
+        /// </summary>
+        /// <param name="position">移動先のスクリーン座標</param>
+        void InputManager::SetMousePosition(POINT position)
+        {
+            if (SetCursorPos(position.x, position.y))
+            {
+                m_mousePosition = position;
+            }
+        }
+
+        /// <summary>
+        /// コントローラーで新しい操作を開始したか判定する
+        /// </summary>
+        /// <returns>ボタンを押したか、スティックやトリガーの入力がデッドゾーンを超えた瞬間かどうか</returns>
+        bool InputManager::IsGamepadInputStarted() const
+        {
+            const auto& current  = controllerState.Gamepad;
+            const auto& previous = controllerState_old.Gamepad;
+
+            return (current.wButtons & ~previous.wButtons) != 0
+                   || IsAxisInputStarted(current.sThumbLX, previous.sThumbLX, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE)
+                   || IsAxisInputStarted(current.sThumbLY, previous.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE)
+                   || IsAxisInputStarted(current.sThumbRX, previous.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE)
+                   || IsAxisInputStarted(current.sThumbRY, previous.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE)
+                   || IsAxisInputStarted(current.bLeftTrigger, previous.bLeftTrigger, XINPUT_GAMEPAD_TRIGGER_THRESHOLD)
+                   || IsAxisInputStarted(current.bRightTrigger, previous.bRightTrigger, XINPUT_GAMEPAD_TRIGGER_THRESHOLD);
         }
 
         /// <summary>

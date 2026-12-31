@@ -105,25 +105,22 @@ namespace Game
                 return;
             }
 
+            auto& input = API::Input();
+
             // フォーカスが戻った直後のマウス位置は回転量として扱わない
             if (!m_wasWindowActive)
             {
-                SetCursorPos(center.x, center.y);
+                input.SetMousePosition(center);
                 m_wasWindowActive = true;
                 return;
             }
 
-            POINT cursorPosition;
-            if (!GetCursorPos(&cursorPosition))
-            {
-                return;
-            }
-
-            const float mouseX = static_cast<float>(cursorPosition.x - center.x);
-            const float mouseY = static_cast<float>(cursorPosition.y - center.y);
+            const POINT cursorPosition = input.GetMousePosition();
+            const float mouseX         = static_cast<float>(cursorPosition.x - center.x);
+            const float mouseY         = static_cast<float>(cursorPosition.y - center.y);
 
             // 毎フレーム中央に戻して相対移動量を取得する
-            SetCursorPos(center.x, center.y);
+            input.SetMousePosition(center);
 
             m_yaw += mouseX * MOUSE_SENSITIVITY;
             m_pitch -= mouseY * MOUSE_SENSITIVITY;

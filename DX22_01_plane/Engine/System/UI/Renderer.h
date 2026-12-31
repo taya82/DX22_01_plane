@@ -33,6 +33,10 @@ namespace System
         void Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext);
         void Shutdown();
 
+        // ImGuiの入力制御
+        [[nodiscard]] bool IsViewportWindow(HWND hWnd);
+        void SetMouseInputEnabled(bool enabled);
+
         // ImGuiの描画処理を呼び出す
         void Render();
 

@@ -131,7 +131,15 @@ namespace Game
         void Update()
         {
             PROFILE_CPU(Update);
-            API::Input().Update();
+
+            auto& input = API::Input();
+            input.Update();
+
+            // カーソルの表示とImGuiのマウス入力を同じ条件で切り替える
+            const bool isMouseInput = input.GetLastInputDevice() == System::Input::InputDevice::Mouse;
+            System::Window::SetCursorVisible(isMouseInput);
+            System::UI::SetMouseInputEnabled(isMouseInput);
+
             API::Audio().Update(API::Timer().GetDeltaTime());
 
             {
@@ -187,6 +195,12 @@ namespace Game
                 if (msg.message == WM_QUIT)
                 {
                     break;
+                }
+
+                // ゲーム画面から切り離したImGuiパネルの操作も入力デバイスの判定に含める
+                if (msg.hwnd == System::Window::GetWindow() || System::UI::IsViewportWindow(msg.hwnd))
+                {
+                    API::Input().ProcessMessage(msg);
                 }
 
                 TranslateMessage(&msg);
