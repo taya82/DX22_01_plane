@@ -42,11 +42,28 @@ namespace System
                 std::vector<my::observer_ptr<Renderable>> objects;
             };
 
-            // シーンは順番に描画するため、登録一覧のコピーとレイヤーの格納領域を共用する。
+#ifdef _DEBUG
+            /// <summary>
+            /// デバッグ描画用のエントリ
+            /// </summary>
+            struct DebugDrawEntry
+            {
+                RenderLayerId layer;
+                DebugDrawFunction drawFunction;
+            };
+#endif
+
+            /// <summary>
+            /// レンダリング用のワークスペース
+            /// </summary>
             struct RenderWorkspace
             {
                 RenderEntries entries;
                 std::vector<LayerObjects> layers;
+#ifdef _DEBUG
+                std::unordered_map<std::string, DebugDrawEntry> debugDraws;
+                std::vector<std::pair<my::observer_ptr<RenderCamera>, DebugDrawFunction>> debugDrawSnapshot;
+#endif
             } g;
 
             /// <summary>
@@ -256,7 +273,38 @@ namespace System
                 }
                 Graphics::Resources::BufferWriter::WriteBuffer("DirectionalLightBuffer", lightData);
 
+#ifdef _DEBUG
+                // 描画中に登録・解除されても、現在のシーンでは開始時の一覧を使用する。
+                for (const auto& [name, entry] : g.debugDraws)
+                {
+                    if (auto camera = SelectCamera(cameras, entry.layer))
+                    {
+                        g.debugDrawSnapshot.emplace_back(camera, entry.drawFunction);
+                    }
+                }
+#endif
+
                 my::observer_ptr<RenderCamera> currentCamera;
+                const auto finishCamera = [&]()
+                {
+                    if (!currentCamera)
+                    {
+                        return;
+                    }
+
+                    System::Render::ApplyPostProcess(currentCamera->GetRadialBlurWidth(), currentCamera->IsBloomEnabled());
+#ifdef _DEBUG
+                    // 次のカメラに切り替える前に、同じカメラの設定で一度だけ描画する。
+                    for (auto& [camera, drawFunction] : g.debugDrawSnapshot)
+                    {
+                        if (camera == currentCamera)
+                        {
+                            drawFunction(scene);
+                            camera.reset();
+                        }
+                    }
+#endif
+                };
 
                 for (const auto& layer : CollectLayers(renderables))
                 {
@@ -270,10 +318,8 @@ namespace System
                     // カメラが切り替わった場合のみ、シャドウマップと描画設定を更新する。
                     if (currentCamera != camera)
                     {
-                        if (currentCamera)
-                        {
-                            System::Render::ApplyPostProcess(currentCamera->GetRadialBlurWidth(), currentCamera->IsBloomEnabled());
-                        }
+                        finishCamera();
+
                         // 前のカメラで使用していたシャドウマップを無効にする。
                         System::Render::DisableShadowMap();
 
@@ -311,10 +357,10 @@ namespace System
                     // 選択したカメラで、このレイヤーを描画する。
                     DrawLayer(layer, *camera);
                 }
-                if (currentCamera)
-                {
-                    System::Render::ApplyPostProcess(currentCamera->GetRadialBlurWidth(), currentCamera->IsBloomEnabled());
-                }
+                finishCamera();
+#ifdef _DEBUG
+                g.debugDrawSnapshot.clear();
+#endif
             }
         }  // namespace
 
@@ -371,6 +417,33 @@ namespace System
                     break;
             }
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// レイヤーに対応するデバッグ描画関数を登録する
+        /// </summary>
+        /// <param name="name">登録名</param>
+        /// <param name="layer">描画に使用するカメラの選択対象となるレイヤーID</param>
+        /// <param name="drawFunction">シーンごとに呼び出す描画関数</param>
+        void RegisterDebugDraw(std::string name, RenderLayerId layer, DebugDrawFunction drawFunction)
+        {
+            if (name.empty() || !drawFunction)
+            {
+                return;
+            }
+
+            g.debugDraws.insert_or_assign(std::move(name), DebugDrawEntry {layer, std::move(drawFunction)});
+        }
+
+        /// <summary>
+        /// 名前に一致するデバッグ描画関数の登録を解除する
+        /// </summary>
+        /// <param name="name">登録名</param>
+        void UnregisterDebugDraw(const std::string& name)
+        {
+            g.debugDraws.erase(name);
+        }
+#endif
 
         /// <summary>
         /// シーンの描画

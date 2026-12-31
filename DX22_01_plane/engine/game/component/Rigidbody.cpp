@@ -17,8 +17,9 @@
     #include <mutex>
     #include <unordered_set>
 
-    #include "Camera.h"
+    #include "Engine/Game/Core/RenderLayer.h"
     #include "Engine/System/Debug/Primitive.h"
+    #include "Engine/System/Scene/Renderer.h"
     #include "Engine/System/UI/Renderer.h"
 #endif
 
@@ -753,29 +754,29 @@ namespace Game
 
 #ifdef _DEBUG
         /// <summary>
-        /// 生存中のRigidbodyを登録し、最初の1個で共通デバッグUIを追加する。
+        /// 最初のRigidbodyで操作パネルとデバッグ描画を登録する。
         /// </summary>
         void Rigidbody::RegisterDebugDraw()
         {
             std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+
             if (g_rigidbodies.emplace(this).second && g_rigidbodies.size() == 1)
             {
-                System::UI::RegisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME,
-                                          []()
-                                          {
-                                              DebugDrawMenu();
-                                          });
+                System::UI::RegisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME, DebugDrawMenu);
+                System::Scene::RegisterDebugDraw(RIGIDBODY_DEBUG_FUNCTION_NAME, Core::ToRenderLayer(Core::Layer::WORLD_OBJECT).id, DebugDrawAll);
             }
         }
 
         /// <summary>
-        /// 登録を解除し、最後のRigidbodyが消えたら共通デバッグUIも解除する。
+        /// 最後のRigidbodyで操作パネルとデバッグ描画の登録を解除する。
         /// </summary>
         void Rigidbody::UnregisterDebugDraw()
         {
             std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+
             if (g_rigidbodies.erase(this) > 0 && g_rigidbodies.empty())
             {
+                System::Scene::UnregisterDebugDraw(RIGIDBODY_DEBUG_FUNCTION_NAME);
                 System::UI::UnregisterPanel(RIGIDBODY_DEBUG_FUNCTION_NAME);
             }
         }
@@ -786,6 +787,7 @@ namespace Game
         void Rigidbody::DebugDrawMenu()
         {
             std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+
             if (ImGui::Begin("Rigidbody Debug"))
             {
                 ImGui::Checkbox("Draw Centers of Mass", &g_isCenterOfMassDebugDrawEnabled);
@@ -795,22 +797,24 @@ namespace Game
             ImGui::End();
 
             g_centerOfMassDebugRadius = std::isfinite(g_centerOfMassDebugRadius) ? std::clamp(g_centerOfMassDebugRadius, 0.01f, 10.0f) : 0.25f;
+        }
+
+        /// <summary>
+        /// 描画中のシーンに所属するRigidbodyの重心を表示する。
+        /// </summary>
+        /// <param name="scene">描画中のシーン</param>
+        void Rigidbody::DebugDrawAll(const System::Scene::Scene& scene)
+        {
+            std::lock_guard<std::mutex> lock(g_rigidbodiesMutex);
+
             if (!g_isCenterOfMassDebugDrawEnabled)
             {
                 return;
             }
 
-            const auto cam    = Game::Object::GameObject::FindByName<Game::Object::GameObject>("MainCamera");
-            const auto camera = cam ? cam->FindComponent<Camera>() : nullptr;
-            if (!camera)
-            {
-                return;
-            }
-            camera->Adapt();
-
             for (const auto body : g_rigidbodies)
             {
-                if (body)
+                if (body && body->GetScene().get() == &scene)
                 {
                     body->DebugDraw(g_centerOfMassDebugRadius);
                 }

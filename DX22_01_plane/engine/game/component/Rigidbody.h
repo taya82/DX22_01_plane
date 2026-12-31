@@ -150,6 +150,7 @@ namespace Game
             void UnregisterDebugDraw();
             void DebugDraw(float radius) const;
             static void DebugDrawMenu();
+            static void DebugDrawAll(const System::Scene::Scene& scene);
 #endif
         };
     }  // namespace Component

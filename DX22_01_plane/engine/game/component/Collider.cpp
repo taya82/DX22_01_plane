@@ -4,21 +4,26 @@
 #include <PxPhysicsAPI.h>
 #include <algorithm>
 #include <cmath>
-#include <external/ImGui/imgui.h>
-#include <mutex>
-#include <unordered_set>
 
-#include "Camera.h"
 #include "Engine/Game/Object/GameObject.h"
-#include "Engine/System/Debug/Primitive.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
-#include "Engine/System/Render/Pipeline.h"
-#include "Engine/System/UI/Renderer.h"
 #include "Rigidbody.h"
 #include "Transform.h"
 
 //API
 #include "Engine/API/PhysicsManagerAPI.h"
+
+#ifdef _DEBUG
+    #include <external/ImGui/imgui.h>
+    #include <mutex>
+    #include <unordered_set>
+
+    #include "Engine/Game/Core/RenderLayer.h"
+    #include "Engine/System/Debug/Primitive.h"
+    #include "Engine/System/Render/Pipeline.h"
+    #include "Engine/System/Scene/Renderer.h"
+    #include "Engine/System/UI/Renderer.h"
+#endif
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -26,14 +31,16 @@ namespace Game
 {
     namespace Component
     {
+#ifdef _DEBUG
         namespace
         {
             constexpr const char* COLLIDER_DEBUG_FUNCTION_NAME = "Collider Debug";
 
-            std::unordered_set<my::observer_ptr<Game::Component::Collider>> g_colliders;
+            std::unordered_set<my::observer_ptr<Collider>> g_colliders;
             std::mutex g_collidersMutex;
             bool g_isColliderDebugDrawEnabled = false;
         }  // namespace
+#endif
 
         /// <summary>
         /// メンバ変数の初期化
@@ -356,27 +363,21 @@ namespace Game
 
 #ifdef _DEBUG
         /// <summary>
-        /// 生存中Colliderの集合に自身を登録する。
-        /// 最初のCollider登録時だけUIへ関数を登録する。
+        /// 最初のColliderで操作パネルとデバッグ描画を登録する。
         /// </summary>
         void Collider::RegisterDebugDraw()
         {
             std::lock_guard<std::mutex> lock(g_collidersMutex);
 
-            const bool inserted = g_colliders.emplace(this).second;
-            if (inserted && g_colliders.size() == 1)
+            if (g_colliders.emplace(this).second && g_colliders.size() == 1)
             {
-                System::UI::RegisterPanel(COLLIDER_DEBUG_FUNCTION_NAME,
-                                          []()
-                                          {
-                                              DebugDrawMenu();
-                                          });
+                System::UI::RegisterPanel(COLLIDER_DEBUG_FUNCTION_NAME, DebugDrawMenu);
+                System::Scene::RegisterDebugDraw(COLLIDER_DEBUG_FUNCTION_NAME, Core::ToRenderLayer(Core::Layer::WORLD_OBJECT).id, DebugDrawAll);
             }
         }
 
         /// <summary>
-        /// 生存中Colliderの集合から自身を解除する。
-        /// 最後のCollider解除時にUIの登録も解除する。
+        /// 最後のColliderで操作パネルとデバッグ描画の登録を解除する。
         /// </summary>
         void Collider::UnregisterDebugDraw()
         {
@@ -384,6 +385,7 @@ namespace Game
 
             if (g_colliders.erase(this) > 0 && g_colliders.empty())
             {
+                System::Scene::UnregisterDebugDraw(COLLIDER_DEBUG_FUNCTION_NAME);
                 System::UI::UnregisterPanel(COLLIDER_DEBUG_FUNCTION_NAME);
             }
         }
@@ -395,29 +397,30 @@ namespace Game
         {
             std::lock_guard<std::mutex> lock(g_collidersMutex);
 
-            ImGui::Begin("Collider Debug");
-            ImGui::Checkbox("Draw All Colliders", &g_isColliderDebugDrawEnabled);
-            ImGui::Text("Collider Count: %zu", g_colliders.size());
+            if (ImGui::Begin("Collider Debug"))
+            {
+                ImGui::Checkbox("Draw All Colliders", &g_isColliderDebugDrawEnabled);
+                ImGui::Text("Collider Count: %zu", g_colliders.size());
+            }
             ImGui::End();
+        }
+
+        /// <summary>
+        /// 描画中のシーンに所属するColliderの形状を表示する。
+        /// </summary>
+        /// <param name="scene">描画中のシーン</param>
+        void Collider::DebugDrawAll(const System::Scene::Scene& scene)
+        {
+            std::lock_guard<std::mutex> lock(g_collidersMutex);
 
             if (!g_isColliderDebugDrawEnabled)
             {
                 return;
             }
 
-            auto cam = Game::Object::GameObject::FindByName<Game::Object::GameObject>("MainCamera");
-            if (cam)
+            for (const auto collider : g_colliders)
             {
-                auto camera = cam->FindComponent<Camera>();
-                if (camera)
-                {
-                    camera->Adapt();
-                }
-            }
-
-            for (const my::observer_ptr<Collider> collider : g_colliders)
-            {
-                if (collider)
+                if (collider && collider->GetScene().get() == &scene)
                 {
                     collider->DebugDraw();
                 }
