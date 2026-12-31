@@ -3,14 +3,15 @@
 
 #include <algorithm>
 #include <cmath>
-#include <utility>
+#include <numbers>
+#include <string_view>
 
 #include "Car.h"
-#include "Engine/Game/Component/SpriteRenderer.h"
-#include "Engine/Game/Component/Transform.h"
-#include "Engine/System/Window/Window.h"
+#include "Engine/Game/Data/TimeAttackCanvas.h"
 
-namespace DSMath = DirectX::SimpleMath;
+// API
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace Game
 {
@@ -18,86 +19,179 @@ namespace Game
     {
         namespace
         {
-            const std::string NEEDLE = "Needle";
-        }
+            using TimeAttackCanvas::Canvas;
+
+            constexpr float DIAL_MAX_KMH = 240.0f;
+            constexpr float RADIUS       = 76.0f;
+            constexpr float DEG_TO_RAD   = std::numbers::pi_v<float> / 180.0f;
+
+            // 画面左から時計回りに、1 km/h につき1度進む。
+            constexpr float Angle(float kmh)
+            {
+                return (kmh - 190.0f) * DEG_TO_RAD;
+            }
+
+            /// <summary>
+            /// メーターの中心を軸に左側を奥へ傾け、今回追加した頂点だけを透視投影する
+            /// </summary>
+            /// <param name="ui">メーターの描画先</param>
+            /// <param name="firstVertex">描画前に記録した先頭頂点の位置</param>
+            /// <param name="yawDegrees">左側を奥へ傾ける角度 [度]</param>
+            /// <param name="rollDegrees">画面上で時計回りに傾ける角度 [度]</param>
+            void ApplyTilt(const Canvas& ui, int firstVertex, float yawDegrees, float rollDegrees)
+            {
+                constexpr float VIEW_DISTANCE = 270.0f;  // 基準解像度での視点からメーター中心までの距離 [px]
+                const float cosYaw            = std::cos(yawDegrees * DEG_TO_RAD);
+                const float depthScale        = std::sin(yawDegrees * DEG_TO_RAD) / (VIEW_DISTANCE * ui.scale);
+                const float cosRoll           = std::cos(rollDegrees * DEG_TO_RAD);
+                const float sinRoll           = std::sin(rollDegrees * DEG_TO_RAD);
+
+                auto& vertices = ui.draw->VtxBuffer;
+                for (int i = firstVertex; i < vertices.Size; ++i)
+                {
+                    auto& pos               = vertices[i].pos;
+                    const float x           = pos.x - ui.origin.x;
+                    const float y           = pos.y - ui.origin.y;
+                    const float perspective = 1.0f / (1.0f - x * depthScale);
+                    pos.x                   = ui.origin.x + (x * cosYaw * cosRoll - y * sinRoll) * perspective;
+                    pos.y                   = ui.origin.y + (x * cosYaw * sinRoll + y * cosRoll) * perspective;
+                }
+            }
+
+            /// <summary>
+            /// 下地を塗らず、目盛りと車速に追従する円弧だけを描く
+            /// </summary>
+            void DrawDial(const Canvas& ui, float speedKmh)
+            {
+                const auto arc = [&ui](float radius, float from, float to, float width, ImU32 color)
+                {
+                    const int segments = static_cast<int>(std::ceil((to - from) / 3.0f));
+                    ui.draw->PathArcTo(ui.origin, radius * ui.scale, Angle(from), Angle(to), segments);
+                    ui.draw->PathStroke(color, width * ui.scale);
+                };
+
+                // 砂地でも細い線を見失わないように、輪郭にだけ薄い影を落とす。
+                arc(RADIUS, 0, DIAL_MAX_KMH, 5.5f, IM_COL32(23, 24, 30, 45));
+                arc(RADIUS, 0, 178, 2.5f, IM_COL32(255, 255, 255, 116));
+
+                if (speedKmh > 0.0f)
+                {
+                    arc(RADIUS, 0, speedKmh, 4.5f, IM_COL32_WHITE);
+                }
+
+                // 高速域の色は白いゲージが伸びても残す。
+                arc(RADIUS, 180, 198, 3.5f, IM_COL32(255, 168, 67, 213));
+                arc(RADIUS, 200, 218, 3.5f, IM_COL32(255, 103, 48, 218));
+                arc(RADIUS, 220, DIAL_MAX_KMH, 3.5f, IM_COL32(255, 64, 51, 226));
+
+                for (int kmh = 0; kmh <= DIAL_MAX_KMH; kmh += 20)
+                {
+                    const float angle = Angle(static_cast<float>(kmh));
+                    const float x     = std::cos(angle);
+                    const float y     = std::sin(angle);
+                    if (kmh % 60 == 0)
+                    {
+                        // 数字の位置には補助目盛りより長く太い主目盛りを入れる。
+                        ui.draw->AddLine(ui.Point(x * 80, y * 80), ui.Point(x * 86, y * 86), IM_COL32(255, 255, 255, 225), 1.8f * ui.scale);
+                        ui.Text(ui.Point(x * 99, y * 99 - 10), 21, IM_COL32(255, 255, 255, 205), std::to_string(kmh), true);
+                    }
+                    else
+                    {
+                        ui.draw->AddLine(ui.Point(x * 81, y * 81), ui.Point(x * 84, y * 84), IM_COL32(255, 255, 255, 160), ui.scale);
+                    }
+                }
+            }
+
+            /// <summary>
+            /// 速度を大きく、単位と駆動方向を一回り小さく表示する
+            /// </summary>
+            void DrawReadout(const Canvas& ui, int speed, bool reverse)
+            {
+                // Tekoの「1」は幅が狭いため、桁ごとに中心を固定して加減速時の横揺れを防ぐ。
+                constexpr float CENTER_X = -12.0f;
+                constexpr float ADVANCE  = 25.0f;
+                const std::string digits = std::to_string(speed);
+                float x                  = CENTER_X - static_cast<float>(digits.size() - 1) * ADVANCE * 0.5f;
+                for (const char& digit : digits)
+                {
+                    ui.Text(ui.Point(x, -49), 80, IM_COL32_WHITE, std::string_view(&digit, 1), true);
+                    x += ADVANCE;
+                }
+                ui.Text(ui.Point(CENTER_X, 12), 24, IM_COL32(255, 255, 255, 230), "KM/H", true);
+                ui.draw->AddLine(ui.Point(33, -27), ui.Point(33, 29), IM_COL32(255, 255, 255, 190), 1.5f * ui.scale);
+                ui.Text(ui.Point(47, -19), 40, IM_COL32_WHITE, reverse ? "R" : "D", true);
+            }
+        }  // namespace
 
         /// <summary>
-        /// メンバ変数の初期化
-        /// </summary>
-        /// <param name="layer">レイヤー</param>
-        /// <param name="scene">所属シーン</param>
-        SpeedMeter::SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
-            UIObject(layer, scene)
-        {}
-
-        /// <summary>
-        /// 初期化処理
+        /// 同じシーンを再読み込みしても描画登録が重複しないようにする
         /// </summary>
         void SpeedMeter::OnAwake()
         {
-            UIObject::OnAwake();
+            GameObject::OnAwake();
+            m_panelName = "##SpeedMeter" + std::to_string(GetId());
+        }
 
-            m_needleRenderer = AddSpriteRenderer(NEEDLE);
+        void SpeedMeter::OnEnable()
+        {
+            System::UI::RegisterPanel(m_panelName,
+                                      [this]()
+                                      {
+                                          DrawImGui();
+                                      });
+        }
 
-            UpdateSprites();
+        void SpeedMeter::OnDisable()
+        {
+            System::UI::UnregisterPanel(m_panelName);
         }
 
         /// <summary>
-        /// スピードメーターの針の位置を更新する
+        /// 数字には実測値を使い、円弧だけをフレームレートに依存せず滑らかに追従させる
         /// </summary>
-        void SpeedMeter::Update()
+        void SpeedMeter::LateUpdate()
         {
-            UIObject::Update();
-            UpdateSprites();
+            GameObject::LateUpdate();
+
+            constexpr float RESPONSE_SECONDS = 0.045f;
+            const float kmh                  = m_pCar ? m_pCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
+            const float alpha                = 1.0f - std::exp(-API::Timer().GetDeltaTime() / RESPONSE_SECONDS);
+            m_speedKmh                       = std::isfinite(kmh) ? static_cast<int>(std::round(std::clamp(kmh, 0.0f, 999.0f))) : 0;
+            m_arcKmh                         = m_speedKmh == 0 ? 0.0f : std::lerp(m_arcKmh, (std::min)(kmh, DIAL_MAX_KMH), alpha);
+
+            // 制動中と惰性走行中は直前の駆動方向を保ち、停止・復帰時はDに戻す。
+            using Drive      = State::CarDriveState::State;
+            const auto state = m_pCar ? m_pCar->GetDriveState() : Drive::Coasting;
+            m_reverse        = state == Drive::Reverse || (m_reverse && state != Drive::Forward && m_speedKmh > 0);
         }
 
         /// <summary>
-        /// スピードメーターのテクスチャを設定する
+        /// ポーズや調整メニューの背面に、画面右下を基準にしたメーターを描画する
         /// </summary>
-        /// <param name="base">ベースのテクスチャ</param>
-        /// <param name="needle">針のテクスチャ</param>
-        void SpeedMeter::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> base,
-                                     std::shared_ptr<const Graphics::Assets::Texture> needle)
+        void SpeedMeter::DrawImGui() const
         {
-            SetTexture(std::move(base), DEFAULT_SPRITE);
-            SetTexture(std::move(needle), NEEDLE);
-        }
-
-        /// <summary>
-        /// ターゲットの車を設定する
-        /// </summary>
-        /// <param name="car">設定する車</param>
-        void SpeedMeter::SetTarget(my::observer_ptr<Car> car)
-        {
-            m_pCar = car;
-        }
-
-        /// <summary>
-        /// スピードメーターの針の位置を更新する内部関数
-        /// </summary>
-        void SpeedMeter::UpdateSprites()
-        {
-            const float width  = static_cast<float>(System::Window::GetWidth());
-            const float height = static_cast<float>(System::Window::GetHeight());
-            const float scale  = (std::min)(width / 1280.0f, height / 720.0f);
-            const float size   = 256.0f * scale;
-            const float inset  = size * 0.5f + 12.0f * scale;
-            const float x      = width * 0.5f - inset;
-            const float y      = -height * 0.5f + inset;
-
-            m_pTransform->SetPosition(x, y, 0.0f);
-            m_pTransform->SetScale(size, size, 1.0f);
-            if (!m_needleRenderer)
+            if (!IsActive() || !IsExistence() || !m_pCar || API::Scene().GetTransitionLoadHandle().pStatus)
             {
                 return;
             }
 
-            const float speedKmh = m_pCar ? m_pCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
-            const float fraction = std::isfinite(speedKmh) ? std::clamp(speedKmh / 240.0f, 0.0f, 1.0f) : 0.0f;
+            auto* view = ImGui::GetMainViewport();
+            Canvas ui {.view = view, .draw = ImGui::GetBackgroundDrawList(view)};
+            if (ui.scale <= 0.0f)
+            {
+                return;
+            }
 
-            // 盤面の0は右下45度。素材の針は右下3.5度を向き、UI座標の時計回りは負のZ回転。
-            const float angle = DirectX::XMConvertToRadians(3.5f - (45.0f + fraction * 270.0f));
-            m_needleRenderer->SetLocalTransform(DSMath::Matrix::CreateRotationZ(angle) * DSMath::Matrix::CreateTranslation(0.0f, 0.0f, -0.1f));
+            // 手前に広がる右端と下端に余白を残す。
+            ui.origin           = {view->Pos.x + view->Size.x - 136.0f * ui.scale, view->Pos.y + view->Size.y - 118.0f * ui.scale};
+            const int dialStart = ui.draw->VtxBuffer.Size;
+            DrawDial(ui, m_arcKmh);
+            ApplyTilt(ui, dialStart, 18.0f, 4.0f);
+
+            // 速度と駆動方向は傾きを抑え、走行中も読み取りやすくする。
+            const int readoutStart = ui.draw->VtxBuffer.Size;
+            DrawReadout(ui, m_speedKmh, m_reverse);
+            ApplyTilt(ui, readoutStart, 10.0f, 2.5f);
         }
     }  // namespace Object
 }  // namespace Game

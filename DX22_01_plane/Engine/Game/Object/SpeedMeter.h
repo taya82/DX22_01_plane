@@ -1,6 +1,9 @@
 ﻿#pragma once
 
-#include "UIObject.h"
+#include <my/observer_ptr.h>
+#include <string>
+
+#include "GameObject.h"
 
 namespace Game
 {
@@ -9,34 +12,35 @@ namespace Game
         class Car;
 
         /// <summary>
-        /// スピードメーターUIのゲームオブジェクト
+        /// 走行中の車速と駆動方向を画面右下に表示する
         /// </summary>
-        class SpeedMeter : public UIObject
+        class SpeedMeter : public GameObject
         {
-            TYPE_INFO(SpeedMeter, &UIObject::s_typeInfo);
+            TYPE_INFO(SpeedMeter, &GameObject::s_typeInfo);
 
         public:
-            SpeedMeter(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene);
+            using GameObject::GameObject;
+            void LateUpdate() override;
 
-            void Update() override;
-
-        public:
-            // --- セッター ---
-
-            void SetTextures(std::shared_ptr<const Graphics::Assets::Texture> base,
-                             std::shared_ptr<const Graphics::Assets::Texture> needle);
-
-            void SetTarget(my::observer_ptr<Car> car);
+            void SetTarget(my::observer_ptr<const Car> car)
+            {
+                m_pCar = car;
+            }
 
         protected:
             void OnAwake() override;
+            void OnEnable() override;
+            void OnDisable() override;
 
         private:
-            my::observer_ptr<Game::Object::Car> m_pCar;
-            my::observer_ptr<Component::SpriteRenderer> m_needleRenderer;
+            my::observer_ptr<const Car> m_pCar;
+            std::string m_panelName;
+            int m_speedKmh = 0;
+            float m_arcKmh = 0.0f;
+            bool m_reverse = false;
 
         private:
-            void UpdateSprites();
+            void DrawImGui() const;
         };
     }  // namespace Object
 }  // namespace Game

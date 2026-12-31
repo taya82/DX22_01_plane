@@ -68,10 +68,6 @@ namespace Game
                 // 砂埃アセット
                 const std::string SAND_DUST_TEXTURE = "Assets/Texture/SandDust.png";
 
-                // スピードメーターの盤面と針
-                const std::string SPEED_METER_BASE_TEXTURE   = "Assets/Sprite/SpeedMeter_Base.png";
-                const std::string SPEED_METER_NEEDLE_TEXTURE = "Assets/Sprite/SpeedMeter_Needle.png";
-
                 // シェーダーアセット
                 const std::string VS_STANDARD   = "Assets/Shader/VS/VS_Standard.hlsl";
                 const std::string VS_SKY        = "Assets/Shader/VS/VS_SkyBox.hlsl";
@@ -155,12 +151,7 @@ namespace Game
                     return false;
                 }
 
-                for (const auto& path : {SKY_BOX_TEXTURE,
-                                         SPEED_METER_BASE_TEXTURE,
-                                         SPEED_METER_NEEDLE_TEXTURE,
-                                         SAND_DUST_TEXTURE,
-                                         UIAssets::COUNTDOWN_TEXTURE,
-                                         UIAssets::GO_TEXTURE})
+                for (const auto& path : {SKY_BOX_TEXTURE, SAND_DUST_TEXTURE, UIAssets::COUNTDOWN_TEXTURE, UIAssets::GO_TEXTURE})
                 {
                     if (!Graphics::Assets::PreloadTexture(path))
                     {
@@ -281,14 +272,12 @@ namespace Game
                 display->SetTarget(recovery);
 
                 auto speedMeter = scene.AddGameObject<Object::SpeedMeter>("SpeedMeter", Core::Layer::UI);
-                if (speedMeter)
+                if (!speedMeter)
                 {
-                    UIAssets::SetShaders(*speedMeter);
-                    speedMeter->SetTextures(Graphics::Assets::GetLoadedTexture(SPEED_METER_BASE_TEXTURE),
-                                            Graphics::Assets::GetLoadedTexture(SPEED_METER_NEEDLE_TEXTURE));
-                    speedMeter->SetTarget(car);
-                    speedMeter->Deactivation();
+                    throw std::runtime_error("Failed to initialize speed meter");
                 }
+                speedMeter->SetTarget(car);
+                speedMeter->Deactivation();
 
                 scene.AddGameObject<Object::UICamera>("UICamera", Core::Layer::SYSTEM);
                 return {car, speedMeter, recovery};
