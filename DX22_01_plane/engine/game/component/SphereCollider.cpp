@@ -23,7 +23,7 @@ namespace Game
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
         SphereCollider::SphereCollider(Game::Object::GameObject& owner) :
-            Collider(owner, Type::Sphere),
+            Collider(owner),
             m_radius(1.0f)
         {}
 

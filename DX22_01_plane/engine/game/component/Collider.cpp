@@ -45,9 +45,9 @@ namespace Game
         /// メンバ変数の初期化
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
-        Collider::Collider(Game::Object::GameObject& owner, Type type, bool queryOnly) :
+        /// <param name="queryOnly">シーンクエリだけに使用する場合はtrue</param>
+        Collider::Collider(Game::Object::GameObject& owner, bool queryOnly) :
             Component(owner),
-            m_type(type),
             m_queryOnly(queryOnly),
             m_isTrigger(false)
         {}
@@ -114,21 +114,10 @@ namespace Game
         {
             if (m_pShape)
             {
-                // 物理演算（衝突判定）から除外
-                m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
-                m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
+                ApplyCollisionFlags(false);
                 // レイキャスト（Raycast）などのシーンクエリから除外
                 m_pShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, false);
             }
-        }
-
-        /// <summary>
-        /// コライダーの種類を取得する
-        /// </summary>
-        /// <returns>コライダーの種類</returns>
-        Collider::Type Collider::GetType() const
-        {
-            return m_type;
         }
 
         /// <summary>
@@ -206,24 +195,32 @@ namespace Game
         }
 
         /// <summary>
-        /// トリガーモードを設定する。判定専用コライダーは常に通常接触・トリガーを無効にする。
+        /// 通常接触とトリガーを切り替える。検索専用の形状ではどちらも無効にする。
         /// </summary>
+        /// <param name="isTrigger">トリガーとして使用する場合はtrue</param>
         void Collider::SetTrigger(bool isTrigger)
         {
-            if (isTrigger && m_type == Type::Mesh)
+            m_isTrigger = isTrigger && !m_queryOnly;
+            ApplyCollisionFlags(true);
+        }
+
+        /// <summary>
+        /// シーンクエリの設定を変えずに、通常接触とトリガーのフラグを更新する。
+        /// </summary>
+        /// <param name="enabled">設定中の判定を有効にする場合はtrue</param>
+        void Collider::ApplyCollisionFlags(bool enabled)
+        {
+            if (!m_pShape)
             {
-                return;  // 三角形地形はTriggerをサポートしない。
+                return;
             }
 
-            m_isTrigger = isTrigger && !m_queryOnly;
-            if (m_pShape)
+            // 通常接触とトリガーを同時に有効にしないよう、切り替え前に両方を解除する。
+            m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
+            m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
+            if (enabled && !m_queryOnly)
             {
-                m_pShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false);
-                m_pShape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, false);
-                if (!m_queryOnly && (m_type != Type::Mesh || IsActiveInHierarchy()))
-                {
-                    m_pShape->setFlag(m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE, true);
-                }
+                m_pShape->setFlag(m_isTrigger ? physx::PxShapeFlag::eTRIGGER_SHAPE : physx::PxShapeFlag::eSIMULATION_SHAPE, true);
             }
         }
 

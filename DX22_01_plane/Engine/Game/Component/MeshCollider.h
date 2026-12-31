@@ -41,6 +41,8 @@ namespace Game
 
             // --- セッター ---
 
+            void SetTrigger(bool isTrigger) override;
+
             // 失敗時は元の当たり判定を維持する。nullptrは受け付けない。
             [[nodiscard]] bool SetMesh(std::shared_ptr<const System::Physics::CollisionMesh> mesh);
 

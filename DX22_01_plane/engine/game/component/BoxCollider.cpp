@@ -24,7 +24,7 @@ namespace Game
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
         BoxCollider::BoxCollider(Game::Object::GameObject& owner) :
-            Collider(owner, Type::Box),
+            Collider(owner),
             m_size(1.0f, 1.0f, 1.0f)
         {}
 

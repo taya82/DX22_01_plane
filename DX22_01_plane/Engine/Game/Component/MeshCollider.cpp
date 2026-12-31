@@ -19,7 +19,7 @@ namespace Game
         /// </summary>
         /// <param name="owner">所有者</param>
         MeshCollider::MeshCollider(Game::Object::GameObject& owner) :
-            Collider(owner, Type::Mesh)
+            Collider(owner)
         {}
 
         /// <summary>
@@ -29,6 +29,21 @@ namespace Game
         {
             Collider::OnDestroy();
             m_mesh.reset();
+        }
+
+        /// <summary>
+        /// 三角形メッシュはトリガーにできないため、有効な間だけ通常接触を許可する。
+        /// </summary>
+        /// <param name="isTrigger">trueの場合は設定を変更しない</param>
+        void MeshCollider::SetTrigger(bool isTrigger)
+        {
+            if (isTrigger)
+            {
+                return;
+            }
+
+            m_isTrigger = false;
+            ApplyCollisionFlags(IsActiveInHierarchy());
         }
 
         /// <summary>

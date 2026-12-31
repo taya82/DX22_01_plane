@@ -33,7 +33,7 @@ namespace Game
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
         CarBodyCollider::CarBodyCollider(Game::Object::GameObject& owner) :
-            Collider(owner, Type::CarBody)
+            Collider(owner)
         {}
 
         /// <summary>

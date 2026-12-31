@@ -35,18 +35,7 @@ namespace Game
             TYPE_INFO(Collider, &Component::s_typeInfo);
 
         public:
-            // コライダーの種類
-            enum class Type
-            {
-                Sphere,
-                Box,
-                Wheel,
-                Mesh,
-                CarBody,
-            };
-
-        public:
-            explicit Collider(Game::Object::GameObject& owner, Type type, bool queryOnly = false);
+            explicit Collider(Game::Object::GameObject& owner, bool queryOnly = false);
 
             // 衝突・トリガー時のコールバック
             std::function<void(my::observer_ptr<Collider>)> onCollisionEnter;
@@ -64,8 +53,6 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetType() const -> Type;
-
             [[nodiscard]] auto GetStaticfriction() const -> float;
 
             [[nodiscard]] auto GetDynamicfriction() const -> float;
@@ -82,12 +69,11 @@ namespace Game
 
             void SetRestitution(float restitution);
 
-            void SetTrigger(bool isTrigger);
+            virtual void SetTrigger(bool isTrigger);
 
             void SetCenterOffset(const DirectX::SimpleMath::Vector3& offset);
 
         protected:
-            Type m_type;
             const bool m_queryOnly;  // 通常接触・トリガーを使わず、シーンクエリだけに参加する
 
             my::observer_ptr<Transform> m_pTransform;
@@ -107,6 +93,7 @@ namespace Game
 
             [[nodiscard]] bool AttachShape(physx::PxShape& shape);
             void DetachShape();
+            void ApplyCollisionFlags(bool enabled);
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
             [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current, const DirectX::SimpleMath::Vector3& value);

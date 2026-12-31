@@ -25,7 +25,7 @@ namespace Game
         /// </summary>
         /// <param name="owner">所属するゲームオブジェクト</param>
         WheelCollider::WheelCollider(Game::Object::GameObject& owner) :
-            Collider(owner, Type::Wheel, true),
+            Collider(owner, true),
             m_radius(0.5f),
             m_width(0.3f)
         {}
