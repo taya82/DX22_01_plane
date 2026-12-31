@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <exception>
 #include <my/observer_ptr.h>
 #include <type_traits>
 #include <vector>
@@ -25,8 +26,9 @@ namespace Common
         requires std::is_base_of_v<ISingleton, T>
         static void Register(T& singleton, Args&&... args)
         {
-            singleton.Awake(std::forward<Args>(args)...);
+            // Awakeの途中で例外が発生しても、取得済みのリソースを解放する
             s_singletons.emplace_back(&singleton);
+            singleton.Awake(std::forward<Args>(args)...);
         }
 
         /// <summary>
@@ -34,21 +36,33 @@ namespace Common
         /// </summary>
         static void DisposeAll()
         {
+            std::exception_ptr firstError;
             for (auto it = s_singletons.rbegin(); it != s_singletons.rend(); ++it)
             {
-                if (*it)
+                try
                 {
                     (*it)->Dispose();
+                }
+                catch (...)
+                {
+                    if (!firstError)
+                    {
+                        firstError = std::current_exception();
+                    }
                 }
             }
 
             s_singletons.clear();
+            if (firstError)
+            {
+                std::rethrow_exception(firstError);
+            }
         }
 
     private:
         static inline std::vector<my::observer_ptr<ISingleton>> s_singletons;  // 登録されたシングルトンのリスト
     };
 
-    void AwakeAllSingletons();    // アプリケーション開始時に呼び出す関数
-    void DisposeAllSingletons();  // アプリケーション終了時に呼び出す関数
+    [[nodiscard]] bool AwakeAllSingletons();
+    void DisposeAllSingletons();
 }  // namespace Common

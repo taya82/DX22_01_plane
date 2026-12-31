@@ -1,6 +1,9 @@
 ﻿//インクルード=================================================
-#include "main.h"
+#include <Windows.h>
 
+#include <crtdbg.h>
+
+#include "AppConfig.h"
 #include "Application.h"
 
 /// <summary>
@@ -15,11 +18,7 @@ int main()
     SetConsoleCP(CP_UTF8);
 #endif  //defined(DEBUG) || defined(_DEBUG)
 
-    //FreeConsole();
-
-    // アプリケーション実行
+    // アプリケーションの実行
     Application app;
-    app.Run(SCREEN_WIDTH, SCREEN_HEIGHT);
-
-    return 0;
+    return app.Run(GetAppConfig());
 }

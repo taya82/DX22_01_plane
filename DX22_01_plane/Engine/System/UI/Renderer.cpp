@@ -6,6 +6,7 @@
 #include <external/ImGui/imgui.h>
 #include <external/ImGui/imgui_impl_dx11.h>
 #include <external/ImGui/imgui_impl_win32.h>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -37,7 +38,8 @@ namespace System
             {
                 PanelMap panels;
                 std::vector<PanelDrawFunction> panelSnapshot;
-                bool initialized = false;
+                bool initialized    = false;
+                bool resetFrameTime = false;
                 std::unordered_map<std::string, RegisteredFont> fonts;
             } g;
 
@@ -99,17 +101,21 @@ namespace System
         /// <param name="hWnd">ウィンドウハンドル</param>
         /// <param name="pDevice">DirectX11デバイス</param>
         /// <param name="pContext">DirectX11デバイスコンテキスト</param>
-        void Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext)
+        /// <returns>初期化に成功したかどうか</returns>
+        bool Initialize(HWND hWnd, my::observer_ptr<ID3D11Device> pDevice, my::observer_ptr<ID3D11DeviceContext> pContext)
         {
             if (g.initialized)
             {
-                return;
+                return true;
             }
 
             g.panels.reserve(20);
 
             IMGUI_CHECKVERSION();
-            ImGui::CreateContext();
+            if (!ImGui::CreateContext())
+            {
+                return false;
+            }
             ImGuiIO& io = ImGui::GetIO();
 
             io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
@@ -159,9 +165,8 @@ namespace System
 
             ImGui::StyleColorsDark();
 
-            ImGui_ImplWin32_Init(hWnd);
-            ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
-            g.initialized = true;
+            g.initialized = ImGui_ImplWin32_Init(hWnd) && ImGui_ImplDX11_Init(pDevice.get(), pContext.get());
+            return g.initialized;
         }
 
         /// <summary>
@@ -172,17 +177,24 @@ namespace System
             g.panels.clear();
             g.panelSnapshot = {};
 
-            if (!g.initialized)
+            // 初期化が途中で失敗した場合も、作成されたバックエンドだけを終了する
+            if (ImGui::GetCurrentContext())
             {
-                g.fonts.clear();
-                return;
+                const ImGuiIO& io = ImGui::GetIO();
+                if (io.BackendRendererUserData)
+                {
+                    ImGui_ImplDX11_Shutdown();
+                }
+                if (io.BackendPlatformUserData)
+                {
+                    ImGui_ImplWin32_Shutdown();
+                }
+                ImGui::DestroyContext();
             }
 
-            ImGui_ImplDX11_Shutdown();
-            ImGui_ImplWin32_Shutdown();
-            ImGui::DestroyContext();
             g.fonts.clear();
-            g.initialized = false;
+            g.initialized    = false;
+            g.resetFrameTime = false;
         }
 
         /// <summary>
@@ -218,6 +230,14 @@ namespace System
         }
 
         /// <summary>
+        /// 復帰時にImGuiの経過時間から停止時間を除外する
+        /// </summary>
+        void ResetFrameTime()
+        {
+            g.resetFrameTime = true;
+        }
+
+        /// <summary>
         /// ImGuiフレームを開始し、登録されたゲームUIとデバッグUIを描画する
         /// </summary>
         void Render()
@@ -230,10 +250,17 @@ namespace System
             LoadPendingFonts();
             ImGui_ImplDX11_NewFrame();
             ImGui_ImplWin32_NewFrame();
+
+            // Win32側で計測した停止時間を上書きする。ImGuiのデルタタイムには正の値が必要。
+            ImGuiIO& io = ImGui::GetIO();
+            if (g.resetFrameTime)
+            {
+                io.DeltaTime     = std::numeric_limits<float>::epsilon();
+                g.resetFrameTime = false;
+            }
             ImGui::NewFrame();
 
             // NoMouseでも残るクリックやドラッグの状態を、パネルの入力判定前に解除する
-            ImGuiIO& io = ImGui::GetIO();
             if (io.ConfigFlags & ImGuiConfigFlags_NoMouse)
             {
                 // 同じ位置でのクリックから操作を再開できるように座標は保持する

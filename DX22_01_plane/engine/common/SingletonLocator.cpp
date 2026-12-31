@@ -19,7 +19,8 @@ namespace Common
     /// <summary>
     /// シングルトンを有効化する
     /// </summary>
-    void AwakeAllSingletons()
+    /// <returns>必須システムの初期化に成功したかどうか</returns>
+    bool AwakeAllSingletons()
     {
         // 登録の順番は依存関係を考慮して決める必要がある
         // 登録した逆順に破棄される
@@ -31,6 +32,11 @@ namespace Common
         SingletonLocator::Register(API::Shader());
         SingletonLocator::Register(API::Mesh());
         SingletonLocator::Register(API::Physics());
+        if (!API::Physics().GetPhysics())
+        {
+            return false;
+        }
+
         SingletonLocator::Register(API::Scene(),
                                    []
                                    {
@@ -39,6 +45,8 @@ namespace Common
                                        API::Texture().ReleasePreloadedAssets();
                                        API::Physics().ReleasePreloadedAssets();
                                    });
+
+        return true;
     }
 
     /// <summary>

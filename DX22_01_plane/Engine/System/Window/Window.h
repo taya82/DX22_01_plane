@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string_view>
 
 namespace System
 {
@@ -11,8 +12,8 @@ namespace System
     {
         using ResizeCallback = std::function<void(uint32_t, uint32_t)>;
 
-        [[nodiscard]] bool InitializeWnd(uint32_t width, uint32_t height);  //ウィンドウの初期化
-        void FinalizeWnd();                                                 //ウィンドウの終了処理
+        [[nodiscard]] bool InitializeWnd(std::wstring_view windowTitle, uint32_t width, uint32_t height);
+        void FinalizeWnd();
 
         // フルスクリーン切り替え
         void ToggleFullscreen(HWND hWnd);

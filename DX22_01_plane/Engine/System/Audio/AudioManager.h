@@ -38,6 +38,10 @@ namespace System
             void StopAll();  // 全停止
             void Resume(const std::string& key);
 
+            // アプリケーションの一時停止・復帰
+            void Suspend();
+            void Resume();
+
             // フェードアウト関数
             void FadeOutMaster(float time);
             void FadeOut(const std::string& key, float time);

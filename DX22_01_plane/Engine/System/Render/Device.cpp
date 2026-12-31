@@ -140,6 +140,10 @@ namespace System
             {
                 g.pDeviceContext->ClearState();
             }
+
+            g.pSwapChain.Reset();
+            g.pDeviceContext.Reset();
+            g.pDevice.Reset();
         }
 
         /// <summary>

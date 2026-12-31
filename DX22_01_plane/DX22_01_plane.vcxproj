@@ -285,6 +285,7 @@
     <ClCompile Include="Engine\API\TextureManagerAPI.cpp" />
     <ClCompile Include="Engine\API\ThreadPoolAPI.cpp" />
     <ClCompile Include="Engine\API\TimerAPI.cpp" />
+    <ClCompile Include="AppConfig.cpp" />
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="Engine\Common\FixedStep.cpp" />
     <ClCompile Include="Engine\Common\PathUtils.cpp" />
@@ -322,7 +323,6 @@
     <ClCompile Include="Engine\Game\Data\BestTimeIO.cpp" />
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp" />
     <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp" />
-    <ClCompile Include="Engine\Game\Game.cpp" />
     <ClCompile Include="Engine\Game\Math\Collision.cpp" />
     <ClCompile Include="Engine\Game\Object\Box.cpp" />
     <ClCompile Include="Engine\Game\Object\DefaultCamera.cpp" />
@@ -433,6 +433,7 @@
     <ClInclude Include="Engine\API\TextureManagerAPI.h" />
     <ClInclude Include="Engine\API\ThreadPoolAPI.h" />
     <ClInclude Include="Engine\API\TimerAPI.h" />
+    <ClInclude Include="AppConfig.h" />
     <ClInclude Include="Application.h" />
     <ClInclude Include="Engine\Common\AssetPreloadStore.h" />
     <ClInclude Include="Engine\Common\FixedStep.h" />
@@ -531,7 +532,6 @@
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h" />
-    <ClInclude Include="Engine\Game\Game.h" />
     <ClInclude Include="Engine\Game\Math\Bounds.h" />
     <ClInclude Include="Engine\Game\Math\Collision.h" />
     <ClInclude Include="Engine\Game\Math\CameraShake.h" />
@@ -572,7 +572,6 @@
     <ClInclude Include="Engine\Game\Scene\UIAssets.h" />
     <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
     <ClInclude Include="Engine\Game\State\CarDriveState.h" />
-    <ClInclude Include="main.h" />
     <ClInclude Include="Engine\System\Audio\AudioManager.h" />
     <ClInclude Include="Engine\System\Debug\Logger.h" />
     <ClInclude Include="Engine\System\Debug\Profiler.h" />

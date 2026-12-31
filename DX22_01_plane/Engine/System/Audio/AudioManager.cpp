@@ -225,9 +225,9 @@ namespace System
             if (m_pXAudio2)
             {
                 m_pXAudio2.Reset();
+                // 音声の初期化に失敗した場合は、OnAwakeで既に解放されている
+                CoUninitialize();
             }
-
-            CoUninitialize();
         }
 
         /// <summary>
@@ -446,6 +446,28 @@ namespace System
             if (it != m_soundMap.end() && it->second.pSourceVoice)
             {
                 it->second.pSourceVoice->Start(0);
+            }
+        }
+
+        /// <summary>
+        /// 再生位置を維持したまま音声エンジンを一時停止する
+        /// </summary>
+        void AudioManager::Suspend()
+        {
+            if (m_pXAudio2)
+            {
+                m_pXAudio2->StopEngine();
+            }
+        }
+
+        /// <summary>
+        /// 音声エンジンの処理を再開する
+        /// </summary>
+        void AudioManager::Resume()
+        {
+            if (m_pXAudio2 && FAILED(m_pXAudio2->StartEngine()))
+            {
+                System::Debug::Logger::Warn("Failed to resume the audio engine.");
             }
         }
 

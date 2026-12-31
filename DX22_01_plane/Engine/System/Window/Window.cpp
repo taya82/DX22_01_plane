@@ -2,6 +2,7 @@
 #include "Window.h"
 
 #include <external/ImGui/imgui.h>
+#include <string>
 #include <utility>
 
 #include "Resource.h"
@@ -9,8 +10,7 @@
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-constexpr wchar_t ClassName[]  = L"DAMPER DRIVE";  //ウィンドウクラス名
-constexpr wchar_t WindowName[] = L"DAMPER DRIVE";  //ウィンドウ名
+constexpr wchar_t ClassName[] = L"ApplicationWindow";  // ウィンドウクラス名
 
 namespace System
 {
@@ -59,7 +59,12 @@ namespace System
                     // --- アプリケーション終了フロー ---
                     case WM_DESTROY:
                         SetCursorVisible(true);
-                        PostQuitMessage(0);
+                        // 終了処理から破棄した場合は、次のWM_QUITを残さない
+                        if (hWnd == g.hWnd)
+                        {
+                            g.hWnd = nullptr;
+                            PostQuitMessage(0);
+                        }
                         return 0;
 
                     // --- 終了確認 ---
@@ -207,10 +212,11 @@ namespace System
         /// <summary>
         /// ウィンドウを初期化する
         /// </summary>
+        /// <param name="windowTitle">ウィンドウのタイトル</param>
         /// <param name="width">ウィンドウの幅</param>
         /// <param name="height">ウィンドウの高さ</param>
         /// <returns>初期化に成功したかどうか</returns>
-        bool InitializeWnd(uint32_t width, uint32_t height)
+        bool InitializeWnd(std::wstring_view windowTitle, uint32_t width, uint32_t height)
         {
             // High-DPI対応
             SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -244,6 +250,7 @@ namespace System
             {
                 return false;
             }
+            g.hInst = hInst;
 
             // ウィンドウスタイル
             auto style = WS_OVERLAPPEDWINDOW;
@@ -265,9 +272,10 @@ namespace System
             int y            = (screenHeight - windowHeight) / 2;
 
             // ウィンドウ生成
+            const std::wstring title(windowTitle);
             auto hWnd = CreateWindowExW(0,
                                         ClassName,
-                                        WindowName,
+                                        title.c_str(),
                                         style,
                                         x,             // 計算したX座標
                                         y,             // 計算したY座標
@@ -283,12 +291,10 @@ namespace System
                 return false;
             }
 
-            // ハンドルを保存
-            g.hInst = hInst;
-            g.hWnd  = hWnd;
-
-            g.width  = width;
-            g.height = height;
+            g.hWnd         = hWnd;
+            g.width        = width;
+            g.height       = height;
+            g.isFullscreen = false;
 
             // ウィンドウを表示
             ShowWindow(hWnd, SW_SHOWNORMAL);
@@ -303,17 +309,19 @@ namespace System
         /// </summary>
         void Window::FinalizeWnd()
         {
-            // ウィンドウの登録を解除
-            HINSTANCE hInst = g.hInst;
+            g.resizeCallback = {};
 
-            if (hInst != nullptr)
+            // 初期化失敗やコードからの終了要求では、ウィンドウがまだ残っている
+            if (HWND hWnd = std::exchange(g.hWnd, nullptr))
             {
-                UnregisterClassW(ClassName, hInst);
+                DestroyWindow(hWnd);
             }
 
-            g.hInst          = nullptr;
-            g.hWnd           = nullptr;
-            g.resizeCallback = {};
+            if (g.hInst)
+            {
+                UnregisterClassW(ClassName, g.hInst);
+                g.hInst = nullptr;
+            }
         }
 
         /// <summary>
