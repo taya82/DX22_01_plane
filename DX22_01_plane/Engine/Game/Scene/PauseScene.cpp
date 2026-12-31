@@ -3,6 +3,7 @@
 
 #include <stdexcept>
 
+#include "Engine/Game/Data/SoundRegistry.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/PausePanel.h"
 #include "Engine/System/Scene/SceneFactory.h"
@@ -31,6 +32,16 @@ namespace Game
         PauseScene::PauseScene() :
             GameScene(PAUSE_SCENE)
         {}
+
+        /// <summary>
+        /// ポーズメニューの操作音を事前に読み込む
+        /// </summary>
+        /// <returns>音声が利用できない場合もポーズ操作を有効にするためtrue</returns>
+        bool PauseScene::OnLoadAsync()
+        {
+            Data::SoundRegistry::PreloadPause();
+            return true;
+        }
 
         /// <summary>
         /// リトライ先を記録し、ステージBGMと環境音を半分の音量で再生し続ける

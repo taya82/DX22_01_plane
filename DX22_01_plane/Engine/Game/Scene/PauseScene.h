@@ -31,6 +31,7 @@ namespace Game
             bool m_fading       = false;
 
         private:
+            [[nodiscard]] bool OnLoadAsync() override;
             void OnInitialize() override;
             void OnFinalize() override;
             void OnUpdate() override;

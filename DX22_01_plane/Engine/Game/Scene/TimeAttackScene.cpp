@@ -14,6 +14,7 @@
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Data/BestTimeIO.h"
 #include "Engine/Game/Data/RecoveryPoint.h"
+#include "Engine/Game/Data/SoundRegistry.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/Goal.h"
@@ -90,6 +91,8 @@ namespace Game
         bool TimeAttackScene::OnLoadAsync()
         {
             using Graphics::Assets::ShaderType;
+
+            Data::SoundRegistry::PreloadTimeAttack();
 
             if (!DrivingCourse::LoadAssets(GetName()))
             {

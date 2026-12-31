@@ -2,7 +2,7 @@
 
 フリーランとタイムアタック（Stage 01〜03）で走行音を共用する。素材の保存先は `Assets/SE/`。各行を1素材として数え、同じ音を使う場面をまとめた。
 
-**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では計20音を使用する。既存の `getSE.wav` はアタックが短く、ステージBGMのギターに埋もれやすかったため、通過音には専用の `Checkpoint.wav` を選んだ。`getSE.wav` とその登録はそのまま残している。
+**[走行デモと各SEを試聴する](se-preview.html)**　「走行デモ 4音」は01〜03と05の走行音を既存の発進音・風切り・レースの合図・ステージBGMに重ねて再生する。ゲーム内では計20音を使用する。通過音には、ステージBGMのギターに埋もれにくい専用の `Checkpoint.wav` を使用する。
 
 ## 優先度A　最初に揃える12種
 
@@ -58,9 +58,15 @@
 - I　Kenney [Interface Sounds](https://kenney.nl/assets/interface-sounds) ／ [収録音の試聴・入手元](https://cc0-sounds.exi.software/collection/kenney_interfacesounds/)
 - P　Kenney [Impact Sounds](https://kenney.nl/assets/impact-sounds) ／ [収録音の試聴・入手元](https://cc0-sounds.exi.software/collection/kenney_impactsounds/)
 
+## 音声の非同期読み込み
+
+各シーンの `OnLoadAsync()` で [SoundRegistry.cpp](../Engine/Game/Data/SoundRegistry.cpp) を呼び、未登録のWAVファイルをシーンごとに読み込む。タイトルとステージ選択は同じ音声を使う。フリー走行とタイムアタックはカウントダウン音を共有し、リザルトのBGMはタイムアタックで読み込む。
+
+[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) はWAVの形式と波形データを保持し、各音声の初回の `Play()` でソースボイスを作成する。再生前に設定した音量と再生速度は初回から反映される。以降の再生では同じボイスを再利用する。シーン遷移を取り消した場合も、読み込み済みの波形はアプリケーション終了まで保持する。
+
 ## ゲーム内の初期音量
 
-[AudioManager.cpp](../Engine/System/Audio/AudioManager.cpp) の `OnAwake()` で `LoadSound()` の第4引数に音量を指定する。共通の走行ループは無音で登録し、[Car.cpp](../Engine/Game/Object/Car.cpp) で再生開始時と走行中の音量を設定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMと砂漠の環境風を通常の半分にし、再開時に元に戻す。
+[SoundRegistry.cpp](../Engine/Game/Data/SoundRegistry.cpp) の `PreloadSound()` の第4引数に音量を指定する。共通の走行ループは無音で登録し、[CarAudio.cpp](../Engine/Game/Component/CarAudio.cpp) で再生開始時と走行中の音量を設定する。BGMは曲全体の平均的な音量が揃うように調整した。ポーズ中はステージBGMと砂漠の環境風を通常の半分にし、再開時に元に戻す。
 
 | グループ | 音量（0〜1） |
 |---|---|

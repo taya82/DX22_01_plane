@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -29,7 +30,10 @@ namespace System
             // 更新
             void Update(float dt);
 
-            // 音声データの読み込み
+            // 音声の事前読み込み（ソースボイスは初回再生時に作成する）
+            void PreloadSound(const std::string& key, const std::string& filename, bool isLoop = false, float volume = 1.0f);
+
+            // 音声の同期読み込み（メインスレッド専用）
             void LoadSound(const std::string& key, const std::string& filename, bool isLoop = false, float volume = 1.0f);
 
             // 再生制御
@@ -63,13 +67,14 @@ namespace System
             struct SoundData
             {
                 // XAudio2 関連
+                WAVEFORMATEXTENSIBLE format {};
                 IXAudio2SourceVoice* pSourceVoice = nullptr;
                 std::vector<BYTE> dsBuffer;
-                XAUDIO2_BUFFER xaBuffer  = {};
-                WAVEFORMATEXTENSIBLE wfx = {};
+                XAUDIO2_BUFFER xaBuffer = {};
 
                 // 音量・フェード関連
-                float volume = 1.0f;  // 個別音量
+                float volume         = 1.0f;  // 個別音量
+                float frequencyRatio = 1.0f;  // 初回再生前に設定した再生速度も保持する
 
                 // フェード用ステート
                 bool isFading         = false;
@@ -88,6 +93,8 @@ namespace System
             };
 
         private:
+            // ワーカーによる波形の追加とメインスレッドによる再生・更新を同期する。
+            mutable std::mutex m_soundMutex;
             std::unordered_map<std::string, SoundData> m_soundMap;
 
             // XAudio2 関連
@@ -103,6 +110,7 @@ namespace System
             ~AudioManager() = default;
 
             // 内部ヘルパー関数
+            [[nodiscard]] bool EnsureSourceVoice(SoundData& data);
             void SetVolumeInternal(SoundData& data, float volume);
             void StopInternal(SoundData& data);
         };

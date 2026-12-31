@@ -7,6 +7,7 @@
 #include "DrivingCourse.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/SoundRegistry.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/FreeRunReturnPanel.h"
 #include "Engine/Game/Object/SpeedMeter.h"
@@ -53,6 +54,7 @@ namespace Game
         /// <returns>ロードに成功したかどうか</returns>
         bool FreeRunScene::OnLoadAsync()
         {
+            Data::SoundRegistry::PreloadFreeRun();
             return DrivingCourse::LoadAssets(GetName());
         }
 

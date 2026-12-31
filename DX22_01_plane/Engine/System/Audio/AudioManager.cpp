@@ -2,6 +2,8 @@
 #include "AudioManager.h"
 
 #include <algorithm>
+#include <fstream>
+#include <utility>
 
 #include "Engine/System/Debug/Logger.h"
 
@@ -29,95 +31,92 @@ namespace System
         namespace
         {
             /// <summary>
-            /// RIFFチャンクを検索する
+            /// WAVファイルの形式と波形データを読み込む。音声出力にはアクセスしない。
             /// </summary>
-            /// <param name="hFile">検索対象のファイルハンドル</param>
-            /// <param name="fourcc">検索するチャンクのFourCCコード</param>
-            /// <param name="dwChunkSize">見つかったチャンクのサイズを受け取る参照</param>
-            /// <param name="dwChunkDataPosition">見つかったチャンクのデータ位置を受け取る参照</param>
-            /// <returns>検索の結果</returns>
-            HRESULT FindChunk(HANDLE hFile, DWORD fourcc, DWORD& dwChunkSize, DWORD& dwChunkDataPosition)
+            /// <param name="filename">読み込むファイル名</param>
+            /// <param name="format">音声形式の出力先</param>
+            /// <param name="samples">波形データの出力先</param>
+            /// <returns>形式と波形データの両方を読み込めたかどうか</returns>
+            [[nodiscard]] bool ReadWaveFile(const std::string& filename, WAVEFORMATEXTENSIBLE& format, std::vector<BYTE>& samples)
             {
-                HRESULT hr = S_OK;
-                if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, 0, NULL, FILE_BEGIN))
+                std::ifstream file(filename, std::ios::binary | std::ios::ate);
+                const std::streamoff fileSize = file.tellg();
+                if (fileSize < 12)
                 {
-                    return HRESULT_FROM_WIN32(GetLastError());
+                    return false;
                 }
 
-                DWORD dwChunkType;
-                DWORD dwChunkDataSize;
-                DWORD dwRIFFDataSize = 0;
-                DWORD dwFileType;
-                DWORD bytesRead = 0;
-                DWORD dwOffset  = 0;
-
-                while (hr == S_OK)
+                file.seekg(0);
+                const auto read = [&file](void* data, DWORD size)
                 {
-                    DWORD dwRead;
-                    if (0 == ReadFile(hFile, &dwChunkType, sizeof(DWORD), &dwRead, NULL))
+                    return static_cast<bool>(file.read(static_cast<char*>(data), size));
+                };
+
+                DWORD riff;
+                DWORD riffSize;
+                DWORD fileType;
+                if (!read(&riff, sizeof(riff)) || riff != fourccRIFF || !read(&riffSize, sizeof(riffSize)) || riffSize < 4 || riffSize > fileSize - 8
+                    || !read(&fileType, sizeof(fileType)) || fileType != fourccWAVE)
+                {
+                    return false;
+                }
+
+                // RIFFの先頭4バイトはファイル形式。各チャンクの末尾は偶数バイト境界に揃える。
+                DWORD remaining = riffSize - 4;
+                bool hasFormat  = false;
+                while (remaining >= 8)
+                {
+                    DWORD type;
+                    DWORD size;
+                    remaining -= 8;
+                    if (!read(&type, sizeof(type)) || !read(&size, sizeof(size)) || size > remaining)
                     {
-                        hr = HRESULT_FROM_WIN32(GetLastError());
-                    }
-                    if (0 == ReadFile(hFile, &dwChunkDataSize, sizeof(DWORD), &dwRead, NULL))
-                    {
-                        hr = HRESULT_FROM_WIN32(GetLastError());
+                        return false;
                     }
 
-                    switch (dwChunkType)
+                    if (type == fourccFMT && !hasFormat)
                     {
-                        case fourccRIFF:
-                            dwRIFFDataSize  = dwChunkDataSize;
-                            dwChunkDataSize = 4;
-                            if (0 == ReadFile(hFile, &dwFileType, sizeof(DWORD), &dwRead, NULL))
-                            {
-                                hr = HRESULT_FROM_WIN32(GetLastError());
-                            }
-                            break;
-
-                        default:
-                            if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, dwChunkDataSize, NULL, FILE_CURRENT))
-                            {
-                                return HRESULT_FROM_WIN32(GetLastError());
-                            }
+                        // PCMでは拡張サイズを含まない16バイトの形式も使用される。
+                        if (size < 16 || size > sizeof(format) || !read(&format, size))
+                        {
+                            return false;
+                        }
+                        if (size != 16 && size < sizeof(WAVEFORMATEX) + format.Format.cbSize)
+                        {
+                            return false;
+                        }
+                        hasFormat = true;
+                    }
+                    else if (type == fourccDATA && samples.empty())
+                    {
+                        if (size == 0 || size > XAUDIO2_MAX_BUFFER_BYTES)
+                        {
+                            return false;
+                        }
+                        samples.resize(size);
+                        if (!read(samples.data(), size))
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        file.seekg(size, std::ios::cur);
                     }
 
-                    dwOffset += sizeof(DWORD) * 2;
-                    if (dwChunkType == fourcc)
+                    if (hasFormat && !samples.empty())
                     {
-                        dwChunkSize         = dwChunkDataSize;
-                        dwChunkDataPosition = dwOffset;
-                        return S_OK;
+                        return true;
                     }
-                    dwOffset += dwChunkDataSize;
-                    if (bytesRead >= dwRIFFDataSize)
+
+                    remaining -= size;
+                    if (size % 2 != 0 && remaining > 0)
                     {
-                        return S_FALSE;
+                        file.seekg(1, std::ios::cur);
+                        --remaining;
                     }
                 }
-                return S_OK;
-            }
-
-            /// <summary>
-            /// チャンクのデータを読み込む
-            /// </summary>
-            /// <param name="hFile">読み込み対象のファイルハンドル</param>
-            /// <param name="buffer">データを受け取るバッファ</param>
-            /// <param name="buffersize">読み込むデータのサイズ</param>
-            /// <param name="bufferoffset">ファイル内の読み込み開始位置</param>
-            /// <returns>読み込みの結果</returns>
-            HRESULT ReadChunkData(HANDLE hFile, void* buffer, DWORD buffersize, DWORD bufferoffset)
-            {
-                HRESULT hr = S_OK;
-                if (INVALID_SET_FILE_POINTER == SetFilePointer(hFile, bufferoffset, NULL, FILE_BEGIN))
-                {
-                    return HRESULT_FROM_WIN32(GetLastError());
-                }
-                DWORD dwRead;
-                if (0 == ReadFile(hFile, buffer, buffersize, &dwRead, NULL))
-                {
-                    hr = HRESULT_FROM_WIN32(GetLastError());
-                }
-                return hr;
+                return false;
             }
         }  // namespace
 
@@ -158,42 +157,6 @@ namespace System
                 return hr;
             }
 
-            // BGMは曲ごとの音量差を抑え、走行中の合図が聞こえるようにする。
-            LoadSound("TitleBGM", "Assets/BGM/TitleBGM.wav", true, 0.48f);
-            LoadSound("ResultBGM", "Assets/BGM/ResultBGM.wav", true, 0.50f);
-            LoadSound("StageBGM", "Assets/BGM/StageBGM.wav", true, 0.60f);
-            LoadSound("FreeRunBGM", "Assets/BGM/FreeRunBGM.wav", true, 0.64f);
-
-            // 走行ループは車速、駆動、接地状態に合わせて音量を変える。
-            LoadSound("EngineIdleSE", "Assets/SE/EngineIdle.wav", true, 0.0f);
-            LoadSound("EngineDriveSE", "Assets/SE/EngineDrive.wav", true, 0.0f);
-            LoadSound("SandRollSE", "Assets/SE/SandRoll.wav", true, 0.0f);
-            LoadSound("WindSpeedSE", "Assets/SE/WindSpeed.wav", true, 0.0f);
-            LoadSound("LandingSE", "Assets/SE/Landing.wav", false, 0.66f);
-            LoadSound("SandLaunchSE", "Assets/SE/SandLaunch.wav", false, 0.46f);
-
-            // タイトルの発進前の空転
-            LoadSound("SandSlipSE", "Assets/SE/SandSlip.wav", true, 0.32f);
-
-            // レースの合図
-            LoadSound("CountdownSE", "Assets/SE/Countdown.wav", false, 0.48f);
-            LoadSound("GoSE", "Assets/SE/Go.wav", false, 0.64f);
-            LoadSound("CheckpointSE", "Assets/SE/Checkpoint.wav", false, 0.68f);
-            LoadSound("FinishSE", "Assets/SE/Finish.wav", false, 0.58f);
-
-            // メニュー操作
-            LoadSound("UiMoveSE", "Assets/SE/UiMove.wav", false, 0.62f);
-            LoadSound("UiConfirmSE", "Assets/SE/UiConfirm.wav", false, 0.68f);
-            LoadSound("UiBackSE", "Assets/SE/UiBack.wav", false, 0.62f);
-            LoadSound("UiOpenSE", "Assets/SE/UiOpen.wav", false, 0.55f);
-            LoadSound("PresetSuccessSE", "Assets/SE/PresetSuccess.wav", false, 0.60f);
-            LoadSound("UiErrorSE", "Assets/SE/UiError.wav", false, 0.64f);
-
-            // 砂漠の環境音、サスペンション調整、自己ベスト更新
-            LoadSound("DesertWindSE", "Assets/SE/DesertWind.wav", true, 0.21f);
-            LoadSound("UiTickSE", "Assets/SE/UiTick.wav", false, 0.44f);
-            LoadSound("NewRecordSE", "Assets/SE/NewRecord.wav", false, 1.00f);
-
             return S_OK;
         }
 
@@ -202,13 +165,14 @@ namespace System
         /// </summary>
         void AudioManager::OnDispose()
         {
-            StopAll();
+            std::lock_guard lock(m_soundMutex);
 
             // 全ボイス破棄
             for (auto& pair : m_soundMap)
             {
                 if (pair.second.pSourceVoice)
                 {
+                    StopInternal(pair.second);
                     pair.second.pSourceVoice->DestroyVoice();
                     pair.second.pSourceVoice = nullptr;
                 }
@@ -254,6 +218,7 @@ namespace System
             }
 
             // 個別音のフェード処理
+            std::lock_guard lock(m_soundMutex);
             for (auto& pair : m_soundMap)
             {
                 SoundData& data = pair.second;
@@ -278,97 +243,52 @@ namespace System
         }
 
         /// <summary>
-        /// 音声データのロード
+        /// 未登録の音声だけを読み込み、初回再生に必要な形式と波形データを保持する
         /// </summary>
-        /// <param name="key">設定するキー</param>
+        /// <param name="key">音声のキー</param>
+        /// <param name="filename">読み込むファイル名</param>
+        /// <param name="isLoop">ループ再生するかどうか</param>
+        /// <param name="volume">再生時の初期音量（0.0～1.0）</param>
+        void AudioManager::PreloadSound(const std::string& key, const std::string& filename, bool isLoop, float volume)
+        {
+            {
+                std::lock_guard lock(m_soundMutex);
+                if (!m_pXAudio2 || m_soundMap.contains(key))
+                {
+                    return;
+                }
+            }
+
+            // ファイルの読み込み中もメインスレッドで再生・更新できるようにする。
+            SoundData data;
+            if (!ReadWaveFile(filename, data.format, data.dsBuffer))
+            {
+                System::Debug::Logger::Warn("Failed to load sound file: ", filename);
+                return;
+            }
+
+            data.xaBuffer.AudioBytes = static_cast<UINT32>(data.dsBuffer.size());
+            data.xaBuffer.Flags      = XAUDIO2_END_OF_STREAM;
+            data.xaBuffer.LoopCount  = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
+            data.volume              = std::clamp(volume, 0.0f, 1.0f);
+
+            std::lock_guard lock(m_soundMutex);
+            if (m_pXAudio2)
+            {
+                m_soundMap.try_emplace(key, std::move(data));
+            }
+        }
+
+        /// <summary>
+        /// メインスレッドで音声を同期読み込みして登録する
+        /// </summary>
+        /// <param name="key">音声のキー</param>
         /// <param name="filename">読み込むファイル名</param>
         /// <param name="isLoop">ループ再生するかどうか</param>
         /// <param name="volume">再生時の初期音量（0.0～1.0）</param>
         void AudioManager::LoadSound(const std::string& key, const std::string& filename, bool isLoop, float volume)
         {
-            HRESULT hr;
-            HANDLE hFile;
-            DWORD dwChunkSize;
-            DWORD dwChunkPosition;
-            DWORD filetype;
-
-            // ファイルを開く
-            hFile = CreateFileA(filename.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-            if (hFile == INVALID_HANDLE_VALUE)
-            {
-                System::Debug::Logger::Warn("Failed to open sound file: ", filename);
-                return;  // 失敗
-            }
-
-            SetFilePointer(hFile, 0, NULL, FILE_BEGIN);
-
-            // RIFFチャンク検索
-            hr = FindChunk(hFile, fourccRIFF, dwChunkSize, dwChunkPosition);
-            if (FAILED(hr))
-            {
-                CloseHandle(hFile);
-                return;
-            }
-
-            ReadChunkData(hFile, &filetype, sizeof(DWORD), dwChunkPosition);
-            if (filetype != fourccWAVE)
-            {
-                CloseHandle(hFile);
-                return;
-            }
-
-            // フォーマット読み込み
-            SoundData newData;  // 一時データ作成
-
-            hr = FindChunk(hFile, fourccFMT, dwChunkSize, dwChunkPosition);
-            if (FAILED(hr))
-            {
-                CloseHandle(hFile);
-                return;
-            }
-
-            ReadChunkData(hFile, &newData.wfx, dwChunkSize, dwChunkPosition);
-
-            // データチャンク読み込み
-            hr = FindChunk(hFile, fourccDATA, dwChunkSize, dwChunkPosition);
-            if (FAILED(hr))
-            {
-                CloseHandle(hFile);
-                return;
-            }
-
-            newData.dsBuffer.resize(dwChunkSize);
-            ReadChunkData(hFile, newData.dsBuffer.data(), dwChunkSize, dwChunkPosition);
-
-            CloseHandle(hFile);
-
-            // ソースボイス作成
-            hr = m_pXAudio2->CreateSourceVoice(&newData.pSourceVoice, &(newData.wfx.Format));
-            if (FAILED(hr))
-            {
-                return;
-            }
-
-            // バッファ設定
-            newData.xaBuffer.AudioBytes = dwChunkSize;
-            newData.xaBuffer.Flags      = XAUDIO2_END_OF_STREAM;
-            newData.xaBuffer.LoopCount  = isLoop ? XAUDIO2_LOOP_INFINITE : 0;
-            newData.volume              = std::clamp(volume, 0.0f, 1.0f);
-
-            // キーがあれば何もしない、なければ挿入
-            auto [it, success] = m_soundMap.try_emplace(key, std::move(newData));
-
-            if (success)
-            {
-                // マップ内の実体に対してポインタをセット
-                it->second.xaBuffer.pAudioData = it->second.dsBuffer.data();
-            }
-            else
-            {
-                // 失敗したら、作成したソースボイスを破棄して終了
-                newData.pSourceVoice->DestroyVoice();
-                newData.pSourceVoice = nullptr;
-            }
+            PreloadSound(key, filename, isLoop, volume);
         }
 
         /// <summary>
@@ -377,26 +297,23 @@ namespace System
         /// <param name="key">再生したいサウンドのキー</param>
         void AudioManager::Play(const std::string& key)
         {
-            // キー検索
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
-
             if (it == m_soundMap.end())
             {
                 System::Debug::Logger::Warn("AudioManager::Play Key not found: ", key);
-
-                return;  // 存在しない
-            }
-
-            SoundData& data = it->second;
-
-            if (!data.pSourceVoice)
-            {
                 return;
             }
 
-            // 再生準備
-            data.pSourceVoice->Stop(0);
-            data.pSourceVoice->FlushSourceBuffers();
+            SoundData& data = it->second;
+            if (!EnsureSourceVoice(data))
+            {
+                System::Debug::Logger::Warn("Failed to create source voice: ", key);
+                return;
+            }
+
+            // 再生中の場合も先頭から再生し直す。
+            StopInternal(data);
 
             // フェードなどの状態リセット
             data.isFading = false;
@@ -416,6 +333,7 @@ namespace System
         /// <param name="key">停止したいサウンドのキー</param>
         void AudioManager::Stop(const std::string& key)
         {
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end())
@@ -429,6 +347,7 @@ namespace System
         /// </summary>
         void AudioManager::StopAll()
         {
+            std::lock_guard lock(m_soundMutex);
             for (auto& pair : m_soundMap)
             {
                 StopInternal(pair.second);
@@ -441,6 +360,7 @@ namespace System
         /// <param name="key">再開したいサウンドのキー</param>
         void AudioManager::Resume(const std::string& key)
         {
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end() && it->second.pSourceVoice)
@@ -493,6 +413,7 @@ namespace System
         /// <param name="time">フェードアウトにかける時間</param>
         void AudioManager::FadeOut(const std::string& key, float time)
         {
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
 
             if (it == m_soundMap.end())
@@ -521,6 +442,7 @@ namespace System
         /// <returns>個別音量。未登録の場合は0</returns>
         float AudioManager::GetVolume(const std::string& key) const
         {
+            std::lock_guard lock(m_soundMutex);
             const auto it = m_soundMap.find(key);
             return it != m_soundMap.end() ? it->second.volume : 0.0f;
         }
@@ -546,6 +468,7 @@ namespace System
         /// <param name="volume">設定する音量 (0.0f - 1.0f)</param>
         void AudioManager::SetVolume(const std::string& key, float volume)
         {
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
 
             if (it != m_soundMap.end())
@@ -562,11 +485,43 @@ namespace System
         /// <param name="ratio">元の再生速度を1とした倍率</param>
         void AudioManager::SetFrequencyRatio(const std::string& key, float ratio)
         {
+            std::lock_guard lock(m_soundMutex);
             auto it = m_soundMap.find(key);
-            if (it != m_soundMap.end() && it->second.pSourceVoice)
+            if (it == m_soundMap.end())
             {
-                it->second.pSourceVoice->SetFrequencyRatio(std::clamp(ratio, XAUDIO2_MIN_FREQ_RATIO, XAUDIO2_DEFAULT_FREQ_RATIO));
+                return;
             }
+
+            auto& data          = it->second;
+            data.frequencyRatio = std::clamp(ratio, XAUDIO2_MIN_FREQ_RATIO, XAUDIO2_DEFAULT_FREQ_RATIO);
+            if (data.pSourceVoice)
+            {
+                data.pSourceVoice->SetFrequencyRatio(data.frequencyRatio);
+            }
+        }
+
+        /// <summary>
+        /// 初回再生時にソースボイスを作成し、以降は同じボイスを再利用する
+        /// </summary>
+        /// <param name="data">再生する音声データ</param>
+        /// <returns>ソースボイスが使用可能かどうか</returns>
+        bool AudioManager::EnsureSourceVoice(SoundData& data)
+        {
+            if (data.pSourceVoice)
+            {
+                return true;
+            }
+
+            IXAudio2SourceVoice* voice = nullptr;
+            if (!m_pXAudio2 || FAILED(m_pXAudio2->CreateSourceVoice(&voice, &data.format.Format)))
+            {
+                return false;
+            }
+
+            data.pSourceVoice        = voice;
+            data.xaBuffer.pAudioData = data.dsBuffer.data();
+            data.pSourceVoice->SetFrequencyRatio(data.frequencyRatio);
+            return true;
         }
 
         /// <summary>

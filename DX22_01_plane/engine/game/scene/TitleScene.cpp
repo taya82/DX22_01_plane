@@ -13,6 +13,7 @@
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Component/Transform.h"
+#include "Engine/Game/Data/SoundRegistry.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
 #include "Engine/Game/Object/GameObjectContainer.h"
 #include "Engine/Game/Object/Ground.h"
@@ -114,6 +115,8 @@ namespace Game
         /// <returns>ロードに成功したかどうか</returns>
         bool TitleScene::OnLoadAsync()
         {
+            Data::SoundRegistry::PreloadTitle();
+
             const auto failed = [this](const std::string& path)
             {
                 System::Debug::Logger::Warn("Failed to preload required asset in ", GetName(), ": ", path);

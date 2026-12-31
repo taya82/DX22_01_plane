@@ -561,6 +561,9 @@
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Data\SoundRegistry.cpp">
+      <Filter>ソース ファイル\04_Game\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
@@ -984,6 +987,9 @@
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\SoundRegistry.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h">
