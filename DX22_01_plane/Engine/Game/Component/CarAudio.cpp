@@ -6,7 +6,7 @@
 #include <cmath>
 
 #include "Engine/Game/Object/Car.h"
-#include "SandDustRenderer.h"
+#include "SandDustEmitter.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -124,7 +124,7 @@ namespace Game
             constexpr float LAUNCH_SOUND_INTERVAL = 1.38f;  // SandLaunch.wav の長さ [s]
 
             m_launchSoundCooldown = (std::max)(0.0f, m_launchSoundCooldown - deltaTime);
-            const auto dust       = car.FindComponent<SandDustRenderer>();
+            const auto dust       = car.FindComponent<SandDustEmitter>();
             if (!dust || !dust->IsActiveInHierarchy())
             {
                 return;

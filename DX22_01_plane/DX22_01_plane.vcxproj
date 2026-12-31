@@ -302,6 +302,7 @@
     <ClCompile Include="Engine\Game\Component\MeshRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\DesertRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp" />
+    <ClCompile Include="Engine\Game\Component\SandDustEmitter.cpp" />
     <ClCompile Include="Engine\Game\Component\SandDustRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\OrthographicCamera.cpp" />
     <ClCompile Include="Engine\Game\Component\PerspectiveCamera.cpp" />
@@ -455,6 +456,7 @@
     <ClInclude Include="Engine\Game\Component\MeshRenderer.h" />
     <ClInclude Include="Engine\Game\Component\DesertRenderer.h" />
     <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h" />
+    <ClInclude Include="Engine\Game\Component\SandDustEmitter.h" />
     <ClInclude Include="Engine\Game\Component\SandDustRenderer.h" />
     <ClInclude Include="Engine\Game\Component\OrthographicCamera.h" />
     <ClInclude Include="Engine\Game\Component\PerspectiveCamera.h" />

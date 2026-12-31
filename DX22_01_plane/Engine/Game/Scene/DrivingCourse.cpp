@@ -8,6 +8,7 @@
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/SandDustEmitter.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
@@ -220,6 +221,12 @@ namespace Game
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                     }
+                    if (auto renderer = car->FindComponent<Component::SandDustRenderer>())
+                    {
+                        renderer->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
+                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
+                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
+                    }
 
                     // 車輪の接地に連動するタイヤ跡と砂埃
                     if (auto surface = ground->FindComponent<Component::DesertRenderer>())
@@ -232,14 +239,10 @@ namespace Game
 
                     if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                     {
-                        if (auto dust = car->AddComponent<Component::SandDustRenderer>(groundBody))
+                        if (auto dust = car->FindComponent<Component::SandDustEmitter>())
                         {
-                            dust->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
-                            dust->SetOwnerCar(car);
+                            dust->SetGroundBody(groundBody);
                             dust->BeginInitialFall();
-
-                            dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                            dust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
                         }
                     }
 

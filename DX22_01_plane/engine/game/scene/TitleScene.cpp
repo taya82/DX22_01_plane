@@ -9,6 +9,7 @@
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/SandDustEmitter.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Component/Transform.h"
@@ -197,6 +198,12 @@ namespace Game
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                 }
+                if (auto renderer = m_titleCar->FindComponent<Component::SandDustRenderer>())
+                {
+                    renderer->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
+                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
+                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
+                }
             }
 
             // 落下と走り込みのどちらも、同じ着地点を映す。
@@ -243,13 +250,10 @@ namespace Game
             {
                 if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                 {
-                    m_landingDust = m_titleCar->AddComponent<Component::SandDustRenderer>(groundBody);
+                    m_landingDust = m_titleCar->FindComponent<Component::SandDustEmitter>();
                     if (m_landingDust)
                     {
-                        m_landingDust->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
-                        m_landingDust->SetOwnerCar(m_titleCar);
-                        m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                        m_landingDust->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
+                        m_landingDust->SetGroundBody(groundBody);
                     }
                 }
 

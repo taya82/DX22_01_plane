@@ -756,6 +756,9 @@
     <ClCompile Include="Engine\Game\Component\Suspension.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\SandDustEmitter.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
@@ -1329,6 +1332,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\Suspension.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\SandDustEmitter.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h">

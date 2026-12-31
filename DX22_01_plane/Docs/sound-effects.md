@@ -89,7 +89,7 @@
 
 [発進音の比較](se-preview.html#compare)で「順番に比較」を押すと、ゲームで採用したE案、変更前の音、D案、F案を同じ音量設定（0.46）で再生する。「E・A〜C」に切り替えると旧候補も確認できる。場面はレース開始、フリーラン、タイトル発進、効果音のみから選択できる。発進までの時間は比較用に固定。
 
-[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) では発進時に1輪あたり24個の粒子を一気に弾き、その後の1.5秒間に32個を追加する。D〜Fは最初の噴き上がりに低い摩擦音を重ね、砂が広がる間は粒の音を残した。
+[SandDustEmitter.cpp](../Engine/Game/Component/SandDustEmitter.cpp) では発進時に1輪あたり24個の粒子を一気に弾き、その後の1.5秒間に32個を追加する。D〜Fは最初の噴き上がりに低い摩擦音を重ね、砂が広がる間は粒の音を残した。
 
 | 候補 | 長さ | 聴きどころ |
 |---|---:|---|
@@ -133,7 +133,7 @@
 ## 再生タイミングの確認先
 
 - **走行**　[Car.cpp](../Engine/Game/Object/Car.cpp) で車速と接地状態に合わせて砂の走行音を調整する。空転音は [TitleCar.cpp](../Engine/Game/Object/TitleCar.cpp) が発進前の演出中だけ再生し、フリーランとタイムアタックでは使用しない。
-- **着地・急発進**　[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ更新で車体1台につき1回鳴らす。タイトルでは車が落下したときだけ着地音を鳴らし、空転終了時に発進音を鳴らす。フリーランの車体リセット時には接地履歴をクリアする。
+- **着地・急発進**　[SandDustEmitter.cpp](../Engine/Game/Component/SandDustEmitter.cpp) は全輪が0.15秒以上浮いた後の初回接地で砂を弾く。着地音も同じ更新で車体1台につき1回鳴らす。タイトルでは車が落下したときだけ着地音を鳴らし、空転終了時に発進音を鳴らす。フリーランの車体リセット時には接地履歴をクリアする。
 - **スタート**　[TimeAttackDisplay.cpp](../Engine/Game/Object/TimeAttackDisplay.cpp) の表示に同期し、各数字への切り替わりで1回だけ鳴らす。最初の「3」はロード解除時。フリーランとタイムアタックで共用する。
 - **ゲート・ゴール**　[StageManager.cpp](../Engine/Game/Object/StageManager.cpp) の `MarkPassed()` と `Finished` への遷移を使い分ける。ゴールでは通過音を重ねない。[TimeAttackScene.cpp](../Engine/Game/Scene/TimeAttackScene.cpp) はゴールの2.5秒後に全音声を停止してリザルトBGMを開始する。
 - **UI**　[StageSelectMenu.cpp](../Engine/Game/Object/StageSelectMenu.cpp)、[PausePanel.cpp](../Engine/Game/Object/PausePanel.cpp)、[FreeRunReturnPanel.cpp](../Engine/Game/Object/FreeRunReturnPanel.cpp)、[SuspensionTuningPanel.cpp](../Engine/Game/Object/SuspensionTuningPanel.cpp) で、入力を受け付けて状態が変わったときだけ鳴らす。保存・読込の成否を鳴らす場合は同時の決定音を省く。

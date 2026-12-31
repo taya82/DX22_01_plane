@@ -13,6 +13,7 @@
 #include "Engine/Game/Component/CarLight.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/SandDustEmitter.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/Suspension.h"
 #include "Engine/Game/Component/Transform.h"
@@ -144,6 +145,15 @@ namespace Game
             m_pCarLight    = AddComponent<Component::CarLight>();
             m_pCarAudio    = AddComponent<Component::CarAudio>();
             m_pCarDrive    = AddComponent<Component::CarDrive>();
+
+            // FixedUpdateは追加順に呼ばれる。既存の粒子を更新してから新しい粒子を発生させる。
+            if (auto renderer = AddComponent<Component::SandDustRenderer>())
+            {
+                if (auto emitter = AddComponent<Component::SandDustEmitter>(renderer))
+                {
+                    emitter->SetOwnerCar(my::observer_ptr<Car>(this));
+                }
+            }
         }
 
         /// <summary>
@@ -435,7 +445,7 @@ namespace Game
             {
                 m_pCarAudio->ResetDrivingSounds();
             }
-            if (auto dust = FindComponent<Component::SandDustRenderer>())
+            if (auto dust = FindComponent<Component::SandDustEmitter>())
             {
                 dust->ResetWheelHistory();
             }
