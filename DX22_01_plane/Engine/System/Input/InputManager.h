@@ -110,9 +110,9 @@ namespace System
             [[nodiscard]] bool IsGameplayInputBlocked() const;
 
             // キー入力・マウスボタン入力（VK_LBUTTON、VK_RBUTTONなど）
-            [[nodiscard]] bool IsKeyPress(int key);    //プレス(押している間ずっと)
+            [[nodiscard]] bool IsKeyPress(int key);                                                   //プレス(押している間ずっと)
             [[nodiscard]] bool IsKeyTrigger(int key, InputContext context = InputContext::Gameplay);  //トリガー(押し始めた時)
-            [[nodiscard]] bool IsKeyRelease(int key);  //リリース(押し終わった時)
+            [[nodiscard]] bool IsKeyRelease(int key);                                                 //リリース(押し終わった時)
 
             // マウス入力
             [[nodiscard]] POINT GetMousePosition() const;
@@ -120,7 +120,7 @@ namespace System
             void SetMousePosition(POINT position);
 
             //ボタン入力(コントローラー)
-            [[nodiscard]] bool IsButtonPress(WORD btn);    //プレス(押している間ずっと)
+            [[nodiscard]] bool IsButtonPress(WORD btn);                                                   //プレス(押している間ずっと)
             [[nodiscard]] bool IsButtonTrigger(WORD btn, InputContext context = InputContext::Gameplay);  //トリガー(押し始めた時)
             [[nodiscard]] bool IsButtonRelease(WORD btn, InputContext context = InputContext::Gameplay);  //リリース(押し終わった時)
 

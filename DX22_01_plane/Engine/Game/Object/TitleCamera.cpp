@@ -20,12 +20,12 @@ namespace Game
     {
         namespace
         {
-            constexpr float CAMERA_RIGHT     = 3.0f;   // 車の右側への距離
-            constexpr float CAMERA_FRONT     = 8.0f;   // 車の前方への距離（小さいほど車が大きく映る）
-            constexpr float CAMERA_HEIGHT    = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
-            constexpr float LOOK_AT_HEIGHT   = 3.0f;   // 注視点を高めにして車を下へ、空を広く映す
-            constexpr float LOOK_AT_RIGHT    = 4.0f;   // 注視点を画面右へずらし、車を画面左に配置する
-            constexpr float FOV              = 55.0f;  // 視野角
+            constexpr float CAMERA_RIGHT   = 3.0f;   // 車の右側への距離
+            constexpr float CAMERA_FRONT   = 8.0f;   // 車の前方への距離（小さいほど車が大きく映る）
+            constexpr float CAMERA_HEIGHT  = 3.0f;   // 地面からのカメラの高さ。低めにして迫力を出す
+            constexpr float LOOK_AT_HEIGHT = 3.0f;   // 注視点を高めにして車を下へ、空を広く映す
+            constexpr float LOOK_AT_RIGHT  = 4.0f;   // 注視点を画面右へずらし、車を画面左に配置する
+            constexpr float FOV            = 55.0f;  // 視野角
 
             constexpr float LANDING_DEPTH       = 0.72f;  // 接地時の沈み込み量 [m]
             constexpr float LANDING_DROP_TIME   = 0.06f;  // 最も低い位置に達するまでの時間 [秒]
@@ -117,7 +117,8 @@ namespace Game
             const float direction = DirectX::XMConvertToRadians(m_targetCar->GetTransform()->GetRotation().y);
             const DSMath::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
             const DSMath::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
-            const auto cameraPosition = landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
+            const auto cameraPosition =
+                landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
             // 車へ向く視線に対する画面右方向。車自身の右方向とは異なる。
             auto horizontalView = landingPosition - cameraPosition;
             horizontalView.y    = 0.0f;
@@ -129,7 +130,7 @@ namespace Game
             // 発進時の振り向きに使う初期角度を求める。
             const auto viewDirection = lookAt - cameraPosition;
             m_yaw                    = std::atan2(viewDirection.x, viewDirection.z);
-            m_pitch = std::atan2(viewDirection.y, std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
+            m_pitch                  = std::atan2(viewDirection.y, std::sqrt(viewDirection.x * viewDirection.x + viewDirection.z * viewDirection.z));
             m_pCamera->SetLookAt(lookAt);
         }
 

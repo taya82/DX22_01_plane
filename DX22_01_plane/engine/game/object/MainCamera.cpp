@@ -30,21 +30,21 @@ namespace Game
     {
         namespace
         {
-            constexpr float HIGH_SPEED_FOV_DEG   = 70.0f;   // 高速走行時の垂直視野角 [度]
-            constexpr float FULL_FOV_SPEED_KMH   = 100.0f;  // 視野角が最大になる水平速度 [km/h]
-            constexpr float VERTICAL_SPEED_RESPONSE = 60.0f;  // 車体の上下速度に含まれる短い振動を抑える応答 [1/s]
-            constexpr float SLOPE_RESPONSE       = 4.0f;    // 車体の前後の傾きに追従する速さ [1/s]
-            constexpr float MAX_SLOPE_DEG        = 60.0f;   // 急な姿勢変化で視点が回りすぎないための上限 [度]
-            constexpr float STOP_RADIUS          = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
-            constexpr float STOP_CONFIRM_TIME    = 0.15f;   // 停車を確定するまでの時間 [s]
-            constexpr float TELEPORT_DISTANCE    = 20.0f;   // リスポーンとみなす1フレームの移動距離
-            constexpr float RESET_FRAME_TIME     = 0.25f;   // 追従履歴を初期化する長いフレームの秒数
-            constexpr float STICK_DEAD_ZONE      = 0.24f;   // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
-            constexpr float STICK_RELEASE_ZONE   = 0.18f;   // 境界付近の揺れで操作開始・終了を繰り返さない
-            constexpr float MANUAL_VIEW_RESPONSE = 5.0f;    // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
-            constexpr float MANUAL_MAX_ROTATION_SPEED_DEG = 180.0f;                 // 手動視点の最大角速度（度/秒）。下入力の即時切替は除く
-            constexpr float MANUAL_ELEVATION              = DirectX::XM_PI / 9.0f;  // 上入力で最大20度高くする
-            constexpr float UPHILL_ELEVATION_RATIO        = 0.5f;                   // 上り坂の傾きに対して、視点を追加で持ち上げる角度の割合
+            constexpr float HIGH_SPEED_FOV_DEG      = 70.0f;   // 高速走行時の垂直視野角 [度]
+            constexpr float FULL_FOV_SPEED_KMH      = 100.0f;  // 視野角が最大になる水平速度 [km/h]
+            constexpr float VERTICAL_SPEED_RESPONSE = 60.0f;   // 車体の上下速度に含まれる短い振動を抑える応答 [1/s]
+            constexpr float SLOPE_RESPONSE          = 4.0f;    // 車体の前後の傾きに追従する速さ [1/s]
+            constexpr float MAX_SLOPE_DEG           = 60.0f;   // 急な姿勢変化で視点が回りすぎないための上限 [度]
+            constexpr float STOP_RADIUS             = 0.015f;  // 停車中に許容する水平位置の揺れ [m]
+            constexpr float STOP_CONFIRM_TIME       = 0.15f;   // 停車を確定するまでの時間 [s]
+            constexpr float TELEPORT_DISTANCE       = 20.0f;   // リスポーンとみなす1フレームの移動距離
+            constexpr float RESET_FRAME_TIME        = 0.25f;   // 追従履歴を初期化する長いフレームの秒数
+            constexpr float STICK_DEAD_ZONE         = 0.24f;   // 右スティックの入力を無視するデッドゾーンの大きさ（0～1）
+            constexpr float STICK_RELEASE_ZONE      = 0.18f;   // 境界付近の揺れで操作開始・終了を繰り返さない
+            constexpr float MANUAL_VIEW_RESPONSE    = 5.0f;    // 右スティックの入力に対する回り込み角度と仰角の応答係数（大きいほど素早く追従する）
+            constexpr float MANUAL_MAX_ROTATION_SPEED_DEG = 180.0f;                  // 手動視点の最大角速度（度/秒）。下入力の即時切替は除く
+            constexpr float MANUAL_ELEVATION              = DirectX::XM_PI / 9.0f;   // 上入力で最大20度高くする
+            constexpr float UPHILL_ELEVATION_RATIO        = 0.5f;                    // 上り坂の傾きに対して、視点を追加で持ち上げる角度の割合
             constexpr float UPHILL_MAX_ELEVATION          = DirectX::XM_PI / 12.0f;  // 上り坂で追加する仰角の上限（15度）
 
             /// <summary>
@@ -207,12 +207,12 @@ namespace Game
         /// <param name="dt">前フレームからの経過時間（秒）</param>
         void MainCamera::UpdateFollowCamera(float dt)
         {
-            const auto targetPos    = m_targetTransform->GetPosition();
-            const float direction   = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
+            const auto targetPos  = m_targetTransform->GetPosition();
+            const float direction = DirectX::XMConvertToRadians(m_targetTransform->GetRotation().y);
             // 車体の前方ベクトルから縦勾配を推定する。停車中や後退中も同じ符号になる。
-            const auto forward     = m_targetTransform->GetForward();
-            const float limit      = DirectX::XMConvertToRadians(MAX_SLOPE_DEG);
-            const float slope      = std::clamp(std::atan2(forward.y, std::hypot(forward.x, forward.z)), -limit, limit);
+            const auto forward      = m_targetTransform->GetForward();
+            const float limit       = DirectX::XMConvertToRadians(MAX_SLOPE_DEG);
+            const float slope       = std::clamp(std::atan2(forward.y, std::hypot(forward.x, forward.z)), -limit, limit);
             const auto displacement = targetPos - m_previousTargetPosition;
             if (!m_followInitialized || dt > RESET_FRAME_TIME || displacement.LengthSquared() > TELEPORT_DISTANCE * TELEPORT_DISTANCE)
             {
@@ -244,9 +244,9 @@ namespace Game
 
             // 発進時と最高速付近では画角の変化を緩やかにする。
             constexpr float baseFov = Component::PerspectiveCamera::DEFAULT_VERTICAL_FOV_DEG;
-            const float fovRatio = std::clamp(m_groundSpeedKmh / FULL_FOV_SPEED_KMH, 0.0f, 1.0f);
-            const float fovBlend = fovRatio * fovRatio * (3.0f - 2.0f * fovRatio);
-            const float fov = baseFov + (HIGH_SPEED_FOV_DEG - baseFov) * fovBlend;
+            const float fovRatio    = std::clamp(m_groundSpeedKmh / FULL_FOV_SPEED_KMH, 0.0f, 1.0f);
+            const float fovBlend    = fovRatio * fovRatio * (3.0f - 2.0f * fovRatio);
+            const float fov         = baseFov + (HIGH_SPEED_FOV_DEG - baseFov) * fovBlend;
             m_camera->SetVerticalFovDegrees(fov);
 
             const float speedKmh = m_forwardSpeed * 3.6f;
@@ -290,7 +290,7 @@ namespace Game
             m_previousStickYaw        = 0.0f;
             m_manualTargetYaw         = 0.0f;
             m_stickActive             = false;
-            m_followInitialized = true;
+            m_followInitialized       = true;
         }
 
         /// <summary>
@@ -433,16 +433,15 @@ namespace Game
             // 臨界減衰に近いときは sin(ωt)/ω の極限を用いる。
             const float sinOverFrequency = frequency > 1.0e-5f ? std::sin(frequency * dt) / frequency : dt;
 
-            m_verticalSpringOffset = decay * (offset * cosine + (velocity + damping * offset) * sinOverFrequency);
-            const float relativeVelocity =
-                decay * (velocity * cosine - (damping * velocity + response * response * offset) * sinOverFrequency);
-            m_verticalSpringVelocity = m_verticalSpeed + relativeVelocity;
+            m_verticalSpringOffset       = decay * (offset * cosine + (velocity + damping * offset) * sinOverFrequency);
+            const float relativeVelocity = decay * (velocity * cosine - (damping * velocity + response * response * offset) * sinOverFrequency);
+            m_verticalSpringVelocity     = m_verticalSpeed + relativeVelocity;
 
             // 車に対するばねのずれを増幅して、小さな上下動も強調する。
             // 増幅後に上限を適用し、出力はばねの内部状態へ戻さない。
             const float limit = m_settings.maxVerticalOffset;
             const float shake = m_verticalSpringOffset * m_settings.verticalShakeGain;
-            m_followHeight = limit > 0.0f ? targetHeight + limit * std::tanh(shake / limit) : targetHeight;
+            m_followHeight    = limit > 0.0f ? targetHeight + limit * std::tanh(shake / limit) : targetHeight;
         }
 
         /// <summary>

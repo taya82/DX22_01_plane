@@ -31,9 +31,7 @@ namespace Graphics
             void OnDispose();
 
             // メッシュをロードし、シーンの初期化完了まで一時保持する
-            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
-                                              const std::string& textureDirectory = "",
-                                              unsigned int gridDivisions          = 0);
+            [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", unsigned int gridDivisions = 0);
 
             // ロード済みメッシュを取得する。未登録または期限切れならnullptr。
             [[nodiscard]] std::shared_ptr<const Mesh> GetStaticMesh(const std::string& fileName,

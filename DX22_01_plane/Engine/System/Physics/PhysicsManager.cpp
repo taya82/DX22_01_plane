@@ -1,6 +1,5 @@
 ﻿//インクルード=================================================
 #include "PhysicsManager.h"
-#include "Engine/System/Debug/Profiler.h"
 
 #include <PxPhysicsAPI.h>
 #include <bit>
@@ -13,6 +12,7 @@
 
 #include "CollisionMesh.h"
 #include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/Utility/TriangleMeshData.h"
 #include "PhysXMathConversion.h"
 
@@ -222,7 +222,7 @@ namespace System
 #if defined(ENABLE_PROFILER)
                 // Physics に含まれる結果取得時間。メインスレッドの合計には再加算しない。
                 const std::chrono::duration<double, std::milli> fetchTime = std::chrono::steady_clock::now() - fetchStart;
-                auto& counters = Debug::Profiler::Counts();
+                auto& counters                                            = Debug::Profiler::Counts();
                 counters.fetchMs += fetchTime.count();
                 counters.gpuDynamics = m_pScene->getFlags().isSet(physx::PxSceneFlag::eENABLE_GPU_DYNAMICS);
 #endif

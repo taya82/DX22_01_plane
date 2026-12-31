@@ -124,7 +124,8 @@ namespace Game
             DirectX::SimpleMath::Vector3 GetFollowVelocity(const DirectX::SimpleMath::Vector3& displacement, float dt);
             void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos,
                                    const DirectX::SimpleMath::Vector3& velocity,
-                                   float direction, float dt);
+                                   float direction,
+                                   float dt);
             void UpdateTurnLook(float direction, float dt);
             void UpdateFollowDistance(const DirectX::SimpleMath::Vector3& targetPos, float dt);
             void UpdateFollowHeight(float targetHeight, float verticalSpeed, float dt);

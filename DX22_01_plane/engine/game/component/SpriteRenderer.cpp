@@ -1,6 +1,5 @@
 ﻿//インクルード=================================================
 #include "SpriteRenderer.h"
-#include "Engine/System/Debug/Profiler.h"
 #include <d3d11.h>
 
 #include <algorithm>
@@ -9,6 +8,7 @@
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Transform.h"
 
@@ -131,7 +131,7 @@ namespace Game
         /// </summary>
         void SpriteRenderer::SetUVRect(float u, float v, float width, float height)
         {
-            m_frame = -1;
+            m_frame    = -1;
             m_uvMatrix = (DSMath::Matrix::CreateScale(width, height, 1.0f) * DSMath::Matrix::CreateTranslation(u, v, 0.0f)).Transpose();
         }
 

@@ -42,7 +42,6 @@ namespace Game
 
             [[nodiscard]] float GetWheelspinProgress() const;
 
-
             [[nodiscard]] State::CarDriveState::State GetDriveState() const override;
 
             // --- セッター ---

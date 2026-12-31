@@ -47,7 +47,7 @@ namespace Game
         namespace
         {
             constexpr DirectX::SimpleMath::Vector3 LANDING_POSITION {2000.0f, 12.0f, 2000.0f};
-            constexpr float DROP_HEIGHT = 18.0f;  // 着地点から落下開始位置までの高さ [m]
+            constexpr float DROP_HEIGHT      = 18.0f;  // 着地点から落下開始位置までの高さ [m]
             constexpr float BGM_FADE_SECONDS = 2.0f;
 
             //Carアセット

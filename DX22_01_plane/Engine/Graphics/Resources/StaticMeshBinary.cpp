@@ -1,6 +1,4 @@
 ﻿//インクルード=================================================
-#include "StaticMesh.h"
-
 #include <memory>
 #include <span>
 #include <utility>
@@ -10,6 +8,7 @@
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/BinaryMeshData.h"
 #include "Engine/System/Debug/Logger.h"
+#include "StaticMesh.h"
 
 // API
 #include "Engine/API/TextureManagerAPI.h"

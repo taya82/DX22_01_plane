@@ -1,6 +1,5 @@
 ﻿//インクルード=================================================
 #include "DesertRenderer.h"
-#include "Engine/System/Debug/Profiler.h"
 
 #include <algorithm>
 #include <array>
@@ -8,6 +7,7 @@
 #include <cmath>
 
 #include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/Utility/Timer.h"
 
@@ -291,7 +291,7 @@ namespace Game
                 entries.reserve(m_tiles.size());
                 auto minZ = m_tiles.begin()->first.second;
                 auto maxZ = minZ;
-                int next = 0;
+                int next  = 0;
                 for (auto& [key, tile] : m_tiles)
                 {
                     if (tile.slice < 0)

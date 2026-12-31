@@ -56,8 +56,7 @@ namespace Graphics
         /// <param name="pData">ロードするテクスチャのデータへのポインタ</param>
         /// <param name="len">データの長さ</param>
         /// <returns>テクスチャの構築結果。失敗した場合はstd::nullopt</returns>
-        std::optional<Graphics::Data::TextureBuildResult> Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                                                                  int len)
+        std::optional<Graphics::Data::TextureBuildResult> Texture::LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len)
         {
             Graphics::Data::TextureBuildResult buildResult;
 

@@ -14,9 +14,7 @@ namespace Graphics
         enum class ShaderType;
 
         // メッシュロード
-        [[nodiscard]] bool LoadStaticMesh(const std::string& fileName,
-                                          const std::string& textureDirectory = "",
-                                          unsigned int gridDivisions          = 0);
+        [[nodiscard]] bool LoadStaticMesh(const std::string& fileName, const std::string& textureDirectory = "", unsigned int gridDivisions = 0);
 
         // テクスチャロード
         [[nodiscard]] std::shared_ptr<const Texture> LoadTexture(const std::string& fileName);
@@ -27,9 +25,7 @@ namespace Graphics
         [[nodiscard]] bool PreloadFromMemory(my::observer_ptr<const unsigned char> pData, int len, const std::string& cacheKey);
 
         // シェーダーロード
-        [[nodiscard]] std::shared_ptr<const Shader> LoadShader(ShaderType type,
-                                                               const std::string& filePath,
-                                                               const std::string& entryPoint = "main");
+        [[nodiscard]] std::shared_ptr<const Shader> LoadShader(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
         [[nodiscard]] bool PreloadShader(ShaderType type, const std::string& filePath, const std::string& entryPoint = "main");
 
         // メッシュ取得

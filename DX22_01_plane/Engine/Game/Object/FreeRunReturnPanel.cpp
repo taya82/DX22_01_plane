@@ -1,4 +1,4 @@
-//インクルード=================================================
+﻿//インクルード=================================================
 #include "FreeRunReturnPanel.h"
 
 #include "Car.h"
@@ -21,7 +21,7 @@ namespace Game
         namespace
         {
             constexpr const char* RETURN_POPUP = "ステージ選択に戻る##FreeRunReturn";
-            constexpr float BGM_FADE_SECONDS = 1.0f;
+            constexpr float BGM_FADE_SECONDS   = 1.0f;
         }  // namespace
 
         /// <summary>
@@ -88,8 +88,9 @@ namespace Game
             if (ImGui::Begin(m_panelName.c_str(), nullptr, flags))
             {
                 ImGui::SetWindowFontScale(uiScale);
-                const bool pressed  = ImGui::Button("ステージ選択に戻る：MENU");
-                const bool shortcut = API::Input().IsKeyTrigger(VK_M, InputContext::UI) || API::Input().IsButtonTrigger(XINPUT_START, InputContext::UI);
+                const bool pressed = ImGui::Button("ステージ選択に戻る：MENU");
+                const bool shortcut =
+                    API::Input().IsKeyTrigger(VK_M, InputContext::UI) || API::Input().IsButtonTrigger(XINPUT_START, InputContext::UI);
                 if ((pressed || shortcut) && !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel))
                 {
                     // タイムアタックと同じ保存データを参照し、調整中のスロットと区別する。

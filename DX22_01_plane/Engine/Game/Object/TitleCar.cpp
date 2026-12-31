@@ -18,15 +18,15 @@ namespace Game
     {
         namespace
         {
-            constexpr float DRIVE_IN_DISTANCE   = 18.0f;   // 着地点の後方から走り込む距離 [m]
-            constexpr float DRIVE_IN_TIME       = 2.0f;    // 停車までの時間 [秒]
-            constexpr float WHEELSPIN_TIME      = 0.8f;    // 接地してからグリップが戻るまで [秒]
-            constexpr float WHEELSPIN_GRIP      = 0.002f;  // 空転中の前後剛性の倍率
-            constexpr float WHEELSPIN_SPEED     = 12.0f;   // 空転中のタイヤ周速の目安 [m/s]
+            constexpr float DRIVE_IN_DISTANCE   = 18.0f;    // 着地点の後方から走り込む距離 [m]
+            constexpr float DRIVE_IN_TIME       = 2.0f;     // 停車までの時間 [秒]
+            constexpr float WHEELSPIN_TIME      = 0.8f;     // 接地してからグリップが戻るまで [秒]
+            constexpr float WHEELSPIN_GRIP      = 0.002f;   // 空転中の前後剛性の倍率
+            constexpr float WHEELSPIN_SPEED     = 12.0f;    // 空転中のタイヤ周速の目安 [m/s]
             constexpr float DRIVE_FORCE         = 2000.0f;  // 4輪合計の駆動力 [N]
-            constexpr float LAUNCH_ACCELERATION = 18.0f;   // グリップ回復後の発進補助 [m/s²]
-            constexpr float LAUNCH_SPEED        = 22.0f;   // 発進補助の終了速度 [m/s]
-        }
+            constexpr float LAUNCH_ACCELERATION = 18.0f;    // グリップ回復後の発進補助 [m/s²]
+            constexpr float LAUNCH_SPEED        = 22.0f;    // 発進補助の終了速度 [m/s]
+        }  // namespace
 
         /// <summary>
         /// 待機中は水平移動を固定し、落下とサスペンションの動きは許可する。

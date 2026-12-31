@@ -42,7 +42,10 @@ namespace Game
                 const float progress = race.GetLastPassEffectProgress();
                 if (progress >= 1.0f)
                 {
-                    ui.Text(origin, CHECKPOINT_FONT_SIZE, TimeAttackCanvas::WHITE, std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
+                    ui.Text(origin,
+                            CHECKPOINT_FONT_SIZE,
+                            TimeAttackCanvas::WHITE,
+                            std::format("{} / {}", race.GetPassedCount(), race.GetCheckPointCount()));
                     return;
                 }
 
@@ -135,9 +138,9 @@ namespace Game
             }
 
             const float textureWidth = static_cast<float>(texture->GetWidth());
-            float sourceWidth = textureWidth;
-            float sourceX     = 0.0f;
-            float phase       = 0.0f;
+            float sourceWidth        = textureWidth;
+            float sourceX            = 0.0f;
+            float phase              = 0.0f;
             if (texture == m_countdownTexture)
             {
                 // 縁取りの間にある透明ピクセルの中心を、各数字の切り出し境界にする。
@@ -150,16 +153,16 @@ namespace Game
             else if (texture == m_goTexture)
             {
                 const float elapsed = m_race ? static_cast<float>(m_race->GetTime()) : -m_countdown;
-                phase = elapsed / GO_SECONDS;
+                phase               = elapsed / GO_SECONDS;
             }
             m_signalRenderer->SetUVRect(sourceX / textureWidth, 0.0f, sourceWidth / textureWidth, 1.0f);
-            const float width  = static_cast<float>(System::Window::GetWidth());
-            const float height = static_cast<float>(System::Window::GetHeight());
-            const float scale  = (std::min)(width / 1280.0f, height / 720.0f);
+            const float width                    = static_cast<float>(System::Window::GetWidth());
+            const float height                   = static_cast<float>(System::Window::GetHeight());
+            const float scale                    = (std::min)(width / 1280.0f, height / 720.0f);
             constexpr float SIGNAL_MAGNIFICATION = 2.0f;
-            float signalScale = scale * SIGNAL_MAGNIFICATION;
-            float x           = 0.0f;
-            float alpha       = 1.0f;
+            float signalScale                    = scale * SIGNAL_MAGNIFICATION;
+            float x                              = 0.0f;
+            float alpha                          = 1.0f;
             if (texture == m_finishTexture)
             {
                 // ゴールカットの間、中央を軸に勢いよく拡大し、徐々に減速する。
@@ -172,10 +175,10 @@ namespace Game
                 constexpr float ENTER_END  = 0.24f;
                 constexpr float EXIT_START = 0.64f;
                 constexpr float EXIT_END   = 0.92f;
-                const float entering = 1.0f - std::clamp(phase / ENTER_END, 0.0f, 1.0f);
-                const float exiting  = std::clamp((phase - EXIT_START) / (EXIT_END - EXIT_START), 0.0f, 1.0f);
-                x     = (exiting * exiting - entering * entering) * width * 0.35f;
-                alpha = 1.0f - entering - exiting;
+                const float entering       = 1.0f - std::clamp(phase / ENTER_END, 0.0f, 1.0f);
+                const float exiting        = std::clamp((phase - EXIT_START) / (EXIT_END - EXIT_START), 0.0f, 1.0f);
+                x                          = (exiting * exiting - entering * entering) * width * 0.35f;
+                alpha                      = 1.0f - entering - exiting;
             }
             m_pTransform->SetScale(sourceWidth * signalScale, texture->GetHeight() * signalScale, 1.0f);
             m_pTransform->SetPosition(x, height * 0.25f - texture->GetHeight() * scale * 0.5f, 0.0f);

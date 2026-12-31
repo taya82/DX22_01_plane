@@ -20,13 +20,13 @@ namespace Game
         namespace
         {
             constexpr DSMath::Vector3 PASS_BLUE {0.12f, 0.94f, 1.0f};  // 通過済みのゲートと前方のアーチの共通色
-            constexpr float OUTER_RADIUS_RATIO = 1.12f;  // PS_CourseGateの外周に合わせる
-            constexpr float RADIAL_MARGIN      = 3.0f;   // 開口部の円弧に対する通過判定の余裕 [m]
-            constexpr float BASE_MARGIN        = 1.5f;   // ゲート下辺より低くても通過できる距離 [m]
-            constexpr float PASS_DURATION      = 0.30f;  // 光が両端から頂点に集まり、消えるまでの時間 [s]
-            constexpr float FIRST_ARCH_LEAD    = 1.5f;   // 最初のアーチが車の前に現れる距離 [m]
-            constexpr float ARCH_SPACING       = 1.0f;   // アーチ同士の前後間隔 [m]
-            constexpr float ARCH_TRAVEL        = 0.3f;   // 各アーチが消えるまでに車から遠ざかる距離 [m]
+            constexpr float OUTER_RADIUS_RATIO = 1.12f;                // PS_CourseGateの外周に合わせる
+            constexpr float RADIAL_MARGIN      = 3.0f;                 // 開口部の円弧に対する通過判定の余裕 [m]
+            constexpr float BASE_MARGIN        = 1.5f;                 // ゲート下辺より低くても通過できる距離 [m]
+            constexpr float PASS_DURATION      = 0.30f;                // 光が両端から頂点に集まり、消えるまでの時間 [s]
+            constexpr float FIRST_ARCH_LEAD    = 1.5f;                 // 最初のアーチが車の前に現れる距離 [m]
+            constexpr float ARCH_SPACING       = 1.0f;                 // アーチ同士の前後間隔 [m]
+            constexpr float ARCH_TRAVEL        = 0.3f;                 // 各アーチが消えるまでに車から遠ざかる距離 [m]
         }  // namespace
 
         /// <summary>

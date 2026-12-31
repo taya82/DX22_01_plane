@@ -381,7 +381,7 @@ namespace Game
         /// </summary>
         void TimeAttackScene::UpdateResultInput()
         {
-            using MenuState = Object::StageSelectMenu::State;
+            using MenuState  = Object::StageSelectMenu::State;
             const auto state = m_menu->GetState();
             if (state == MenuState::Loading)
             {

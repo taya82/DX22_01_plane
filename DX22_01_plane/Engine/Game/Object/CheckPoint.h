@@ -93,7 +93,7 @@ namespace Game
             Graphics::Assets::Sprite m_sprite;
             my::observer_ptr<Component::SpriteRenderer> m_renderer;
             std::array<WaveArch, WAVE_COUNT> m_waveArches {};
-            DirectX::SimpleMath::Vector3 m_passVelocity;   // 通過時の車速（ゲートのローカル座標）[m/s]
+            DirectX::SimpleMath::Vector3 m_passVelocity;  // 通過時の車速（ゲートのローカル座標）[m/s]
             DirectX::SimpleMath::Vector3 m_waveDirection;
             float m_passElapsed = WAVE_DURATION;
 

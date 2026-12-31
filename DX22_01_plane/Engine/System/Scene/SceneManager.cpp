@@ -1,6 +1,5 @@
 ﻿// インクルード=================================================
 #include "SceneManager.h"
-#include "Engine/System/Debug/Profiler.h"
 
 #include <chrono>
 #include <exception>
@@ -9,6 +8,7 @@
 #include <utility>
 
 #include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Renderer.h"
 #include "Scene.h"
 #include "SceneFactory.h"

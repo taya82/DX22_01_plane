@@ -120,9 +120,9 @@ namespace Game
             // Tekoの英大文字を全角コロンと同じ高さに拡大し、下端を揃える。
             constexpr float LABEL_SIZE = 43.0f;
             constexpr float COLON_SIZE = 30.0f;
-            ImVec2 cursor       = ui.Point(58, bottom - 45);
-            const float labelY  = cursor.y - 10.0f * ui.scale;
-            const auto drawPart = [&](std::string_view text, float size, float y)
+            ImVec2 cursor              = ui.Point(58, bottom - 45);
+            const float labelY         = cursor.y - 10.0f * ui.scale;
+            const auto drawPart        = [&](std::string_view text, float size, float y)
             {
                 ui.Text({cursor.x, y}, size, MUTED, text);
                 cursor.x += ui.TextWidth(size, text);

@@ -97,9 +97,7 @@ namespace Graphics
         /// <param name="textureDirectory">モデルが参照するテクスチャのディレクトリ</param>
         /// <param name="gridDivisions">未分割の地形に適用する各軸の分割数。0の場合は分割しない</param>
         /// <returns>メッシュの共有ポインタ。キャッシュに有効なアセットがなければ nullptr</returns>
-        std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName,
-                                                        const std::string& textureDirectory,
-                                                        unsigned int gridDivisions)
+        std::shared_ptr<const Mesh> GetLoadedStaticMesh(const std::string& fileName, const std::string& textureDirectory, unsigned int gridDivisions)
         {
             return API::Mesh().GetStaticMesh(fileName, textureDirectory, gridDivisions);
         }

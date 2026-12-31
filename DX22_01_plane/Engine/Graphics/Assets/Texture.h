@@ -38,8 +38,8 @@ namespace Graphics
             {
                 Graphics::Resources::TextureID id = 0;
                 std::string name;
-                int width  = 0;
-                int height = 0;
+                int width                                       = 0;
+                int height                                      = 0;
                 my::observer_ptr<ID3D11ShaderResourceView> pSRV = nullptr;
             };
 

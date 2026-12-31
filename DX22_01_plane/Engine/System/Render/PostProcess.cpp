@@ -1,6 +1,5 @@
 ﻿//インクルード=================================================
 #include "PostProcess.h"
-#include "Engine/System/Render/GPUProfiler.h"
 
 #include <wrl/client.h>
 
@@ -11,6 +10,7 @@
 #include "Engine/Graphics/Assets/ShaderType.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Debug/Logger.h"
+#include "Engine/System/Render/GPUProfiler.h"
 #include "Pipeline.h"
 
 namespace System

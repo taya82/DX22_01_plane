@@ -46,16 +46,16 @@ namespace Game
                 // 衝突判定に使う三角形の順序を維持するため、区画分割は描画用の読み込み時だけ行う。
                 constexpr unsigned int GROUND_GRID_DIVISIONS = 16;
                 const std::string GROUND_MODEL_PATH          = "Assets/Model/Terrain/Desert.mesh";
-                const std::string GROUND_MODEL_DIR  = "Assets/Model/Terrain";
+                const std::string GROUND_MODEL_DIR           = "Assets/Model/Terrain";
 
                 // 描画側のTransformと大きさを揃えるため、Cooking前にゲーム単位へ変換する。
                 constexpr System::Physics::CollisionMeshLoadOptions GROUND_COLLISION_OPTIONS {.unitScale = 0.01f};
 
                 // 約5km四方の砂漠の端から約20m内側を囲む。地形の下からジャンプ時の高さまで覆う。
-                constexpr float WALL_DISTANCE = 2480.0f;
-                constexpr float WALL_WIDTH    = WALL_DISTANCE * 2.0f;
-                constexpr float WALL_HEIGHT   = 700.0f;
-                constexpr float WALL_CENTER_Y = 250.0f;
+                constexpr float WALL_DISTANCE                        = 2480.0f;
+                constexpr float WALL_WIDTH                           = WALL_DISTANCE * 2.0f;
+                constexpr float WALL_HEIGHT                          = 700.0f;
+                constexpr float WALL_CENTER_Y                        = 250.0f;
                 constexpr Object::StageWall::Placement STAGE_WALLS[] = {
                     {{0.0f, WALL_CENTER_Y, WALL_DISTANCE}, 0.0f, WALL_WIDTH, WALL_HEIGHT},
                     {{WALL_DISTANCE, WALL_CENTER_Y, 0.0f}, 90.0f, WALL_WIDTH, WALL_HEIGHT},

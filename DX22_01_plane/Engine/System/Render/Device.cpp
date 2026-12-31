@@ -1,9 +1,9 @@
 ﻿//インクルード=================================================
 #include "Device.h"
 #include <d3d11_4.h>
-#include <wrl/wrappers/corewrappers.h>
 
 #include <wrl/client.h>
+#include <wrl/wrappers/corewrappers.h>
 
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Debug/Profiler.h"
@@ -37,7 +37,7 @@ namespace System
                 ComPtr<ID3D11Fence> pFrameFence;
                 Microsoft::WRL::Wrappers::Event frameEvent;
                 UINT64 submittedFrames = 0;
-                bool vSync = false;  // 通常はTimerでFPSの上限を制御する
+                bool vSync             = false;  // 通常はTimerでFPSの上限を制御する
             } g;
         }  // namespace
 

@@ -48,8 +48,7 @@ namespace Graphics
             [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> Load(const std::string& fileName);
 
             // メモリからロード
-            [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromMemory(my::observer_ptr<const unsigned char> pData,
-                                                                                           int len);
+            [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromMemory(my::observer_ptr<const unsigned char> pData, int len);
 
             // 展開済みの内蔵テクスチャをロード
             [[nodiscard]] std::optional<Graphics::Data::TextureBuildResult> LoadFromBGRA(std::span<const unsigned char> pixels,

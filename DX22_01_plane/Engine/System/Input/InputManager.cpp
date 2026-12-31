@@ -28,10 +28,14 @@ namespace System
             {
                 switch (direction)
                 {
-                case StickDirection::UP:    return y >=  STICK_TRIGGER_THRESHOLD;
-                case StickDirection::DOWN:  return y <= -STICK_TRIGGER_THRESHOLD;
-                case StickDirection::LEFT:  return x <= -STICK_TRIGGER_THRESHOLD;
-                case StickDirection::RIGHT: return x >=  STICK_TRIGGER_THRESHOLD;
+                    case StickDirection::UP:
+                        return y >= STICK_TRIGGER_THRESHOLD;
+                    case StickDirection::DOWN:
+                        return y <= -STICK_TRIGGER_THRESHOLD;
+                    case StickDirection::LEFT:
+                        return x <= -STICK_TRIGGER_THRESHOLD;
+                    case StickDirection::RIGHT:
+                        return x >= STICK_TRIGGER_THRESHOLD;
                 }
                 return false;
             }
@@ -374,8 +378,7 @@ namespace System
 
             const auto& current  = controllerState.Gamepad;
             const auto& previous = controllerState_old.Gamepad;
-            return IsStickTilted(current.sThumbLX, current.sThumbLY, direction)
-                && !IsStickTilted(previous.sThumbLX, previous.sThumbLY, direction);
+            return IsStickTilted(current.sThumbLX, current.sThumbLY, direction) && !IsStickTilted(previous.sThumbLX, previous.sThumbLY, direction);
         }
 
         /// <summary>
@@ -392,8 +395,7 @@ namespace System
 
             const auto& current  = controllerState.Gamepad;
             const auto& previous = controllerState_old.Gamepad;
-            return IsStickTilted(current.sThumbRX, current.sThumbRY, direction)
-                && !IsStickTilted(previous.sThumbRX, previous.sThumbRY, direction);
+            return IsStickTilted(current.sThumbRX, current.sThumbRY, direction) && !IsStickTilted(previous.sThumbRX, previous.sThumbRY, direction);
         }
 
         /// <summary>

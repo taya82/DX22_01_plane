@@ -44,8 +44,8 @@ namespace Graphics
             /// </summary>
             struct TextureData
             {
-                std::shared_ptr<const Texture> pTexture;       // テクスチャ
-                std::string textureName;                       // テクスチャの名前
+                std::shared_ptr<const Texture> pTexture;  // テクスチャ
+                std::string textureName;                  // テクスチャの名前
             };
 
         public:

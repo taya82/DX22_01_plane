@@ -21,12 +21,12 @@ namespace Game
 
             constexpr float LOGO_START_Y             = 500.0f;
             constexpr float LOGO_TARGET_Y            = 150.0f;
-            constexpr float START_TEXT_FADE_DELAY    = 1.0f;  // ロゴ到着からフェードイン開始までの時間（秒）
-            constexpr float START_TEXT_FADE_DURATION = 1.0f;  // フェードイン時間（秒）
-            constexpr float START_TEXT_MIN_ALPHA     = 0.0f;  // 待機中の最低不透明度（0～1）
-            constexpr float START_TEXT_MAX_ALPHA     = 1.0f;  // 待機中の最高不透明度（0～1）
-            constexpr float START_TEXT_PULSE_PERIOD  = 2.4f;  // 明滅が一巡する時間（秒）
-            constexpr float FADE_OUT_DELAY           = 1.0f;  // FadeOutの呼び出しからフェードアウト開始までの待ち時間（秒）
+            constexpr float START_TEXT_FADE_DELAY    = 1.0f;   // ロゴ到着からフェードイン開始までの時間（秒）
+            constexpr float START_TEXT_FADE_DURATION = 1.0f;   // フェードイン時間（秒）
+            constexpr float START_TEXT_MIN_ALPHA     = 0.0f;   // 待機中の最低不透明度（0～1）
+            constexpr float START_TEXT_MAX_ALPHA     = 1.0f;   // 待機中の最高不透明度（0～1）
+            constexpr float START_TEXT_PULSE_PERIOD  = 2.4f;   // 明滅が一巡する時間（秒）
+            constexpr float FADE_OUT_DELAY           = 1.0f;   // FadeOutの呼び出しからフェードアウト開始までの待ち時間（秒）
             constexpr float FADE_DURATION            = 0.25f;  // ロゴとスタート案内のフェード時間（秒）
         }  // namespace
 
@@ -191,8 +191,7 @@ namespace Game
         /// </summary>
         /// <param name="logo">タイトルロゴ</param>
         /// <param name="startText">スタート案内</param>
-        void TitleLogo::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> logo,
-                                    std::shared_ptr<const Graphics::Assets::Texture> startText)
+        void TitleLogo::SetTextures(std::shared_ptr<const Graphics::Assets::Texture> logo, std::shared_ptr<const Graphics::Assets::Texture> startText)
         {
             SetTexture(std::move(logo));
             SetTexture(std::move(startText), START_TEXT);

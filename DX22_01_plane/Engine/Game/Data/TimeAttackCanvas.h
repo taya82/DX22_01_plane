@@ -22,15 +22,15 @@ namespace Game
             inline constexpr char FONT_NAME[] = "TimeAttack";
 
             // SuspensionTuningPanelの配色・形状と同じ値(右はパネル側での対応先)
-            inline constexpr ImU32 CARD       = IM_COL32(61, 64, 69, 250);     // WindowBg
-            inline constexpr ImU32 BORDER     = IM_COL32(158, 107, 64, 230);   // Border
-            inline constexpr ImU32 WHITE      = IM_COL32(240, 240, 242, 255);  // Text
-            inline constexpr ImU32 MUTED      = IM_COL32(168, 171, 179, 255);  // TextDisabled
-            inline constexpr ImU32 HEADING    = IM_COL32(209, 79, 10, 255);    // 見出し
-            inline constexpr ImU32 ACCENT     = IM_COL32(240, 125, 31, 255);   // 選択中ボタン
-            inline constexpr ImU32 SEPARATOR  = IM_COL32(122, 125, 130, 230);  // Separator
-            inline constexpr float CARD_ROUNDING = 14.0f;                      // WindowRounding
-            inline constexpr float CARD_BORDER   = 3.5f;                       // WindowBorderSize
+            inline constexpr ImU32 CARD          = IM_COL32(61, 64, 69, 250);     // WindowBg
+            inline constexpr ImU32 BORDER        = IM_COL32(158, 107, 64, 230);   // Border
+            inline constexpr ImU32 WHITE         = IM_COL32(240, 240, 242, 255);  // Text
+            inline constexpr ImU32 MUTED         = IM_COL32(168, 171, 179, 255);  // TextDisabled
+            inline constexpr ImU32 HEADING       = IM_COL32(209, 79, 10, 255);    // 見出し
+            inline constexpr ImU32 ACCENT        = IM_COL32(240, 125, 31, 255);   // 選択中ボタン
+            inline constexpr ImU32 SEPARATOR     = IM_COL32(122, 125, 130, 230);  // Separator
+            inline constexpr float CARD_ROUNDING = 14.0f;                         // WindowRounding
+            inline constexpr float CARD_BORDER   = 3.5f;                          // WindowBorderSize
 
             /// <summary>
             /// 走行HUDとリザルトでサスペンションパネルと同じ字体を使用する。
