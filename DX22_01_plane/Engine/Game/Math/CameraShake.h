@@ -11,8 +11,8 @@ namespace Game
         /// 周波数の異なる波を重ね、上下を中心にした発進時の細かな揺れを求める。
         /// </summary>
         /// <param name="elapsed">揺れ始めてからの経過時間 [秒]</param>
-        /// <param name="amplitude">上下方向の最大振幅 [m]</param>
-        /// <returns>画面の右方向と上方向の変位 [m]</returns>
+        /// <param name="amplitude">上下方向の最大振幅</param>
+        /// <returns>指定した振幅と同じ単位での右方向と上方向の変位</returns>
         [[nodiscard]] inline DirectX::SimpleMath::Vector2 CalculateLaunchShake(float elapsed, float amplitude)
         {
             const float phase = DirectX::XM_2PI * elapsed;

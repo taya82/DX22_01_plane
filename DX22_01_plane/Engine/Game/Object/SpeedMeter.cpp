@@ -13,6 +13,8 @@
 #include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 
+namespace DSMath = DirectX::SimpleMath;
+
 namespace Game
 {
     namespace Object
@@ -21,9 +23,24 @@ namespace Game
         {
             using TimeAttackCanvas::Canvas;
 
-            constexpr float DIAL_MAX_KMH = 240.0f;
-            constexpr float RADIUS       = 76.0f;
-            constexpr float DEG_TO_RAD   = std::numbers::pi_v<float> / 180.0f;
+            constexpr float DIAL_MAX_KMH    = 240.0f;
+            constexpr float RADIUS          = 76.0f;
+            constexpr float DEG_TO_RAD      = std::numbers::pi_v<float> / 180.0f;
+            constexpr float IMPACT_DURATION = 0.30f;  // 衝撃から余震が収まるまでの時間 [秒]
+
+            /// <summary>
+            /// 停車中や細かな凹凸による振動を除き、加速度に応じた移動量を求める
+            /// </summary>
+            /// <param name="acceleration">平滑化した車体の加速度 [m/s²]</param>
+            /// <param name="gain">加速度あたりの移動量 [px/(m/s²)]</param>
+            /// <returns>基準解像度での移動量 [px]</returns>
+            float CalculateSway(float acceleration, float gain)
+            {
+                constexpr float DEAD_ZONE  = 0.6f;
+                constexpr float MAX_OFFSET = 7.0f;
+                const float magnitude      = (std::max)(0.0f, std::abs(acceleration) - DEAD_ZONE);
+                return std::copysign((std::min)(magnitude * gain, MAX_OFFSET), acceleration);
+            }
 
             // 画面左から時計回りに、1 km/h につき1度進む。
             constexpr float Angle(float kmh)
@@ -36,9 +53,10 @@ namespace Game
             /// </summary>
             /// <param name="ui">メーターの描画先</param>
             /// <param name="firstVertex">描画前に記録した先頭頂点の位置</param>
+            /// <param name="offset">傾きを適用した後の画面上の変位 [px]</param>
             /// <param name="yawDegrees">左側を奥へ傾ける角度 [度]</param>
             /// <param name="rollDegrees">画面上で時計回りに傾ける角度 [度]</param>
-            void ApplyTilt(const Canvas& ui, int firstVertex, float yawDegrees, float rollDegrees)
+            void ApplyTilt(const Canvas& ui, int firstVertex, const DSMath::Vector2& offset, float yawDegrees, float rollDegrees)
             {
                 constexpr float VIEW_DISTANCE = 270.0f;  // 基準解像度での視点からメーター中心までの距離 [px]
                 const float cosYaw            = std::cos(yawDegrees * DEG_TO_RAD);
@@ -46,15 +64,17 @@ namespace Game
                 const float cosRoll           = std::cos(rollDegrees * DEG_TO_RAD);
                 const float sinRoll           = std::sin(rollDegrees * DEG_TO_RAD);
 
-                auto& vertices = ui.draw->VtxBuffer;
+                // ImGuiが文字位置をピクセル単位に丸めた後で、文字と円弧を同じ量だけ動かす。
+                const ImVec2 center = ui.Point(offset.x, offset.y);
+                auto& vertices      = ui.draw->VtxBuffer;
                 for (int i = firstVertex; i < vertices.Size; ++i)
                 {
                     auto& pos               = vertices[i].pos;
                     const float x           = pos.x - ui.origin.x;
                     const float y           = pos.y - ui.origin.y;
                     const float perspective = 1.0f / (1.0f - x * depthScale);
-                    pos.x                   = ui.origin.x + (x * cosYaw * cosRoll - y * sinRoll) * perspective;
-                    pos.y                   = ui.origin.y + (x * cosYaw * sinRoll + y * cosRoll) * perspective;
+                    pos.x                   = center.x + (x * cosYaw * cosRoll - y * sinRoll) * perspective;
+                    pos.y                   = center.y + (x * cosYaw * sinRoll + y * cosRoll) * perspective;
                 }
             }
 
@@ -144,6 +164,78 @@ namespace Game
         void SpeedMeter::OnDisable()
         {
             System::UI::UnregisterPanel(m_panelName);
+            m_sway = {};
+        }
+
+        /// <summary>
+        /// 物理ステップごとの速度変化から、旋回・起伏による揺れと瞬間的な衝撃を分けて更新する
+        /// </summary>
+        void SpeedMeter::FixedUpdate()
+        {
+            GameObject::FixedUpdate();
+            if (!m_pCar || !m_pCar->GetMotion())
+            {
+                m_sway = {};
+                return;
+            }
+
+            constexpr float dt = Utility::Timer::FIXED_DELTA_TIME;
+            const auto& motion = *m_pCar->GetMotion();
+            const auto& change = motion.velocityChange;
+
+            // 通常の制動より十分大きな前後・左右の速度変化だけを衝撃として扱う。着地の上下動は含めない。
+            constexpr float IMPACT_START = 2.0f;          // 1ステップで衝撃とみなす速度変化 [m/s]
+            constexpr float IMPACT_FULL  = 12.0f;         // 衝撃の強さが最大になる速度変化 [m/s]
+            constexpr float SPEED_START  = 10.0f / 3.6f;  // 衝撃を感じ始める車速 [m/s]
+            constexpr float SPEED_FULL   = 150.0f / 3.6f;
+            constexpr float MAX_IMPACT   = 12.0f;  // 衝撃直後の最大変位 [px]
+            const float planarChange     = std::hypot(change.x, change.z);
+            m_sway.impactRemaining       = (std::max)(0.0f, m_sway.impactRemaining - dt);
+            if (planarChange > IMPACT_START && motion.previousPlanarSpeed > SPEED_START)
+            {
+                // 高速でかすったときは弱くし、連続した接触ではより強い衝撃だけを採用する。
+                const float speedRatio  = std::clamp((motion.previousPlanarSpeed - SPEED_START) / (SPEED_FULL - SPEED_START), 0.0f, 1.0f);
+                const float changeRatio = std::clamp((planarChange - IMPACT_START) / (IMPACT_FULL - IMPACT_START), 0.0f, 1.0f);
+                const float amplitude   = MAX_IMPACT * speedRatio * changeRatio;
+                if (m_sway.impactRemaining == 0.0f || amplitude > m_sway.impact.Length())
+                {
+                    // 側面衝突はぶつかった側へ、正面衝突は上へ振る。
+                    const DSMath::Vector2 direction(-change.x / planarChange, change.z / planarChange);
+                    m_sway.impact          = direction * amplitude;
+                    m_sway.impactRemaining = IMPACT_DURATION;
+                }
+            }
+
+            // 前後の加減速は使わない。旋回方向に寄せ、車体が上に押し上げられたときは画面下へ沈める。
+            constexpr float ACCEL_RESPONSE = 18.0f;  // 路面の細かな振動を抑える応答係数 [1/s]
+            constexpr float SWAY_RESPONSE  = 14.0f;  // 目標位置へ追従する応答係数 [1/s]
+            const float lateral            = planarChange > IMPACT_START ? 0.0f : change.x / dt;
+            const DSMath::Vector2 acceleration(lateral, change.y / dt);
+            m_sway.acceleration = DSMath::Vector2::Lerp(m_sway.acceleration, acceleration, 1.0f - std::exp(-ACCEL_RESPONSE * dt));
+            const DSMath::Vector2 target(CalculateSway(m_sway.acceleration.x, 0.65f), CalculateSway(m_sway.acceleration.y, 0.35f));
+            m_sway.offset = DSMath::Vector2::Lerp(m_sway.offset, target, 1.0f - std::exp(-SWAY_RESPONSE * dt));
+        }
+
+        /// <summary>
+        /// 旋回・起伏による変位に発進時の揺れと衝突の余震を重ね、画面端の余白を確保する
+        /// </summary>
+        /// <returns>メーター全体の変位 [px]</returns>
+        DSMath::Vector2 SpeedMeter::CalculateOffset() const
+        {
+            constexpr float MAX_LAUNCH_SHAKE = 2.5f;  // 発進時の上下の最大振幅 [px]
+            constexpr float LIMIT            = 14.0f;
+
+            // カメラが右・上に動くと画面内の車は左・下に動く。メーターも車と同じ向きに揺らす。
+            const auto& shake = m_pCar->GetLaunchShake();
+            auto offset       = m_sway.offset + DSMath::Vector2(-shake.x, shake.y) * MAX_LAUNCH_SHAKE;
+            if (m_sway.impactRemaining > 0.0f)
+            {
+                const float remaining = m_sway.impactRemaining / IMPACT_DURATION;
+                const float phase     = (1.0f - remaining) * 3.0f * std::numbers::pi_v<float>;
+                const float wave      = remaining * remaining * remaining * std::cos(phase);
+                offset += m_sway.impact * wave;
+            }
+            return {std::clamp(offset.x, -LIMIT, LIMIT), std::clamp(offset.y, -LIMIT, LIMIT)};
         }
 
         /// <summary>
@@ -152,6 +244,12 @@ namespace Game
         void SpeedMeter::LateUpdate()
         {
             GameObject::LateUpdate();
+
+            // 固定更新後に車が復帰したフレームにも、復帰前の揺れを残さない。
+            if (!m_pCar || !m_pCar->GetMotion())
+            {
+                m_sway = {};
+            }
 
             constexpr float RESPONSE_SECONDS = 0.045f;
             const float kmh                  = m_pCar ? m_pCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
@@ -184,14 +282,15 @@ namespace Game
 
             // 手前に広がる右端と下端に余白を残す。
             ui.origin           = {view->Pos.x + view->Size.x - 136.0f * ui.scale, view->Pos.y + view->Size.y - 118.0f * ui.scale};
+            const auto offset   = CalculateOffset();
             const int dialStart = ui.draw->VtxBuffer.Size;
             DrawDial(ui, m_arcKmh);
-            ApplyTilt(ui, dialStart, 18.0f, 4.0f);
+            ApplyTilt(ui, dialStart, offset, 18.0f, 4.0f);
 
             // 速度と駆動方向は傾きを抑え、走行中も読み取りやすくする。
             const int readoutStart = ui.draw->VtxBuffer.Size;
             DrawReadout(ui, m_speedKmh, m_reverse);
-            ApplyTilt(ui, readoutStart, 10.0f, 2.5f);
+            ApplyTilt(ui, readoutStart, offset, 10.0f, 2.5f);
         }
     }  // namespace Object
 }  // namespace Game

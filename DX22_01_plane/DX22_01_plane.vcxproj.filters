@@ -1055,6 +1055,9 @@
     <ClInclude Include="Engine\Game\Math\RotationConversion.h">
       <Filter>ヘッダー ファイル\04_Game\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Math\SmoothFollow.h">
+      <Filter>ヘッダー ファイル\04_Game\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\System\Scene\Scene.h">
       <Filter>ヘッダー ファイル\03_System\Scene</Filter>
     </ClInclude>
