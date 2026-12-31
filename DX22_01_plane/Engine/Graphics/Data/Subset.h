@@ -1,11 +1,10 @@
 ﻿#pragma once
 
-#include <DirectXCollision.h>
-
 #include <cstddef>
 #include <string>
 #include <vector>
 
+#include "Engine/Common/Bounds.h"
 #include "ModelNode.h"
 
 namespace Graphics
@@ -19,7 +18,7 @@ namespace Graphics
         {
             unsigned int indexBase;
             unsigned int indexNum;
-            DirectX::BoundingBox bounds;
+            Common::Bounds bounds;
         };
 
         /// <summary>

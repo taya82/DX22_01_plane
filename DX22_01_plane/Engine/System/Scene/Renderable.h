@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <DirectXCollision.h>
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Bounds.h"
 #include "Engine/System/Debug/Profiler.h"
 #include "ISceneRender.h"
 #include "RenderLayer.h"
@@ -44,8 +44,8 @@ namespace System
                 return DirectX::SimpleMath::Matrix::Identity;
             }
 
-            [[nodiscard]] virtual RenderLayer GetRenderLayer() const           = 0;
-            [[nodiscard]] virtual DirectX::BoundingBox GetRenderBounds() const = 0;
+            [[nodiscard]] virtual RenderLayer GetRenderLayer() const     = 0;
+            [[nodiscard]] virtual Common::Bounds GetRenderBounds() const = 0;
 
             virtual void Draw(const RenderCamera& camera) = 0;
 

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "Engine/Common/Bounds.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
@@ -79,11 +80,8 @@ namespace Game
         {
             m_localTransform = transform;
 
-            const DirectX::BoundingBox quad(DSMath::Vector3::Zero, DSMath::Vector3(0.5f, 0.5f, 0.0f));
-            DirectX::BoundingBox bounds;
-            quad.Transform(bounds, transform);
-
-            m_localBounds = Game::Math::Bounds(bounds.Center, bounds.Extents);
+            const Common::Bounds quad(DSMath::Vector3::Zero, DSMath::Vector3(0.5f, 0.5f, 0.0f));
+            m_localBounds = quad.Transform(transform);
         }
 
         /// <summary>

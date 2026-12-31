@@ -1,10 +1,12 @@
 ﻿//インクルード=================================================
 #include "StaticMesh.h"
 
+#include <DirectXCollision.h>
 #include <algorithm>
 #include <cstdint>
 #include <vector>
 
+#include "Engine/Common/Bounds.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/System/Debug/Logger.h"
 
@@ -80,7 +82,7 @@ namespace
             {
                 std::copy(cell.indices.begin(), cell.indices.end(), indices.begin() + offset);
                 const auto count = static_cast<unsigned int>(cell.indices.size());
-                const DirectX::BoundingBox box((cell.minimum + cell.maximum) * 0.5f, (cell.maximum - cell.minimum) * 0.5f);
+                const Common::Bounds box((cell.minimum + cell.maximum) * 0.5f, (cell.maximum - cell.minimum) * 0.5f);
                 subset.ranges.push_back({offset, count, box});
                 offset += count;
             }

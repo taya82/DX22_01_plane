@@ -119,8 +119,7 @@ namespace Game
                 unsigned int count = 0;
                 for (const auto& range : subset.ranges)
                 {
-                    DirectX::BoundingBox worldBounds;
-                    range.bounds.Transform(worldBounds, subsetWorld);
+                    const Common::Bounds worldBounds = range.bounds.Transform(subsetWorld);
                     if (camera.Intersects(worldBounds))
                     {
                         if (count == 0)
@@ -330,7 +329,7 @@ namespace Game
         /// </summary>
         /// <param name="nodeIndex">対象ノードのインデックス</param>
         /// <returns>ノードのローカル空間での境界情報。メッシュが未設定、またはノードが不正な場合は std::nullopt</returns>
-        std::optional<Game::Math::Bounds> MeshRenderer::ReadNodeLocalBounds(std::size_t nodeIndex) const
+        std::optional<Common::Bounds> MeshRenderer::ReadNodeLocalBounds(std::size_t nodeIndex) const
         {
             if (!m_pMesh)
             {
@@ -386,7 +385,7 @@ namespace Game
 
             if (!m_pMesh)
             {
-                m_localBounds = Game::Math::Bounds();
+                m_localBounds = Common::Bounds();
                 return;
             }
 

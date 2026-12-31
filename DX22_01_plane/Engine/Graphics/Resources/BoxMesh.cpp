@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-#include "Engine/Game/Math/Bounds.h"
+#include "Engine/Common/Bounds.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
@@ -133,7 +133,7 @@ namespace Graphics
             }
             buildResult.materials.emplace_back(std::move(material));
 
-            buildResult.bounds = Game::Math::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
+            buildResult.bounds = Common::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
 
             System::Debug::Logger::Log("BoxMesh created successfully");
             return buildResult;

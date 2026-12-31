@@ -5,6 +5,7 @@
 #include <span>
 #include <utility>
 
+#include "Engine/Common/Bounds.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/BinaryMeshData.h"
@@ -26,11 +27,11 @@ namespace Graphics
             /// </summary>
             /// <param name="bounds">バイナリメッシュの境界情報</param>
             /// <returns>中心座標と各軸の広がりで表した境界箱</returns>
-            [[nodiscard]] Game::Math::Bounds ToBounds(const MeshFormat::Bounds& bounds)
+            [[nodiscard]] Common::Bounds ToBounds(const MeshFormat::Bounds& bounds)
             {
                 const DSMath::Vector3 minimum(bounds.minimum.data());
                 const DSMath::Vector3 maximum(bounds.maximum.data());
-                return Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                return Common::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
             }
 
             /// <summary>
@@ -98,7 +99,7 @@ namespace Graphics
                         {
                             const auto minimum = DSMath::Vector3::Min(bounds->GetMin(), DSMath::Vector3(mesh.bounds.minimum.data()));
                             const auto maximum = DSMath::Vector3::Max(bounds->GetMax(), DSMath::Vector3(mesh.bounds.maximum.data()));
-                            bounds             = Game::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                            bounds             = Common::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
                         }
                     }
 
@@ -106,7 +107,7 @@ namespace Graphics
                     subset.ranges.reserve(mesh.rangeCount);
                     for (const auto& range : std::span(data.ranges).subspan(mesh.rangeBase, mesh.rangeCount))
                     {
-                        subset.ranges.push_back({range.indexBase, range.indexCount, ToBounds(range.bounds).ToBoundingBox()});
+                        subset.ranges.push_back({range.indexBase, range.indexCount, ToBounds(range.bounds)});
                     }
                 }
             }

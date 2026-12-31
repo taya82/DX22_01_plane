@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <DirectXCollision.h>
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Bounds.h"
 #include "ISceneRender.h"
 #include "RenderLayer.h"
 
@@ -29,8 +29,8 @@ namespace System
 
             [[nodiscard]] virtual bool IsTargetsRenderLayer(RenderLayerId layer) const = 0;
 
-            virtual void Adapt()                                                            = 0;
-            [[nodiscard]] virtual bool Intersects(const DirectX::BoundingBox& bounds) const = 0;
+            virtual void Adapt()                                                      = 0;
+            [[nodiscard]] virtual bool Intersects(const Common::Bounds& bounds) const = 0;
 
             [[nodiscard]] virtual DirectX::SimpleMath::Vector3 GetShadowFocus() const = 0;
 

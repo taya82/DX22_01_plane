@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <DirectXCollision.h>
 #include <SimpleMath.h>
 #include <bitset>
 #include <initializer_list>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
+#include "Engine/Common/Bounds.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Core/Layer.h"
 #include "Engine/System/Scene/RenderCamera.h"
@@ -38,8 +38,8 @@ namespace Game
             // シーンではなく、Game側のカメラ操作から呼ぶ切り替え処理。
             static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
 
-            void Adapt() override                                                            = 0;
-            [[nodiscard]] bool Intersects(const DirectX::BoundingBox& bounds) const override = 0;
+            void Adapt() override                                                      = 0;
+            [[nodiscard]] bool Intersects(const Common::Bounds& bounds) const override = 0;
 
         public:
             // --- ゲッター ---

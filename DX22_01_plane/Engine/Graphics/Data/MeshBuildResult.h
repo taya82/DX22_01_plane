@@ -4,7 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include "Engine/Game/Math/Bounds.h"
+#include "Engine/Common/Bounds.h"
 #include "ModelNode.h"
 #include "Subset.h"
 
@@ -26,7 +26,7 @@ namespace Graphics
             std::size_t rootNodeIndex = INVALID_NODE_INDEX;
             std::vector<Subset> subsets;
             std::vector<std::shared_ptr<const Assets::Material>> materials;
-            Game::Math::Bounds bounds;  // バウンディングボックス（ローカル）
+            Common::Bounds bounds;  // バウンディングボックス（ローカル）
         };
     }  // namespace Data
 }  // namespace Graphics

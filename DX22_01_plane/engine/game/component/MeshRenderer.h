@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Common/Bounds.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Renderer.h"
 
@@ -58,7 +59,7 @@ namespace Game
                 return CalculateNodeInitialModelMatrix(nodeIndex);
             }
 
-            [[nodiscard]] std::optional<Game::Math::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
+            [[nodiscard]] std::optional<Common::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
             {
                 return ReadNodeLocalBounds(nodeIndex);
             }
@@ -147,7 +148,7 @@ namespace Game
             void UpdateNodeMatrices();
 
             [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const;
-            [[nodiscard]] std::optional<Game::Math::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
+            [[nodiscard]] std::optional<Common::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
 
             [[nodiscard]] DirectX::SimpleMath::Matrix CalculateShadowProxyMatrix() const;
 

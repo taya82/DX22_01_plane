@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "Engine/Game/Math/Bounds.h"
+#include "Engine/Common/Bounds.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/Graphics/Resources/MeshID.h"
@@ -45,7 +45,7 @@ namespace Graphics
                 std::size_t rootNodeIndex = Graphics::Data::INVALID_NODE_INDEX;
                 std::vector<Graphics::Data::Subset> subsets;
                 std::vector<std::shared_ptr<const Assets::Material>> materials;
-                Game::Math::Bounds bounds;  // バウンディングボックス（ローカル）
+                Common::Bounds bounds;  // バウンディングボックス（ローカル）
             };
 
         public:
@@ -85,7 +85,7 @@ namespace Graphics
                 return m_data.materials;
             }
 
-            [[nodiscard]] auto GetBounds() const -> const Game::Math::Bounds&
+            [[nodiscard]] auto GetBounds() const -> const Common::Bounds&
             {
                 return m_data.bounds;
             }

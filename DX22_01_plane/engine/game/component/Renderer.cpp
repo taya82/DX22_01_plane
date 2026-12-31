@@ -4,8 +4,6 @@
 #include "Engine/Game/Object/GameObject.h"
 #include "Transform.h"
 
-using Bounds = Game::Math::Bounds;
-
 namespace Game
 {
     namespace Component
@@ -43,19 +41,16 @@ namespace Game
         }
 
         /// <summary>
-        /// ワールド空間での当たり判定の境界を計算する内部関数
+        /// ワールド空間での描画範囲を計算する内部関数
         /// </summary>
-        /// <returns>ワールド空間での当たり判定の境界</returns>
-        Bounds Renderer::CalculateWorldBounds() const
+        /// <returns>ワールド空間での描画範囲</returns>
+        Common::Bounds Renderer::CalculateWorldBounds() const
         {
-            DirectX::BoundingBox localBB = m_localBounds;
-            DirectX::BoundingBox worldBB = localBB;
-            // Transformを使ってワールド空間へ変換
-            if (m_pTransform)
+            if (!m_pTransform)
             {
-                localBB.Transform(worldBB, m_pTransform->GetWorldMatrix());
+                return m_localBounds;
             }
-            return Bounds(worldBB.Center, worldBB.Extents);
+            return m_localBounds.Transform(m_pTransform->GetWorldMatrix());
         }
     }  // namespace Component
 }  // namespace Game

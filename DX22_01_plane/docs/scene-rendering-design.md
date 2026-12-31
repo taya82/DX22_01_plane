@@ -76,10 +76,10 @@ System 側の定義は、役割ごとに3ファイルに分けている。
 |---|---|
 | `IsRenderEnabled()` | 現在、描画可能か |
 | `GetRenderLayer()` | 所属レイヤーの ID と描画順を返す |
-| `GetRenderBounds()` | ワールド空間の `DirectX::BoundingBox` を返す |
+| `GetRenderBounds()` | ワールド空間の `Common::Bounds` を返す |
 | `Draw()` | 具体的な描画を実行する |
 
-Game 固有の `Bounds` は、この境界では `DirectX::BoundingBox` に変換する。
+描画範囲は `Common::Bounds` で受け渡す。各カメラは交差判定時に `DirectX::BoundingBox` に変換する。
 
 ### Layer の変換
 

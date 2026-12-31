@@ -438,6 +438,7 @@
     <ClInclude Include="AppConfig.h" />
     <ClInclude Include="Application.h" />
     <ClInclude Include="Engine\Common\AssetPreloadStore.h" />
+    <ClInclude Include="Engine\Common\Bounds.h" />
     <ClInclude Include="Engine\Common\FixedStep.h" />
     <ClInclude Include="Engine\Common\ISingleton.h" />
     <ClInclude Include="Engine\Common\Noncopyable.h" />
@@ -536,7 +537,6 @@
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h" />
-    <ClInclude Include="Engine\Game\Math\Bounds.h" />
     <ClInclude Include="Engine\Game\Math\Collision.h" />
     <ClInclude Include="Engine\Game\Math\CameraShake.h" />
     <ClInclude Include="Engine\Game\Math\CarSteering.h" />

@@ -4,9 +4,9 @@
 #include <my/observer_ptr.h>
 
 #include "Component.h"
+#include "Engine/Common/Bounds.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Core/RenderLayer.h"
-#include "Engine/Game/Math/Bounds.h"
 #include "Engine/System/Render/RenderState.h"
 #include "Engine/System/Scene/Renderable.h"
 
@@ -65,9 +65,9 @@ namespace Game
                 return Core::ToRenderLayer(m_ownerLayer);
             }
 
-            [[nodiscard]] DirectX::BoundingBox GetRenderBounds() const override
+            [[nodiscard]] Common::Bounds GetRenderBounds() const override
             {
-                return CalculateWorldBounds().ToBoundingBox();
+                return CalculateWorldBounds();
             }
 
             // --- セッター ---
@@ -114,7 +114,7 @@ namespace Game
 
             // Boundsのキャッシュ
             // 派生クラスで計算する
-            Game::Math::Bounds m_localBounds;
+            Common::Bounds m_localBounds;
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
@@ -128,7 +128,7 @@ namespace Game
 
         private:
             bool m_frustumCullingEnabled = true;
-            Game::Math::Bounds CalculateWorldBounds() const;
+            [[nodiscard]] Common::Bounds CalculateWorldBounds() const;
         };
     }  // namespace Component
 }  // namespace Game
