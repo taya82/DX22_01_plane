@@ -11,10 +11,12 @@
 ```powershell
 $converter = '..\..\..\3rd\ModelConverter\x64\Release\ModelConverter.exe'
 & $converter '.\Assets\Model\Car\Tinker.fbx' --force
-& $converter '.\Assets\Model\Terrain\Desert.fbx' --force
+& $converter '.\Assets\Model\Terrain\Desert.fbx' --max-edge 500 --unit-scale 0.01 --force
 ```
 
-**砂漠の変換時には `--grid` を付けません。** 区画別に並べ替えると、三角形の形状が一致していてもPhysXの接触結果に差が生じました。元の三角形順を保存し、`DrivingCourse` が描画用の配列だけを16×16に分割します。描画専用モデルでは、変換時に作った区画もそのまま利用できます。
+砂漠の地形では、`--unit-scale 0.01` に `DrivingCourse` と同じ倍率を指定します。ModelConverterはノード変換と倍率を適用した座標で辺の長さを調べ、PhysXの警告基準（`--max-edge 500`）以上の辺がある三角形を最長辺の中点で二等分します。保存する頂点は従来どおりローカル座標です。分割で増えた面を末尾に追加し、対象外の面番号と頂点順を維持します。
+
+**砂漠の変換時には `--grid` を付けません。** 区画別に並べ替えると、三角形の形状が一致していてもPhysXの接触結果に差が生じました。`DrivingCourse` が描画用の配列だけを16×16に分割します。描画専用モデルでは、変換時に作った区画もそのまま利用できます。
 
 ## 読み込みの流れ
 
@@ -24,7 +26,11 @@ $converter = '..\..\..\3rd\ModelConverter\x64\Release\ModelConverter.exe'
 - `LoadTriangleMeshData` はノード変換、鏡映時の頂点順補正、ゲーム単位への変換を行います。PhysXのCookingとキャッシュは従来どおりです。ボーン付きの衝突形状は対象外です。
 - ゲーム側では座標系の再変換は行いません。スキニングとアニメーション再生は対象外です。
 
-## バイナリ読み込み導入時の検証結果
+## 地形の分割結果
+
+砂漠の4枚をそれぞれ2枚に分割し、485,543頂点、970,776三角形になりました。ゲームの `LoadTriangleMeshData` で読み込んだときの最長辺は約624.85から約442.05になり、`PxCookTriangleMesh` の結果は `eLARGE_TRIANGLE` から `eSUCCESS` に変わりました。
+
+## バイナリ読み込み導入時の検証結果（地形分割前）
 
 | 対象 | 頂点数 | 三角形数 | 描画区画 | 読み込みと検証の平均 |
 |---|---:|---:|---:|---:|
