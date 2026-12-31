@@ -15,26 +15,21 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// 接地を調べる車両と、タイヤ跡を描画する地形を設定する。
+        /// タイヤ跡の描画先と接地判定に使う地面の剛体を設定する。
         /// </summary>
-        /// <param name="owner">このコンポーネントを取り付ける車両</param>
-        /// <param name="surface">走行シーンが指定する砂地の描画先</param>
-        TireTrackEmitter::TireTrackEmitter(Game::Object::GameObject& owner, my::observer_ptr<DesertRenderer> surface) :
-            Component(owner),
-            m_pSurface(surface),
-            m_trails {}
-        {}
-
-        /// <summary>
-        /// 接地相手の照合に使う地形側の参照を取得する。
-        /// </summary>
-        void TireTrackEmitter::OnAwake()
+        /// <param name="surface">タイヤ跡を描画する地形。nullptrで設定を解除する。</param>
+        void TireTrackEmitter::SetSurface(my::observer_ptr<DesertRenderer> surface)
         {
-            if (m_pSurface)
+            const auto ground     = surface ? surface->GetOwner() : nullptr;
+            const auto groundBody = ground ? ground->FindComponent<Rigidbody>() : nullptr;
+
+            // 地面が変わったときは、以前の接地点からタイヤ跡をつなげない。
+            if (m_pSurface != surface || m_pGroundBody != groundBody)
             {
-                const auto ground = m_pSurface->GetOwner();
-                m_pGroundBody     = ground->FindComponent<Rigidbody>();
+                m_trails = {};
             }
+            m_pSurface    = surface;
+            m_pGroundBody = groundBody;
         }
 
         /// <summary>

@@ -229,12 +229,9 @@ namespace Game
                     }
 
                     // 車輪の接地に連動するタイヤ跡と砂埃
-                    if (auto surface = ground->FindComponent<Component::DesertRenderer>())
+                    if (auto tracks = car->FindComponent<Component::TireTrackEmitter>())
                     {
-                        if (auto tracks = car->AddComponent<Component::TireTrackEmitter>(surface))
-                        {
-                            tracks->SetOwnerCar(car);
-                        }
+                        tracks->SetSurface(ground->FindComponent<Component::DesertRenderer>());
                     }
 
                     if (auto groundBody = ground->FindComponent<Component::Rigidbody>())

@@ -16,6 +16,7 @@
 #include "Engine/Game/Component/SandDustEmitter.h"
 #include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/Suspension.h"
+#include "Engine/Game/Component/TireTrackEmitter.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
@@ -153,6 +154,11 @@ namespace Game
                 {
                     emitter->SetOwnerCar(my::observer_ptr<Car>(this));
                 }
+            }
+
+            if (auto tracks = AddComponent<Component::TireTrackEmitter>())
+            {
+                tracks->SetOwnerCar(my::observer_ptr<Car>(this));
             }
         }
 

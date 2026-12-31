@@ -257,12 +257,9 @@ namespace Game
                     }
                 }
 
-                if (auto surface = ground->FindComponent<Component::DesertRenderer>())
+                if (auto tracks = m_titleCar->FindComponent<Component::TireTrackEmitter>())
                 {
-                    if (auto tracks = m_titleCar->AddComponent<Component::TireTrackEmitter>(surface))
-                    {
-                        tracks->SetOwnerCar(m_titleCar);
-                    }
+                    tracks->SetSurface(ground->FindComponent<Component::DesertRenderer>());
                 }
 
                 // 復帰時は地形の準備後、ロード画面が明ける最初の物理更新から走り込む。

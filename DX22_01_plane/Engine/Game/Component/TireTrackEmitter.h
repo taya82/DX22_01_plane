@@ -2,18 +2,20 @@
 
 #include <SimpleMath.h>
 #include <array>
+#include <cstddef>
 #include <my/observer_ptr.h>
 #include <optional>
 
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
+#include "Engine/Game/Math/CarSteering.h"
 
 namespace Game
 {
     namespace Object
     {
         class Car;
-    }
+    }  // namespace Object
 
     namespace Component
     {
@@ -28,7 +30,7 @@ namespace Game
             TYPE_INFO(TireTrackEmitter, &Component::s_typeInfo);
 
         public:
-            TireTrackEmitter(Game::Object::GameObject& owner, my::observer_ptr<DesertRenderer> surface);
+            using Component::Component;
 
             void FixedUpdate() override;
 
@@ -40,12 +42,13 @@ namespace Game
                 m_pCar = car;
             }
 
+            void SetSurface(my::observer_ptr<DesertRenderer> surface);
+
         protected:
-            void OnAwake() override;
             void OnDisable() override;
 
         private:
-            static constexpr std::size_t WHEEL_COUNT = 4;  // 車輪の数
+            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
 
         private:
             /// <summary>
@@ -62,7 +65,7 @@ namespace Game
             my::observer_ptr<DesertRenderer> m_pSurface;
             my::observer_ptr<Rigidbody> m_pGroundBody;
 
-            std::array<WheelTrail, WHEEL_COUNT> m_trails;
+            std::array<WheelTrail, WHEEL_COUNT> m_trails {};
         };
     }  // namespace Component
 }  // namespace Game
