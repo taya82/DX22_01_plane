@@ -5,12 +5,12 @@
 #include <cfloat>
 #include <cmath>
 
+#include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/CameraSettingsIO.h"
 #include "Engine/Game/Math/SmoothFollow.h"
-#include "Engine/Game/Object/Car.h"
 
 #ifdef _DEBUG
     #include <external/ImGui/imgui.h>
@@ -72,7 +72,7 @@ namespace Game
             m_camera(),
             m_targetTransform(),
             m_targetRigidbody(),
-            m_targetCar(),
+            m_targetShake(),
             m_followInitialized(false),
             m_previousTargetPosition(),
             m_forwardSpeed(0.0f),
@@ -178,15 +178,15 @@ namespace Game
         }
 
         /// <summary>
-        /// 追従対象を設定し、速度と発進時の揺れの取得に使う剛体と車を一度だけ検索する。
-        /// 対象のRigidbodyを追加・交換した場合は、同じTransformで再度呼び出す。
+        /// 追従対象を設定し、速度と発進時の揺れを取得するコンポーネントを一度だけ検索する。
+        /// 対象のRigidbodyやCarShakeを追加・交換した場合は、同じTransformで再度呼び出す。
         /// </summary>
         /// <param name="target">追従対象のTransform。nullptrで追従を解除する。</param>
         void MainCamera::SetTarget(my::observer_ptr<Component::Transform> target)
         {
             m_targetTransform = target;
             m_targetRigidbody.reset();
-            m_targetCar.reset();
+            m_targetShake.reset();
             m_followInitialized = false;
 
             if (!target)
@@ -197,10 +197,7 @@ namespace Game
             if (const auto owner = target->GetOwner())
             {
                 m_targetRigidbody = owner->FindComponent<Component::Rigidbody>();
-                if (owner->GetTypeInfo().is_derived_from(Car::s_typeInfo))
-                {
-                    m_targetCar = static_cast<Car*>(owner.get());
-                }
+                m_targetShake     = owner->FindComponent<Component::CarShake>();
             }
         }
 
@@ -238,7 +235,7 @@ namespace Game
 
             // 発進時の揺れは追従履歴に残さず、カメラと注視点を同じ量だけ動かす。
             constexpr float MAX_SHAKE = 0.06f;  // 発進時の上下の最大振幅 [m]
-            const auto launch         = m_targetCar ? m_targetCar->GetLaunchShake() : DSMath::Vector2::Zero;
+            const auto launch         = m_targetShake ? m_targetShake->GetLaunchShake() : DSMath::Vector2::Zero;
             const float amplitude     = MAX_SHAKE * (1.0f - m_manualBlend);
             const auto shake          = GetSlopeOffset(launch.x * amplitude, launch.y * amplitude, 0.0f);
             m_pTransform->Translate(shake);

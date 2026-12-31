@@ -319,6 +319,7 @@
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp" />
     <ClCompile Include="Engine\Game\Component\CarRecovery.cpp" />
     <ClCompile Include="Engine\Game\Component\CarLight.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarShake.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelVisual.cpp" />
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="Engine\Game\Data\BestTimeIO.cpp" />
@@ -474,6 +475,7 @@
     <ClInclude Include="Engine\Game\Component\CarDrive.h" />
     <ClInclude Include="Engine\Game\Component\CarRecovery.h" />
     <ClInclude Include="Engine\Game\Component\CarLight.h" />
+    <ClInclude Include="Engine\Game\Component\CarShake.h" />
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h" />
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />

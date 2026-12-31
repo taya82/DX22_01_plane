@@ -12,6 +12,7 @@ namespace Game
 {
     namespace Component
     {
+        class CarShake;
         class PerspectiveCamera;
         class Rigidbody;
         class Transform;
@@ -19,8 +20,6 @@ namespace Game
 
     namespace Object
     {
-        class Car;
-
         /// <summary>
         /// メインカメラ
         /// </summary>
@@ -67,7 +66,7 @@ namespace Game
             my::observer_ptr<Component::PerspectiveCamera> m_camera;
             my::observer_ptr<Component::Transform> m_targetTransform;
             my::observer_ptr<Component::Rigidbody> m_targetRigidbody;  // SetTargetで取得する追従対象の剛体
-            my::observer_ptr<Car> m_targetCar;
+            my::observer_ptr<const Component::CarShake> m_targetShake;
 
             // 追従対象と水平移動の履歴
             bool m_followInitialized;

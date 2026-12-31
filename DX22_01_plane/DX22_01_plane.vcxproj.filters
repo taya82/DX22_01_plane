@@ -753,6 +753,9 @@
     <ClCompile Include="Engine\Game\Component\CarLight.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarShake.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Component\Suspension.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
@@ -1329,6 +1332,9 @@
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarLight.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarShake.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\Suspension.h">

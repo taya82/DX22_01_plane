@@ -11,6 +11,7 @@
 #include "Engine/Game/Component/CarBodyCollider.h"
 #include "Engine/Game/Component/CarDrive.h"
 #include "Engine/Game/Component/CarLight.h"
+#include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SandDustEmitter.h"
@@ -20,8 +21,6 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
-#include "Engine/Game/Math/CameraShake.h"
-#include "Engine/Game/Math/SmoothFollow.h"
 
 // API
 #include "Engine/API/InputManagerAPI.h"
@@ -146,6 +145,7 @@ namespace Game
             m_pCarLight    = AddComponent<Component::CarLight>();
             m_pCarAudio    = AddComponent<Component::CarAudio>();
             m_pCarDrive    = AddComponent<Component::CarDrive>();
+            AddComponent<Component::CarShake>();
 
             // FixedUpdateは追加順に呼ばれる。既存の粒子を更新してから新しい粒子を発生させる。
             if (auto renderer = AddComponent<Component::SandDustRenderer>())
@@ -187,7 +187,6 @@ namespace Game
             {
                 MuteDrivingSounds();
             }
-            ResetMotion();
             ResetControls();
         }
 
@@ -215,7 +214,6 @@ namespace Game
         {
             PROFILE_COUNT(grounded = static_cast<int>(CountGroundedWheels()));
             ReadControlInput();
-            UpdateLaunchShake(API::Timer().GetDeltaTime());
 
             GameObject::Update();
         }
@@ -227,7 +225,11 @@ namespace Game
         {
             if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !m_pCarDrive || !AreWheelsReady())
             {
-                ResetMotion();
+                // コンポーネントの固定更新を飛ばすため、次回に速度差を持ち越さない。
+                if (auto shake = FindComponent<Component::CarShake>())
+                {
+                    shake->ResetShake();
+                }
                 return;
             }
 
@@ -236,10 +238,7 @@ namespace Game
             // Update後にUIが入力を遮断した場合も、この物理ステップから無入力にする。
             const ControlInput input = !m_controlsEnabled || API::Input().IsGameplayInputBlocked() ? ControlInput {} : m_controlInput;
 
-            // 今回の横速度補正を加える前に、前の物理ステップでの変化を記録する。
-            const auto velocity = m_pRigidbody->GetVelocity();
-            UpdateMotion(velocity);
-
+            const auto velocity      = m_pRigidbody->GetVelocity();
             const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
             const auto previousState = m_driveState.GetState();
             m_driveState.Update(input.drive, forwardSpeed);
@@ -303,134 +302,6 @@ namespace Game
         }
 
         /// <summary>
-        /// 旋回中も進行方向の変化を拾うため、ワールド座標で速度差を求めてから車体基準に変換する
-        /// </summary>
-        /// <param name="velocity">固定更新の開始時点でのワールド速度 [m/s]</param>
-        void Car::UpdateMotion(const DSMath::Vector3& velocity)
-        {
-            if (!std::isfinite(velocity.LengthSquared()))
-            {
-                ResetMotion();
-                return;
-            }
-
-            if (m_previousVelocity)
-            {
-                auto inverse = m_pTransform->GetRotationQuaternion();
-                inverse.Conjugate();
-                const auto previous = DSMath::Vector3::Transform(*m_previousVelocity, inverse);
-                const auto change   = DSMath::Vector3::Transform(velocity - *m_previousVelocity, inverse);
-                if (!std::isfinite(change.LengthSquared()) || !std::isfinite(previous.LengthSquared()))
-                {
-                    ResetMotion();
-                    return;
-                }
-                m_motion = Motion {change, std::hypot(previous.x, previous.z)};
-            }
-            m_previousVelocity = velocity;
-        }
-
-        /// <summary>
-        /// 再配置や無効化をまたいで速度差を取らないよう、車体の移動履歴を破棄する
-        /// </summary>
-        void Car::ResetMotion()
-        {
-            m_previousVelocity.reset();
-            m_motion.reset();
-            m_launchShake = {};
-        }
-
-        /// <summary>
-        /// 車速と接地輪の空転から、カメラとメーターで共通の発進・再加速時の揺れを求める
-        /// </summary>
-        /// <param name="dt">前フレームからの経過時間 [秒]</param>
-        void Car::UpdateLaunchShake(float dt)
-        {
-            constexpr float RESET_FRAME_TIME = 0.25f;   // 速度の履歴を破棄するフレーム間隔 [秒]
-            constexpr float SPEED_RESPONSE   = 8.0f;    // 発進判定用の応答係数。画角の調整とは独立させる [1/s]
-            constexpr float FADE_START_KMH   = 40.0f;   // 車速に応じて揺れを弱め始める速度 [km/h]
-            constexpr float MAX_SPEED_KMH    = 110.0f;  // 新たな揺れを加えなくなる速度 [km/h]
-            constexpr float START_ACCEL      = 1.0f;    // 揺れ始める加速度 [m/s²]
-            constexpr float FULL_ACCEL       = 6.0f;    // 揺れが最大になる加速度 [m/s²]
-            constexpr float REACCEL_SHAKE    = 0.65f;   // アクセルを踏み直した瞬間の揺れの強さ（0～1）
-            constexpr float FULL_SLIP        = 4.0f;    // 空転による揺れが最大になる前後スリップ速度 [m/s]
-            constexpr float RISE_RESPONSE    = 18.0f;   // 加速に合わせて揺れを強める速さ [1/s]
-            constexpr float DECAY_RESPONSE   = 3.0f;    // 揺れが収まる速さ [1/s]
-
-            auto& shake = m_launchShake;
-            if (!m_controlsEnabled || !m_motion || !m_pRigidbody || !std::isfinite(dt) || dt <= 0.0f)
-            {
-                shake = {};
-                return;
-            }
-
-            const auto velocity = m_pRigidbody->GetVelocity();
-            if (!std::isfinite(velocity.LengthSquared()))
-            {
-                shake = {};
-                return;
-            }
-
-            // 走行中の復帰や長いフレームをまたいだ速度差は急加速に含めない。
-            const float groundSpeed   = std::hypot(velocity.x, velocity.z);
-            const bool drivingForward = GetDriveState() == State::CarDriveState::State::Forward;
-            if (!shake.initialized || dt > RESET_FRAME_TIME)
-            {
-                shake                   = {};
-                shake.groundSpeed       = groundSpeed;
-                shake.wasDrivingForward = drivingForward;
-                shake.initialized       = true;
-                return;
-            }
-
-            // 加速度には上下動を含めず、速度による減衰にはメーターと同じ車体基準の平面速度を使う。
-            Math::SmoothFollow(groundSpeed, SPEED_RESPONSE, dt, shake.groundSpeed, shake.acceleration);
-            const bool canShake  = drivingForward && (!shake.wasDrivingForward || shake.acceleration > START_ACCEL);
-            const float speedKmh = canShake ? CalculatePlanarSpeedMps() * 3.6f : 0.0f;
-            float target         = 0.0f;
-            if (canShake && speedKmh < MAX_SPEED_KMH && CountGroundedWheels() > 0)
-            {
-                const float speedRatio = std::clamp((speedKmh - FADE_START_KMH) / (MAX_SPEED_KMH - FADE_START_KMH), 0.0f, 1.0f);
-                const float speedFade  = 1.0f - speedRatio * speedRatio * (3.0f - 2.0f * speedRatio);
-
-                // 再加速では車速の変化が現れる前に一度だけ揺らす。停止からの発進は加速度に合わせる。
-                if (!shake.wasDrivingForward)
-                {
-                    const float movingRatio = std::clamp(speedKmh / FADE_START_KMH, 0.0f, 1.0f);
-                    shake.strength          = (std::max)(shake.strength, REACCEL_SHAKE * movingRatio * speedFade);
-                }
-
-                // 接地していない車輪のスリップ速度は0。駆動方向に空転した分だけを拾う。
-                float slip = 0.0f;
-                for (const auto& wheel : m_wheels)
-                {
-                    if (wheel)
-                    {
-                        slip = (std::max)(slip, wheel->GetState().longitudinalSlip);
-                    }
-                }
-
-                const float accelRatio = std::clamp((shake.acceleration - START_ACCEL) / (FULL_ACCEL - START_ACCEL), 0.0f, 1.0f);
-                const float slipRatio  = std::clamp(slip / FULL_SLIP, 0.0f, 1.0f);
-                target                 = speedFade * accelRatio * std::lerp(0.6f, 1.0f, slipRatio);
-            }
-            shake.wasDrivingForward = drivingForward;
-
-            const float response = target > shake.strength ? RISE_RESPONSE : DECAY_RESPONSE;
-            shake.strength += (target - shake.strength) * (1.0f - std::exp(-response * dt));
-            if (target == 0.0f && shake.strength < 0.001f)
-            {
-                shake.elapsed  = 0.0f;
-                shake.strength = 0.0f;
-                shake.offset   = DSMath::Vector2::Zero;
-                return;
-            }
-
-            shake.elapsed += dt;
-            shake.offset = Math::CalculateLaunchShake(shake.elapsed, shake.strength);
-        }
-
-        /// <summary>
         /// 車をスタート位置に戻す
         /// </summary>
         void Car::ResetVehiclePose()
@@ -445,11 +316,14 @@ namespace Game
         /// <param name="yaw">復帰時の車の向き（度）</param>
         void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
         {
-            ResetMotion();
             ResetControls();
             if (m_pCarAudio)
             {
                 m_pCarAudio->ResetDrivingSounds();
+            }
+            if (auto shake = FindComponent<Component::CarShake>())
+            {
+                shake->ResetShake();
             }
             if (auto dust = FindComponent<Component::SandDustEmitter>())
             {

@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "Car.h"
+#include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
 
 // API
@@ -23,24 +24,9 @@ namespace Game
         {
             using TimeAttackCanvas::Canvas;
 
-            constexpr float DIAL_MAX_KMH    = 240.0f;
-            constexpr float RADIUS          = 76.0f;
-            constexpr float DEG_TO_RAD      = std::numbers::pi_v<float> / 180.0f;
-            constexpr float IMPACT_DURATION = 0.30f;  // 衝撃から余震が収まるまでの時間 [秒]
-
-            /// <summary>
-            /// 停車中や細かな凹凸による振動を除き、加速度に応じた移動量を求める
-            /// </summary>
-            /// <param name="acceleration">平滑化した車体の加速度 [m/s²]</param>
-            /// <param name="gain">加速度あたりの移動量 [px/(m/s²)]</param>
-            /// <returns>基準解像度での移動量 [px]</returns>
-            float CalculateSway(float acceleration, float gain)
-            {
-                constexpr float DEAD_ZONE  = 0.6f;
-                constexpr float MAX_OFFSET = 7.0f;
-                const float magnitude      = (std::max)(0.0f, std::abs(acceleration) - DEAD_ZONE);
-                return std::copysign((std::min)(magnitude * gain, MAX_OFFSET), acceleration);
-            }
+            constexpr float DIAL_MAX_KMH = 240.0f;
+            constexpr float RADIUS       = 76.0f;
+            constexpr float DEG_TO_RAD   = std::numbers::pi_v<float> / 180.0f;
 
             // 画面左から時計回りに、1 km/h につき1度進む。
             constexpr float Angle(float kmh)
@@ -164,78 +150,38 @@ namespace Game
         void SpeedMeter::OnDisable()
         {
             System::UI::UnregisterPanel(m_panelName);
-            m_sway = {};
         }
 
         /// <summary>
-        /// 物理ステップごとの速度変化から、旋回・起伏による揺れと瞬間的な衝撃を分けて更新する
+        /// 表示対象の車と、揺れを取得するコンポーネントを設定する。
         /// </summary>
-        void SpeedMeter::FixedUpdate()
+        /// <param name="car">車速と駆動方向を表示する車</param>
+        void SpeedMeter::SetTarget(my::observer_ptr<const Car> car)
         {
-            GameObject::FixedUpdate();
-            if (!m_pCar || !m_pCar->GetMotion())
-            {
-                m_sway = {};
-                return;
-            }
-
-            constexpr float dt = Utility::Timer::FIXED_DELTA_TIME;
-            const auto& motion = *m_pCar->GetMotion();
-            const auto& change = motion.velocityChange;
-
-            // 通常の制動より十分大きな前後・左右の速度変化だけを衝撃として扱う。着地の上下動は含めない。
-            constexpr float IMPACT_START = 2.0f;          // 1ステップで衝撃とみなす速度変化 [m/s]
-            constexpr float IMPACT_FULL  = 12.0f;         // 衝撃の強さが最大になる速度変化 [m/s]
-            constexpr float SPEED_START  = 10.0f / 3.6f;  // 衝撃を感じ始める車速 [m/s]
-            constexpr float SPEED_FULL   = 150.0f / 3.6f;
-            constexpr float MAX_IMPACT   = 12.0f;  // 衝撃直後の最大変位 [px]
-            const float planarChange     = std::hypot(change.x, change.z);
-            m_sway.impactRemaining       = (std::max)(0.0f, m_sway.impactRemaining - dt);
-            if (planarChange > IMPACT_START && motion.previousPlanarSpeed > SPEED_START)
-            {
-                // 高速でかすったときは弱くし、連続した接触ではより強い衝撃だけを採用する。
-                const float speedRatio  = std::clamp((motion.previousPlanarSpeed - SPEED_START) / (SPEED_FULL - SPEED_START), 0.0f, 1.0f);
-                const float changeRatio = std::clamp((planarChange - IMPACT_START) / (IMPACT_FULL - IMPACT_START), 0.0f, 1.0f);
-                const float amplitude   = MAX_IMPACT * speedRatio * changeRatio;
-                if (m_sway.impactRemaining == 0.0f || amplitude > m_sway.impact.Length())
-                {
-                    // 側面衝突はぶつかった側へ、正面衝突は上へ振る。
-                    const DSMath::Vector2 direction(-change.x / planarChange, change.z / planarChange);
-                    m_sway.impact          = direction * amplitude;
-                    m_sway.impactRemaining = IMPACT_DURATION;
-                }
-            }
-
-            // 前後の加減速は使わない。旋回方向に寄せ、車体が上に押し上げられたときは画面下へ沈める。
-            constexpr float ACCEL_RESPONSE = 18.0f;  // 路面の細かな振動を抑える応答係数 [1/s]
-            constexpr float SWAY_RESPONSE  = 14.0f;  // 目標位置へ追従する応答係数 [1/s]
-            const float lateral            = planarChange > IMPACT_START ? 0.0f : change.x / dt;
-            const DSMath::Vector2 acceleration(lateral, change.y / dt);
-            m_sway.acceleration = DSMath::Vector2::Lerp(m_sway.acceleration, acceleration, 1.0f - std::exp(-ACCEL_RESPONSE * dt));
-            const DSMath::Vector2 target(CalculateSway(m_sway.acceleration.x, 0.65f), CalculateSway(m_sway.acceleration.y, 0.35f));
-            m_sway.offset = DSMath::Vector2::Lerp(m_sway.offset, target, 1.0f - std::exp(-SWAY_RESPONSE * dt));
+            m_pCar      = car;
+            m_pCarShake = car ? car->FindComponent<Component::CarShake>() : nullptr;
         }
 
         /// <summary>
-        /// 旋回・起伏による変位に発進時の揺れと衝突の余震を重ね、画面端の余白を確保する
+        /// 車体の揺れを基準解像度の画面座標に換算し、画面端の余白を確保する。
         /// </summary>
         /// <returns>メーター全体の変位 [px]</returns>
         DSMath::Vector2 SpeedMeter::CalculateOffset() const
         {
-            constexpr float MAX_LAUNCH_SHAKE = 2.5f;  // 発進時の上下の最大振幅 [px]
+            if (!m_pCarShake)
+            {
+                return DSMath::Vector2::Zero;
+            }
+
+            constexpr float MAX_SWAY         = 7.0f;   // 旋回・起伏による最大変位 [px]
+            constexpr float MAX_IMPACT       = 12.0f;  // 衝撃直後の最大変位 [px]
+            constexpr float MAX_LAUNCH_SHAKE = 2.5f;   // 発進時の上下の最大振幅 [px]
             constexpr float LIMIT            = 14.0f;
 
-            // カメラが右・上に動くと画面内の車は左・下に動く。メーターも車と同じ向きに揺らす。
-            const auto& shake = m_pCar->GetLaunchShake();
-            auto offset       = m_sway.offset + DSMath::Vector2(-shake.x, shake.y) * MAX_LAUNCH_SHAKE;
-            if (m_sway.impactRemaining > 0.0f)
-            {
-                const float remaining = m_sway.impactRemaining / IMPACT_DURATION;
-                const float phase     = (1.0f - remaining) * 3.0f * std::numbers::pi_v<float>;
-                const float wave      = remaining * remaining * remaining * std::cos(phase);
-                offset += m_sway.impact * wave;
-            }
-            return {std::clamp(offset.x, -LIMIT, LIMIT), std::clamp(offset.y, -LIMIT, LIMIT)};
+            // 発進時は画面内の車に合わせてカメラと逆向きに動かし、画面下を正に変換する。
+            const auto offset = m_pCarShake->GetSway() * MAX_SWAY + m_pCarShake->CalculateImpactShake() * MAX_IMPACT
+                                - m_pCarShake->GetLaunchShake() * MAX_LAUNCH_SHAKE;
+            return {std::clamp(offset.x, -LIMIT, LIMIT), std::clamp(-offset.y, -LIMIT, LIMIT)};
         }
 
         /// <summary>
@@ -244,12 +190,6 @@ namespace Game
         void SpeedMeter::LateUpdate()
         {
             GameObject::LateUpdate();
-
-            // 固定更新後に車が復帰したフレームにも、復帰前の揺れを残さない。
-            if (!m_pCar || !m_pCar->GetMotion())
-            {
-                m_sway = {};
-            }
 
             constexpr float RESPONSE_SECONDS = 0.045f;
             const float kmh                  = m_pCar ? m_pCar->CalculatePlanarSpeedMps() * 3.6f : 0.0f;
