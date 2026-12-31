@@ -110,7 +110,7 @@ Application::ExitCode Application::Initialize(const AppConfig& config)
 {
     // 初期化の途中で失敗しても、そこまでに取得したリソースを解放できるようにする
     m_finalizers.push_back(System::Window::FinalizeWnd);
-    if (!System::Window::InitializeWnd(config.windowTitle, config.width, config.height))
+    if (!System::Window::InitializeWnd(config.windowTitle, config.width, config.height, config.iconResourceId, config.cursorResourceId))
     {
         return ExitCode::WindowInitializationFailed;
     }

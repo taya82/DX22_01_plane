@@ -13,6 +13,8 @@ struct AppConfig
     uint32_t width;
     uint32_t height;
     bool fullscreen;
+    uint16_t iconResourceId;
+    uint16_t cursorResourceId;
 
     // 描画設定
     float targetFPS;

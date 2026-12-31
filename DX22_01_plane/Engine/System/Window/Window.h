@@ -12,7 +12,11 @@ namespace System
     {
         using ResizeCallback = std::function<void(uint32_t, uint32_t)>;
 
-        [[nodiscard]] bool InitializeWnd(std::wstring_view windowTitle, uint32_t width, uint32_t height);
+        [[nodiscard]] bool InitializeWnd(std::wstring_view windowTitle,
+                                         uint32_t width,
+                                         uint32_t height,
+                                         uint16_t iconResourceId   = 0,
+                                         uint16_t cursorResourceId = 0);
         void FinalizeWnd();
 
         // フルスクリーン切り替え

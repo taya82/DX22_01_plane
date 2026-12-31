@@ -5,8 +5,6 @@
 #include <string>
 #include <utility>
 
-#include "Resource.h"
-
 // ImGuiのWin32プロシージャハンドラ(マウス対応)
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -215,8 +213,10 @@ namespace System
         /// <param name="windowTitle">ウィンドウのタイトル</param>
         /// <param name="width">ウィンドウの幅</param>
         /// <param name="height">ウィンドウの高さ</param>
+        /// <param name="iconResourceId">アイコンのリソースID。0の場合は標準アイコンを使用する</param>
+        /// <param name="cursorResourceId">カーソルのリソースID。0の場合は標準カーソルを使用する</param>
         /// <returns>初期化に成功したかどうか</returns>
-        bool InitializeWnd(std::wstring_view windowTitle, uint32_t width, uint32_t height)
+        bool InitializeWnd(std::wstring_view windowTitle, uint32_t width, uint32_t height, uint16_t iconResourceId, uint16_t cursorResourceId)
         {
             // High-DPI対応
             SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -233,8 +233,8 @@ namespace System
             wc.cbSize        = sizeof(WNDCLASSEXW);
             wc.style         = CS_HREDRAW | CS_VREDRAW;
             wc.lpfnWndProc   = System::Window::WndProc;
-            wc.hIcon         = LoadIconW(hInst, MAKEINTRESOURCEW(IDI_DAMPER_DRIVE));
-            wc.hCursor       = LoadCursorW(hInst, MAKEINTRESOURCEW(IDC_DAMPER_DRIVE));
+            wc.hIcon         = iconResourceId != 0 ? LoadIconW(hInst, MAKEINTRESOURCEW(iconResourceId)) : nullptr;
+            wc.hCursor       = cursorResourceId != 0 ? LoadCursorW(hInst, MAKEINTRESOURCEW(cursorResourceId)) : nullptr;
             wc.hbrBackground = nullptr;  // 背景塗りつぶしなし（チラつき防止）
             wc.lpszMenuName  = nullptr;
             wc.lpszClassName = ClassName;

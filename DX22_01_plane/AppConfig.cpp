@@ -2,6 +2,7 @@
 #include "AppConfig.h"
 
 #include "Engine/Game/Scene/SceneTypes.h"
+#include "Resource.h"
 
 /// <summary>
 /// アプリケーションの起動設定を取得する
@@ -11,10 +12,12 @@ AppConfig GetAppConfig()
 {
     return {
         // ウィンドウ設定
-        .windowTitle = L"DAMPER DRIVE",
-        .width       = 1280,
-        .height      = 720,
-        .fullscreen  = false,
+        .windowTitle      = L"DAMPER DRIVE",
+        .width            = 1280,
+        .height           = 720,
+        .fullscreen       = false,
+        .iconResourceId   = IDI_DAMPER_DRIVE,
+        .cursorResourceId = IDC_DAMPER_DRIVE,
 
         // 描画設定
         .targetFPS         = 120.0f,
