@@ -169,7 +169,14 @@ namespace Game
             std::ifstream file(filePath);
             if (!file)
             {
-                result.message = "設定ファイルが見つからないため、初期プリセットを適用しました。";
+                // 初回起動時は初期プリセットを使用し、保存時にファイルを作成する。
+                std::error_code error;
+                if (!std::filesystem::exists(filePath, error) && !error)
+                {
+                    result.fileMissing = true;
+                    return result;
+                }
+                result.message = "設定ファイルを開けないため、初期プリセットを適用しました。";
                 return result;
             }
 

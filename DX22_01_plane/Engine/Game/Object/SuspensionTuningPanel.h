@@ -62,6 +62,7 @@ namespace Game
             Data::SuspensionTuningProfile m_tuningProfile;
             std::size_t m_selectedPresetIndex;
 
+            bool m_hasSavedSettings;
             bool m_hasUnsavedChanges;
             bool m_isDrawerOpen;
             bool m_focusDrawerOnNextFrame;

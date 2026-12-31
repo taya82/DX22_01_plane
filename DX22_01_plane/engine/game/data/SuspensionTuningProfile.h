@@ -20,9 +20,9 @@ namespace Game
             // フロントのデフォルト値で初期化
             float springStiffness    = 3200.0f;
             float strokeLength       = 0.55f;
-            float compressionDamping = 400.0f;
-            float reboundDamping     = 700.0f;
-            float bumpStopMaxForce   = 1000.0f;
+            float compressionDamping = 500.0f;
+            float reboundDamping     = 750.0f;
+            float bumpStopMaxForce   = 0.0f;
             float maxForce           = 4000.0f;
         };
 
@@ -35,9 +35,9 @@ namespace Game
             SuspensionAxleTuning rear {
                 3000.0f,
                 0.55f,
-                400.0f,
+                500.0f,
                 750.0f,
-                1200.0f,
+                0.0f,
                 4500.0f,
             };
         };

@@ -121,6 +121,7 @@ namespace Game
         SuspensionTuningPanel::SuspensionTuningPanel(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene) :
             GameObject(layer, scene),
             m_selectedPresetIndex(0),
+            m_hasSavedSettings(false),
             m_hasUnsavedChanges(false),
             m_isDrawerOpen(false),
             m_focusDrawerOnNextFrame(false),
@@ -223,7 +224,8 @@ namespace Game
             m_presets                                       = result.collection;
             m_selectedPresetIndex                           = m_presets.activePresetIndex;
             m_tuningProfile                                 = m_presets.presets[m_selectedPresetIndex].profile;
-            m_hasUnsavedChanges                             = !result.succeeded || result.migratedLegacyFormat;
+            m_hasSavedSettings                              = result.succeeded;
+            m_hasUnsavedChanges                             = !result.fileMissing && (!result.succeeded || result.migratedLegacyFormat);
             m_statusMessage                                 = result.message;
 
             ApplySettings();
@@ -245,7 +247,6 @@ namespace Game
             // 選択スロットを車へ適用し、使用中の番号を更新する。
             m_tuningProfile             = slot.profile;
             m_presets.activePresetIndex = m_selectedPresetIndex;
-            m_hasUnsavedChanges         = false;
             ApplySettings();
 
             // GameSceneが同じプリセットを選べるよう、読込時にもアクティブ番号を記録する。
@@ -257,7 +258,9 @@ namespace Game
                 return false;
             }
 
-            m_statusMessage = slot.name + "を読み込み、使用するプリセットとして選択しました。";
+            m_hasSavedSettings  = true;
+            m_hasUnsavedChanges = false;
+            m_statusMessage     = slot.name + "を読み込み、使用するプリセットとして選択しました。";
             API::Audio().Play("PresetSuccessSE");
             return true;
         }
@@ -291,6 +294,7 @@ namespace Game
 
             // 保存成功後に、編集状態を保存内容へ同期する。
             m_tuningProfile     = m_presets.presets[m_selectedPresetIndex].profile;
+            m_hasSavedSettings  = true;
             m_hasUnsavedChanges = false;
             m_statusMessage     = m_presets.presets[m_selectedPresetIndex].name + "へ保存し、使用するプリセットとして選択しました。";
             API::Audio().Play("PresetSuccessSE");
@@ -568,9 +572,13 @@ namespace Game
             {
                 ImGui::TextColored(ImVec4(1.00f, 0.68f, 0.18f, 1.00f), "● 未保存の変更あり");
             }
-            else
+            else if (m_hasSavedSettings)
             {
                 ImGui::TextColored(ImVec4(0.30f, 0.92f, 0.52f, 1.00f), "● 保存済み");
+            }
+            else
+            {
+                ImGui::TextDisabled("● 初期設定");
             }
 
             if (!m_statusMessage.empty())

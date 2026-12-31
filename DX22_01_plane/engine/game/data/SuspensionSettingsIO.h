@@ -17,6 +17,7 @@ namespace Game
         {
             SuspensionPresetCollection collection;
             bool succeeded            = false;
+            bool fileMissing          = false;
             bool migratedLegacyFormat = false;
             std::string message;
         };
