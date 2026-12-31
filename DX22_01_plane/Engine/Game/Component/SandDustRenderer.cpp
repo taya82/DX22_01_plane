@@ -1,6 +1,6 @@
 ﻿//インクルード=================================================
 #include "SandDustRenderer.h"
-#include "Engine/System/Render/GPUProfiler.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <algorithm>
 #include <array>
@@ -47,7 +47,11 @@ namespace Game
             Renderer(owner),
             m_pGroundBody(groundBody),
             m_wheels {}
-        {}
+        {
+#if defined(ENABLE_PROFILER)
+            SetGPUProfilePass(System::Debug::Profiler::GPU::SandDust);
+#endif
+        }
 
         /// <summary>
         /// 砂埃の描画状態とマテリアルを設定する
@@ -190,7 +194,6 @@ namespace Game
                 instances[i]        = {{centre.x, centre.y, centre.z, radius}, {particle.angle, opacity, 0.0f, 0.0f}};
             }
 
-            PROFILE_GPU(SandDust);
             const System::Render::RenderStateScope renderStateScope(m_renderSettings);
             Graphics::Resources::BufferWriter::WriteBuffer("SandDustBuffer", instances);
             for (const auto& shader : m_shaders)

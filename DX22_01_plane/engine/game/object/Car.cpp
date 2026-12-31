@@ -101,6 +101,9 @@ namespace Game
             if (auto renderer = GetModelRenderer())
             {
                 renderer->SetReceiveShadow(false);
+#if defined(ENABLE_PROFILER)
+                renderer->SetGPUProfilePass(System::Debug::Profiler::GPU::Car);
+#endif
             }
 
             // Rigidbody (物理) 追加

@@ -4,6 +4,7 @@
 #include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/System/Debug/Profiler.h"
 #include "ISceneRender.h"
 #include "RenderLayer.h"
 
@@ -48,9 +49,26 @@ namespace System
 
             virtual void Draw(const RenderCamera& camera) = 0;
 
+#if defined(ENABLE_PROFILER)
+            void SetGPUProfilePass(Debug::Profiler::GPU pass)
+            {
+                m_gpuProfilePass = pass;
+            }
+
+            [[nodiscard]] Debug::Profiler::GPU GetGPUProfilePass() const
+            {
+                return m_gpuProfilePass;
+            }
+#endif
+
         private:
             // 登録先は生存中に変えない。Sceneより先に破棄する。
             my::observer_ptr<const Scene> m_registeredScene;
+
+#if defined(ENABLE_PROFILER)
+            // 計測項目が指定されるまでは GPU の描画時間を計測しない。
+            Debug::Profiler::GPU m_gpuProfilePass = Debug::Profiler::GPU::Count;
+#endif
         };
     }  // namespace Scene
 }  // namespace System

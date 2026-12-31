@@ -1,6 +1,6 @@
 ﻿//インクルード=================================================
 #include "DesertRenderer.h"
-#include "Engine/System/Render/GPUProfiler.h"
+#include "Engine/System/Debug/Profiler.h"
 
 #include <algorithm>
 #include <array>
@@ -26,7 +26,11 @@ namespace Game
             m_time(0.0),
             m_capacity(0),
             m_directoryDirty(true)
-        {}
+        {
+#if defined(ENABLE_PROFILER)
+            SetGPUProfilePass(System::Debug::Profiler::GPU::Desert);
+#endif
+        }
 
         /// <summary>
         /// 物理更新に合わせて、タイヤ跡の経過時間を進める
@@ -80,7 +84,6 @@ namespace Game
             const auto context = System::Render::GetDeviceContext();
             context->PSSetShaderResources(2, 2, views);
 
-            PROFILE_GPU(Desert);
             MeshRenderer::Draw(camera);
 
             // 後続の描画に地形専用の設定を持ち越さないよう、使用したスロットを空ける。

@@ -225,6 +225,10 @@ namespace System
                 {
                     if (object->IsRenderEnabled() && (!object->IsFrustumCullingEnabled() || camera.Intersects(object->GetRenderBounds())))
                     {
+#if defined(ENABLE_PROFILER)
+                        const auto pass = object->GetGPUProfilePass();
+                        System::Render::GPUProfiler::Scope gpuScope(pass, pass != Debug::Profiler::GPU::Count);
+#endif
                         object->Draw(camera);
                     }
                 }

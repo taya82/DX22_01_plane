@@ -45,8 +45,10 @@ namespace Game
 
             void ResetWheelHistory();
 
-        public:
-            // --- ゲッター ---
+            [[nodiscard]] bool IsRenderEnabled() const override
+            {
+                return !m_particles.empty() && !m_materials.empty() && Renderer::IsRenderEnabled();
+            }
 
             [[nodiscard]] bool IsLaunchBurst() const
             {
@@ -57,6 +59,9 @@ namespace Game
             {
                 return m_landingBurst;
             }
+
+        public:
+            // --- ゲッター ---
 
             [[nodiscard]] System::Scene::RenderLayer GetRenderLayer() const override
             {

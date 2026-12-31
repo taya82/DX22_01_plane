@@ -1,9 +1,5 @@
 ﻿//インクルード=================================================
 #include "MeshRenderer.h"
-#include "Engine/System/Render/GPUProfiler.h"
-#if defined(ENABLE_PROFILER)
-#include "Engine/Game/Object/Car.h"
-#endif
 #include <d3d11.h>
 
 #include <algorithm>
@@ -16,6 +12,7 @@
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
+#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/System/Scene/RenderCamera.h"
 #include "Transform.h"
@@ -65,9 +62,6 @@ namespace Game
             // 描画状態のオーバーライドをスコープ内で適用する
             const System::Render::RenderStateScope renderStateScope(m_renderSettings);
 
-#if defined(ENABLE_PROFILER)
-            System::Render::GPUProfiler::Scope carPass(System::Debug::Profiler::GPU::Car, m_owner->GetTypeInfo().is_derived_from(::Game::Object::Car::s_typeInfo));
-#endif
             BeforeDraw();
             UpdateNodeMatrices();
 
