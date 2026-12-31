@@ -257,10 +257,23 @@ namespace Game
             m_speedKmh                       = std::isfinite(kmh) ? static_cast<int>(std::round(std::clamp(kmh, 0.0f, 999.0f))) : 0;
             m_arcKmh                         = m_speedKmh == 0 ? 0.0f : std::lerp(m_arcKmh, (std::min)(kmh, DIAL_MAX_KMH), alpha);
 
-            // 制動中と惰性走行中は直前の駆動方向を保ち、停止・復帰時はDに戻す。
+            // 後退中でも前進入力で即座にDへ切り替える。前進中のブレーキではRにしない。
             using Drive      = State::CarDriveState::State;
+            using Input      = State::CarDriveState::Input;
             const auto state = m_pCar ? m_pCar->GetDriveState() : Drive::Coasting;
-            m_reverse        = state == Drive::Reverse || (m_reverse && state != Drive::Forward && m_speedKmh > 0);
+            const auto input = m_pCar ? m_pCar->GetDriveInput() : Input::None;
+            if (input == Input::Forward || state == Drive::Forward)
+            {
+                m_reverse = false;
+            }
+            else if (input == Input::Reverse && state == Drive::Reverse)
+            {
+                m_reverse = true;
+            }
+            else if (m_speedKmh == 0)
+            {
+                m_reverse = false;
+            }
         }
 
         /// <summary>

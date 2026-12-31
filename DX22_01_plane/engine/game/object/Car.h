@@ -87,6 +87,11 @@ namespace Game
                 return m_driveState.GetState();
             }
 
+            [[nodiscard]] State::CarDriveState::Input GetDriveInput() const
+            {
+                return m_controlInput.drive;
+            }
+
             [[nodiscard]] const std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>& GetSuspensions() const
             {
                 return m_suspensions;
