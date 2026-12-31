@@ -9,6 +9,10 @@
 // API
 #include "Engine/API/PhysicsManagerAPI.h"
 
+#ifdef _DEBUG
+    #include "Engine/System/Debug/Primitive.h"
+#endif
+
 namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
@@ -74,5 +78,24 @@ namespace Game
                 }
             }
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// PhysXの半サイズから箱の各辺の長さを求め、ワイヤーを描画する。
+        /// </summary>
+        /// <param name="geometry">PhysXが保持する形状</param>
+        /// <param name="pose">形状のワールド姿勢</param>
+        void BoxCollider::DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const
+        {
+            if (geometry.getType() != physx::PxGeometryType::eBOX)
+            {
+                return;
+            }
+
+            const auto halfExtents = geometry.box().halfExtents;
+            SetDebugDrawState({halfExtents.x * 2.0f, halfExtents.y * 2.0f, halfExtents.z * 2.0f}, pose);
+            System::Debug::Primitive::DrawWireBox(false);
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

@@ -10,6 +10,10 @@
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
 
+#ifdef _DEBUG
+    #include "Engine/System/Debug/Primitive.h"
+#endif
+
 namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
@@ -180,5 +184,23 @@ namespace Game
             return DSMath::Matrix::CreateFromQuaternion(System::Physics::ToQuaternion(pose.q))
                    * DSMath::Matrix::CreateTranslation(System::Physics::ToVector3(pose.p));
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// 基準の32角柱に車輪の幅と半径を適用してワイヤーを描画する。
+        /// </summary>
+        /// <param name="geometry">PhysXが保持する形状</param>
+        /// <param name="pose">形状のワールド姿勢</param>
+        void WheelCollider::DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const
+        {
+            if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
+            {
+                return;
+            }
+
+            SetDebugDrawState(System::Physics::ToVector3(geometry.convexMesh().scale.scale), pose);
+            System::Debug::Primitive::DrawWireWheel(false);
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

@@ -26,6 +26,10 @@ namespace Game
 
         private:
             void CalulateShapeGeometry() override;
+
+#ifdef _DEBUG
+            void DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const override;
+#endif
         };
     }  // namespace Component
 }  // namespace Game

@@ -73,6 +73,10 @@ namespace Game
         private:
             void CalulateShapeGeometry() override;
             [[nodiscard]] DirectX::SimpleMath::Matrix CalculateLocalMatrix() const;
+
+#ifdef _DEBUG
+            void DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const override;
+#endif
         };
     }  // namespace Component
 }  // namespace Game

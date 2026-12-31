@@ -9,6 +9,12 @@
 #include "Engine/System/Debug/Logger.h"
 #include "Rigidbody.h"
 
+#ifdef _DEBUG
+    #include "Engine/System/Debug/Primitive.h"
+    #include "Engine/System/Physics/PhysXMathConversion.h"
+    #include "Engine/System/Render/Pipeline.h"
+#endif
+
 namespace Game
 {
     namespace Component
@@ -94,5 +100,50 @@ namespace Game
             const physx::PxConvexMeshGeometry geometry(mesh.get());
             m_pShape.reset(physics->createShape(geometry, *m_pMaterial, true));
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// 車体の凸メッシュから各面の辺を取り出して描画する。
+        /// </summary>
+        /// <param name="geometry">PhysXが保持する形状</param>
+        /// <param name="pose">形状のワールド姿勢</param>
+        void CarBodyCollider::DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const
+        {
+            if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
+            {
+                return;
+            }
+
+            SetDebugDrawState(System::Physics::ToVector3(geometry.convexMesh().scale.scale), pose);
+
+            const auto* mesh     = geometry.convexMesh().convexMesh;
+            const auto* vertices = mesh->getVertices();
+            const auto* indices  = mesh->getIndexBuffer();
+            for (physx::PxU32 i = 0; i < mesh->getNbPolygons(); ++i)
+            {
+                physx::PxHullPolygon polygon;
+                if (!mesh->getPolygonData(i, polygon))
+                {
+                    continue;
+                }
+
+                // 隣接面では辺の向きが逆になるため、片側の面からだけ描画する。
+                const auto* face = indices + polygon.mIndexBase;
+                for (physx::PxU32 j = 0; j < polygon.mNbVerts; ++j)
+                {
+                    const auto start = face[j];
+                    const auto end   = face[(j + 1) % polygon.mNbVerts];
+                    if (start < end)
+                    {
+                        System::Debug::Primitive::AddLine(System::Physics::ToVector3(vertices[start]), System::Physics::ToVector3(vertices[end]));
+                    }
+                }
+            }
+
+            System::Render::SetDepthEnable(false);
+            System::Debug::Primitive::DrawLines();
+            System::Render::SetDepthEnable(true);
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

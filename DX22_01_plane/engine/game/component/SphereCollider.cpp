@@ -8,6 +8,10 @@
 // API
 #include "Engine/API/PhysicsManagerAPI.h"
 
+#ifdef _DEBUG
+    #include "Engine/System/Debug/Primitive.h"
+#endif
+
 namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
@@ -72,5 +76,24 @@ namespace Game
                 }
             }
         }
+
+#ifdef _DEBUG
+        /// <summary>
+        /// PhysXの半径に合わせて球のワイヤーを描画する。
+        /// </summary>
+        /// <param name="geometry">PhysXが保持する形状</param>
+        /// <param name="pose">形状のワールド姿勢</param>
+        void SphereCollider::DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const
+        {
+            if (geometry.getType() != physx::PxGeometryType::eSPHERE)
+            {
+                return;
+            }
+
+            const float radius = geometry.sphere().radius;
+            SetDebugDrawState({radius, radius, radius}, pose);
+            System::Debug::Primitive::DrawWireSphere(false);
+        }
+#endif
     }  // namespace Component
 }  // namespace Game

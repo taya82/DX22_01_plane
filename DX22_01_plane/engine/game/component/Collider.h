@@ -9,8 +9,13 @@
 #include "Engine/System/Physics/IPhysicsEventReceiver.h"
 #include "Engine/System/Physics/PxUniquePtr.h"
 
+#ifdef _DEBUG
+    #include <foundation/PxTransform.h>
+#endif
+
 namespace physx
 {
+    class PxGeometryHolder;
     class PxShape;
     class PxMaterial;
 }  // namespace physx
@@ -105,6 +110,12 @@ namespace Game
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
             [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current, const DirectX::SimpleMath::Vector3& value);
+
+#ifdef _DEBUG
+            // デバッグ表示に対応する形状だけがオーバーライドする。
+            virtual void DrawDebugShape(const physx::PxGeometryHolder&, const physx::PxTransform&) const {}
+            void SetDebugDrawState(const DirectX::SimpleMath::Vector3& scale, const physx::PxTransform& pose) const;
+#endif
 
         private:
             // 物理側から通知を受け取る

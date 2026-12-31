@@ -20,7 +20,6 @@
 
     #include "Engine/Game/Core/RenderLayer.h"
     #include "Engine/System/Debug/Primitive.h"
-    #include "Engine/System/Render/Pipeline.h"
     #include "Engine/System/Scene/Renderer.h"
     #include "Engine/System/UI/Renderer.h"
 #endif
@@ -428,7 +427,7 @@ namespace Game
         }
 
         /// <summary>
-        /// Colliderの種類に応じて、PhysXが保持する寸法と姿勢でワイヤーを描画する。
+        /// PhysXから形状とワールド姿勢を取得し、各Colliderに描画を任せる。
         /// </summary>
         void Collider::DebugDraw() const
         {
@@ -443,58 +442,20 @@ namespace Game
                 return;
             }
 
-            const physx::PxTransform pxPose = actor->getGlobalPose() * m_pShape->getLocalPose();
-            const DSMath::Vector3 position(pxPose.p.x, pxPose.p.y, pxPose.p.z);
-            const DSMath::Quaternion rotation(pxPose.q.x, pxPose.q.y, pxPose.q.z, pxPose.q.w);
+            const physx::PxTransform pose          = actor->getGlobalPose() * m_pShape->getLocalPose();
             const physx::PxGeometryHolder geometry = m_pShape->getGeometry();
+            DrawDebugShape(geometry, pose);
+        }
 
-            DSMath::Vector3 scale;
-            // 描画する種類は自前のTypeで選ぶ。
-            // PhysXの種類は、対応するジオメトリを安全に取得するために確認する。
-            switch (m_type)
-            {
-                case Type::Box:
-                {
-                    if (geometry.getType() != physx::PxGeometryType::eBOX)
-                    {
-                        return;
-                    }
-
-                    const physx::PxVec3 halfExtents = geometry.box().halfExtents;
-                    scale                           = DSMath::Vector3(halfExtents.x * 2.0f, halfExtents.y * 2.0f, halfExtents.z * 2.0f);
-                    break;
-                }
-
-                case Type::Sphere:
-                {
-                    if (geometry.getType() != physx::PxGeometryType::eSPHERE)
-                    {
-                        return;
-                    }
-
-                    const float radius = geometry.sphere().radius;
-                    scale              = DSMath::Vector3(radius, radius, radius);
-                    break;
-                }
-
-                case Type::CarBody:
-                case Type::Wheel:
-                {
-                    if (geometry.getType() != physx::PxGeometryType::eCONVEXMESH)
-                    {
-                        return;
-                    }
-
-                    // 車体は実寸で生成し、車輪は基準の32角柱に幅と半径を掛ける。
-                    const auto dimensions = geometry.convexMesh().scale.scale;
-                    scale                 = DSMath::Vector3(dimensions.x, dimensions.y, dimensions.z);
-                    break;
-                }
-
-                default:
-                    return;
-            }
-
+        /// <summary>
+        /// 形状の寸法と姿勢からワールド行列を作成し、表示色とともに設定する。
+        /// </summary>
+        /// <param name="scale">描画する形状のスケール</param>
+        /// <param name="pose">PhysXが保持するワールド姿勢</param>
+        void Collider::SetDebugDrawState(const DSMath::Vector3& scale, const physx::PxTransform& pose) const
+        {
+            const auto position = System::Physics::ToVector3(pose.p);
+            const auto rotation = System::Physics::ToQuaternion(pose.q);
             const DSMath::Matrix world =
                 DSMath::Matrix::CreateScale(scale) * DSMath::Matrix::CreateFromQuaternion(rotation) * DSMath::Matrix::CreateTranslation(position);
 
@@ -505,57 +466,6 @@ namespace Game
 
             System::Debug::Primitive::SetColor(color);
             System::Debug::Primitive::SetWorldMatrix(world.Transpose());
-
-            switch (m_type)
-            {
-                case Type::Box:
-                    System::Debug::Primitive::DrawWireBox(false);
-                    break;
-
-                case Type::Sphere:
-                    System::Debug::Primitive::DrawWireSphere(false);
-                    break;
-
-                case Type::Wheel:
-                    System::Debug::Primitive::DrawWireWheel(false);
-                    break;
-
-                case Type::CarBody:
-                {
-                    const auto* mesh     = geometry.convexMesh().convexMesh;
-                    const auto* vertices = mesh->getVertices();
-                    const auto* indices  = mesh->getIndexBuffer();
-                    for (physx::PxU32 i = 0; i < mesh->getNbPolygons(); ++i)
-                    {
-                        physx::PxHullPolygon polygon;
-                        if (!mesh->getPolygonData(i, polygon))
-                        {
-                            continue;
-                        }
-
-                        // 隣接面では辺の向きが逆になるため、片側の面からだけ描画する。
-                        const auto* face = indices + polygon.mIndexBase;
-                        for (physx::PxU32 j = 0; j < polygon.mNbVerts; ++j)
-                        {
-                            const auto start = face[j];
-                            const auto end   = face[(j + 1) % polygon.mNbVerts];
-                            if (start < end)
-                            {
-                                System::Debug::Primitive::AddLine(System::Physics::ToVector3(vertices[start]),
-                                                                  System::Physics::ToVector3(vertices[end]));
-                            }
-                        }
-                    }
-
-                    System::Render::SetDepthEnable(false);
-                    System::Debug::Primitive::DrawLines();
-                    System::Render::SetDepthEnable(true);
-                    break;
-                }
-
-                default:
-                    break;
-            }
         }
 #endif
     }  // namespace Component
