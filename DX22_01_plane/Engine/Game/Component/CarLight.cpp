@@ -6,7 +6,7 @@
 #include <string_view>
 
 #include "Engine/Game/Object/Car.h"
-#include "Engine/Game/State/CarDriveState.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "MeshRenderer.h"
 
@@ -128,13 +128,12 @@ namespace Game
                 return LampState::Off;
             }
 
-            using DriveState = State::CarDriveState::State;
             const auto state = m_pCar->GetDriveState();
-            if (state == DriveState::Braking && m_pCar->GetDriveInput() == State::CarDriveState::Input::Reverse)
+            if (state == State::DriveState::Braking && m_pCar->GetDriveInput() == State::DriveInput::Reverse)
             {
                 return LampState::Brake;
             }
-            return state == DriveState::Reverse ? LampState::Reverse : LampState::Off;
+            return state == State::DriveState::Reverse ? LampState::Reverse : LampState::Off;
         }
 
         /// <summary>

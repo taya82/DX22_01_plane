@@ -7,6 +7,7 @@
 
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/TitleCar.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 #include "SandDustEmitter.h"
 
 // API
@@ -158,9 +159,8 @@ namespace Game
         /// <param name="spinning">タイヤが空転中かどうか</param>
         void CarAudio::UpdateDrivingSounds(float deltaTime, bool spinning)
         {
-            using DriveState       = State::CarDriveState::State;
             const auto state       = m_pCar->GetDriveState();
-            const bool driving     = state == DriveState::Forward || state == DriveState::Reverse;
+            const bool driving     = state == State::DriveState::Forward || state == State::DriveState::Reverse;
             const bool grounded    = m_pCar->CountGroundedWheels() > 0;
             const float speed      = m_pCar->CalculatePlanarSpeedMps();
             const float speedRatio = std::clamp(speed / FULL_SOUND_SPEED, 0.0f, 1.0f);

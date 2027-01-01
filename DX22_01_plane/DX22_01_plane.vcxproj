@@ -317,6 +317,7 @@
     <ClCompile Include="Engine\Game\Component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarController.cpp" />
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp" />
     <ClCompile Include="Engine\Game\Component\CarRecovery.cpp" />
     <ClCompile Include="Engine\Game\Component\CarLight.cpp" />
@@ -371,7 +372,6 @@
     <ClCompile Include="Engine\Game\Scene\LoadScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\ResultScene.cpp" />
     <ClCompile Include="Engine\Game\Scene\TitleScene.cpp" />
-    <ClCompile Include="Engine\Game\State\CarDriveState.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\AssetLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Assets\Mesh.cpp" />
@@ -477,6 +477,7 @@
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\CarAudio.h" />
+    <ClInclude Include="Engine\Game\Component\CarController.h" />
     <ClInclude Include="Engine\Game\Component\CarDrive.h" />
     <ClInclude Include="Engine\Game\Component\CarRecovery.h" />
     <ClInclude Include="Engine\Game\Component\CarLight.h" />
@@ -582,7 +583,7 @@
     <ClInclude Include="Engine\Game\Scene\SceneTypes.h" />
     <ClInclude Include="Engine\Game\Scene\UIAssets.h" />
     <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
-    <ClInclude Include="Engine\Game\State\CarDriveState.h" />
+    <ClInclude Include="Engine\Game\State\CarDriveTypes.h" />
     <ClInclude Include="Engine\System\Audio\AudioManager.h" />
     <ClInclude Include="Engine\System\Debug\Logger.h" />
     <ClInclude Include="Engine\System\Debug\Profiler.h" />

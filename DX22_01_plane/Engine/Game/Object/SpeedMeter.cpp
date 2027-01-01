@@ -9,6 +9,7 @@
 #include "Car.h"
 #include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 
 // API
 #include "Engine/API/SceneManagerAPI.h"
@@ -198,15 +199,13 @@ namespace Game
             m_arcKmh                         = m_speedKmh == 0 ? 0.0f : std::lerp(m_arcKmh, (std::min)(kmh, DIAL_MAX_KMH), alpha);
 
             // 後退中でも前進入力で即座にDへ切り替える。前進中のブレーキではRにしない。
-            using Drive      = State::CarDriveState::State;
-            using Input      = State::CarDriveState::Input;
-            const auto state = m_pCar ? m_pCar->GetDriveState() : Drive::Coasting;
-            const auto input = m_pCar ? m_pCar->GetDriveInput() : Input::None;
-            if (input == Input::Forward || state == Drive::Forward)
+            const auto state = m_pCar ? m_pCar->GetDriveState() : State::DriveState::Coasting;
+            const auto input = m_pCar ? m_pCar->GetDriveInput() : State::DriveInput::None;
+            if (input == State::DriveInput::Forward || state == State::DriveState::Forward)
             {
                 m_reverse = false;
             }
-            else if (input == Input::Reverse && state == Drive::Reverse)
+            else if (input == State::DriveInput::Reverse && state == State::DriveState::Reverse)
             {
                 m_reverse = true;
             }

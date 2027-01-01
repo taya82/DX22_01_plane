@@ -2,7 +2,7 @@
 
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
-#include "Engine/Game/State/CarDriveState.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 
 namespace Game
 {
@@ -30,11 +30,11 @@ namespace Game
 
         public:
             void ResetState();
-            void OnDriveStateChanged(State::CarDriveState::State state, float speedSquared);
+            void OnDriveStateChanged(State::DriveState state, float speedSquared);
 
-            [[nodiscard]] DriveForces UpdateDriveForces(State::CarDriveState::State state, float forwardSpeed, bool controlsEnabled, float deltaTime);
+            [[nodiscard]] DriveForces UpdateDriveForces(State::DriveState state, float forwardSpeed, bool controlsEnabled, float deltaTime);
 
-            [[nodiscard]] float CalculateLaunchAssistAcceleration(State::CarDriveState::State state,
+            [[nodiscard]] float CalculateLaunchAssistAcceleration(State::DriveState state,
                                                                   const Rigidbody& body,
                                                                   bool grounded,
                                                                   float maxSpeed,
@@ -49,7 +49,7 @@ namespace Game
             float m_launchAssistElapsed = 0.0f;
 
         private:
-            void UpdateDriveForceRamp(State::CarDriveState::State state, float deltaTime);
+            void UpdateDriveForceRamp(State::DriveState state, float deltaTime);
         };
     }  // namespace Component
 }  // namespace Game

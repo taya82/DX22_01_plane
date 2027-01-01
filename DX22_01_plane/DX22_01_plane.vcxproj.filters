@@ -609,9 +609,6 @@
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\State\CarDriveState.cpp">
-      <Filter>ソース ファイル\04_Game\State</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\System\Scene\RenderCamera.cpp">
       <Filter>ソース ファイル\03_System\Scene</Filter>
     </ClCompile>
@@ -757,6 +754,9 @@
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarController.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp">
@@ -1136,7 +1136,7 @@
     <ClInclude Include="Engine\Game\Component\WheelCollider.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Collider\Colliders</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\State\CarDriveState.h">
+    <ClInclude Include="Engine\Game\State\CarDriveTypes.h">
       <Filter>ヘッダー ファイル\04_Game\State</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\Renderer.h">
@@ -1347,6 +1347,9 @@
       <Filter>ヘッダー ファイル\04_Game\Scene\Scenes</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarAudio.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarController.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarDrive.h">

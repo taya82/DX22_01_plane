@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "Engine/Game/Object/Car.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 #include "Engine/Utility/RandomGenerator.h"
 #include "Engine/Utility/Timer.h"
 #include "Rigidbody.h"
@@ -135,16 +136,15 @@ namespace Game
             const float speed    = m_pCar->CalculatePlanarSpeedMps();
             const float strength = std::clamp((speed - DUST_START_SPEED) / (DUST_FULL_SPEED - DUST_START_SPEED), 0.0f, 1.0f);
 
-            using DriveState      = Game::State::CarDriveState::State;
-            const auto driveState = m_pCar->GetDriveState();
-            const int launchCount =
-                UpdateLaunchDustCount(speed, driveState == DriveState::Forward || driveState == DriveState::Reverse, m_pCar->IsWheelSpinning());
+            const auto driveState          = m_pCar->GetDriveState();
+            const bool driving             = driveState == State::DriveState::Forward || driveState == State::DriveState::Reverse;
+            const int launchCount          = UpdateLaunchDustCount(speed, driving, m_pCar->IsWheelSpinning());
             DSMath::Vector3 driveDirection = DSMath::Vector3::Zero;
             if (launchCount > 0)
             {
                 if (const auto transform = m_pCar->FindComponent<Transform>())
                 {
-                    const float sign = driveState == DriveState::Reverse ? -1.0f : 1.0f;
+                    const float sign = driveState == State::DriveState::Reverse ? -1.0f : 1.0f;
                     driveDirection   = transform->GetForward() * sign;
                 }
             }

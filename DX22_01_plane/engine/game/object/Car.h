@@ -7,13 +7,14 @@
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/SuspensionTuningProfile.h"
 #include "Engine/Game/Math/CarSteering.h"
-#include "Engine/Game/State/CarDriveState.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 #include "ModelObject.h"
 
 namespace Game
 {
     namespace Component
     {
+        class CarController;
         class CarDrive;
         class Rigidbody;
         class Suspension;
@@ -55,20 +56,9 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] bool AreControlsEnabled() const
-            {
-                return m_controlsEnabled;
-            }
-
-            [[nodiscard]] virtual State::CarDriveState::State GetDriveState() const
-            {
-                return m_driveState.GetState();
-            }
-
-            [[nodiscard]] State::CarDriveState::Input GetDriveInput() const
-            {
-                return m_controlInput.drive;
-            }
+            [[nodiscard]] bool AreControlsEnabled() const;
+            [[nodiscard]] virtual State::DriveState GetDriveState() const;
+            [[nodiscard]] State::DriveInput GetDriveInput() const;
 
             [[nodiscard]] float GetWheelSteeringAngle() const
             {
@@ -101,14 +91,6 @@ namespace Game
             void FixedUpdateComponentsAndApplyAntiRoll();
 
         private:
-            // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
-            struct ControlInput
-            {
-                State::CarDriveState::Input drive = State::CarDriveState::Input::None;
-                float steering                    = 0.0f;  // 左=-1、中央=0、右=1
-            };
-
-        private:
             DirectX::SimpleMath::Vector3 m_startPosition;
             float m_startYaw;
 
@@ -117,19 +99,15 @@ namespace Game
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
 
-            // 操作入力と走行状態
-            bool m_controlsEnabled = true;
-            ControlInput m_controlInput;
-            State::CarDriveState m_driveState;
+            // 操作入力と駆動・操舵
+            my::observer_ptr<Component::CarController> m_pCarController;
             my::observer_ptr<Component::CarDrive> m_pCarDrive;
             float m_wheelSteeringAngle;    // 物理用の内側前輪の操舵角 [rad]
             float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
 
         private:
             void UpdateWheelSteering(float steeringInput, float deltaTime);
-
-            void ReadControlInput();
-            void ResetControls();
+            void ResetDriveAndSteering();
         };
     }  // namespace Object
 }  // namespace Game

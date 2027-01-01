@@ -7,6 +7,7 @@
 
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarBodyCollider.h"
+#include "Engine/Game/Component/CarController.h"
 #include "Engine/Game/Component/CarDrive.h"
 #include "Engine/Game/Component/CarLight.h"
 #include "Engine/Game/Component/CarShake.h"
@@ -22,7 +23,6 @@
 #include "Engine/Game/Debug/GameProfiler.h"
 
 // API
-#include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -60,8 +60,7 @@ namespace Game
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
-            m_controlInput {},
-            m_driveState {},
+            m_pCarController(nullptr),
             m_pCarDrive(nullptr),
             m_wheelSteeringAngle(0.0f),
             m_steeringAngularSpeed(0.0f)
@@ -120,7 +119,8 @@ namespace Game
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
             }
 
-            m_pCarDrive = AddComponent<Component::CarDrive>();
+            m_pCarController = AddComponent<Component::CarController>();
+            m_pCarDrive      = AddComponent<Component::CarDrive>();
             AddComponent<Component::WheelVisual>();
             AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();
@@ -150,6 +150,7 @@ namespace Game
         {
             Deactivation();
             m_pCarDrive.reset();
+            m_pCarController.reset();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
@@ -157,11 +158,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 無効化時に入力と駆動状態をリセットする。
+        /// 無効化時に駆動力と操舵角をリセットする。
         /// </summary>
         void Car::OnDisable()
         {
-            ResetControls();
+            ResetDriveAndSteering();
         }
 
         /// <summary>
@@ -186,7 +187,6 @@ namespace Game
         void Car::Update()
         {
             GAME_PROFILE_SET(grounded, CountGroundedWheels());
-            ReadControlInput();
 
             GameObject::Update();
         }
@@ -196,7 +196,7 @@ namespace Game
         /// </summary>
         void Car::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !m_pCarDrive || !AreWheelsReady())
+            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !m_pCarController || !m_pCarDrive || !AreWheelsReady())
             {
                 // コンポーネントの固定更新を飛ばすため、次回に速度差を持ち越さない。
                 if (auto shake = FindComponent<Component::CarShake>())
@@ -208,23 +208,19 @@ namespace Game
 
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
-            // Update後にUIが入力を遮断した場合も、この物理ステップから無入力にする。
-            const ControlInput input = !m_controlsEnabled || API::Input().IsGameplayInputBlocked() ? ControlInput {} : m_controlInput;
-
+            // 駆動力と接地判定に同じ物理ステップの走行状態を使う。
             const auto velocity      = m_pRigidbody->GetVelocity();
             const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
-            const auto previousState = m_driveState.GetState();
-            m_driveState.Update(input.drive, forwardSpeed);
-
-            const auto currentState = m_driveState.GetState();
+            const auto previousState = m_pCarController->GetDriveState();
+            const auto currentState  = m_pCarController->UpdateDriveState(forwardSpeed);
             if (currentState != previousState)
             {
                 m_pCarDrive->OnDriveStateChanged(currentState, velocity.LengthSquared());
             }
 
             // 駆動力とステアリング角を更新する
-            const auto forces = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, m_controlsEnabled, dt);
-            UpdateWheelSteering(input.steering, dt);
+            const auto forces = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, AreControlsEnabled(), dt);
+            UpdateWheelSteering(m_pCarController->GetSteeringInput(), dt);
 
             // 接地判定と摩擦力には、操舵入力から求めた舵角を使用する。
             const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(m_wheelSteeringAngle);
@@ -272,7 +268,11 @@ namespace Game
         /// <param name="yaw">復帰時の車の向き（度）</param>
         void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
         {
-            ResetControls();
+            if (m_pCarController)
+            {
+                m_pCarController->ResetState();
+            }
+            ResetDriveAndSteering();
             if (auto shake = FindComponent<Component::CarShake>())
             {
                 shake->ResetShake();
@@ -345,15 +345,51 @@ namespace Game
         }
 
         /// <summary>
-        /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける
+        /// 車体の物理更新とは独立した操作の有効状態を返す。
+        /// </summary>
+        /// <returns>操作を受け付ける場合はtrue</returns>
+        bool Car::AreControlsEnabled() const
+        {
+            return m_pCarController && m_pCarController->IsActive();
+        }
+
+        /// <summary>
+        /// 直近の物理ステップで決定した走行状態を返す。
+        /// </summary>
+        /// <returns>車両の駆動・制動状態</returns>
+        State::DriveState Car::GetDriveState() const
+        {
+            return m_pCarController ? m_pCarController->GetDriveState() : State::DriveState::Coasting;
+        }
+
+        /// <summary>
+        /// 前進・後退の入力方向を返す。
+        /// </summary>
+        /// <returns>プレイヤーが指定した駆動方向</returns>
+        State::DriveInput Car::GetDriveInput() const
+        {
+            return m_pCarController ? m_pCarController->GetDriveInput() : State::DriveInput::None;
+        }
+
+        /// <summary>
+        /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける。
         /// </summary>
         /// <param name="enabled">制御を有効にするかどうか</param>
         void Car::SetControlsEnabled(bool enabled)
         {
-            m_controlsEnabled = enabled;
-            if (!enabled)
+            if (!m_pCarController)
             {
-                ResetControls();
+                return;
+            }
+
+            if (enabled)
+            {
+                m_pCarController->Activation();
+            }
+            else
+            {
+                m_pCarController->Deactivation();
+                ResetDriveAndSteering();
             }
         }
 
@@ -429,63 +465,10 @@ namespace Game
         }
 
         /// <summary>
-        /// 操作入力を収集する内部関数
+        /// 駆動力と操舵角を初期化し、各車輪への指示を解除する。
         /// </summary>
-        void Car::ReadControlInput()
+        void Car::ResetDriveAndSteering()
         {
-            m_controlInput = {};
-            if (!m_controlsEnabled || API::Input().IsGameplayInputBlocked())
-            {
-                return;
-            }
-
-            // トリガーはW/S相当の入力として扱う（押し込み量による駆動力調整はしない）。
-            constexpr float TRIGGER_THRESHOLD = 0.12f;
-            constexpr float STICK_DEAD_ZONE   = 0.2f;
-            auto& input                       = API::Input();
-
-            const bool forward = input.IsKeyPress(VK_W) || input.IsRightTrigger() > TRIGGER_THRESHOLD;
-            const bool reverse = input.IsKeyPress(VK_S) || input.IsLeftTrigger() > TRIGGER_THRESHOLD;
-
-            // 前進と後退の同時入力では、従来のW/Sと同じく前進を優先する。
-            if (forward)
-            {
-                m_controlInput.drive = State::CarDriveState::Input::Forward;
-            }
-            else if (reverse)
-            {
-                m_controlInput.drive = State::CarDriveState::Input::Reverse;
-            }
-
-            // キーボード操作を優先し、D/Aが押されていないときは左スティックを使う。
-            if (input.IsKeyPress(VK_D))
-            {
-                m_controlInput.steering = 1.0f;
-            }
-            else if (input.IsKeyPress(VK_A))
-            {
-                m_controlInput.steering = -1.0f;
-            }
-            else
-            {
-                const float stickX    = std::clamp(input.IsLeftAnalogStick().x, -1.0f, 1.0f);
-                const float magnitude = std::abs(stickX);
-                if (magnitude > STICK_DEAD_ZONE)
-                {
-                    // デッドゾーンの境界を0、最大入力を1として連続的に変換する。
-                    m_controlInput.steering = std::copysign((magnitude - STICK_DEAD_ZONE) / (1.0f - STICK_DEAD_ZONE), stickX);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 入力と各Wheelの駆動・操舵指示をリセットする。
-        /// </summary>
-        void Car::ResetControls()
-        {
-            m_controlInput = {};
-            m_driveState.Reset();
-
             if (m_pCarDrive)
             {
                 m_pCarDrive->ResetState();

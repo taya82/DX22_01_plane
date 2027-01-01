@@ -193,14 +193,14 @@ namespace Game
         }
 
         /// <summary>
-        /// 自動前進中は前進入力を常にオンにするかどうかを返す。
+        /// 自動前進中は操作入力にかかわらず前進状態を返す。
         /// </summary>
-        /// <returns>オンにするかどうか</returns>
-        State::CarDriveState::State TitleCar::GetDriveState() const
+        /// <returns>タイトル演出を反映した走行状態</returns>
+        State::DriveState TitleCar::GetDriveState() const
         {
             if (m_autoForward)
             {
-                return State::CarDriveState::State::Forward;
+                return State::DriveState::Forward;
             }
             return Car::GetDriveState();
         }

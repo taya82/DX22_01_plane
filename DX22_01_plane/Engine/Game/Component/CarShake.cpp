@@ -8,6 +8,7 @@
 #include "Engine/Game/Math/CameraShake.h"
 #include "Engine/Game/Math/SmoothFollow.h"
 #include "Engine/Game/Object/Car.h"
+#include "Engine/Game/State/CarDriveTypes.h"
 #include "Rigidbody.h"
 #include "Transform.h"
 #include "Wheel.h"
@@ -241,7 +242,7 @@ namespace Game
 
             // 走行中の復帰や長いフレームをまたいだ速度差は急加速に含めない。
             const float groundSpeed   = std::hypot(velocity.x, velocity.z);
-            const bool drivingForward = m_pCar->GetDriveState() == State::CarDriveState::State::Forward;
+            const bool drivingForward = m_pCar->GetDriveState() == State::DriveState::Forward;
             if (!shake.initialized || dt > RESET_FRAME_TIME)
             {
                 shake                   = {};

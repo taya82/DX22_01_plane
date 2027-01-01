@@ -35,12 +35,12 @@ namespace Game
         /// </summary>
         /// <param name="state">切り替え後の走行状態</param>
         /// <param name="speedSquared">横滑り・上下移動を含む車体の速さの二乗 [m^2/s^2]</param>
-        void CarDrive::OnDriveStateChanged(State::CarDriveState::State state, float speedSquared)
+        void CarDrive::OnDriveStateChanged(State::DriveState state, float speedSquared)
         {
             ResetState();
 
             // 横滑りや落下中を停止とみなさないよう、前後速度ではなく全体の速さで判定する。
-            const bool isForwardOrReverse = state == State::CarDriveState::State::Forward || state == State::CarDriveState::State::Reverse;
+            const bool isForwardOrReverse = state == State::DriveState::Forward || state == State::DriveState::Reverse;
             const bool isBelowLaunchSpeed = speedSquared <= LAUNCH_START_SPEED * LAUNCH_START_SPEED;
             m_launchAssistActive          = isForwardOrReverse && isBelowLaunchSpeed;
         }
@@ -53,10 +53,7 @@ namespace Game
         /// <param name="controlsEnabled">操作が有効か。無効時はブレーキをかける。</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         /// <returns>各輪に配分する前の駆動力・制動力と上限速度</returns>
-        CarDrive::DriveForces CarDrive::UpdateDriveForces(State::CarDriveState::State state,
-                                                          float forwardSpeed,
-                                                          bool controlsEnabled,
-                                                          float deltaTime)
+        CarDrive::DriveForces CarDrive::UpdateDriveForces(State::DriveState state, float forwardSpeed, bool controlsEnabled, float deltaTime)
         {
             UpdateDriveForceRamp(state, deltaTime);
 
@@ -66,7 +63,7 @@ namespace Game
             constexpr float BRAKE_FORCE       = 3000.0f;
             constexpr float BRAKE_RAMP_TIME   = 0.15f;  // 最大制動力に達するまでの時間 [秒]
 
-            const float maxSpeed = state == State::CarDriveState::State::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
+            const float maxSpeed = state == State::DriveState::Reverse ? REVERSE_MAX_SPEED : FORWARD_MAX_SPEED;
 
             // 短いブレーキ入力で急に前輪へ荷重が移らないよう、制動力を滑らかに立ち上げる。
             // 操作を無効にしたときは従来どおり即座に最大制動力を使う。
@@ -74,7 +71,7 @@ namespace Game
             {
                 m_brakeElapsed = BRAKE_RAMP_TIME;
             }
-            else if (state == State::CarDriveState::State::Braking && std::isfinite(deltaTime) && deltaTime > 0.0f)
+            else if (state == State::DriveState::Braking && std::isfinite(deltaTime) && deltaTime > 0.0f)
             {
                 m_brakeElapsed = (std::min)(m_brakeElapsed + deltaTime, BRAKE_RAMP_TIME);
             }
@@ -87,7 +84,7 @@ namespace Game
 
             // タイヤの周速だけでなく車体の実速度でも制限する。上限手前の1 m/sで駆動力を弱める。
             const float speedLimit        = (std::max)(maxSpeed, 0.01f);
-            const float driveDirection    = state == State::CarDriveState::State::Reverse ? -1.0f : 1.0f;
+            const float driveDirection    = state == State::DriveState::Reverse ? -1.0f : 1.0f;
             const float speedFade         = std::clamp((speedLimit - forwardSpeed * driveDirection) / (std::min)(speedLimit, 1.0f), 0.0f, 1.0f);
             const float limitedDriveForce = m_driveForce * speedFade;
 
@@ -103,7 +100,7 @@ namespace Game
         /// <param name="maxSpeed">現在の駆動方向の上限速度 [m/s]</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         /// <returns>前進を正とする補助加速度 [m/s^2]</returns>
-        float CarDrive::CalculateLaunchAssistAcceleration(State::CarDriveState::State state,
+        float CarDrive::CalculateLaunchAssistAcceleration(State::DriveState state,
                                                           const Rigidbody& body,
                                                           bool grounded,
                                                           float maxSpeed,
@@ -140,7 +137,7 @@ namespace Game
             const float speedScale    = 1.0f - speedProgress * speedProgress * (3.0f - 2.0f * speedProgress);
 
             // 切り返し時も、新しく入力した駆動方向へ加速する。
-            const bool isForward       = state == State::CarDriveState::State::Forward;
+            const bool isForward       = state == State::DriveState::Forward;
             const float driveDirection = isForward ? 1.0f : -1.0f;
             // 補助単体で1ステップ中に終了速度を越えないよう、残りの速度差でも制限する。
             return driveDirection * (std::min)(LAUNCH_ACCELERATION * rampScale * speedScale, (endSpeed - speed) / deltaTime);
@@ -151,7 +148,7 @@ namespace Game
         /// </summary>
         /// <param name="state">現在の走行状態</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void CarDrive::UpdateDriveForceRamp(State::CarDriveState::State state, float deltaTime)
+        void CarDrive::UpdateDriveForceRamp(State::DriveState state, float deltaTime)
         {
             // 接地点で駆動するため、重心の高い車体が発進時に後転しない強さにする。
             constexpr float ENGINE_FORCE            = 1500.0f;
@@ -166,14 +163,14 @@ namespace Game
             float targetForce = 0.0f;
             switch (state)
             {
-                case State::CarDriveState::State::Forward:
+                case State::DriveState::Forward:
                     targetForce = ENGINE_FORCE;
                     break;
-                case State::CarDriveState::State::Reverse:
+                case State::DriveState::Reverse:
                     targetForce = -ENGINE_FORCE;
                     break;
-                case State::CarDriveState::State::Coasting:
-                case State::CarDriveState::State::Braking:
+                case State::DriveState::Coasting:
+                case State::DriveState::Braking:
                     m_driveForce = 0.0f;
                     return;
             }
