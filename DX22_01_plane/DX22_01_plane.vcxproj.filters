@@ -1343,6 +1343,9 @@
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Data\WheelIndex.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Data\RecoveryPoint.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>

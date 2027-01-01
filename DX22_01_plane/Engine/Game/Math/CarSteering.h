@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstddef>
 
+#include "Engine/Game/Data/WheelIndex.h"
+
 namespace Game
 {
     namespace Math
@@ -14,7 +16,7 @@ namespace Game
         /// </summary>
         namespace CarSteering
         {
-            inline constexpr std::size_t WHEEL_COUNT = 4;
+            inline constexpr std::size_t WHEEL_COUNT = Data::WheelIndex::COUNT;
             inline constexpr float RIGHT_AXLE        = 1.8f;    // 車体のローカルX座標で右側の車軸位置
             inline constexpr float LEFT_AXLE         = -1.72f;  // 車体のローカルX座標で左側の車軸位置
             inline constexpr float FRONT_AXLE        = 2.9f;    // 前輪のローカルZ座標
@@ -23,7 +25,7 @@ namespace Game
 
             inline constexpr float MAX_STEERING_DEGREES = 35.0f;  // 内側前輪の最大舵角
 
-            // 車輪の順序は前右・後右・前左・後左。
+            // 車輪の取り付け位置はWheelIndexの順に並べる。
             inline constexpr std::array<DirectX::SimpleMath::Vector3, WHEEL_COUNT> WHEEL_POSITIONS = {
                 DirectX::SimpleMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
                 DirectX::SimpleMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},

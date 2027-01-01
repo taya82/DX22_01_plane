@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string_view>
 
+#include "Engine/Game/Math/CarSteering.h"
 #include "Engine/Game/Object/Car.h"
 #include "MeshRenderer.h"
 #include "Rigidbody.h"
@@ -24,9 +25,9 @@ namespace Game
     {
         namespace
         {
-            // 車輪とアームのノードは車両と同じ順序（前右・後右・前左・後左）で対応させる。
-            constexpr std::array<std::string_view, Math::CarSteering::WHEEL_COUNT> WHEEL_NODE_NAMES = {"obj_103", "obj_2", "obj_104", "obj_0"};
-            constexpr std::array<std::string_view, Math::CarSteering::WHEEL_COUNT> ARM_NODE_NAMES   = {"obj_5", "obj_3", "obj_4", "obj_1"};
+            // 車輪とアームのノード名はWheelIndexの順に並べる。
+            constexpr std::array<std::string_view, Data::WheelIndex::COUNT> WHEEL_NODE_NAMES = {"obj_103", "obj_2", "obj_104", "obj_0"};
+            constexpr std::array<std::string_view, Data::WheelIndex::COUNT> ARM_NODE_NAMES   = {"obj_5", "obj_3", "obj_4", "obj_1"};
         }  // namespace
 
         /// <summary>

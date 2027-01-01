@@ -487,6 +487,7 @@
     <ClInclude Include="Engine\Game\Component\WheelVisual.h" />
     <ClInclude Include="Engine\Game\Data\FreeRunPanelStyle.h" />
     <ClInclude Include="Engine\Game\Data\TimeAttackCanvas.h" />
+    <ClInclude Include="Engine\Game\Data\WheelIndex.h" />
     <ClInclude Include="Engine\Game\Data\RecoveryPoint.h" />
     <ClInclude Include="Engine\Game\Object\SkyBox.h" />
     <ClInclude Include="Engine\Game\Object\CheckPoint.h" />

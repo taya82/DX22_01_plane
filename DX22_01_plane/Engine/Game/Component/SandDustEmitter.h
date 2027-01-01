@@ -8,7 +8,7 @@
 
 #include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
-#include "Engine/Game/Math/CarSteering.h"
+#include "Engine/Game/Data/WheelIndex.h"
 
 namespace Game
 {
@@ -61,7 +61,7 @@ namespace Game
             static constexpr float DUST_START_SPEED  = 1.0f;           // 砂埃が舞い始める車速 [m/s]
             static constexpr float DUST_FULL_SPEED   = 240.0f / 3.6f;  // 速度計の上限で発生量と粒径が最大になる [m/s]
             static constexpr float DUST_MAX_RATE     = 48.0f;          // 1輪あたりの最大発生数 [個/s]
-            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
+            static constexpr std::size_t WHEEL_COUNT = Data::WheelIndex::COUNT;
 
         private:
             /// <summary>

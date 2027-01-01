@@ -7,7 +7,7 @@
 
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/SuspensionTuningProfile.h"
-#include "Engine/Game/Math/CarSteering.h"
+#include "Engine/Game/Data/WheelIndex.h"
 #include "Engine/Game/State/CarDriveTypes.h"
 #include "ModelObject.h"
 
@@ -32,10 +32,10 @@ namespace Game
             TYPE_INFO(Car, &ModelObject::s_typeInfo);
 
         public:
-            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
+            static constexpr std::size_t WHEEL_COUNT = Data::WheelIndex::COUNT;
             static constexpr DirectX::SimpleMath::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
 
-            // 車輪とサスペンションの並びは前右・後右・前左・後左で共通。
+            // 車輪とサスペンションはWheelIndexの順に並べる。
             using SuspensionArray = std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>;
             using WheelArray      = std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT>;
 

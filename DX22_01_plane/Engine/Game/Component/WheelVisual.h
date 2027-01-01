@@ -8,7 +8,7 @@
 
 #include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
-#include "Engine/Game/Math/CarSteering.h"
+#include "Engine/Game/Data/WheelIndex.h"
 
 namespace Game
 {
@@ -40,7 +40,7 @@ namespace Game
             void OnDestroy() override;
 
         private:
-            static constexpr std::size_t WHEEL_COUNT        = Math::CarSteering::WHEEL_COUNT;
+            static constexpr std::size_t WHEEL_COUNT        = Data::WheelIndex::COUNT;
             static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
 
         private:

@@ -21,6 +21,7 @@
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
 #include "Engine/Game/Debug/GameProfiler.h"
+#include "Engine/Game/Math/CarSteering.h"
 
 // API
 #include "Engine/API/TimerAPI.h"
@@ -39,7 +40,7 @@ namespace Game
             // 接地輪の値を荷重で平均して車体に1回適用する。中間値は60Hzでの除去割合。
             constexpr float LATERAL_CORRECTION = 0.3f;
 
-            // 車輪の名前（前右、後右、前左、後左）
+            // 車輪の名前はWheelIndexの順に並べる。
             constexpr std::array<std::string_view, Car::WHEEL_COUNT> WHEEL_NAMES = {"Front Right", "Rear Right", "Front Left", "Rear Left"};
         }  // namespace
 
@@ -227,8 +228,7 @@ namespace Game
                 {
                     continue;
                 }
-                const bool front = i == 0 || i == 2;
-                m_suspensions[i]->ApplyTuning(front ? profile.front : profile.rear);
+                m_suspensions[i]->ApplyTuning(Data::WheelIndex::IsFrontWheel(i) ? profile.front : profile.rear);
             }
         }
 
@@ -347,8 +347,8 @@ namespace Game
             GameObject::FixedUpdate();
 
             // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
-            m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
-            m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
+            m_suspensions[Data::WheelIndex::FRONT_LEFT]->ApplyAntiRoll(*m_suspensions[Data::WheelIndex::FRONT_RIGHT]);
+            m_suspensions[Data::WheelIndex::REAR_LEFT]->ApplyAntiRoll(*m_suspensions[Data::WheelIndex::REAR_RIGHT]);
         }
 
         /// <summary>
@@ -358,13 +358,13 @@ namespace Game
         Data::SuspensionTuningProfile Car::GetTuningProfile() const
         {
             Data::SuspensionTuningProfile profile;
-            if (m_suspensions[0])
+            if (const auto& front = m_suspensions[Data::WheelIndex::FRONT_RIGHT])
             {
-                profile.front = m_suspensions[0]->GetTuning();
+                profile.front = front->GetTuning();
             }
-            if (m_suspensions[1])
+            if (const auto& rear = m_suspensions[Data::WheelIndex::REAR_RIGHT])
             {
-                profile.rear = m_suspensions[1]->GetTuning();
+                profile.rear = rear->GetTuning();
             }
             return profile;
         }
@@ -417,7 +417,7 @@ namespace Game
         {
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                const bool isFront = i == 0 || i == 2;
+                const bool isFront = Data::WheelIndex::IsFrontWheel(i);
 
                 Component::WheelSettings settings;
                 settings.mountPosition     = Math::CarSteering::WHEEL_POSITIONS[i];

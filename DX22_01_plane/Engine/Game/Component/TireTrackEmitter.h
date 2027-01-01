@@ -8,7 +8,7 @@
 
 #include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
-#include "Engine/Game/Math/CarSteering.h"
+#include "Engine/Game/Data/WheelIndex.h"
 
 namespace Game
 {
@@ -39,7 +39,7 @@ namespace Game
             void OnDisable() override;
 
         private:
-            static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
+            static constexpr std::size_t WHEEL_COUNT = Data::WheelIndex::COUNT;
 
         private:
             /// <summary>
