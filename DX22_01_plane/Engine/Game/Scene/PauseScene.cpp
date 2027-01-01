@@ -3,8 +3,8 @@
 
 #include <stdexcept>
 
+#include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Data/SoundRegistry.h"
-#include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/PausePanel.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
@@ -75,7 +75,7 @@ namespace Game
             API::Audio().SetVolume("DesertWindSE", m_windVolume * PAUSE_VOLUME_SCALE);
 
             // 走行音を止め、再開後の固定更新で車速と接地状態に合わせて戻す。
-            Object::Car::MuteDrivingSounds();
+            Component::CarAudio::MuteDrivingSounds();
             API::Audio().Play("UiOpenSE");
         }
 

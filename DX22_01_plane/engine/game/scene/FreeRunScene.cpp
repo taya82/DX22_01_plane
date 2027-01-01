@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "DrivingCourse.h"
+#include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/SoundRegistry.h"
@@ -99,7 +100,7 @@ namespace Game
             {
                 throw std::runtime_error("Failed to initialize free run return panel");
             }
-            m_returnPanel->SetTarget(m_course.car);
+            m_returnPanel->SetTarget(m_course.car->FindComponent<Component::CarAudio>());
             m_returnPanel->Deactivation();
         }
 
@@ -120,7 +121,10 @@ namespace Game
                 if (m_startTime == 0.0f && dt > 0.0f)
                 {
                     API::Audio().Play("DesertWindSE");
-                    m_course.car->StartDrivingSounds();
+                    if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+                    {
+                        audio->StartDrivingSounds();
+                    }
                 }
                 m_startTime = (std::min)(COUNTDOWN, m_startTime + dt);
                 m_display->SetCountdown(COUNTDOWN - m_startTime);
@@ -207,6 +211,12 @@ namespace Game
                 m_recoveryHistory.clear();
                 m_recoveryHistory.push_back({m_driveTime, point});
             }
+
+            if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+            {
+                audio->ResetDrivingSounds();
+            }
+
             m_nextRecordTime = m_driveTime + RECORD_INTERVAL;
             m_camera->SetTarget(m_course.car->GetTransform());
         }

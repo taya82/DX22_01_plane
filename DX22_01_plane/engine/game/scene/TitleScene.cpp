@@ -5,6 +5,7 @@
 #include <string>
 
 #include "DrivingCourse.h"
+#include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
@@ -321,7 +322,10 @@ namespace Game
                 {
                     API::Audio().FadeOut("TitleBGM", BGM_FADE_SECONDS);
                     API::Audio().FadeOut("DesertWindSE", BGM_FADE_SECONDS);
-                    m_titleCar->FadeOutDrivingSounds(BGM_FADE_SECONDS);
+                    if (auto audio = m_titleCar->FindComponent<Component::CarAudio>())
+                    {
+                        audio->FadeOutDrivingSounds(BGM_FADE_SECONDS);
+                    }
                     m_bgmFadeStarted = true;
                 }
             }
@@ -349,7 +353,10 @@ namespace Game
             API::Audio().Play("DesertWindSE");
             if (m_titleCar)
             {
-                m_titleCar->StartDrivingSounds();
+                if (auto audio = m_titleCar->FindComponent<Component::CarAudio>())
+                {
+                    audio->StartDrivingSounds();
+                }
             }
 
             if (m_startScreen == StartScreen::StageSelect)

@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Data/BestTimeIO.h"
 #include "Engine/Game/Data/RecoveryPoint.h"
@@ -238,7 +239,10 @@ namespace Game
             if (!m_windPlaying)
             {
                 API::Audio().Play("DesertWindSE");
-                m_course.car->StartDrivingSounds();
+                if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+                {
+                    audio->StartDrivingSounds();
+                }
                 m_windPlaying = true;
             }
 
@@ -258,7 +262,10 @@ namespace Game
                 {
                     API::Audio().Play(title ? "UiBackSE" : "UiConfirmSE");
                     API::Audio().FadeOut("DesertWindSE", TRANSITION_BGM_FADE_SECONDS);
-                    m_course.car->FadeOutDrivingSounds(TRANSITION_BGM_FADE_SECONDS);
+                    if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+                    {
+                        audio->FadeOutDrivingSounds(TRANSITION_BGM_FADE_SECONDS);
+                    }
                     m_windPlaying = false;
                     if (m_stageBgmPlaying)
                     {
@@ -323,6 +330,11 @@ namespace Game
                 m_course.car->ResetVehiclePose();
             }
 
+            if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+            {
+                audio->ResetDrivingSounds();
+            }
+
             // 瞬間移動前の座標を通過判定と追従カメラに持ち越さない。
             m_manager->ResetCrossingOrigin();
             m_camera->SetTarget(m_course.car->GetTransform());
@@ -338,7 +350,10 @@ namespace Game
             {
                 m_isNewRecord = Data::BestTimeIO::Update(GetName(), m_manager->GetTime());
                 API::Audio().FadeOut("DesertWindSE", FINISH_SHOT);
-                m_course.car->FadeOutDrivingSounds(FINISH_SHOT);
+                if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
+                {
+                    audio->FadeOutDrivingSounds(FINISH_SHOT);
+                }
                 m_windPlaying = false;
                 if (m_stageBgmPlaying)
                 {

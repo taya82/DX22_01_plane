@@ -7,10 +7,13 @@
 
 namespace Game
 {
+    namespace Component
+    {
+        class CarAudio;
+    }  // namespace Component
+
     namespace Object
     {
-        class Car;
-
         /// <summary>
         /// タイムアタック用のプリセットを確認してフリーランからステージ選択へ戻るUI
         /// </summary>
@@ -21,9 +24,9 @@ namespace Game
         public:
             using GameObject::GameObject;
 
-            void SetTarget(my::observer_ptr<Car> car)
+            void SetTarget(my::observer_ptr<Component::CarAudio> carAudio)
             {
-                m_pCar = car;
+                m_pCarAudio = carAudio;
             }
 
         protected:
@@ -32,7 +35,7 @@ namespace Game
             void OnDisable() override;
 
         private:
-            my::observer_ptr<Car> m_pCar;
+            my::observer_ptr<Component::CarAudio> m_pCarAudio;
             std::string m_panelName;
             std::string m_presetName;
             bool m_blockedGameplayInput = false;

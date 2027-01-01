@@ -14,7 +14,6 @@ namespace Game
 {
     namespace Component
     {
-        class CarAudio;
         class CarDrive;
         class CarLight;
         class Rigidbody;
@@ -44,10 +43,6 @@ namespace Game
 
             void ResetVehiclePose();
             void ResetVehiclePose(const DirectX::SimpleMath::Vector3& position, float yaw);
-
-            void StartDrivingSounds();
-            void FadeOutDrivingSounds(float seconds);
-            static void MuteDrivingSounds();
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
@@ -101,7 +96,6 @@ namespace Game
 
             [[nodiscard]] bool AreWheelsReady() const;
             void FixedUpdateComponentsAndApplyAntiRoll();
-            void UpdateDrivingSounds(float deltaTime, bool useLaunchDust);
 
         private:
             // 入力の意図を保持する。実際の走行状態はCarDriveStateが管理する。
@@ -123,7 +117,6 @@ namespace Game
 
             // 車両の演出
             my::observer_ptr<Component::CarLight> m_pCarLight;
-            my::observer_ptr<Component::CarAudio> m_pCarAudio;
 
             // 操作入力と走行状態
             bool m_controlsEnabled = true;

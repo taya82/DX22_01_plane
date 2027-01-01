@@ -35,6 +35,8 @@ namespace Game
 
             [[nodiscard]] bool IsWheelSpinning() const override;
 
+            [[nodiscard]] bool IsLastWheelspinStep() const;
+
             [[nodiscard]] bool HasLaunched() const;
 
         public:
@@ -48,19 +50,14 @@ namespace Game
 
             void SetAutoForward(bool enabled);
 
-        protected:
-            void OnDisable() override;
-
         private:
             my::observer_ptr<Component::Rigidbody> m_pBody;
             DirectX::SimpleMath::Vector3 m_stopPosition;
-            float m_driveInTimeLeft      = 0.0f;
-            bool m_autoForward           = false;
-            float m_groundedLaunchTime   = 0.0f;
-            bool m_wheelspinSoundPlaying = false;
+            float m_driveInTimeLeft    = 0.0f;
+            bool m_autoForward         = false;
+            float m_groundedLaunchTime = 0.0f;
 
         private:
-            void SetWheelspinSound(bool playing);
             void UpdateDriveIn(float deltaTime);
             void UpdatePositionConstraints();
         };

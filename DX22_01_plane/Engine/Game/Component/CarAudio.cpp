@@ -6,10 +6,13 @@
 #include <cmath>
 
 #include "Engine/Game/Object/Car.h"
+#include "Engine/Game/Object/TitleCar.h"
 #include "SandDustEmitter.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
+#include "Engine/API/SceneManagerAPI.h"
+#include "Engine/API/TimerAPI.h"
 
 namespace Game
 {
@@ -26,6 +29,73 @@ namespace Game
             constexpr float WIND_START_SPEED = 60.0f / 3.6f;   // 風切りが聞こえ始める車速 [m/s]
             constexpr float FULL_SOUND_SPEED = 240.0f / 3.6f;  // 速度計の上限 [m/s]
         }  // namespace
+
+        /// <summary>
+        /// 走行状態を参照する車両と、発進・着地を判定する砂煙を取得する。
+        /// </summary>
+        void CarAudio::OnAwake()
+        {
+            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            {
+                return;
+            }
+
+            m_pCar  = static_cast<const Game::Object::Car*>(m_owner.get());
+            m_pDust = m_owner->FindComponent<SandDustEmitter>();
+            if (m_owner->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
+            {
+                m_pTitleCar = static_cast<const Game::Object::TitleCar*>(m_owner.get());
+            }
+        }
+
+        /// <summary>
+        /// フェードアウト中の音量は保ち、無効化時に空転音と走行音を止める。
+        /// </summary>
+        void CarAudio::OnDisable()
+        {
+            SetWheelspinSound(false);
+            m_launchSoundCooldown = 0.0f;
+            if (m_drivingSoundsActive)
+            {
+                MuteDrivingSounds();
+            }
+        }
+
+        /// <summary>
+        /// 砂煙の更新後に走行音を合わせる。タイトルでは操作開始前の着地や遷移中の発進も扱う。
+        /// </summary>
+        void CarAudio::FixedUpdate()
+        {
+            if (!m_pCar || !m_drivingSoundsActive)
+            {
+                return;
+            }
+            if (!m_pTitleCar && !m_pCar->AreControlsEnabled())
+            {
+                m_launchSoundCooldown = 0.0f;
+                return;
+            }
+            if (!m_pTitleCar && API::Scene().GetTransitionLoadHandle().pStatus)
+            {
+                return;
+            }
+
+            constexpr float dt  = Utility::Timer::FIXED_DELTA_TIME;
+            const bool spinning = m_pCar->IsWheelSpinning();
+            UpdateDrivingSounds(dt, spinning);
+            UpdateDustSounds(dt);
+
+            if (m_pTitleCar)
+            {
+                // 離地では空転音だけを止め、グリップが戻るときだけ発進音に切り替える。
+                const bool launching = m_pTitleCar->IsLastWheelspinStep();
+                SetWheelspinSound(spinning && !launching);
+                if (launching)
+                {
+                    API::Audio().Play("SandLaunchSE");
+                }
+            }
+        }
 
         /// <summary>
         /// 待機中からループを開始し、走行中は音量と音程だけを変える。
@@ -47,6 +117,7 @@ namespace Game
         void CarAudio::FadeOutDrivingSounds(float seconds)
         {
             m_drivingSoundsActive = false;
+            SetWheelspinSound(false);
             for (const auto* key : DRIVING_LOOPS)
             {
                 API::Audio().FadeOut(key, seconds);
@@ -71,8 +142,9 @@ namespace Game
         /// </summary>
         void CarAudio::ResetDrivingSounds()
         {
-            m_engineSpeedRatio = 0.0f;
-            ResetLaunchSoundCooldown();
+            m_engineSpeedRatio    = 0.0f;
+            m_launchSoundCooldown = 0.0f;
+            SetWheelspinSound(false);
             MuteDrivingSounds();
             API::Audio().SetFrequencyRatio("EngineIdleSE", 1.0f);
             API::Audio().SetFrequencyRatio("EngineDriveSE", 0.62f);
@@ -80,24 +152,17 @@ namespace Game
         }
 
         /// <summary>
-        /// 車速、駆動、接地状態と砂煙に走行音を合わせる。
+        /// 車速、駆動、接地状態に走行音を合わせる。
         /// </summary>
-        /// <param name="car">走行状態を参照する車両</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
-        /// <param name="useLaunchDust">砂煙の発生に発進音を合わせるか。タイトルでは空転終了に合わせる。</param>
-        void CarAudio::UpdateDrivingSounds(const Game::Object::Car& car, float deltaTime, bool useLaunchDust)
+        /// <param name="spinning">タイヤが空転中かどうか</param>
+        void CarAudio::UpdateDrivingSounds(float deltaTime, bool spinning)
         {
-            if (!m_drivingSoundsActive)
-            {
-                return;
-            }
-
             using DriveState       = State::CarDriveState::State;
-            const auto state       = car.GetDriveState();
+            const auto state       = m_pCar->GetDriveState();
             const bool driving     = state == DriveState::Forward || state == DriveState::Reverse;
-            const bool spinning    = car.IsWheelSpinning();
-            const bool grounded    = car.CountGroundedWheels() > 0;
-            const float speed      = car.CalculatePlanarSpeedMps();
+            const bool grounded    = m_pCar->CountGroundedWheels() > 0;
+            const float speed      = m_pCar->CalculatePlanarSpeedMps();
             const float speedRatio = std::clamp(speed / FULL_SOUND_SPEED, 0.0f, 1.0f);
 
             // 駆動中は低速から回転を上げ、空転やジャンプでは車速が伸びなくても吹け上がる。
@@ -119,24 +184,51 @@ namespace Game
             const float ratio = std::clamp((speed - WIND_START_SPEED) / (FULL_SOUND_SPEED - WIND_START_SPEED), 0.0f, 1.0f);
             audio.SetVolume("WindSpeedSE", WIND_MAX_VOLUME * ratio);
             audio.SetVolume("SandRollSE", grounded ? SAND_ROLL_VOLUME * std::sqrt(speedRatio) : 0.0f);
+        }
 
-            // 砂煙の最初の固定更新だけを使い、4輪の着地を車体1台分として鳴らす。
+        /// <summary>
+        /// 砂煙の発生に合わせて着地音を鳴らす。通常走行では発進音も砂煙に合わせる。
+        /// </summary>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        void CarAudio::UpdateDustSounds(float deltaTime)
+        {
             constexpr float LAUNCH_SOUND_INTERVAL = 1.38f;  // SandLaunch.wav の長さ [s]
 
             m_launchSoundCooldown = (std::max)(0.0f, m_launchSoundCooldown - deltaTime);
-            const auto dust       = car.FindComponent<SandDustEmitter>();
-            if (!dust || !dust->IsActiveInHierarchy())
+            if (!m_pDust || !m_pDust->IsActiveInHierarchy())
             {
                 return;
             }
-            if (dust->IsLandingBurst())
+            if (m_pDust->IsLandingBurst())
             {
-                audio.Play("LandingSE");
+                API::Audio().Play("LandingSE");
             }
-            else if (useLaunchDust && dust->IsLaunchBurst() && m_launchSoundCooldown <= 0.0f)
+            else if (!m_pTitleCar && m_pDust->IsLaunchBurst() && m_launchSoundCooldown <= 0.0f)
             {
-                audio.Play("SandLaunchSE");
+                API::Audio().Play("SandLaunchSE");
                 m_launchSoundCooldown = LAUNCH_SOUND_INTERVAL;
+            }
+        }
+
+        /// <summary>
+        /// タイトルの空転中だけ砂を削る音を鳴らし、離地時と発進時に止める。
+        /// </summary>
+        /// <param name="playing">接地して空転中かどうか</param>
+        void CarAudio::SetWheelspinSound(bool playing)
+        {
+            if (m_wheelspinSoundPlaying == playing)
+            {
+                return;
+            }
+
+            m_wheelspinSoundPlaying = playing;
+            if (playing)
+            {
+                API::Audio().Play("SandSlipSE");
+            }
+            else
+            {
+                API::Audio().Stop("SandSlipSE");
             }
         }
     }  // namespace Component

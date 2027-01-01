@@ -24,7 +24,6 @@
 
 // API
 #include "Engine/API/InputManagerAPI.h"
-#include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
@@ -80,7 +79,6 @@ namespace Game
             m_wheels {},
             m_pWheelVisual(nullptr),
             m_pCarLight(nullptr),
-            m_pCarAudio(nullptr),
             m_controlInput {},
             m_driveState {},
             m_pCarDrive(nullptr),
@@ -143,7 +141,6 @@ namespace Game
 
             m_pWheelVisual = AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
             m_pCarLight    = AddComponent<Component::CarLight>();
-            m_pCarAudio    = AddComponent<Component::CarAudio>();
             m_pCarDrive    = AddComponent<Component::CarDrive>();
             AddComponent<Component::CarShake>();
 
@@ -155,6 +152,9 @@ namespace Game
                     emitter->SetOwnerCar(my::observer_ptr<Car>(this));
                 }
             }
+
+            // 同じ固定更新で発生した砂煙を参照できるよう、Emitterの後に追加する。
+            AddComponent<Component::CarAudio>();
 
             if (auto tracks = AddComponent<Component::TireTrackEmitter>())
             {
@@ -169,7 +169,6 @@ namespace Game
         {
             Deactivation();
             m_pCarDrive.reset();
-            m_pCarAudio.reset();
             m_pCarLight.reset();
             m_pWheelVisual.reset();
             m_wheels.fill(nullptr);
@@ -183,10 +182,6 @@ namespace Game
         /// </summary>
         void Car::OnDisable()
         {
-            if (m_pCarAudio && m_pCarAudio->AreDrivingSoundsActive())
-            {
-                MuteDrivingSounds();
-            }
             ResetControls();
         }
 
@@ -275,11 +270,6 @@ namespace Game
                 m_pCarDrive->CalculateLaunchAssistAcceleration(currentState, *m_pRigidbody, grounded, forces.speedLimit, dt);
             Component::Wheel::SimulateVehicle(m_wheels, dt, assistAcceleration);
 
-            if (m_controlsEnabled && !API::Scene().GetTransitionLoadHandle().pStatus)
-            {
-                UpdateDrivingSounds(dt, true);
-            }
-
 #ifdef _DEBUG
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -317,10 +307,6 @@ namespace Game
         void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
         {
             ResetControls();
-            if (m_pCarAudio)
-            {
-                m_pCarAudio->ResetDrivingSounds();
-            }
             if (auto shake = FindComponent<Component::CarShake>())
             {
                 shake->ResetShake();
@@ -342,37 +328,6 @@ namespace Game
                 m_suspensions[i]->ResetState();
                 m_wheels[i]->ResetState();
             }
-        }
-
-        /// <summary>
-        /// 待機中から走行音を再生する。
-        /// </summary>
-        void Car::StartDrivingSounds()
-        {
-            if (m_pCarAudio)
-            {
-                m_pCarAudio->StartDrivingSounds();
-            }
-        }
-
-        /// <summary>
-        /// 走行音をフェードアウトする。
-        /// </summary>
-        /// <param name="seconds">フェード時間 [秒]</param>
-        void Car::FadeOutDrivingSounds(float seconds)
-        {
-            if (m_pCarAudio)
-            {
-                m_pCarAudio->FadeOutDrivingSounds(seconds);
-            }
-        }
-
-        /// <summary>
-        /// ポーズ中の走行音を消音する。
-        /// </summary>
-        void Car::MuteDrivingSounds()
-        {
-            Component::CarAudio::MuteDrivingSounds();
         }
 
         /// <summary>
@@ -464,19 +419,6 @@ namespace Game
             // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
             m_suspensions[2]->ApplyAntiRoll(*m_suspensions[0]);
             m_suspensions[3]->ApplyAntiRoll(*m_suspensions[1]);
-        }
-
-        /// <summary>
-        /// 車輪のシミュレーション後に走行音を更新する。
-        /// </summary>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        /// <param name="useLaunchDust">砂煙の発生に発進音を合わせるか</param>
-        void Car::UpdateDrivingSounds(float deltaTime, bool useLaunchDust)
-        {
-            if (m_pCarAudio)
-            {
-                m_pCarAudio->UpdateDrivingSounds(*this, deltaTime, useLaunchDust);
-            }
         }
 
         /// <summary>
@@ -596,10 +538,6 @@ namespace Game
             }
             m_wheelSteeringAngle   = 0.0f;
             m_steeringAngularSpeed = 0.0f;
-            if (m_pCarAudio)
-            {
-                m_pCarAudio->ResetLaunchSoundCooldown();
-            }
             if (m_pWheelVisual)
             {
                 m_pWheelVisual->ResetVisualSteering();
