@@ -115,10 +115,22 @@ namespace Game
             my::observer_ptr<Component::CarDrive> m_pCarDrive;
 
         private:
+            // --- 初期化 ---
+
             void InitializeTransformAndRenderer();
             void InitializeBodyPhysics();
             void InitializeWheels();
             void InitializeEffects();
+
+            // --- 物理更新 ---
+
+            [[nodiscard]] bool CanUpdatePhysics() const;
+            [[nodiscard]] State::DriveState UpdateDriveState(const DirectX::SimpleMath::Vector3& velocity, float forwardSpeed, float deltaTime);
+            [[nodiscard]] float UpdateWheelCommands(State::DriveState state, float forwardSpeed, float deltaTime);
+            void SimulateWheels(State::DriveState state, bool grounded, float speedLimit, float deltaTime);
+            void ApplyAdditionalGravity();
+
+            // --- リセット ---
 
             void NotifyVehicleReset();
             void ResetDriveAndSteering();

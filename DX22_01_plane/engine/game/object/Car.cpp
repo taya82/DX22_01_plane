@@ -123,11 +123,11 @@ namespace Game
         }
 
         /// <summary>
-        /// 車輪に駆動力を加える
+        /// 各輪の駆動力と操舵角を設定し、接地状態を更新してから車輪をシミュレートする。
         /// </summary>
         void Car::FixedUpdate()
         {
-            if (!m_pTransform || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy() || !m_pCarController || !m_pCarDrive || !AreWheelsReady())
+            if (!CanUpdatePhysics())
             {
                 // コンポーネントの固定更新を飛ばすため、次回に速度差を持ち越さない。
                 if (auto shake = FindComponent<Component::CarShake>())
@@ -137,47 +137,19 @@ namespace Game
                 return;
             }
 
-            const float dt = Utility::Timer::FIXED_DELTA_TIME;
-
-            // 駆動力と接地判定に使う走行状態と操舵角を先に更新する。
+            const float dt           = Utility::Timer::FIXED_DELTA_TIME;
             const auto velocity      = m_pRigidbody->GetVelocity();
             const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
-            const auto previousState = m_pCarController->GetDriveState();
-            const auto currentState  = m_pCarController->UpdateControls(forwardSpeed, dt);
-            if (currentState != previousState)
-            {
-                m_pCarDrive->OnDriveStateChanged(currentState, velocity.LengthSquared());
-            }
-
-            // 車両全体の駆動力と制動力を配分し、各輪の操舵角を設定する。
-            const auto forces         = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, AreControlsEnabled(), dt);
-            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(GetWheelSteeringAngle());
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                m_wheels[i]->SetDriveForces(forces.driveForce / WHEEL_COUNT, forces.brakeForce / WHEEL_COUNT, forces.speedLimit);
-                m_wheels[i]->SetSteeringAngle(steeringAngles[i]);
-            }
+            const auto state         = UpdateDriveState(velocity, forwardSpeed, dt);
+            const float speedLimit   = UpdateWheelCommands(state, forwardSpeed, dt);
 
             FixedUpdateComponentsAndApplyAntiRoll();
+
             const bool grounded = CountGroundedWheels() > 0;
-
-            // 発進補助を含む駆動力は、各輪の回転と接地摩擦を通じて車体に伝える。
-            const float assistAcceleration =
-                m_pCarDrive->CalculateLaunchAssistAcceleration(currentState, *m_pRigidbody, grounded, forces.speedLimit, dt);
-            Component::Wheel::SimulateVehicle(m_wheels, dt, assistAcceleration);
-
-#ifdef _DEBUG
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                m_suspensions[i]->RecordTelemetry();
-            }
-#endif
-
-            // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
+            SimulateWheels(state, grounded, speedLimit, dt);
             if (!grounded)
             {
-                constexpr float AIR_GRAVITY_SCALE = 1.4f;
-                m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
+                ApplyAdditionalGravity();
             }
         }
 
@@ -445,6 +417,81 @@ namespace Game
             AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();
             AddComponent<Component::CarAudio>();
+        }
+
+        /// <summary>
+        /// 車体と足回りの物理更新に必要なコンポーネントが揃っているか確認する。
+        /// </summary>
+        /// <returns>物理更新が可能な場合はtrue</returns>
+        bool Car::CanUpdatePhysics() const
+        {
+            return m_pTransform && m_pRigidbody && m_pRigidbody->IsActiveInHierarchy() && m_pCarController && m_pCarDrive && AreWheelsReady();
+        }
+
+        /// <summary>
+        /// 操作入力から走行状態と操舵角を更新し、走行状態の変化を駆動処理に通知する。
+        /// </summary>
+        /// <param name="velocity">車体の速度 [m/s]</param>
+        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        /// <returns>更新後の走行状態</returns>
+        State::DriveState Car::UpdateDriveState(const DSMath::Vector3& velocity, float forwardSpeed, float deltaTime)
+        {
+            const auto previousState = m_pCarController->GetDriveState();
+            const auto currentState  = m_pCarController->UpdateControls(forwardSpeed, deltaTime);
+            if (currentState != previousState)
+            {
+                m_pCarDrive->OnDriveStateChanged(currentState, velocity.LengthSquared());
+            }
+            return currentState;
+        }
+
+        /// <summary>
+        /// 車両全体の駆動力と制動力を各輪に配分し、接地判定に使う操舵角を設定する。
+        /// </summary>
+        /// <param name="state">現在の走行状態</param>
+        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        /// <returns>各輪の駆動と発進補助に共通の上限速度 [m/s]</returns>
+        float Car::UpdateWheelCommands(State::DriveState state, float forwardSpeed, float deltaTime)
+        {
+            const auto forces         = m_pCarDrive->UpdateDriveForces(state, forwardSpeed, AreControlsEnabled(), deltaTime);
+            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(GetWheelSteeringAngle());
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                m_wheels[i]->SetDriveForces(forces.driveForce / WHEEL_COUNT, forces.brakeForce / WHEEL_COUNT, forces.speedLimit);
+                m_wheels[i]->SetSteeringAngle(steeringAngles[i]);
+            }
+            return forces.speedLimit;
+        }
+
+        /// <summary>
+        /// 発進補助を含む駆動力を各輪の回転と接地摩擦を通じて車体に伝える。
+        /// </summary>
+        /// <param name="state">現在の走行状態</param>
+        /// <param name="grounded">いずれかの車輪が接地しているかどうか</param>
+        /// <param name="speedLimit">駆動方向の上限速度 [m/s]</param>
+        /// <param name="deltaTime">固定更新間隔（秒）</param>
+        void Car::SimulateWheels(State::DriveState state, bool grounded, float speedLimit, float deltaTime)
+        {
+            const float assistAcceleration = m_pCarDrive->CalculateLaunchAssistAcceleration(state, *m_pRigidbody, grounded, speedLimit, deltaTime);
+            Component::Wheel::SimulateVehicle(m_wheels, deltaTime, assistAcceleration);
+
+#ifdef _DEBUG
+            for (const auto& suspension : m_suspensions)
+            {
+                suspension->RecordTelemetry();
+            }
+#endif
+        }
+
+        /// <summary>
+        /// 全輪が地面から離れている間は、重力を強めて落下速度を増す。
+        /// </summary>
+        void Car::ApplyAdditionalGravity()
+        {
+            constexpr float AIR_GRAVITY_SCALE = 1.4f;
+            m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>
