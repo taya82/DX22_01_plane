@@ -50,7 +50,7 @@ CPU と GPU は並行して動くため合算しない。下段は同じフレ�
 ## 実装メモ
 
 - エンジン共通の区間は `PROFILE_CPU(Physics)` や `PROFILE_GPU(Shadow)` で計測する。
-- `main.cpp` から `RegisterDebugItems()` を呼び出し、`DebugConfig.cpp` で `Game::Debug::GameProfiler::Register()` によりゲーム固有の項目を登録する。`Profiler::Initialize()` 以降は追加できない。CPU と GPU は組み込みを含めて各 16 項目、追加カウンターは 16 項目まで。パネルと CSV は登録順に並ぶため、CSV の列は列名で参照する。
+- `Application.cpp` から `RegisterDebugItems()` を呼び出し、`DebugConfig.cpp` で `Game::Debug::GameProfiler::Register()` によりゲーム固有の項目を登録する。`Profiler::Initialize()` 以降は追加できない。CPU と GPU は組み込みを含めて各 16 項目、追加カウンターは 16 項目まで。パネルと CSV は登録順に並ぶため、CSV の列は列名で参照する。
 - 計測時は登録済みの ID を使う。CPU は `GAME_PROFILE_CPU(trackUpload)`、カウンターの加算は `GAME_PROFILE_COUNT(dust, count)`、代入は `GAME_PROFILE_SET(grounded, count)`。GPU は `SetGPUProfilePass` で描画対象に ID を設定する。個別パスを重ねず、同一フレームに複数回出現するパスは合算する。
 - GPU クエリは 6 フレーム分を事前確保し、1 フレームにつき最大 24 区間。結果が返るまで待機しない。CSV の `gpu_state` が `ready` 以外の場合、GPU 時間は空欄。未回収は `pending`、全枠使用中は `skipped`、時刻の不連続や区間超過等は `invalid`、非対応は `unavailable`。パイプライン統計を取得できない場合も該当列を空欄にする。
 - CSV はフレーム境界で記録停止後、最長 30 回のパネル更新まで未回収の GPU 結果を確認する。履歴のコピーを別スレッドで書き出す。

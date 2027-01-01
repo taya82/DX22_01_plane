@@ -5,6 +5,7 @@
 #include <exception>
 
 #include "AppConfig.h"
+#include "DebugConfig.h"
 #include "Engine/Common/FixedStep.h"
 #include "Engine/Common/SingletonLocator.h"
 #include "Engine/System/Debug/Logger.h"
@@ -189,6 +190,8 @@ void Application::InitializeDebug()
 
     m_finalizers.push_back(System::Debug::Logger::ShutdownAndSaveLog);
     System::Debug::Logger::StartCommandLineListener();
+
+    RegisterDebugItems();
 
 #if defined(ENABLE_PROFILER)
     m_finalizers.push_back(System::Debug::Profiler::Shutdown);
