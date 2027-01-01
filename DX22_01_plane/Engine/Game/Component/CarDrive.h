@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/State/CarDriveTypes.h"
 
@@ -13,12 +13,12 @@ namespace Game
         /// <summary>
         /// 車両全体の駆動力・制動力と発進補助を計算するコンポーネント
         /// </summary>
-        class CarDrive : public Component
+        class CarDrive : public CarComponent
         {
-            TYPE_INFO(CarDrive, &Component::s_typeInfo);
+            TYPE_INFO(CarDrive, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             // 各輪に配分する前の車両全体の値
             struct DriveForces
@@ -29,6 +29,8 @@ namespace Game
             };
 
         public:
+            void OnVehicleReset() override;
+
             void ResetState();
             void OnDriveStateChanged(State::DriveState state, float speedSquared);
 

@@ -33,6 +33,14 @@ namespace Game
         }
 
         /// <summary>
+        /// 再配置前の接地点から復帰地点までタイヤ跡をつなげないようにする。
+        /// </summary>
+        void TireTrackEmitter::OnVehicleReset()
+        {
+            m_trails = {};
+        }
+
+        /// <summary>
         /// 再開時に無効だった区間をまたいで線を引かないよう、各輪の始点を消す。
         /// </summary>
         void TireTrackEmitter::OnDisable()

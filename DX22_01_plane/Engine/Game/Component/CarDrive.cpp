@@ -20,6 +20,14 @@ namespace Game
         }  // namespace
 
         /// <summary>
+        /// 再配置前の駆動力と発進補助を解除する。
+        /// </summary>
+        void CarDrive::OnVehicleReset()
+        {
+            ResetState();
+        }
+
+        /// <summary>
         /// 駆動力・制動力と発進補助の状態を初期化する。
         /// </summary>
         void CarDrive::ResetState()

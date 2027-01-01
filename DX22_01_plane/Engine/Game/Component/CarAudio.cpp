@@ -99,11 +99,20 @@ namespace Game
         }
 
         /// <summary>
+        /// 再配置前の車速と発進音の待ち時間をリセットする。
+        /// </summary>
+        void CarAudio::OnVehicleReset()
+        {
+            // 無効化中やフェードアウト中に音量を戻さない。
+            ResetDrivingSounds(m_drivingSoundsActive && IsActiveInHierarchy());
+        }
+
+        /// <summary>
         /// 待機中からループを開始し、走行中は音量と音程だけを変える。
         /// </summary>
         void CarAudio::StartDrivingSounds()
         {
-            ResetDrivingSounds();
+            ResetDrivingSounds(true);
             for (const auto* key : DRIVING_LOOPS)
             {
                 API::Audio().Play(key);
@@ -139,13 +148,20 @@ namespace Game
         }
 
         /// <summary>
-        /// 再配置時に前の車速や空転を持ち越さず、アイドリングに戻す。
+        /// 走行音の状態を初期化し、必要に応じてアイドリングに戻す。
         /// </summary>
-        void CarAudio::ResetDrivingSounds()
+        /// <param name="restoreIdle">アイドリング時の音量と音程を適用するかどうか</param>
+        void CarAudio::ResetDrivingSounds(bool restoreIdle)
         {
             m_engineSpeedRatio    = 0.0f;
             m_launchSoundCooldown = 0.0f;
             SetWheelspinSound(false);
+
+            if (!restoreIdle)
+            {
+                return;
+            }
+
             MuteDrivingSounds();
             API::Audio().SetFrequencyRatio("EngineIdleSE", 1.0f);
             API::Audio().SetFrequencyRatio("EngineDriveSE", 0.62f);

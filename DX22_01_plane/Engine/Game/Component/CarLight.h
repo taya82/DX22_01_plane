@@ -5,7 +5,7 @@
 #include <my/observer_ptr.h>
 #include <vector>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Graphics
@@ -30,15 +30,16 @@ namespace Game
         /// <summary>
         /// 走行状態と入力方向に合わせてテールランプを点灯するコンポーネント
         /// </summary>
-        class CarLight : public Component
+        class CarLight : public CarComponent
         {
-            TYPE_INFO(CarLight, &Component::s_typeInfo);
+            TYPE_INFO(CarLight, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void FixedUpdate() override;
-            void RefreshModelNodes();
+            void OnVehicleReset() override;
+            void OnVehicleModelChanged() override;
 
         protected:
             void OnAwake() override;
@@ -67,6 +68,8 @@ namespace Game
             std::vector<std::size_t> m_tailLampNodeIndices;
 
         private:
+            void RefreshModelNodes();
+            void ResetTailLamps();
             [[nodiscard]] LampState ResolveLampState() const;
             void UpdateTailLamps(LampState state);
         };

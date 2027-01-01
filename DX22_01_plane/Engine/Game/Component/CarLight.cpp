@@ -64,10 +64,7 @@ namespace Game
         /// </summary>
         void CarLight::OnDisable()
         {
-            if (m_lampState != LampState::Off)
-            {
-                UpdateTailLamps(LampState::Off);
-            }
+            ResetTailLamps();
         }
 
         /// <summary>
@@ -80,7 +77,7 @@ namespace Game
             m_tailLampNodeIndices.clear();
             m_pMeshRenderer.reset();
             m_pCar.reset();
-            Component::OnDestroy();
+            CarComponent::OnDestroy();
         }
 
         /// <summary>
@@ -93,6 +90,22 @@ namespace Game
             {
                 UpdateTailLamps(state);
             }
+        }
+
+        /// <summary>
+        /// 再配置時に制動灯と後退灯を消灯する。
+        /// </summary>
+        void CarLight::OnVehicleReset()
+        {
+            ResetTailLamps();
+        }
+
+        /// <summary>
+        /// 車体モデルの変更に合わせてテールランプの参照を更新する。
+        /// </summary>
+        void CarLight::OnVehicleModelChanged()
+        {
+            RefreshModelNodes();
         }
 
         /// <summary>
@@ -115,6 +128,17 @@ namespace Game
             }
 
             UpdateTailLamps(ResolveLampState());
+        }
+
+        /// <summary>
+        /// 点灯している場合だけ元のマテリアルに戻す。
+        /// </summary>
+        void CarLight::ResetTailLamps()
+        {
+            if (m_lampState != LampState::Off)
+            {
+                UpdateTailLamps(LampState::Off);
+            }
         }
 
         /// <summary>

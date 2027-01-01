@@ -117,6 +117,14 @@ namespace Game
         }
 
         /// <summary>
+        /// 再配置前の入力と操舵角を次の物理ステップに持ち越さないようにする。
+        /// </summary>
+        void CarController::OnVehicleReset()
+        {
+            ResetState();
+        }
+
+        /// <summary>
         /// 操作入力を解除し、走行状態と操舵角、操舵角速度を初期化する。
         /// </summary>
         void CarController::ResetState()

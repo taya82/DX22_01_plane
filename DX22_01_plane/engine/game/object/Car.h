@@ -120,7 +120,14 @@ namespace Game
             my::observer_ptr<Component::CarDrive> m_pCarDrive;
 
         private:
+            void InitializeTransformAndRenderer();
+            void InitializeBodyPhysics();
+            void InitializeWheels();
+            void InitializeEffects();
+
+            void NotifyVehicleReset();
             void ResetDriveAndSteering();
+            void ResetWheelCommands();
         };
     }  // namespace Object
 }  // namespace Game

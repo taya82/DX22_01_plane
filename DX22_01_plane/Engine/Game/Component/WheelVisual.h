@@ -6,7 +6,7 @@
 #include <limits>
 #include <my/observer_ptr.h>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Math/CarSteering.h"
 
@@ -25,17 +25,18 @@ namespace Game
         /// <summary>
         /// 車輪の見た目を物理状態に合わせるコンポーネント
         /// </summary>
-        class WheelVisual : public Component
+        class WheelVisual : public CarComponent
         {
-            TYPE_INFO(WheelVisual, &Component::s_typeInfo);
+            TYPE_INFO(WheelVisual, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void FixedUpdate() override;
             void LateUpdate() override;
+            void OnVehicleReset() override;
+            void OnVehicleModelChanged() override;
 
-            void RefreshModelNodes();
             void ResetVisualSteering();
 
         protected:

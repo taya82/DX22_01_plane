@@ -477,6 +477,7 @@
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\CarAudio.h" />
+    <ClInclude Include="Engine\Game\Component\CarComponent.h" />
     <ClInclude Include="Engine\Game\Component\CarController.h" />
     <ClInclude Include="Engine\Game\Component\CarDrive.h" />
     <ClInclude Include="Engine\Game\Component\CarRecovery.h" />

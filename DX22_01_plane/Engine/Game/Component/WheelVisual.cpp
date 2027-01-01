@@ -71,7 +71,7 @@ namespace Game
             m_pCar.reset();
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);
-            Component::OnDestroy();
+            CarComponent::OnDestroy();
         }
 
         /// <summary>
@@ -121,9 +121,17 @@ namespace Game
         }
 
         /// <summary>
-        /// 現在のモデルから車輪とアームのノードおよび補正行列を取得する
+        /// 再配置時に描画用の操舵角を中央に戻す。
         /// </summary>
-        void WheelVisual::RefreshModelNodes()
+        void WheelVisual::OnVehicleReset()
+        {
+            ResetVisualSteering();
+        }
+
+        /// <summary>
+        /// 現在のモデルから車輪とアームのノードおよび補正行列を取得する。
+        /// </summary>
+        void WheelVisual::OnVehicleModelChanged()
         {
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);

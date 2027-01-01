@@ -2,7 +2,7 @@
 
 #include <my/observer_ptr.h>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -20,19 +20,19 @@ namespace Game
         /// <summary>
         /// 車速や接地状態に合わせて走行音、空転音、発進・着地音を制御するコンポーネント
         /// </summary>
-        class CarAudio : public Component
+        class CarAudio : public CarComponent
         {
-            TYPE_INFO(CarAudio, &Component::s_typeInfo);
+            TYPE_INFO(CarAudio, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void FixedUpdate() override;
+            void OnVehicleReset() override;
 
             void StartDrivingSounds();
             void FadeOutDrivingSounds(float seconds);
             static void MuteDrivingSounds();
-            void ResetDrivingSounds();
 
         protected:
             void OnAwake() override;
@@ -50,6 +50,7 @@ namespace Game
             float m_launchSoundCooldown  = 0.0f;
 
         private:
+            void ResetDrivingSounds(bool restoreIdle);
             void UpdateDrivingSounds(float deltaTime, bool spinning);
             void UpdateDustSounds(float deltaTime);
             void SetWheelspinSound(bool playing);

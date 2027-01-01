@@ -6,6 +6,7 @@
 
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarBodyCollider.h"
+#include "Engine/Game/Component/CarComponent.h"
 #include "Engine/Game/Component/CarController.h"
 #include "Engine/Game/Component/CarDrive.h"
 #include "Engine/Game/Component/CarLight.h"
@@ -61,80 +62,20 @@ namespace Game
         {}
 
         /// <summary>
-        /// コンポーネントの追加と初期化
+        /// 車体と足回りを準備してから、操作・駆動と演出のコンポーネントを追加する。
         /// </summary>
         void Car::OnAwake()
         {
             ModelObject::OnAwake();
 
-            m_pTransform->SetPosition(m_startPosition);
-            m_pTransform->SetRotation(0.0f, m_startYaw, 0.0f);
-            m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
-
-            if (auto renderer = GetModelRenderer())
-            {
-                renderer->SetReceiveShadow(false);
-#if defined(ENABLE_PROFILER)
-                renderer->SetGPUProfilePass(Game::Debug::GameProfiler::GetItems().car);
-#endif
-            }
-
-            // Rigidbody (物理) 追加
-            m_pRigidbody = AddComponent<Component::Rigidbody>();
-            m_pRigidbody->SetMass(250.0f);
-            m_pRigidbody->SetDrag(0.1f);  // 空気抵抗+転がり抵抗（調整が必要）
-            m_pRigidbody->SetUseGravity(true);
-            m_pRigidbody->SetSolverIterations(32, 8);
-            m_pRigidbody->SetMaxDepenetrationVelocity(3.0f);  // めり込み時の急な押し戻しを抑える [m/s]
-            m_pRigidbody->SetUseSpeculativeCCD(true);
-
-            // 坂や段差に引っかかりにくいよう、前後の下端を斜めにした車体の当たり判定を追加
-            my::observer_ptr<Component::CarBodyCollider> mainCollider = AddComponent<Component::CarBodyCollider>();
-            mainCollider->SetCenterOffset({0.0f, 1.9f, 0.0f});
-            mainCollider->SetRestitution(0.0f);  // 反発係数
-            // 車体の重心と慣性を確定する。検索専用のタイヤ形状は計算対象に含めない。
-            m_pRigidbody->RefreshMassAndInertia();
-
-            // 重心専用の調整 [m]。Yを負にすると重心が下がり、制動時の前転を抑えやすくなる。
-            m_pRigidbody->SetCenterOfMassOffset({0.0f, -0.8f, 0.0f});
-
-            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
-            {
-                const bool isFront = i == 0 || i == 2;
-
-                Component::WheelSettings settings;
-                settings.mountPosition     = Math::CarSteering::WHEEL_POSITIONS[i];
-                settings.lateralCorrection = LATERAL_CORRECTION;
-
-                // 車輪コンポーネントを追加と初期化
-                m_wheels[i] = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
-
-                // サスペンションコンポーネントを保存
-                m_suspensions[i] = m_wheels[i]->GetSuspension();
-            }
+            InitializeTransformAndRenderer();
+            InitializeBodyPhysics();
+            InitializeWheels();
 
             m_pCarController = AddComponent<Component::CarController>();
             m_pCarDrive      = AddComponent<Component::CarDrive>();
-            AddComponent<Component::WheelVisual>();
-            AddComponent<Component::CarLight>();
-            AddComponent<Component::CarShake>();
 
-            // FixedUpdateは追加順に呼ばれる。既存の粒子を更新してから新しい粒子を発生させる。
-            if (auto renderer = AddComponent<Component::SandDustRenderer>())
-            {
-                if (auto emitter = AddComponent<Component::SandDustEmitter>(renderer))
-                {
-                    emitter->SetOwnerCar(my::observer_ptr<Car>(this));
-                }
-            }
-
-            // 同じ固定更新で発生した砂煙を参照できるよう、Emitterの後に追加する。
-            AddComponent<Component::CarAudio>();
-
-            if (auto tracks = AddComponent<Component::TireTrackEmitter>())
-            {
-                tracks->SetOwnerCar(my::observer_ptr<Car>(this));
-            }
+            InitializeEffects();
         }
 
         /// <summary>
@@ -160,18 +101,13 @@ namespace Game
         }
 
         /// <summary>
-        /// 車体モデルの設定後に、車輪とアーム、テールランプのノードを取得し直す
+        /// 車体モデルの設定後に、車両コンポーネントへモデルの変更を通知する。
         /// </summary>
         void Car::OnModelChanged()
         {
-            if (auto visual = FindComponent<Component::WheelVisual>())
+            for (auto component : FindComponents<Component::CarComponent>())
             {
-                visual->RefreshModelNodes();
-            }
-
-            if (auto light = FindComponent<Component::CarLight>())
-            {
-                light->RefreshModelNodes();
+                component->OnVehicleModelChanged();
             }
         }
 
@@ -259,32 +195,24 @@ namespace Game
         /// <param name="yaw">復帰時の車の向き（度）</param>
         void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
         {
-            if (m_pCarController)
-            {
-                m_pCarController->ResetState();
-            }
-            ResetDriveAndSteering();
-            if (auto shake = FindComponent<Component::CarShake>())
-            {
-                shake->ResetShake();
-            }
-            if (auto dust = FindComponent<Component::SandDustEmitter>())
-            {
-                dust->ResetWheelHistory();
-            }
             if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
             {
                 return;
             }
+
             const auto rotation = DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
             m_pRigidbody->SetPose(position, rotation);
             m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
             m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+
+            ResetWheelCommands();
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 m_suspensions[i]->ResetState();
                 m_wheels[i]->ResetState();
             }
+
+            NotifyVehicleReset();
         }
 
         /// <summary>
@@ -442,7 +370,104 @@ namespace Game
         }
 
         /// <summary>
-        /// 駆動力と描画用の操舵角を初期化し、各車輪への指示を解除する。
+        /// 車両の初期姿勢とモデルの描画設定を反映する。
+        /// </summary>
+        void Car::InitializeTransformAndRenderer()
+        {
+            m_pTransform->SetPosition(m_startPosition);
+            m_pTransform->SetRotation(0.0f, m_startYaw, 0.0f);
+            m_pTransform->SetScale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
+
+            if (auto renderer = GetModelRenderer())
+            {
+                renderer->SetReceiveShadow(false);
+#if defined(ENABLE_PROFILER)
+                renderer->SetGPUProfilePass(Game::Debug::GameProfiler::GetItems().car);
+#endif
+            }
+        }
+
+        /// <summary>
+        /// 車体の剛体とコライダーを設定し、車輪を追加する前に重心と慣性を確定する。
+        /// </summary>
+        void Car::InitializeBodyPhysics()
+        {
+            m_pRigidbody = AddComponent<Component::Rigidbody>();
+            m_pRigidbody->SetMass(250.0f);
+            m_pRigidbody->SetDrag(0.1f);  // 空気抵抗と転がり抵抗
+            m_pRigidbody->SetUseGravity(true);
+            m_pRigidbody->SetSolverIterations(32, 8);
+            m_pRigidbody->SetMaxDepenetrationVelocity(3.0f);  // めり込み時の急な押し戻しを抑える [m/s]
+            m_pRigidbody->SetUseSpeculativeCCD(true);
+
+            // 坂や段差に引っかかりにくいよう、前後の下端を斜めにした形状を使う。
+            auto collider = AddComponent<Component::CarBodyCollider>();
+            collider->SetCenterOffset({0.0f, 1.9f, 0.0f});
+            collider->SetRestitution(0.0f);
+
+            // 検索専用のタイヤ形状は慣性の計算から除き、重心を下げて制動時の前転を抑える。
+            m_pRigidbody->RefreshMassAndInertia();
+            m_pRigidbody->SetCenterOfMassOffset({0.0f, -0.8f, 0.0f});
+        }
+
+        /// <summary>
+        /// 各車輪を取り付け、対応するサスペンションを同じ添字で保持する。
+        /// </summary>
+        void Car::InitializeWheels()
+        {
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
+            {
+                const bool isFront = i == 0 || i == 2;
+
+                Component::WheelSettings settings;
+                settings.mountPosition     = Math::CarSteering::WHEEL_POSITIONS[i];
+                settings.lateralCorrection = LATERAL_CORRECTION;
+
+                m_wheels[i]      = AddComponent<Component::Wheel>(WHEEL_NAMES[i], isFront, settings);
+                m_suspensions[i] = m_wheels[i]->GetSuspension();
+            }
+        }
+
+        /// <summary>
+        /// 車両の走行状態に連動する描画・揺れ・音のコンポーネントを追加する。
+        /// </summary>
+        void Car::InitializeEffects()
+        {
+            // 砂煙
+            if (auto renderer = AddComponent<Component::SandDustRenderer>())
+            {
+                if (auto emitter = AddComponent<Component::SandDustEmitter>(renderer))
+                {
+                    emitter->SetOwnerCar(my::observer_ptr<Car>(this));
+                }
+            }
+
+            // タイヤ跡
+            if (auto tracks = AddComponent<Component::TireTrackEmitter>())
+            {
+                tracks->SetOwnerCar(my::observer_ptr<Car>(this));
+            }
+
+            // 車両の演出
+            AddComponent<Component::WheelVisual>();
+            AddComponent<Component::CarLight>();
+            AddComponent<Component::CarShake>();
+            AddComponent<Component::CarAudio>();
+        }
+
+        /// <summary>
+        /// 車体と全輪の状態を初期化した後に、車両コンポーネントへ再配置を通知する。
+        /// </summary>
+        void Car::NotifyVehicleReset()
+        {
+            for (auto component : FindComponents<Component::CarComponent>())
+            {
+                component->OnVehicleReset();
+            }
+        }
+
+        /// <summary>
+        /// 操作の無効化時は車両を再配置せず、駆動力と操舵角だけをリセットする。
         /// </summary>
         void Car::ResetDriveAndSteering()
         {
@@ -454,6 +479,14 @@ namespace Game
             {
                 visual->ResetVisualSteering();
             }
+            ResetWheelCommands();
+        }
+
+        /// <summary>
+        /// 各車輪に設定した操舵角と駆動・制動の指示を解除する。
+        /// </summary>
+        void Car::ResetWheelCommands()
+        {
             for (const auto& wheel : m_wheels)
             {
                 if (!wheel)

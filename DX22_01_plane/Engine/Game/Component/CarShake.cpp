@@ -137,6 +137,14 @@ namespace Game
         }
 
         /// <summary>
+        /// 再配置による速度変化を衝撃として扱わないようにする。
+        /// </summary>
+        void CarShake::OnVehicleReset()
+        {
+            ResetShake();
+        }
+
+        /// <summary>
         /// 再配置や無効化をまたいで速度差を取らないよう、移動履歴と揺れを破棄する。
         /// </summary>
         void CarShake::ResetShake()

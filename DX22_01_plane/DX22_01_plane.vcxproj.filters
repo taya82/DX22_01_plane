@@ -1349,6 +1349,9 @@
     <ClInclude Include="Engine\Game\Component\CarAudio.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Component\CarComponent.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Component\CarController.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>

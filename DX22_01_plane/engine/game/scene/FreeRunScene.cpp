@@ -212,11 +212,6 @@ namespace Game
                 m_recoveryHistory.push_back({m_driveTime, point});
             }
 
-            if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
-            {
-                audio->ResetDrivingSounds();
-            }
-
             m_nextRecordTime = m_driveTime + RECORD_INTERVAL;
             m_camera->SetTarget(m_course.car->GetTransform());
         }

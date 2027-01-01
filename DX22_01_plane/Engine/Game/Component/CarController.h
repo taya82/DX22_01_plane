@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/State/CarDriveTypes.h"
 
@@ -11,15 +11,16 @@ namespace Game
         /// <summary>
         /// 車両の操作入力を取得し、走行状態と操舵角を更新するコンポーネント
         /// </summary>
-        class CarController : public Component
+        class CarController : public CarComponent
         {
-            TYPE_INFO(CarController, &Component::s_typeInfo);
+            TYPE_INFO(CarController, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void Update() override;
-            void ResetState();
+            void OnVehicleReset() override;
+
             [[nodiscard]] State::DriveState UpdateControls(float forwardSpeed, float deltaTime);
 
         public:
@@ -52,6 +53,7 @@ namespace Game
             float m_steeringAngularSpeed   = 0.0f;  // 操舵角の変化速度 [rad/s]
 
         private:
+            void ResetState();
             void ClearInput();
             void UpdateWheelSteering(float deltaTime);
         };

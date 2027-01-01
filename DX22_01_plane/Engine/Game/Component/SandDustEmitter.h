@@ -6,7 +6,7 @@
 #include <my/observer_ptr.h>
 #include <optional>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Math/CarSteering.h"
 
@@ -25,22 +25,21 @@ namespace Game
         /// <summary>
         /// 車輪の接地と車速に応じて、走行・発進・着地時の砂埃を発生させる。
         /// </summary>
-        class SandDustEmitter : public Component
+        class SandDustEmitter : public CarComponent
         {
-            TYPE_INFO(SandDustEmitter, &Component::s_typeInfo);
+            TYPE_INFO(SandDustEmitter, &CarComponent::s_typeInfo);
 
         public:
             SandDustEmitter(Game::Object::GameObject& owner, my::observer_ptr<SandDustRenderer> renderer);
 
             void FixedUpdate() override;
+            void OnVehicleReset() override;
 
             // 空中配置の落下演出では、離地を待たずに最初の滞空時間を測る。
             void BeginInitialFall()
             {
                 m_airborneTime = 0.0f;
             }
-
-            void ResetWheelHistory();
 
         public:
             // --- ゲッター ---
@@ -105,6 +104,7 @@ namespace Game
                       const DirectX::SimpleMath::Vector3& motion,
                       float strength);
 
+            void ResetWheelHistory();
             void ResetLaunchDust();
             int UpdateLaunchDustCount(float speed, bool isDriving, bool isWheelSpinning);
         };

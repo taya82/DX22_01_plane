@@ -4,7 +4,7 @@
 #include <my/observer_ptr.h>
 #include <optional>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -21,15 +21,17 @@ namespace Game
         /// <summary>
         /// 車体の動きと車輪の接地状態から、走行演出に使う揺れを求める。
         /// </summary>
-        class CarShake : public Component
+        class CarShake : public CarComponent
         {
-            TYPE_INFO(CarShake, &Component::s_typeInfo);
+            TYPE_INFO(CarShake, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void FixedUpdate() override;
             void Update() override;
+            void OnVehicleReset() override;
+
             void ResetShake();
 
             [[nodiscard]] DirectX::SimpleMath::Vector2 CalculateImpactShake() const;

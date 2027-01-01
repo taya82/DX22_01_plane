@@ -330,11 +330,6 @@ namespace Game
                 m_course.car->ResetVehiclePose();
             }
 
-            if (auto audio = m_course.car->FindComponent<Component::CarAudio>())
-            {
-                audio->ResetDrivingSounds();
-            }
-
             // 瞬間移動前の座標を通過判定と追従カメラに持ち越さない。
             m_manager->ResetCrossingOrigin();
             m_camera->SetTarget(m_course.car->GetTransform());

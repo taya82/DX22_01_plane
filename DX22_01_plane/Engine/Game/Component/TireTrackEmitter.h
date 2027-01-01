@@ -6,7 +6,7 @@
 #include <my/observer_ptr.h>
 #include <optional>
 
-#include "Component.h"
+#include "CarComponent.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Math/CarSteering.h"
 
@@ -25,14 +25,15 @@ namespace Game
         /// <summary>
         /// 車輪の接地を追跡し、砂地を通った区間にタイヤ跡を刻む。
         /// </summary>
-        class TireTrackEmitter : public Component
+        class TireTrackEmitter : public CarComponent
         {
-            TYPE_INFO(TireTrackEmitter, &Component::s_typeInfo);
+            TYPE_INFO(TireTrackEmitter, &CarComponent::s_typeInfo);
 
         public:
-            using Component::Component;
+            using CarComponent::CarComponent;
 
             void FixedUpdate() override;
+            void OnVehicleReset() override;
 
         public:
             // --- セッター ---

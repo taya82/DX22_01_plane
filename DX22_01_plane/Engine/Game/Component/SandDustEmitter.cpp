@@ -36,7 +36,7 @@ namespace Game
         /// <param name="owner">砂埃を発生させる車両</param>
         /// <param name="renderer">砂埃を追加する描画先</param>
         SandDustEmitter::SandDustEmitter(Game::Object::GameObject& owner, my::observer_ptr<SandDustRenderer> renderer) :
-            Component(owner),
+            CarComponent(owner),
             m_pGroundBody(nullptr),
             m_pRenderer(renderer),
             m_wheels {}
@@ -66,6 +66,14 @@ namespace Game
                 ResetWheelHistory();
             }
             m_pGroundBody = groundBody;
+        }
+
+        /// <summary>
+        /// 再配置を着地や急発進として扱わないようにする。
+        /// </summary>
+        void SandDustEmitter::OnVehicleReset()
+        {
+            ResetWheelHistory();
         }
 
         /// <summary>
