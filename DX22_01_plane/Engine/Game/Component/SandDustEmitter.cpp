@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "Engine/Game/Object/Car.h"
+#include "Engine/Game/Object/TitleCar.h"
 #include "Engine/Game/State/CarDriveTypes.h"
 #include "Engine/Utility/RandomGenerator.h"
 #include "Engine/Utility/Timer.h"
@@ -48,11 +49,18 @@ namespace Game
         /// <param name="car">設定する車両</param>
         void SandDustEmitter::SetOwnerCar(my::observer_ptr<Game::Object::Car> car)
         {
-            if (m_pCar != car)
+            if (m_pCar == car)
             {
-                ResetWheelHistory();
+                return;
             }
+
+            ResetWheelHistory();
             m_pCar = car;
+            m_pTitleCar.reset();
+            if (car && car->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
+            {
+                m_pTitleCar = static_cast<const Game::Object::TitleCar*>(car.get());
+            }
         }
 
         /// <summary>
@@ -146,7 +154,8 @@ namespace Game
 
             const auto driveState          = m_pCar->GetDriveState();
             const bool driving             = driveState == State::DriveState::Forward || driveState == State::DriveState::Reverse;
-            const int launchCount          = UpdateLaunchDustCount(speed, driving, m_pCar->IsWheelSpinning());
+            const bool spinning            = m_pTitleCar && m_pTitleCar->IsWheelSpinning();
+            const int launchCount          = UpdateLaunchDustCount(speed, driving, spinning);
             DSMath::Vector3 driveDirection = DSMath::Vector3::Zero;
             if (launchCount > 0)
             {
@@ -319,7 +328,7 @@ namespace Game
         /// </summary>
         /// <param name="speed">現在の車速 [m/s]</param>
         /// <param name="isDriving">駆動中かどうか</param>
-        /// <param name="isWheelSpinning">車輪が空転しているかどうか</param>
+        /// <param name="isWheelSpinning">タイトル演出で車輪が空転しているかどうか</param>
         /// <returns>この固定ステップで出す個数</returns>
         int SandDustEmitter::UpdateLaunchDustCount(float speed, bool isDriving, bool isWheelSpinning)
         {

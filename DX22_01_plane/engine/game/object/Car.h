@@ -61,11 +61,6 @@ namespace Game
 
             [[nodiscard]] float CalculatePlanarSpeedMps() const;
 
-            [[nodiscard]] virtual bool IsWheelSpinning() const
-            {
-                return false;
-            }
-
             [[nodiscard]] bool AreControlsEnabled() const;
 
         public:

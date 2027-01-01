@@ -33,7 +33,7 @@ namespace Game
                 return m_driveInTimeLeft > 0.0f;
             }
 
-            [[nodiscard]] bool IsWheelSpinning() const override;
+            [[nodiscard]] bool IsWheelSpinning() const;
 
             [[nodiscard]] bool IsLastWheelspinStep() const;
 

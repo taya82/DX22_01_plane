@@ -82,7 +82,7 @@ namespace Game
             }
 
             constexpr float dt  = Utility::Timer::FIXED_DELTA_TIME;
-            const bool spinning = m_pCar->IsWheelSpinning();
+            const bool spinning = m_pTitleCar && m_pTitleCar->IsWheelSpinning();
             UpdateDrivingSounds(dt, spinning);
             UpdateDustSounds(dt);
 

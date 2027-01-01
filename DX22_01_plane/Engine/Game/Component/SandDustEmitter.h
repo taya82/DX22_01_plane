@@ -15,6 +15,7 @@ namespace Game
     namespace Object
     {
         class Car;
+        class TitleCar;
     }  // namespace Object
 
     namespace Component
@@ -81,6 +82,7 @@ namespace Game
 
         private:
             my::observer_ptr<Game::Object::Car> m_pCar;
+            my::observer_ptr<const Game::Object::TitleCar> m_pTitleCar;
             my::observer_ptr<Rigidbody> m_pGroundBody;
             my::observer_ptr<SandDustRenderer> m_pRenderer;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;
