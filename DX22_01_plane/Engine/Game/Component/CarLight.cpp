@@ -5,7 +5,8 @@
 #include <array>
 #include <string_view>
 
-#include "Engine/Game/Object/GameObject.h"
+#include "Engine/Game/Object/Car.h"
+#include "Engine/Game/State/CarDriveState.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "MeshRenderer.h"
 
@@ -24,10 +25,16 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 車体のレンダラーを取得し、点灯用のマテリアルを作成する。
+        /// 車両とレンダラーを取得し、点灯用のマテリアルを作成する。
         /// </summary>
         void CarLight::OnAwake()
         {
+            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            {
+                return;
+            }
+
+            m_pCar          = static_cast<const Game::Object::Car*>(m_owner.get());
             m_pMeshRenderer = m_owner->FindComponent<MeshRenderer>();
 
             // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
@@ -45,6 +52,25 @@ namespace Game
         }
 
         /// <summary>
+        /// 無効中にモデルや走行状態が変わった場合も、現在の車体に点灯状態を反映する。
+        /// </summary>
+        void CarLight::OnEnable()
+        {
+            RefreshModelNodes();
+        }
+
+        /// <summary>
+        /// 無効化時にテールランプを元のマテリアルに戻す。
+        /// </summary>
+        void CarLight::OnDisable()
+        {
+            if (m_lampState != LampState::Off)
+            {
+                UpdateTailLamps(LampState::Off);
+            }
+        }
+
+        /// <summary>
         /// テールランプのマテリアルと車体モデルへの参照を解放する。
         /// </summary>
         void CarLight::OnDestroy()
@@ -53,16 +79,29 @@ namespace Game
             m_tailLampMaterial.reset();
             m_tailLampNodeIndices.clear();
             m_pMeshRenderer.reset();
+            m_pCar.reset();
             Component::OnDestroy();
         }
 
         /// <summary>
-        /// 現在の車体モデルから左右のテールランプのノードを取得する。
+        /// 車両の走行状態が更新された後、点灯状態が変わったときだけマテリアルを更新する。
+        /// </summary>
+        void CarLight::FixedUpdate()
+        {
+            const auto state = ResolveLampState();
+            if (state != m_lampState)
+            {
+                UpdateTailLamps(state);
+            }
+        }
+
+        /// <summary>
+        /// 現在の車体モデルから左右のテールランプのノードを取得し、点灯状態を再適用する。
         /// </summary>
         void CarLight::RefreshModelNodes()
         {
             m_tailLampNodeIndices.clear();
-            if (!m_pMeshRenderer)
+            if (!m_pMeshRenderer || !IsActiveInHierarchy())
             {
                 return;
             }
@@ -74,26 +113,46 @@ namespace Game
                     m_tailLampNodeIndices.emplace_back(*nodeIndex);
                 }
             }
+
+            UpdateTailLamps(ResolveLampState());
         }
 
         /// <summary>
-        /// ブレーキ入力による制動時は赤、後退時は白でテールランプを点灯し、それ以外は元のマテリアルに戻す。
+        /// 制動中は入力方向を区別し、前進中に後退入力で減速するときだけブレーキランプを点灯する。
         /// </summary>
-        /// <param name="state">現在の走行状態</param>
-        /// <param name="input">前進・後退の入力方向</param>
-        void CarLight::UpdateTailLamps(State::CarDriveState::State state, State::CarDriveState::Input input)
+        /// <returns>走行状態と入力方向に応じた点灯状態</returns>
+        CarLight::LampState CarLight::ResolveLampState() const
+        {
+            if (!m_pCar)
+            {
+                return LampState::Off;
+            }
+
+            using DriveState = State::CarDriveState::State;
+            const auto state = m_pCar->GetDriveState();
+            if (state == DriveState::Braking && m_pCar->GetDriveInput() == State::CarDriveState::Input::Reverse)
+            {
+                return LampState::Brake;
+            }
+            return state == DriveState::Reverse ? LampState::Reverse : LampState::Off;
+        }
+
+        /// <summary>
+        /// 制動時は赤、後退時は白で点灯し、消灯時は元のマテリアルに戻す。
+        /// </summary>
+        /// <param name="state">テールランプの点灯状態</param>
+        void CarLight::UpdateTailLamps(LampState state)
         {
             if (!m_pMeshRenderer || !m_tailLampMaterial)
             {
                 return;
             }
 
-            using DriveState     = State::CarDriveState::State;
-            const bool brakeLamp = state == DriveState::Braking && input == State::CarDriveState::Input::Reverse;
-            const bool lit       = brakeLamp || state == DriveState::Reverse;
+            m_lampState    = state;
+            const bool lit = state != LampState::Off;
             if (lit)
             {
-                m_tailLampMaterial->SetEmission(brakeLamp ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
+                m_tailLampMaterial->SetEmission(state == LampState::Brake ? BRAKE_LAMP_COLOR : REVERSE_LAMP_COLOR);
             }
 
             for (const auto nodeIndex : m_tailLampNodeIndices)

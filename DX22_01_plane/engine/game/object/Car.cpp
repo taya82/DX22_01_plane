@@ -78,7 +78,6 @@ namespace Game
             m_suspensions {},
             m_wheels {},
             m_pWheelVisual(nullptr),
-            m_pCarLight(nullptr),
             m_controlInput {},
             m_driveState {},
             m_pCarDrive(nullptr),
@@ -140,8 +139,8 @@ namespace Game
             }
 
             m_pWheelVisual = AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
-            m_pCarLight    = AddComponent<Component::CarLight>();
             m_pCarDrive    = AddComponent<Component::CarDrive>();
+            AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();
 
             // FixedUpdateは追加順に呼ばれる。既存の粒子を更新してから新しい粒子を発生させる。
@@ -169,7 +168,6 @@ namespace Game
         {
             Deactivation();
             m_pCarDrive.reset();
-            m_pCarLight.reset();
             m_pWheelVisual.reset();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
@@ -195,10 +193,9 @@ namespace Game
                 m_pWheelVisual->RefreshModelNodes();
             }
 
-            if (m_pCarLight)
+            if (auto light = FindComponent<Component::CarLight>())
             {
-                m_pCarLight->RefreshModelNodes();
-                UpdateTailLamps();
+                light->RefreshModelNodes();
             }
         }
 
@@ -238,13 +235,7 @@ namespace Game
             const auto previousState = m_driveState.GetState();
             m_driveState.Update(input.drive, forwardSpeed);
 
-            // 制動中は入力方向によってブレーキランプの点灯条件が変わる。
             const auto currentState = m_driveState.GetState();
-            if (currentState != previousState || currentState == State::CarDriveState::State::Braking)
-            {
-                UpdateTailLamps();
-            }
-
             if (currentState != previousState)
             {
                 m_pCarDrive->OnDriveStateChanged(currentState, velocity.LengthSquared());
@@ -513,24 +504,12 @@ namespace Game
         }
 
         /// <summary>
-        /// 走行状態と入力方向をテールランプに反映する。
-        /// </summary>
-        void Car::UpdateTailLamps()
-        {
-            if (m_pCarLight)
-            {
-                m_pCarLight->UpdateTailLamps(GetDriveState(), m_controlInput.drive);
-            }
-        }
-
-        /// <summary>
         /// 入力と各Wheelの駆動・操舵指示をリセットする。
         /// </summary>
         void Car::ResetControls()
         {
             m_controlInput = {};
             m_driveState.Reset();
-            UpdateTailLamps();
 
             if (m_pCarDrive)
             {

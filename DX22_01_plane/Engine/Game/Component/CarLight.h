@@ -2,11 +2,11 @@
 
 #include <cstddef>
 #include <memory>
+#include <my/observer_ptr.h>
 #include <vector>
 
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
-#include "Engine/Game/State/CarDriveState.h"
 
 namespace Graphics
 {
@@ -18,6 +18,11 @@ namespace Graphics
 
 namespace Game
 {
+    namespace Object
+    {
+        class Car;
+    }  // namespace Object
+
     namespace Component
     {
         class MeshRenderer;
@@ -32,19 +37,38 @@ namespace Game
         public:
             using Component::Component;
 
+            void FixedUpdate() override;
             void RefreshModelNodes();
-            void UpdateTailLamps(State::CarDriveState::State state, State::CarDriveState::Input input);
 
         protected:
             void OnAwake() override;
+            void OnEnable() override;
+            void OnDisable() override;
             void OnDestroy() override;
 
         private:
+            /// <summary>
+            /// ランプの状態
+            /// </summary>
+            enum class LampState
+            {
+                Off,
+                Brake,
+                Reverse,
+            };
+
+        private:
+            my::observer_ptr<const Game::Object::Car> m_pCar;
             my::observer_ptr<MeshRenderer> m_pMeshRenderer;
 
-            // 左右のテールランプで共用する点灯用マテリアル
+            // 左右のテールランプで点灯状態とマテリアルを共有する。
+            LampState m_lampState = LampState::Off;
             std::shared_ptr<Graphics::Assets::Material> m_tailLampMaterial;
             std::vector<std::size_t> m_tailLampNodeIndices;
+
+        private:
+            [[nodiscard]] LampState ResolveLampState() const;
+            void UpdateTailLamps(LampState state);
         };
     }  // namespace Component
 }  // namespace Game

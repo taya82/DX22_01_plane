@@ -15,7 +15,6 @@ namespace Game
     namespace Component
     {
         class CarDrive;
-        class CarLight;
         class Rigidbody;
         class Suspension;
         class Wheel;
@@ -115,9 +114,6 @@ namespace Game
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
             my::observer_ptr<Component::WheelVisual> m_pWheelVisual;
 
-            // 車両の演出
-            my::observer_ptr<Component::CarLight> m_pCarLight;
-
             // 操作入力と走行状態
             bool m_controlsEnabled = true;
             ControlInput m_controlInput;
@@ -128,7 +124,6 @@ namespace Game
 
         private:
             void UpdateWheelSteering(float steeringInput, float deltaTime);
-            void UpdateTailLamps();
 
             void ReadControlInput();
             void ResetControls();
