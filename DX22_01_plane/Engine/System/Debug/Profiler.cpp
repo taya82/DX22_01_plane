@@ -11,6 +11,8 @@
     #include <iomanip>
     #include <locale>
     #include <numeric>
+    #include <stdexcept>
+    #include <utility>
     #include <vector>
 
     #include "Engine/System/Render/GPUProfiler.h"
@@ -30,6 +32,8 @@ namespace System
                 /// </summary>
                 struct ProfilerData
                 {
+                    Registry registry;
+                    bool registrationClosed = false;
                     std::array<Frame, Capacity> history;
                     std::size_t frameCount    = 0;
                     std::uint64_t lastFrameID = 0;
@@ -39,7 +43,86 @@ namespace System
                     bool paused            = false;
                     bool resetRequested    = false;
                 } g;
+
+                /// <summary>
+                /// 初期化前に限り計測項目の登録を許可する内部関数
+                /// </summary>
+                /// <returns>計測項目の登録先への参照</returns>
+                Registry& GetMutableRegistry()
+                {
+                    if (g.registrationClosed)
+                    {
+                        throw std::logic_error("Profiler items must be registered before initialization.");
+                    }
+                    return g.registry;
+                }
             }  // namespace
+
+            /// <summary>
+            /// 組み込みの計測項目をID順に登録する
+            /// </summary>
+            Registry::Registry()
+            {
+                constexpr std::array builtInCPUNames {"Update", "FixedUpdate", "Physics", "Render", "UI", "Present", "Wait"};
+                constexpr std::array builtInGPUNames {"Shadow", "PostProcess"};
+                static_assert(builtInCPUNames.size() == static_cast<std::size_t>(CPU::BuiltInCount) && builtInCPUNames.size() <= MaxCPUItems);
+                static_assert(builtInGPUNames.size() == static_cast<std::size_t>(GPU::BuiltInCount) && builtInGPUNames.size() <= MaxGPUItems);
+
+                cpuNames.assign(builtInCPUNames.begin(), builtInCPUNames.end());
+                gpuNames.assign(builtInGPUNames.begin(), builtInGPUNames.end());
+            }
+
+            /// <summary>
+            /// CPUの計測区間を登録する
+            /// </summary>
+            /// <param name="name">パネルとCSVで使用する項目名</param>
+            /// <returns>計測区間のID</returns>
+            CPU RegisterCPU(std::string name)
+            {
+                auto& cpuNames = GetMutableRegistry().cpuNames;
+                if (cpuNames.size() >= MaxCPUItems || name.empty() || std::ranges::contains(cpuNames, name))
+                {
+                    throw std::invalid_argument("Cannot register CPU profiler item: " + name);
+                }
+
+                cpuNames.push_back(std::move(name));
+                return static_cast<CPU>(cpuNames.size() - 1);
+            }
+
+            /// <summary>
+            /// GPUの描画処理を登録する
+            /// </summary>
+            /// <param name="name">パネルとCSVで使用する項目名</param>
+            /// <returns>描画処理のID</returns>
+            GPU RegisterGPU(std::string name)
+            {
+                auto& gpuNames = GetMutableRegistry().gpuNames;
+                if (gpuNames.size() >= MaxGPUItems || name.empty() || std::ranges::contains(gpuNames, name))
+                {
+                    throw std::invalid_argument("Cannot register GPU profiler item: " + name);
+                }
+
+                gpuNames.push_back(std::move(name));
+                return static_cast<GPU>(gpuNames.size() - 1);
+            }
+
+            /// <summary>
+            /// フレームごとに記録するカウンターを登録する
+            /// </summary>
+            /// <param name="info">カウンターの表示と記録の設定</param>
+            /// <returns>カウンターのID</returns>
+            CounterID RegisterCounter(CounterInfo info)
+            {
+                auto& counters = GetMutableRegistry().counters;
+                if (counters.size() >= MaxCounters || info.name.empty() || info.csvName.empty()
+                    || std::ranges::contains(counters, info.csvName, &CounterInfo::csvName))
+                {
+                    throw std::invalid_argument("Cannot register profiler counter: " + info.csvName);
+                }
+
+                counters.push_back(std::move(info));
+                return static_cast<CounterID>(counters.size() - 1);
+            }
 
             /// <summary>
             /// メインスレッドで計測した処理時間を合計する
@@ -47,7 +130,16 @@ namespace System
             /// <returns>画面の提示とFPS調整の待機を除いた処理時間（ミリ秒）</returns>
             double Frame::WorkMs() const
             {
-                return std::accumulate(cpu.begin(), cpu.begin() + static_cast<std::size_t>(CPU::Present), 0.0);
+                double totalMs = 0.0;
+                for (std::size_t i = 0; i < cpu.size(); ++i)
+                {
+                    const auto id = static_cast<CPU>(i);
+                    if (id != CPU::Present && id != CPU::Wait)
+                    {
+                        totalMs += cpu[i];
+                    }
+                }
+                return totalMs;
             }
 
             /// <summary>
@@ -55,10 +147,11 @@ namespace System
             /// </summary>
             /// <param name="id">計測する処理の種類</param>
             CPUScope::CPUScope(CPU id) :
-                m_id(id),
+                m_timeMs(g.currentFrame.cpu.at(static_cast<std::size_t>(id))),
                 m_pParent(g.pActiveScope),
                 m_startTime(Clock::now())
             {
+                assert(static_cast<std::size_t>(id) < g.registry.cpuNames.size());
                 g.pActiveScope = this;
             }
 
@@ -75,15 +168,16 @@ namespace System
                 }
 
                 // 子の時間を差し引き、同一フレームの複数ステップは加算する。
-                g.currentFrame.cpu[static_cast<std::size_t>(m_id)] += std::chrono::duration<double, std::milli>(elapsed - m_childTime).count();
+                m_timeMs += std::chrono::duration<double, std::milli>(elapsed - m_childTime).count();
             }
 
             /// <summary>
-            /// GPU計測を初期化し、プロファイラーのパネルを登録する
+            /// 計測項目の登録を締め切り、GPU計測とパネルを初期化する
             /// </summary>
             void Initialize()
             {
-                g.paused = false;
+                g.registrationClosed = true;
+                g.paused             = false;
                 Reset();
                 Render::GPUProfiler::Initialize();
                 UI::RegisterPanel("Performance Profiler", ProfilerPanel::Draw);
@@ -126,7 +220,13 @@ namespace System
                 // 一時停止中も発行済みの問い合わせを回収する。
                 Render::GPUProfiler::Collect();
 
-                g.currentFrame = {};
+                g.currentFrame       = {};
+                const auto& counters = g.registry.counters;
+                for (std::size_t i = 0; i < counters.size(); ++i)
+                {
+                    g.currentFrame.counterValues[i] = counters[i].initialValue;
+                }
+
                 if (!g.paused)
                 {
                     g.currentFrame.id        = g.lastFrameID + 1;
@@ -194,12 +294,33 @@ namespace System
             }
 
             /// <summary>
+            /// 起動時に登録した計測項目を取得する
+            /// </summary>
+            /// <returns>計測項目の登録情報への参照</returns>
+            const Registry& GetRegistry()
+            {
+                return g.registry;
+            }
+
+            /// <summary>
             /// 計測中のフレームのカウンターを取得する
             /// </summary>
             /// <returns>描画や物理演算の回数を記録するカウンターへの参照</returns>
             Counters& Counts()
             {
                 return g.currentFrame.counters;
+            }
+
+            /// <summary>
+            /// 計測中のフレームの指定したカウンターを取得する
+            /// </summary>
+            /// <param name="id">登録時に取得したカウンターのID</param>
+            /// <returns>カウンターの値への参照</returns>
+            std::int64_t& Counter(CounterID id)
+            {
+                const auto index = static_cast<std::size_t>(id);
+                assert(index < g.registry.counters.size());
+                return g.currentFrame.counterValues.at(index);
             }
 
             /// <summary>
@@ -264,24 +385,24 @@ namespace System
             /// <summary>
             /// 非同期保存用に計測履歴を古い順にコピーする
             /// </summary>
-            /// <returns>保存するフレームの一覧</returns>
-            std::vector<Frame> Snapshot()
+            /// <returns>保存する計測項目とフレームの一覧</returns>
+            Recording Snapshot()
             {
-                std::vector<Frame> frames;
-                frames.reserve(g.frameCount);
+                Recording recording {g.registry, {}};
+                recording.frames.reserve(g.frameCount);
                 for (std::size_t i = 0; i < g.frameCount; ++i)
                 {
-                    frames.push_back(At(i));
+                    recording.frames.push_back(At(i));
                 }
-                return frames;
+                return recording;
             }
 
             /// <summary>
             /// ワーカースレッドで計測履歴をCSVファイルに保存する
             /// </summary>
-            /// <param name="frames">保存要求時にコピーした計測履歴</param>
+            /// <param name="recording">保存要求時にコピーした計測項目と履歴</param>
             /// <returns>保存したファイルの相対パス。保存に失敗した場合は空文字列</returns>
-            std::string ExportCSV(std::vector<Frame> frames)
+            std::string ExportCSV(Recording recording)
             {
                 std::error_code errorCode;
                 std::filesystem::create_directories("Logs", errorCode);
@@ -297,25 +418,32 @@ namespace System
                 file << std::fixed << std::setprecision(5);
 
                 // パネルと同じ順にCPUとGPUの計測項目を出力する。
+                const auto& cpuNames    = recording.registry.cpuNames;
+                const auto& gpuNames    = recording.registry.gpuNames;
+                const auto& counterInfo = recording.registry.counters;
                 file << "frame,frame_ms,fps,target_fps,cpu_work_ms";
-                for (const auto name : CPUName)
+                for (const auto& name : cpuNames)
                 {
                     file << ",cpu_" << name << "_ms";
                 }
                 file << ",gpu_state,gpu_scene_ms";
-                for (const auto name : GPUName)
+                for (const auto& name : gpuNames)
                 {
                     file << ",gpu_" << name << "_ms";
                 }
-                file << ",ia_vertices,ia_primitives,draws,fixed_steps,physics_steps,sweeps,grounded_wheels,dust,tiles,capacity,"
-                        "track_texture_bytes,track_upload_bytes,reallocations,bloom,blur,physics_fetch_ms,gpu_dynamics,vsync,fps_limit_enabled\n";
+                file << ",ia_vertices,ia_primitives,draws,fixed_steps,physics_steps,sweeps";
+                for (const auto& info : counterInfo)
+                {
+                    file << ',' << info.csvName;
+                }
+                file << ",bloom,blur,physics_fetch_ms,gpu_dynamics,vsync,fps_limit_enabled\n";
 
-                for (const Frame& frame : frames)
+                for (const Frame& frame : recording.frames)
                 {
                     file << frame.id << ',' << frame.elapsedMs << ',' << 1000.0 / frame.elapsedMs << ',' << frame.targetFPS << ',' << frame.WorkMs();
-                    for (const double ms : frame.cpu)
+                    for (std::size_t i = 0; i < cpuNames.size(); ++i)
                     {
-                        file << ',' << ms;
+                        file << ',' << frame.cpu[i];
                     }
 
                     // 取得できなかったGPUの計測値は、処理時間が0の区間と区別するため空欄にする。
@@ -324,14 +452,14 @@ namespace System
                     if (gpu.state == GPUState::Ready)
                     {
                         file << ',' << gpu.totalMs;
-                        for (const double ms : gpu.ms)
+                        for (std::size_t i = 0; i < gpuNames.size(); ++i)
                         {
-                            file << ',' << ms;
+                            file << ',' << gpu.ms[i];
                         }
                     }
                     else
                     {
-                        file << std::string(GPUName.size() + 1, ',');
+                        file << std::string(gpuNames.size() + 1, ',');
                     }
                     if (gpu.hasStats)
                     {
@@ -343,11 +471,13 @@ namespace System
                     }
 
                     const auto& counters = frame.counters;
-                    file << ',' << counters.draws << ',' << counters.fixedSteps << ',' << counters.physicsSteps << ',' << counters.sweeps << ','
-                         << counters.grounded << ',' << counters.dust << ',' << counters.tiles << ',' << counters.capacity << ','
-                         << counters.textureBytes << ',' << counters.uploadBytes << ',' << counters.reallocations << ',' << counters.bloom << ','
-                         << counters.blur << ',' << counters.fetchMs << ',' << counters.gpuDynamics << ',' << counters.vSync << ','
-                         << counters.frameLimitEnabled << '\n';
+                    file << ',' << counters.draws << ',' << counters.fixedSteps << ',' << counters.physicsSteps << ',' << counters.sweeps;
+                    for (std::size_t i = 0; i < counterInfo.size(); ++i)
+                    {
+                        file << ',' << frame.counterValues[i];
+                    }
+                    file << ',' << counters.bloom << ',' << counters.blur << ',' << counters.fetchMs << ',' << counters.gpuDynamics << ','
+                         << counters.vSync << ',' << counters.frameLimitEnabled << '\n';
                 }
 
                 file.close();

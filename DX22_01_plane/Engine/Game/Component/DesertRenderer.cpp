@@ -6,8 +6,8 @@
 #include <bit>
 #include <cmath>
 
+#include "Engine/Game/Debug/GameProfiler.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
-#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/Utility/Timer.h"
 
@@ -28,7 +28,7 @@ namespace Game
             m_directoryDirty(true)
         {
 #if defined(ENABLE_PROFILER)
-            SetGPUProfilePass(System::Debug::Profiler::GPU::Desert);
+            SetGPUProfilePass(Game::Debug::GameProfiler::GetItems().desert);
 #endif
         }
 
@@ -69,9 +69,9 @@ namespace Game
         void DesertRenderer::Draw(const System::Scene::RenderCamera& camera)
         {
             const bool ready = Upload();
-            PROFILE_COUNT(tiles += static_cast<unsigned>(m_tiles.size()));
-            PROFILE_COUNT(capacity += m_capacity);
-            PROFILE_COUNT(textureBytes += m_capacity * TILE_SIZE * TILE_SIZE * 4u);
+            GAME_PROFILE_COUNT(tiles, m_tiles.size());
+            GAME_PROFILE_COUNT(capacity, m_capacity);
+            GAME_PROFILE_COUNT(textureBytes, m_capacity * TILE_SIZE * TILE_SIZE * 4u);
 
             // 区画数がゼロなら、地形シェーダーはタイヤ跡の検索を省略する。
             const DSMath::Vector4 layout(1.0f / METRES_PER_PIXEL, TILE_SIZE, ready ? float(m_tiles.size()) : 0.0f, 0);
@@ -217,7 +217,7 @@ namespace Game
         /// <returns>描画に使用できる区画データがある場合は true</returns>
         bool DesertRenderer::Upload()
         {
-            PROFILE_CPU(TrackUpload);
+            GAME_PROFILE_CPU(trackUpload);
             // 最後の接地から寿命を過ぎた区画は、すべての跡が消えているため索引からも外す。
             if (std::erase_if(m_tiles,
                               [this](const auto& item)
@@ -265,7 +265,7 @@ namespace Game
                 m_texture  = std::move(texture);
                 m_view     = std::move(view);
                 m_capacity = capacity;
-                PROFILE_COUNT(reallocations++);
+                GAME_PROFILE_COUNT(reallocations, 1);
 
                 // 作り直した配列には跡が入っていない。全区画を再割り当てと再転送の対象にする。
                 for (auto& [key, tile] : m_tiles)
@@ -323,7 +323,7 @@ namespace Game
                 {
                     return false;
                 }
-                PROFILE_COUNT(uploadBytes += data.SysMemPitch);
+                GAME_PROFILE_COUNT(uploadBytes, data.SysMemPitch);
                 // Xは索引の先頭と末尾から取得できる。右端と下端は範囲に含めない。
                 m_trackBounds =
                     DSMath::Vector4(float(entries.front()[0]), float(minZ), float(entries.back()[0] + 1), float(maxZ + 1)) * float(TILE_SIZE);
@@ -341,7 +341,7 @@ namespace Game
                 const auto& box   = *tile.dirty;
                 const auto* first = tile.pixels.data() + box.top * TILE_SIZE + box.left;
                 System::Render::GetDeviceContext()->UpdateSubresource(m_texture.Get(), tile.slice, &box, first, TILE_SIZE * sizeof(*first), 0);
-                PROFILE_COUNT(uploadBytes += (box.right - box.left) * (box.bottom - box.top) * 4u);
+                GAME_PROFILE_COUNT(uploadBytes, (box.right - box.left) * (box.bottom - box.top) * 4u);
                 tile.dirty.reset();
             }
             return true;

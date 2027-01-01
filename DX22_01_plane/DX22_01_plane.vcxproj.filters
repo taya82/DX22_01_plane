@@ -115,6 +115,9 @@
     <Filter Include="ソース ファイル\04_Game\Data">
       <UniqueIdentifier>{7bc20d0e-9c35-4d06-812b-2468bd54be83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\04_Game\Debug">
+      <UniqueIdentifier>{17abbad3-66ac-434d-b5be-d03bab0bfcf2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ソース ファイル\04_Game\Math">
       <UniqueIdentifier>{30a9b89d-d402-4357-ae56-c9b04607d773}</UniqueIdentifier>
     </Filter>
@@ -243,6 +246,9 @@
     </Filter>
     <Filter Include="ヘッダー ファイル\04_Game\Data">
       <UniqueIdentifier>{ac242f00-3381-459a-8356-18bb273eed9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\04_Game\Debug">
+      <UniqueIdentifier>{561fb093-f937-457e-8f73-1e4cb67e1929}</UniqueIdentifier>
     </Filter>
     <Filter Include="ヘッダー ファイル\04_Game\Math">
       <UniqueIdentifier>{46a023e3-89bb-4260-b7fd-af61e6d718ab}</UniqueIdentifier>
@@ -396,6 +402,9 @@
     <ClCompile Include="Application.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="DebugConfig.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -464,6 +473,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\Transform.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Debug\GameProfiler.cpp">
+      <Filter>ソース ファイル\04_Game\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Math\Collision.cpp">
       <Filter>ソース ファイル\04_Game\Math</Filter>
@@ -845,6 +857,9 @@
     <ClInclude Include="Application.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="DebugConfig.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Common\AssetPreloadStore.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
@@ -937,6 +952,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Core\RenderLayer.h">
       <Filter>ヘッダー ファイル\04_Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Debug\GameProfiler.h">
+      <Filter>ヘッダー ファイル\04_Game\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Math\Collision.h">
       <Filter>ヘッダー ファイル\04_Game\Math</Filter>

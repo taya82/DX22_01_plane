@@ -67,7 +67,7 @@ namespace System
 
 #if defined(ENABLE_PROFILER)
             // 計測項目が指定されるまでは GPU の描画時間を計測しない。
-            Debug::Profiler::GPU m_gpuProfilePass = Debug::Profiler::GPU::Count;
+            Debug::Profiler::GPU m_gpuProfilePass = Debug::Profiler::GPU::Invalid;
 #endif
         };
     }  // namespace Scene

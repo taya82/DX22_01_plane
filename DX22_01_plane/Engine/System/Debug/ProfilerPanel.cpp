@@ -8,6 +8,7 @@
     #include <exception>
     #include <external/ImGui/imgui.h>
     #include <future>
+    #include <span>
 
     #include "Engine/API/TimerAPI.h"
     #include "Engine/System/Render/Device.h"
@@ -170,7 +171,7 @@ namespace System
                     auto* pDrawList = ImGui::GetWindowDrawList();
                     pDrawList->AddRectFilled(origin, {origin.x + width, origin.y + height}, IM_COL32(16, 21, 29, 255), 3);
 
-                    // ロード時に長いフレームがあっても、通常走行時の変動を読めるよう縦軸だけ制限する。
+                    // ロード時に長いフレームがあっても、通常時の変動を読めるよう縦軸だけ制限する。
                     const double scale = std::max({targetFrameMs * 2, static_cast<double>(g.spikeMs), std::min(g.stats.worstMs, targetFrameMs * 5)});
                     const auto getPositionY = [&](double ms)
                     {
@@ -228,17 +229,15 @@ namespace System
                 /// <summary>
                 /// 計測項目ごとの処理時間を数値と棒グラフで表示する内部関数
                 /// </summary>
-                /// <typeparam name="N">計測項目の数</typeparam>
                 /// <param name="names">項目名の配列</param>
                 /// <param name="times">各項目の処理時間（ミリ秒）</param>
                 /// <param name="targetFrameMs">棒グラフの基準となる1フレームの時間（ミリ秒）</param>
                 /// <param name="color">処理時間が基準を超えていない場合の表示色</param>
-                template<std::size_t N>
-                void DrawTimeBars(const std::array<const char*, N>& names, const std::array<double, N>& times, double targetFrameMs, ImVec4 color)
+                void DrawTimeBars(std::span<const std::string> names, std::span<const double> times, double targetFrameMs, ImVec4 color)
                 {
-                    for (std::size_t i = 0; i < N; ++i)
+                    for (std::size_t i = 0; i < names.size(); ++i)
                     {
-                        ImGui::TextUnformatted(names[i]);
+                        ImGui::TextUnformatted(names[i].c_str());
                         ImGui::SameLine(108);
                         ImGui::Text("%.2f", times[i]);
                         ImGui::SameLine(165);
@@ -249,11 +248,57 @@ namespace System
                 }
 
                 /// <summary>
-                /// 指定したフレームのCPUとGPUの処理時間、走行中の計測結果を表示する内部関数
+                /// 登録されたカウンターを指定の単位で表示する内部関数
+                /// </summary>
+                /// <param name="frame">表示するフレームの計測結果</param>
+                void DrawCounters(const Profiler::Frame& frame)
+                {
+                    const auto& counters = Profiler::GetRegistry().counters;
+                    if (counters.empty())
+                    {
+                        return;
+                    }
+
+                    ImGui::SeparatorText("Counters");
+                    if (ImGui::BeginTable("Counters", 3, ImGuiTableFlags_SizingStretchSame))
+                    {
+                        for (std::size_t i = 0; i < counters.size(); ++i)
+                        {
+                            ImGui::TableNextColumn();
+                            const auto& info = counters[i];
+                            const auto value = frame.counterValues[i];
+                            const char* name = info.name.c_str();
+                            const auto color = info.highlightPositive && value > 0 ? Orange : ImGui::GetStyleColorVec4(ImGuiCol_Text);
+                            if (info.initialValue < 0 && value == info.initialValue)
+                            {
+                                ImGui::Text("%s -", name);
+                                continue;
+                            }
+
+                            switch (info.format)
+                            {
+                                case Profiler::CounterFormat::Integer:
+                                    ImGui::TextColored(color, "%s %lld", name, static_cast<long long>(value));
+                                    break;
+                                case Profiler::CounterFormat::KiB:
+                                    ImGui::TextColored(color, "%s %.1f KiB", name, value / 1024.0);
+                                    break;
+                                case Profiler::CounterFormat::MiB:
+                                    ImGui::TextColored(color, "%s %.2f MiB", name, value / 1048576.0);
+                                    break;
+                            }
+                        }
+                        ImGui::EndTable();
+                    }
+                }
+
+                /// <summary>
+                /// 指定したフレームのCPUとGPUの処理時間、各カウンターを表示する内部関数
                 /// </summary>
                 /// <param name="frame">表示するフレームの計測結果</param>
                 void DrawFrameDetails(const Profiler::Frame& frame)
                 {
+                    const auto& registry       = Profiler::GetRegistry();
                     const auto& gpu            = frame.gpu;
                     const auto& counters       = frame.counters;
                     const double targetFrameMs = 1000.0 / frame.targetFPS;
@@ -269,13 +314,13 @@ namespace System
                     {
                         ImGui::TableNextColumn();
                         ImGui::TextColored(Cyan, "CPU work   %.2f ms", frame.WorkMs());
-                        DrawTimeBars(Profiler::CPUName, frame.cpu, targetFrameMs, Cyan);
+                        DrawTimeBars(registry.cpuNames, frame.cpu, targetFrameMs, Cyan);
 
                         ImGui::TableNextColumn();
                         if (gpu.state == Profiler::GPUState::Ready)
                         {
                             ImGui::TextColored(Green, "GPU scene   %.2f ms", gpu.totalMs);
-                            DrawTimeBars(Profiler::GPUName, gpu.ms, targetFrameMs, Green);
+                            DrawTimeBars(registry.gpuNames, gpu.ms, targetFrameMs, Green);
                             if (gpu.hasStats)
                             {
                                 ImGui::Text("IA vertices    %llu", gpu.vertices);
@@ -290,13 +335,8 @@ namespace System
                         ImGui::EndTable();
                     }
 
-                    ImGui::SeparatorText("Driving");
-                    ImGui::Text("Fixed %u    Physics %u    Sweeps %u    Grounded %s    Dust %u",
-                                counters.fixedSteps,
-                                counters.physicsSteps,
-                                counters.sweeps,
-                                counters.grounded < 0 ? "-" : std::to_string(counters.grounded).c_str(),
-                                counters.dust);
+                    ImGui::SeparatorText("Frame details");
+                    ImGui::Text("Fixed %u    Physics %u    Sweeps %u", counters.fixedSteps, counters.physicsSteps, counters.sweeps);
 
                     if (counters.physicsSteps > 0)
                     {
@@ -307,16 +347,8 @@ namespace System
                                     counters.fetchMs);
                     }
 
-                    ImGui::Text("Track tiles %u / %u    %.2f MiB    Upload %.1f KiB",
-                                counters.tiles,
-                                counters.capacity,
-                                counters.textureBytes / 1048576.0,
-                                counters.uploadBytes / 1024.0);
-                    ImGui::TextColored(counters.reallocations > 0 ? Orange : ImGui::GetStyleColorVec4(ImGuiCol_Text),
-                                       "Allocations %u    Bloom %s    Radial blur %s",
-                                       counters.reallocations,
-                                       counters.bloom ? "on" : "off",
-                                       counters.blur ? "on" : "off");
+                    ImGui::Text("Bloom %s    Radial blur %s", counters.bloom ? "on" : "off", counters.blur ? "on" : "off");
+                    DrawCounters(frame);
                 }
 
                 /// <summary>
@@ -402,7 +434,7 @@ namespace System
                     return;
                 }
 
-                // 初回はフリー走行の左上にあるメニューの下に置く。移動後はユーザーの配置を優先する。
+                // 初回は画面の左上に余白を設ける。移動後はユーザーの配置を優先する。
                 const ImGuiViewport* pViewport = ImGui::GetMainViewport();
                 const float top                = std::clamp(pViewport->WorkSize.y - 622.0f, 0.0f, 88.0f);
                 ImGui::SetNextWindowPos({pViewport->WorkPos.x + 14.0f, pViewport->WorkPos.y + top}, ImGuiCond_FirstUseEver);

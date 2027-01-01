@@ -20,7 +20,7 @@
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
-#include "Engine/System/Debug/Profiler.h"
+#include "Engine/Game/Debug/GameProfiler.h"
 
 // API
 #include "Engine/API/InputManagerAPI.h"
@@ -103,7 +103,7 @@ namespace Game
             {
                 renderer->SetReceiveShadow(false);
 #if defined(ENABLE_PROFILER)
-                renderer->SetGPUProfilePass(System::Debug::Profiler::GPU::Car);
+                renderer->SetGPUProfilePass(Game::Debug::GameProfiler::GetItems().car);
 #endif
             }
 
@@ -212,7 +212,7 @@ namespace Game
         /// </summary>
         void Car::Update()
         {
-            PROFILE_COUNT(grounded = static_cast<int>(CountGroundedWheels()));
+            GAME_PROFILE_SET(grounded, CountGroundedWheels());
             ReadControlInput();
 
             GameObject::Update();

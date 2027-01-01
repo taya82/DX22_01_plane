@@ -276,10 +276,9 @@ namespace System
             /// 計測する描画処理と開始時刻を記録する
             /// </summary>
             /// <param name="pass">描画処理の種類</param>
-            /// <param name="enabled">この描画処理を計測する場合はtrue</param>
-            Scope::Scope(Debug::Profiler::GPU pass, bool enabled)
+            Scope::Scope(Debug::Profiler::GPU pass)
             {
-                if (!enabled || g.pRecording == nullptr)
+                if (static_cast<std::size_t>(pass) >= Debug::Profiler::MaxGPUItems || g.pRecording == nullptr)
                 {
                     return;
                 }

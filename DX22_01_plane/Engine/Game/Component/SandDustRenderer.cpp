@@ -6,10 +6,10 @@
 #include <cmath>
 #include <utility>
 
+#include "Engine/Game/Debug/GameProfiler.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Texture.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
-#include "Engine/System/Debug/Profiler.h"
 #include "Engine/System/Render/Device.h"
 #include "Engine/Utility/Timer.h"
 
@@ -30,7 +30,7 @@ namespace Game
             Renderer(owner)
         {
 #if defined(ENABLE_PROFILER)
-            SetGPUProfilePass(System::Debug::Profiler::GPU::SandDust);
+            SetGPUProfilePass(Game::Debug::GameProfiler::GetItems().sandDust);
 #endif
         }
 
@@ -125,7 +125,7 @@ namespace Game
         /// </summary>
         void SandDustRenderer::Draw(const System::Scene::RenderCamera&)
         {
-            PROFILE_COUNT(dust += static_cast<unsigned>(m_particles.size()));
+            GAME_PROFILE_COUNT(dust, m_particles.size());
             if (m_particles.empty() || m_materials.empty())
             {
                 return;

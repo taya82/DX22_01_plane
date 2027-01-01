@@ -14,33 +14,77 @@ namespace System
     {
         namespace Profiler
         {
+            inline constexpr std::size_t MaxCPUItems = 16;
+            inline constexpr std::size_t MaxGPUItems = 16;
+            inline constexpr std::size_t MaxCounters = 16;
+
             /// <summary>
-            /// CPUの計測区間を表す列挙型
+            /// CPUの計測区間のID。追加項目には組み込み項目に続くIDを割り当てる
             /// </summary>
-            enum class CPU
+            enum class CPU : std::size_t
             {
                 Update,
                 FixedUpdate,
                 Physics,
                 Render,
-                TrackUpload,
                 UI,
                 Present,
                 Wait,
-                Count
+                BuiltInCount,
+                Invalid = MaxCPUItems
             };
 
             /// <summary>
-            /// GPUで計測する描画処理を表す列挙型
+            /// GPUの描画処理のID。追加項目には組み込み項目に続くIDを割り当てる
             /// </summary>
-            enum class GPU
+            enum class GPU : std::size_t
             {
-                Desert,
-                Car,
                 Shadow,
-                SandDust,
                 PostProcess,
-                Count
+                BuiltInCount,
+                Invalid = MaxGPUItems
+            };
+
+            /// <summary>
+            /// 起動時に登録するカウンターのID
+            /// </summary>
+            enum class CounterID : std::size_t
+            {
+                Invalid = MaxCounters
+            };
+
+            /// <summary>
+            /// パネルでのカウンターの表示形式
+            /// </summary>
+            enum class CounterFormat
+            {
+                Integer,
+                KiB,
+                MiB
+            };
+
+            /// <summary>
+            /// カウンターの表示名、CSVの列名とフレーム開始時の初期値
+            /// </summary>
+            struct CounterInfo
+            {
+                std::string name;
+                std::string csvName;
+                CounterFormat format      = CounterFormat::Integer;
+                std::int64_t initialValue = 0;  // 負の初期値はパネルで未計測として表示する
+                bool highlightPositive    = false;
+            };
+
+            /// <summary>
+            /// 起動時に登録した計測項目をID順に保持する構造体
+            /// </summary>
+            struct Registry
+            {
+                Registry();
+
+                std::vector<std::string> cpuNames;
+                std::vector<std::string> gpuNames;
+                std::vector<CounterInfo> counters;
             };
 
             /// <summary>
@@ -57,12 +101,7 @@ namespace System
 
             inline constexpr std::size_t Capacity = 3600;  // 保持するフレーム数（120 FPSで約30秒）
 
-            // 列挙型の順に、パネル表示とCSV出力に使用する項目名を定義する。
-            inline constexpr std::array CPUName {"Update", "FixedUpdate", "Physics", "Render", "TrackUpload", "UI", "Present", "Wait"};
-            inline constexpr std::array GPUName {"Desert", "Car", "Shadow", "SandDust", "PostProcess"};
             inline constexpr std::array StateName {"unavailable", "pending", "ready", "invalid", "skipped"};
-            static_assert(CPUName.size() == static_cast<std::size_t>(CPU::Count));
-            static_assert(GPUName.size() == static_cast<std::size_t>(GPU::Count));
 
             /// <summary>
             /// シーン全体と描画処理ごとのGPUの処理時間、入力アセンブラーの統計を保持する構造体
@@ -71,14 +110,14 @@ namespace System
             {
                 GPUState state = GPUState::Unavailable;
                 double totalMs = 0.0;
-                std::array<double, GPUName.size()> ms {};
+                std::array<double, MaxGPUItems> ms {};
                 std::uint64_t vertices   = 0;
                 std::uint64_t primitives = 0;
                 bool hasStats            = false;
             };
 
             /// <summary>
-            /// 1フレームの描画回数、物理演算の実行回数、走行中のエフェクトの状態を保持する構造体
+            /// 1フレームの描画や物理演算の回数と設定を保持する構造体
             /// </summary>
             struct Counters
             {
@@ -91,15 +130,6 @@ namespace System
                 bool gpuDynamics           = false;
                 bool vSync                 = false;  // Presentで指定した垂直同期の有無
                 bool frameLimitEnabled     = true;   // EndFrameでのFPS制限の有無
-                int grounded               = -1;     // 接地輪数。車両を更新していない場合は-1
-
-                // 砂埃とタイヤ跡
-                std::uint32_t dust          = 0;
-                std::uint32_t tiles         = 0;
-                std::uint32_t capacity      = 0;  // 確保済みの区画数
-                std::uint32_t textureBytes  = 0;
-                std::uint32_t uploadBytes   = 0;
-                std::uint32_t reallocations = 0;
 
                 // ポストプロセス
                 bool bloom = false;
@@ -114,11 +144,21 @@ namespace System
                 std::uint64_t id = 0;
                 double elapsedMs = 0.0;
                 float targetFPS  = 0.0f;
-                std::array<double, CPUName.size()> cpu {};
+                std::array<double, MaxCPUItems> cpu {};
                 GPUResult gpu;
                 Counters counters;
+                std::array<std::int64_t, MaxCounters> counterValues {};
 
                 [[nodiscard]] double WorkMs() const;
+            };
+
+            /// <summary>
+            /// 非同期保存用に計測項目と履歴をまとめて保持する構造体
+            /// </summary>
+            struct Recording
+            {
+                Registry registry;
+                std::vector<Frame> frames;
             };
 
             /// <summary>
@@ -149,11 +189,16 @@ namespace System
                 using Clock = std::chrono::steady_clock;
 
             private:
-                CPU m_id;
+                double& m_timeMs;
                 CPUScope* m_pParent;
                 Clock::time_point m_startTime;
                 Clock::duration m_childTime {};
             };
+
+            // --- 計測項目の登録（初期化前のみ） ---
+            [[nodiscard]] CPU RegisterCPU(std::string name);
+            [[nodiscard]] GPU RegisterGPU(std::string name);
+            [[nodiscard]] CounterID RegisterCounter(CounterInfo info);
 
             // --- 初期化・終了処理 ---
             void Initialize();
@@ -171,14 +216,16 @@ namespace System
 
             // --- ゲッター ---
             [[nodiscard]] bool IsPaused();
+            [[nodiscard]] const Registry& GetRegistry();
             [[nodiscard]] Counters& Counts();
+            [[nodiscard]] std::int64_t& Counter(CounterID id);
             [[nodiscard]] std::size_t Size();
             [[nodiscard]] const Frame& At(std::size_t index);
 
             // --- 集計・保存 ---
             [[nodiscard]] Statistics Summarize(double spikeMs);
-            [[nodiscard]] std::vector<Frame> Snapshot();
-            [[nodiscard]] std::string ExportCSV(std::vector<Frame> frames);
+            [[nodiscard]] Recording Snapshot();
+            [[nodiscard]] std::string ExportCSV(Recording recording);
         }  // namespace Profiler
     }  // namespace Debug
 }  // namespace System

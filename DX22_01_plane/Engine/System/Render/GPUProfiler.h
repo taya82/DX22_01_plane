@@ -25,7 +25,7 @@ namespace System
             class Scope
             {
             public:
-                explicit Scope(Debug::Profiler::GPU pass, bool enabled = true);
+                explicit Scope(Debug::Profiler::GPU pass);
                 ~Scope();
                 Scope(const Scope&)            = delete;
                 Scope& operator=(const Scope&) = delete;
