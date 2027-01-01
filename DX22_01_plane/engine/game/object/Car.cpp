@@ -2,7 +2,6 @@
 #include "Car.h"
 
 #include <algorithm>
-#include <cmath>
 #include <string_view>
 
 #include "Engine/Game/Component/CarAudio.h"
@@ -35,9 +34,6 @@ namespace Game
         {
             constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
-            constexpr float STEERING_RESPONSE        = 11.0f;  // 臨界減衰の応答係数 [1/s]
-            constexpr float STEERING_RETURN_RESPONSE = 13.5f;
-
             // 開発側の横速度補正 [0, 1]。0=補正なし、1=全除去。
             // 接地輪の値を荷重で平均して車体に1回適用する。中間値は60Hzでの除去割合。
             constexpr float LATERAL_CORRECTION = 0.3f;
@@ -61,9 +57,7 @@ namespace Game
             m_suspensions {},
             m_wheels {},
             m_pCarController(nullptr),
-            m_pCarDrive(nullptr),
-            m_wheelSteeringAngle(0.0f),
-            m_steeringAngularSpeed(0.0f)
+            m_pCarDrive(nullptr)
         {}
 
         /// <summary>
@@ -208,22 +202,19 @@ namespace Game
 
             const float dt = Utility::Timer::FIXED_DELTA_TIME;
 
-            // 駆動力と接地判定に同じ物理ステップの走行状態を使う。
+            // 駆動力と接地判定に使う走行状態と操舵角を先に更新する。
             const auto velocity      = m_pRigidbody->GetVelocity();
             const float forwardSpeed = velocity.Dot(m_pTransform->GetForward());
             const auto previousState = m_pCarController->GetDriveState();
-            const auto currentState  = m_pCarController->UpdateDriveState(forwardSpeed);
+            const auto currentState  = m_pCarController->UpdateControls(forwardSpeed, dt);
             if (currentState != previousState)
             {
                 m_pCarDrive->OnDriveStateChanged(currentState, velocity.LengthSquared());
             }
 
-            // 駆動力とステアリング角を更新する
-            const auto forces = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, AreControlsEnabled(), dt);
-            UpdateWheelSteering(m_pCarController->GetSteeringInput(), dt);
-
-            // 接地判定と摩擦力には、操舵入力から求めた舵角を使用する。
-            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(m_wheelSteeringAngle);
+            // 車両全体の駆動力と制動力を配分し、各輪の操舵角を設定する。
+            const auto forces         = m_pCarDrive->UpdateDriveForces(currentState, forwardSpeed, AreControlsEnabled(), dt);
+            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(GetWheelSteeringAngle());
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
                 m_wheels[i]->SetDriveForces(forces.driveForce / WHEEL_COUNT, forces.brakeForce / WHEEL_COUNT, forces.speedLimit);
@@ -372,6 +363,15 @@ namespace Game
         }
 
         /// <summary>
+        /// 操舵入力に合わせて補間した内側前輪の操舵角を返す。
+        /// </summary>
+        /// <returns>物理用の内側前輪の操舵角 [rad]</returns>
+        float Car::GetWheelSteeringAngle() const
+        {
+            return m_pCarController ? m_pCarController->GetWheelSteeringAngle() : 0.0f;
+        }
+
+        /// <summary>
         /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける。
         /// </summary>
         /// <param name="enabled">制御を有効にするかどうか</param>
@@ -442,30 +442,7 @@ namespace Game
         }
 
         /// <summary>
-        /// 操舵入力から内側前輪の目標角度を求め、舵角を滑らかに更新する
-        /// </summary>
-        /// <param name="steeringInput">左=-1、中央=0、右=1の操舵入力</param>
-        /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void Car::UpdateWheelSteering(float steeringInput, float deltaTime)
-        {
-            if (!std::isfinite(steeringInput) || !std::isfinite(deltaTime) || deltaTime <= 0.0f)
-            {
-                return;
-            }
-
-            const float targetAngle = std::clamp(steeringInput, -1.0f, 1.0f) * DirectX::XMConvertToRadians(Math::CarSteering::MAX_STEERING_DEGREES);
-
-            // 臨界減衰の解析解で角度と角速度を更新し、切り返しでも角速度を連続させる。
-            const float response   = targetAngle == 0.0f ? STEERING_RETURN_RESPONSE : STEERING_RESPONSE;
-            const float offset     = m_wheelSteeringAngle - targetAngle;
-            const float slope      = m_steeringAngularSpeed + response * offset;
-            const float decay      = std::exp(-response * deltaTime);
-            m_wheelSteeringAngle   = targetAngle + (offset + slope * deltaTime) * decay;
-            m_steeringAngularSpeed = (m_steeringAngularSpeed - response * slope * deltaTime) * decay;
-        }
-
-        /// <summary>
-        /// 駆動力と操舵角を初期化し、各車輪への指示を解除する。
+        /// 駆動力と描画用の操舵角を初期化し、各車輪への指示を解除する。
         /// </summary>
         void Car::ResetDriveAndSteering()
         {
@@ -473,8 +450,6 @@ namespace Game
             {
                 m_pCarDrive->ResetState();
             }
-            m_wheelSteeringAngle   = 0.0f;
-            m_steeringAngularSpeed = 0.0f;
             if (auto visual = FindComponent<Component::WheelVisual>())
             {
                 visual->ResetVisualSteering();

@@ -2,6 +2,7 @@
 
 #include <SimpleMath.h>
 #include <array>
+#include <cstddef>
 #include <my/observer_ptr.h>
 
 #include "Engine/Common/TypeInfoMacro.h"
@@ -23,6 +24,9 @@ namespace Game
 
     namespace Object
     {
+        /// <summary>
+        /// 操作入力に応じて各輪の駆動力と操舵角を設定し、車体と足回りの物理更新をまとめる。
+        /// </summary>
         class Car : public ModelObject
         {
             TYPE_INFO(Car, &ModelObject::s_typeInfo);
@@ -30,6 +34,10 @@ namespace Game
         public:
             static constexpr std::size_t WHEEL_COUNT = Math::CarSteering::WHEEL_COUNT;
             static constexpr DirectX::SimpleMath::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
+
+            // 車輪とサスペンションの並びは前右・後右・前左・後左で共通。
+            using SuspensionArray = std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>;
+            using WheelArray      = std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT>;
 
         public:
             Car(Core::Layer layer,
@@ -40,12 +48,17 @@ namespace Game
             void Update() override;
             void FixedUpdate() override;
 
+            // --- 車両の再配置・調整 ---
+
             void ResetVehiclePose();
             void ResetVehiclePose(const DirectX::SimpleMath::Vector3& position, float yaw);
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
 
+            // --- 走行状態の確認 ---
+
             [[nodiscard]] std::size_t CountGroundedWheels() const;
+
             [[nodiscard]] float CalculatePlanarSpeedMps() const;
 
             [[nodiscard]] virtual bool IsWheelSpinning() const
@@ -53,24 +66,23 @@ namespace Game
                 return false;
             }
 
+            [[nodiscard]] bool AreControlsEnabled() const;
+
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] bool AreControlsEnabled() const;
             [[nodiscard]] virtual State::DriveState GetDriveState() const;
+
             [[nodiscard]] State::DriveInput GetDriveInput() const;
 
-            [[nodiscard]] float GetWheelSteeringAngle() const
-            {
-                return m_wheelSteeringAngle;
-            }
+            [[nodiscard]] float GetWheelSteeringAngle() const;  // 物理用の内側前輪の操舵角 [rad]
 
-            [[nodiscard]] const std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>& GetSuspensions() const
+            [[nodiscard]] const SuspensionArray& GetSuspensions() const
             {
                 return m_suspensions;
             }
 
-            [[nodiscard]] const std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT>& GetWheels() const
+            [[nodiscard]] const WheelArray& GetWheels() const
             {
                 return m_wheels;
             }
@@ -87,26 +99,27 @@ namespace Game
             void OnDisable() override;
             void OnModelChanged() override;
 
+            // --- 派生クラスと共通の物理更新 ---
+
             [[nodiscard]] bool AreWheelsReady() const;
+
             void FixedUpdateComponentsAndApplyAntiRoll();
 
         private:
+            // 初期位置と向き
             DirectX::SimpleMath::Vector3 m_startPosition;
-            float m_startYaw;
+            float m_startYaw;  // [度]
 
-            // 車体と足回り。両配列の順序は前右・後右・前左・後左。
+            // 車体と足回り
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
-            std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
-            std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
+            SuspensionArray m_suspensions;
+            WheelArray m_wheels;
 
             // 操作入力と駆動・操舵
             my::observer_ptr<Component::CarController> m_pCarController;
             my::observer_ptr<Component::CarDrive> m_pCarDrive;
-            float m_wheelSteeringAngle;    // 物理用の内側前輪の操舵角 [rad]
-            float m_steeringAngularSpeed;  // 操舵角の変化速度 [rad/s]
 
         private:
-            void UpdateWheelSteering(float steeringInput, float deltaTime);
             void ResetDriveAndSteering();
         };
     }  // namespace Object
