@@ -44,26 +44,6 @@ namespace Game
         {}
 
         /// <summary>
-        /// 砂埃を発生させる車両を設定する。
-        /// </summary>
-        /// <param name="car">設定する車両</param>
-        void SandDustEmitter::SetOwnerCar(my::observer_ptr<Game::Object::Car> car)
-        {
-            if (m_pCar == car)
-            {
-                return;
-            }
-
-            ResetWheelHistory();
-            m_pCar = car;
-            m_pTitleCar.reset();
-            if (car && car->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
-            {
-                m_pTitleCar = static_cast<const Game::Object::TitleCar*>(car.get());
-            }
-        }
-
-        /// <summary>
         /// 接地判定に使う地面を変更したときは、以前の接地履歴を引き継がない。
         /// </summary>
         /// <param name="groundBody">砂地の接地判定に使う剛体</param>

@@ -41,15 +41,16 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 車体の速度と駆動状態を参照するため、所有者とその剛体を取得する。
+        /// 車体の速度を参照するため、車両の剛体を取得する。
         /// </summary>
         void CarShake::OnAwake()
         {
-            if (m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            if (!m_pCar)
             {
-                m_pCar       = static_cast<const Game::Object::Car*>(m_owner.get());
-                m_pRigidbody = m_owner->FindComponent<Rigidbody>();
+                return;
             }
+
+            m_pRigidbody = m_pCar->FindComponent<Rigidbody>();
         }
 
         /// <summary>

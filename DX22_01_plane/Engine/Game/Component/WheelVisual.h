@@ -12,11 +12,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-    }  // namespace Object
-
     namespace Component
     {
         class MeshRenderer;
@@ -49,7 +44,6 @@ namespace Game
             static constexpr std::size_t INVALID_NODE_INDEX = (std::numeric_limits<std::size_t>::max)();
 
         private:
-            my::observer_ptr<const Game::Object::Car> m_pCar;
             my::observer_ptr<Rigidbody> m_pRigidbody;
             my::observer_ptr<MeshRenderer> m_pMeshRenderer;
 

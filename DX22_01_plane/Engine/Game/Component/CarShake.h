@@ -9,11 +9,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-    }  // namespace Object
-
     namespace Component
     {
         class Rigidbody;
@@ -90,7 +85,6 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<const Game::Object::Car> m_pCar;
             my::observer_ptr<Rigidbody> m_pRigidbody;
 
             // 生成・復帰直後は、連続した2回の速度が揃うまで速度差を使わない。

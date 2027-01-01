@@ -7,12 +7,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-        class TitleCar;
-    }  // namespace Object
-
     namespace Component
     {
         class SandDustEmitter;
@@ -39,8 +33,6 @@ namespace Game
             void OnDisable() override;
 
         private:
-            my::observer_ptr<const Game::Object::Car> m_pCar;
-            my::observer_ptr<const Game::Object::TitleCar> m_pTitleCar;
             my::observer_ptr<SandDustEmitter> m_pDust;
 
             // 走行音

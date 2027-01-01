@@ -25,17 +25,16 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 車両とレンダラーを取得し、点灯用のマテリアルを作成する。
+        /// 車体のレンダラーを取得し、点灯用のマテリアルを作成する。
         /// </summary>
         void CarLight::OnAwake()
         {
-            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            if (!m_pCar)
             {
                 return;
             }
 
-            m_pCar          = static_cast<const Game::Object::Car*>(m_owner.get());
-            m_pMeshRenderer = m_owner->FindComponent<MeshRenderer>();
+            m_pMeshRenderer = m_pCar->FindComponent<MeshRenderer>();
 
             // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
             Graphics::Assets::Material::Data data {};
@@ -76,7 +75,6 @@ namespace Game
             m_tailLampMaterial.reset();
             m_tailLampNodeIndices.clear();
             m_pMeshRenderer.reset();
-            m_pCar.reset();
             CarComponent::OnDestroy();
         }
 

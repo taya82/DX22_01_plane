@@ -436,19 +436,11 @@ namespace Game
             // 砂煙
             if (auto renderer = AddComponent<Component::SandDustRenderer>())
             {
-                if (auto emitter = AddComponent<Component::SandDustEmitter>(renderer))
-                {
-                    emitter->SetOwnerCar(my::observer_ptr<Car>(this));
-                }
-            }
-
-            // タイヤ跡
-            if (auto tracks = AddComponent<Component::TireTrackEmitter>())
-            {
-                tracks->SetOwnerCar(my::observer_ptr<Car>(this));
+                AddComponent<Component::SandDustEmitter>(renderer);
             }
 
             // 車両の演出
+            AddComponent<Component::TireTrackEmitter>();
             AddComponent<Component::WheelVisual>();
             AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();

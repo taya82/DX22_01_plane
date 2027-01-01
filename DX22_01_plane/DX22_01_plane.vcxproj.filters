@@ -756,6 +756,9 @@
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\CarComponent.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Component\CarController.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>

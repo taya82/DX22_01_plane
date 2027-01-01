@@ -12,12 +12,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-        class TitleCar;
-    }  // namespace Object
-
     namespace Component
     {
         class Rigidbody;
@@ -58,7 +52,6 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetOwnerCar(my::observer_ptr<Game::Object::Car> car);
             void SetGroundBody(my::observer_ptr<Rigidbody> groundBody);
 
         protected:
@@ -81,8 +74,6 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<Game::Object::Car> m_pCar;
-            my::observer_ptr<const Game::Object::TitleCar> m_pTitleCar;
             my::observer_ptr<Rigidbody> m_pGroundBody;
             my::observer_ptr<SandDustRenderer> m_pRenderer;
             std::array<WheelEmission, WHEEL_COUNT> m_wheels;

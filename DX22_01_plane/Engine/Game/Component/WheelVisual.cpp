@@ -7,7 +7,6 @@
 #include <string_view>
 
 #include "Engine/Game/Object/Car.h"
-#include "Engine/Game/Object/TitleCar.h"
 #include "MeshRenderer.h"
 #include "Rigidbody.h"
 #include "Transform.h"
@@ -31,24 +30,23 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 操舵角と車輪を参照する車両、剛体、車体のレンダラーを取得する。
+        /// 車輪の描画に使うノード番号を初期化し、車体のレンダラーと剛体を取得する。
         /// </summary>
         void WheelVisual::OnAwake()
         {
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);
-            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            if (!m_pCar)
             {
                 return;
             }
 
-            m_pCar          = static_cast<const Game::Object::Car*>(m_owner.get());
-            m_pMeshRenderer = m_owner->FindComponent<MeshRenderer>();
+            m_pMeshRenderer = m_pCar->FindComponent<MeshRenderer>();
 
             // タイトルの走り込みと自動前進では、車体の旋回に合わせて前輪を切らない。
-            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
+            if (!m_pTitleCar)
             {
-                m_pRigidbody = m_owner->FindComponent<Rigidbody>();
+                m_pRigidbody = m_pCar->FindComponent<Rigidbody>();
             }
         }
 
@@ -61,14 +59,13 @@ namespace Game
         }
 
         /// <summary>
-        /// 車両、剛体、レンダラーへの参照を解放する。
+        /// 剛体とレンダラーへの参照を解放する。
         /// </summary>
         void WheelVisual::OnDestroy()
         {
             Deactivation();
             m_pMeshRenderer.reset();
             m_pRigidbody.reset();
-            m_pCar.reset();
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);
             CarComponent::OnDestroy();

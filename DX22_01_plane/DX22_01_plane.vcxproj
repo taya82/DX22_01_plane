@@ -317,6 +317,7 @@
     <ClCompile Include="Engine\Game\Component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarComponent.cpp" />
     <ClCompile Include="Engine\Game\Component\CarController.cpp" />
     <ClCompile Include="Engine\Game\Component\CarDrive.cpp" />
     <ClCompile Include="Engine\Game\Component\CarRecovery.cpp" />

@@ -18,11 +18,6 @@ namespace Graphics
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-    }  // namespace Object
-
     namespace Component
     {
         class MeshRenderer;
@@ -59,7 +54,6 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<const Game::Object::Car> m_pCar;
             my::observer_ptr<MeshRenderer> m_pMeshRenderer;
 
             // 左右のテールランプで点灯状態とマテリアルを共有する。

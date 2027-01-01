@@ -32,21 +32,16 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 走行状態を参照する車両と、発進・着地を判定する砂煙を取得する。
+        /// 発進・着地を判定する砂煙のコンポーネントを取得する。
         /// </summary>
         void CarAudio::OnAwake()
         {
-            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
+            if (!m_pCar)
             {
                 return;
             }
 
-            m_pCar  = static_cast<const Game::Object::Car*>(m_owner.get());
-            m_pDust = m_owner->FindComponent<SandDustEmitter>();
-            if (m_owner->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
-            {
-                m_pTitleCar = static_cast<const Game::Object::TitleCar*>(m_owner.get());
-            }
+            m_pDust = m_pCar->FindComponent<SandDustEmitter>();
         }
 
         /// <summary>

@@ -12,11 +12,6 @@
 
 namespace Game
 {
-    namespace Object
-    {
-        class Car;
-    }  // namespace Object
-
     namespace Component
     {
         class DesertRenderer;
@@ -38,11 +33,6 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetOwnerCar(my::observer_ptr<Game::Object::Car> car)
-            {
-                m_pCar = car;
-            }
-
             void SetSurface(my::observer_ptr<DesertRenderer> surface);
 
         protected:
@@ -62,7 +52,6 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<Game::Object::Car> m_pCar;
             my::observer_ptr<DesertRenderer> m_pSurface;
             my::observer_ptr<Rigidbody> m_pGroundBody;
 
