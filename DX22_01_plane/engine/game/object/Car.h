@@ -18,7 +18,6 @@ namespace Game
         class Rigidbody;
         class Suspension;
         class Wheel;
-        class WheelVisual;
     }  // namespace Component
 
     namespace Object
@@ -71,6 +70,11 @@ namespace Game
                 return m_controlInput.drive;
             }
 
+            [[nodiscard]] float GetWheelSteeringAngle() const
+            {
+                return m_wheelSteeringAngle;
+            }
+
             [[nodiscard]] const std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>& GetSuspensions() const
             {
                 return m_suspensions;
@@ -112,7 +116,6 @@ namespace Game
             my::observer_ptr<Component::Rigidbody> m_pRigidbody;
             std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT> m_suspensions;
             std::array<my::observer_ptr<Component::Wheel>, WHEEL_COUNT> m_wheels;
-            my::observer_ptr<Component::WheelVisual> m_pWheelVisual;
 
             // 操作入力と走行状態
             bool m_controlsEnabled = true;

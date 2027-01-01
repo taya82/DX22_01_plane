@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <string>
 #include <string_view>
 
 #include "Engine/Game/Component/CarAudio.h"
@@ -34,22 +33,6 @@ namespace Game
     {
         namespace
         {
-            // モデル内の車輪ノード（前右、後右、前左、後左）
-            const Component::WheelVisual::NodeNames WHEEL_NODE_NAMES = {
-                "obj_103",
-                "obj_2",
-                "obj_104",
-                "obj_0",
-            };
-
-            // アームの根元に原点を設定したノード（前右、後右、前左、後左）
-            const Component::WheelVisual::NodeNames ARM_NODE_NAMES = {
-                "obj_5",
-                "obj_3",
-                "obj_4",
-                "obj_1",
-            };
-
             constexpr float MODEL_SCALE = 0.0005f;  // モデルのスケール
 
             constexpr float STEERING_RESPONSE        = 11.0f;  // 臨界減衰の応答係数 [1/s]
@@ -77,7 +60,6 @@ namespace Game
             m_pRigidbody(nullptr),
             m_suspensions {},
             m_wheels {},
-            m_pWheelVisual(nullptr),
             m_controlInput {},
             m_driveState {},
             m_pCarDrive(nullptr),
@@ -138,8 +120,8 @@ namespace Game
                 m_suspensions[i] = m_wheels[i]->GetSuspension();
             }
 
-            m_pWheelVisual = AddComponent<Component::WheelVisual>(m_wheels, MODEL_SCALE, WHEEL_NODE_NAMES, ARM_NODE_NAMES);
-            m_pCarDrive    = AddComponent<Component::CarDrive>();
+            m_pCarDrive = AddComponent<Component::CarDrive>();
+            AddComponent<Component::WheelVisual>();
             AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();
 
@@ -168,7 +150,6 @@ namespace Game
         {
             Deactivation();
             m_pCarDrive.reset();
-            m_pWheelVisual.reset();
             m_wheels.fill(nullptr);
             m_suspensions.fill(nullptr);
             m_pRigidbody.reset();
@@ -188,9 +169,9 @@ namespace Game
         /// </summary>
         void Car::OnModelChanged()
         {
-            if (m_pWheelVisual)
+            if (auto visual = FindComponent<Component::WheelVisual>())
             {
-                m_pWheelVisual->RefreshModelNodes();
+                visual->RefreshModelNodes();
             }
 
             if (auto light = FindComponent<Component::CarLight>())
@@ -267,12 +248,6 @@ namespace Game
                 m_suspensions[i]->RecordTelemetry();
             }
 #endif
-
-            if (m_pWheelVisual)
-            {
-                const float yawRate = m_pRigidbody->GetAngularVelocity().Dot(m_pTransform->GetUp());
-                m_pWheelVisual->UpdateVisualSteering(m_wheelSteeringAngle, forwardSpeed, yawRate, grounded, dt);
-            }
 
             // 全ての車輪が接地していない場合、重力を強めることで落下速度を増す。
             if (!grounded)
@@ -517,9 +492,9 @@ namespace Game
             }
             m_wheelSteeringAngle   = 0.0f;
             m_steeringAngularSpeed = 0.0f;
-            if (m_pWheelVisual)
+            if (auto visual = FindComponent<Component::WheelVisual>())
             {
-                m_pWheelVisual->ResetVisualSteering();
+                visual->ResetVisualSteering();
             }
             for (const auto& wheel : m_wheels)
             {

@@ -4,12 +4,18 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <string_view>
 
-#include "Engine/Game/Object/GameObject.h"
+#include "Engine/Game/Object/Car.h"
+#include "Engine/Game/Object/TitleCar.h"
 #include "MeshRenderer.h"
+#include "Rigidbody.h"
 #include "Transform.h"
 #include "Wheel.h"
 #include "WheelCollider.h"
+
+// API
+#include "Engine/API/TimerAPI.h"
 
 namespace DSMath = DirectX::SimpleMath;
 
@@ -17,52 +23,68 @@ namespace Game
 {
     namespace Component
     {
-        /// <summary>
-        /// メンバ変数の初期化
-        /// </summary>
-        /// <param name="owner">所属するゲームオブジェクト</param>
-        /// <param name="wheels">参照する車輪の配列</param>
-        /// <param name="nodeNames">車輪のノード名配列</param>
-        /// <param name="modelScale">モデルのスケール</param>
-        WheelVisual::WheelVisual(Game::Object::GameObject& owner,
-                                 const WheelArray& wheels,
-                                 float modelScale,
-                                 const NodeNames& nodeNames,
-                                 const NodeNames& armNodeNames) :
-            Component(owner),
-            m_wheels(wheels),
-            m_modelScale(modelScale),
-            m_nodeNames(nodeNames),
-            m_armNodeNames(armNodeNames)
+        namespace
         {
-            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
-            m_armNodeIndices.fill(INVALID_NODE_INDEX);
-        }
+            // 車輪とアームのノードは車両と同じ順序（前右・後右・前左・後左）で対応させる。
+            constexpr std::array<std::string_view, Math::CarSteering::WHEEL_COUNT> WHEEL_NODE_NAMES = {"obj_103", "obj_2", "obj_104", "obj_0"};
+            constexpr std::array<std::string_view, Math::CarSteering::WHEEL_COUNT> ARM_NODE_NAMES   = {"obj_5", "obj_3", "obj_4", "obj_1"};
+        }  // namespace
 
         /// <summary>
-        /// 車体モデルを描画するレンダラーを取得する
+        /// 操舵角と車輪を参照する車両、剛体、車体のレンダラーを取得する。
         /// </summary>
         void WheelVisual::OnAwake()
         {
-            if (!m_owner)
+            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
+            m_armNodeIndices.fill(INVALID_NODE_INDEX);
+            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::Car::s_typeInfo))
             {
                 return;
             }
 
+            m_pCar          = static_cast<const Game::Object::Car*>(m_owner.get());
             m_pMeshRenderer = m_owner->FindComponent<MeshRenderer>();
+
+            // タイトルの走り込みと自動前進では、車体の旋回に合わせて前輪を切らない。
+            if (!m_owner->GetTypeInfo().is_derived_from(Game::Object::TitleCar::s_typeInfo))
+            {
+                m_pRigidbody = m_owner->FindComponent<Rigidbody>();
+            }
         }
 
         /// <summary>
-        /// 車輪やレンダラーを破棄する前に参照を解放する
+        /// 再有効化後に無効化前の操舵角を持ち越さないようにする。
+        /// </summary>
+        void WheelVisual::OnDisable()
+        {
+            ResetVisualSteering();
+        }
+
+        /// <summary>
+        /// 車両、剛体、レンダラーへの参照を解放する。
         /// </summary>
         void WheelVisual::OnDestroy()
         {
             Deactivation();
             m_pMeshRenderer.reset();
-            m_wheels.fill(nullptr);
+            m_pRigidbody.reset();
+            m_pCar.reset();
             m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
             m_armNodeIndices.fill(INVALID_NODE_INDEX);
             Component::OnDestroy();
+        }
+
+        /// <summary>
+        /// サスペンションの接地判定後、車輪による横速度補正前の車速で操舵角を補間する。
+        /// </summary>
+        void WheelVisual::FixedUpdate()
+        {
+            if (!m_pCar || !m_pCar->GetTransform() || !m_pRigidbody || !m_pRigidbody->IsActiveInHierarchy())
+            {
+                return;
+            }
+
+            UpdateVisualSteering(Utility::Timer::FIXED_DELTA_TIME);
         }
 
         /// <summary>
@@ -70,26 +92,29 @@ namespace Game
         /// </summary>
         void WheelVisual::LateUpdate()
         {
-            if (!m_pMeshRenderer || !m_owner)
+            if (!m_pCar || !m_pCar->GetTransform() || !m_pMeshRenderer)
             {
                 return;
             }
-            const auto transform  = m_owner->GetTransform();
-            const auto bodyMatrix = DSMath::Matrix::CreateFromQuaternion(transform->GetRotationQuaternion())
-                                    * DSMath::Matrix::CreateTranslation(transform->GetPosition());
-            for (std::size_t i = 0; i < m_wheels.size(); ++i)
+
+            const auto transform      = m_pCar->GetTransform();
+            const auto bodyMatrix     = DSMath::Matrix::CreateFromQuaternion(transform->GetRotationQuaternion())
+                                        * DSMath::Matrix::CreateTranslation(transform->GetPosition());
+            const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(m_visualSteeringAngle);
+            const auto& wheels        = m_pCar->GetWheels();
+            for (std::size_t i = 0; i < wheels.size(); ++i)
             {
-                if (!m_wheels[i] || !m_wheels[i]->GetCollider() || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
+                if (!wheels[i] || !wheels[i]->GetCollider() || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
                 {
                     continue;
                 }
 
                 // コライダーからは車輪の中心位置だけを取得し、自転や操舵はアームへ渡さない。
-                const auto wheelCenter = m_wheels[i]->GetCollider()->GetLocalMatrix().Translation();
+                const auto wheelCenter = wheels[i]->GetCollider()->GetLocalMatrix().Translation();
                 UpdateArmVisual(i, wheelCenter, bodyMatrix);
 
-                const auto spin = DSMath::Matrix::CreateRotationX(m_wheels[i]->GetState().rotationAngle);
-                auto wheelLocal = DSMath::Matrix::CreateRotationY(m_steeringAngles[i]);
+                const auto spin = DSMath::Matrix::CreateRotationX(wheels[i]->GetState().rotationAngle);
+                auto wheelLocal = DSMath::Matrix::CreateRotationY(steeringAngles[i]);
                 wheelLocal.Translation(wheelCenter);
                 m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i], m_wheelMeshToBody[i] * spin * wheelLocal * bodyMatrix);
             }
@@ -100,23 +125,39 @@ namespace Game
         /// </summary>
         void WheelVisual::RefreshModelNodes()
         {
-            RefreshWheelNodes();
-            RefreshArmNodes();
+            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
+            m_armNodeIndices.fill(INVALID_NODE_INDEX);
+            if (!m_pCar || !m_pCar->GetTransform() || !m_pMeshRenderer)
+            {
+                return;
+            }
+
+            const float modelScale = m_pCar->GetTransform()->GetScale().x;
+            if (!std::isfinite(modelScale) || modelScale <= 0.0f)
+            {
+                return;
+            }
+
+            const auto scale = DSMath::Matrix::CreateScale(modelScale);
+            RefreshWheelNodes(scale);
+            RefreshArmNodes(scale);
         }
 
         /// <summary>
         /// 車体の前後速度と旋回角速度から、描画用の前輪の舵角を求める。
         /// </summary>
-        /// <param name="steeringAngle">物理用の内側前輪の操舵角 [rad]</param>
-        /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
-        /// <param name="yawRate">車体の上方向を軸とする旋回角速度 [rad/s]</param>
-        /// <param name="grounded">いずれかの車輪が接地しているか</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
-        void WheelVisual::UpdateVisualSteering(float steeringAngle, float forwardSpeed, float yawRate, bool grounded, float deltaTime)
+        void WheelVisual::UpdateVisualSteering(float deltaTime)
         {
             constexpr float BLEND_START_SPEED = 0.5f;   // 実際の旋回を反映し始める速度 [m/s]
             constexpr float BLEND_END_SPEED   = 2.0f;   // 実際の旋回だけで舵角を決める速度 [m/s]
             constexpr float RESPONSE_TIME     = 0.05f;  // 旋回角速度の細かな変動を抑える応答時間 [秒]
+
+            const auto transform      = m_pCar->GetTransform();
+            const float steeringAngle = m_pCar->GetWheelSteeringAngle();
+            const float forwardSpeed  = m_pRigidbody->GetVelocity().Dot(transform->GetForward());
+            const float yawRate       = m_pRigidbody->GetAngularVelocity().Dot(transform->GetUp());
+            const bool grounded       = m_pCar->CountGroundedWheels() > 0;
 
             // 停車中や空中では入力に従い、走り出したら実際の旋回に滑らかに切り替える。
             float targetAngle = steeringAngle;
@@ -134,37 +175,28 @@ namespace Game
             }
 
             m_visualSteeringAngle = std::lerp(m_visualSteeringAngle, targetAngle, deltaTime / (RESPONSE_TIME + deltaTime));
-            SetSteeringAngles(Math::CarSteering::CalculateSteeringAngles(m_visualSteeringAngle));
         }
 
         /// <summary>
-        /// 補間中の内輪舵角と各輪の描画用の操舵角を初期化する。
+        /// 補間中の描画用の操舵角を初期化する。
         /// </summary>
         void WheelVisual::ResetVisualSteering()
         {
             m_visualSteeringAngle = 0.0f;
-            SetSteeringAngles({});
         }
 
         /// <summary>
         /// 車輪ノードのインデックスと、タイヤ中心への位置・サイズ補正を取得する内部関数
         /// </summary>
-        void WheelVisual::RefreshWheelNodes()
+        /// <param name="scale">モデルの座標を車体の実寸に変換する行列</param>
+        void WheelVisual::RefreshWheelNodes(const DSMath::Matrix& scale)
         {
-            m_wheelNodeIndices.fill(INVALID_NODE_INDEX);
-            m_armNodeIndices.fill(INVALID_NODE_INDEX);
-
-            if (!m_pMeshRenderer)
+            for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                return;
-            }
-
-            for (std::size_t i = 0; i < m_nodeNames.size(); ++i)
-            {
-                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(m_nodeNames[i]);
+                const auto nodeIndex = m_pMeshRenderer->FindNodeIndex(WHEEL_NODE_NAMES[i]);
                 if (!nodeIndex)
                 {
-                    std::cout << "車輪のノードが見つかりません: " << m_nodeNames[i] << std::endl;
+                    std::cout << "車輪のノードが見つかりません: " << WHEEL_NODE_NAMES[i] << std::endl;
                     continue;
                 }
 
@@ -176,7 +208,7 @@ namespace Game
                 }
 
                 m_wheelNodeIndices[i] = *nodeIndex;
-                m_wheelMeshToBody[i]  = *initial * DSMath::Matrix::CreateScale(m_modelScale);
+                m_wheelMeshToBody[i]  = *initial * scale;
                 // モデルの原点ではなく、車輪形状の中心をコライダーの中心に合わせる。
                 m_wheelMeshToBody[i].Translation(-DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
                 m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
@@ -186,34 +218,23 @@ namespace Game
         /// <summary>
         /// アームの初期行列、根元の支点、車輪中心へ向かう初期角度を保存する内部関数
         /// </summary>
-        void WheelVisual::RefreshArmNodes()
+        /// <param name="scale">モデルの座標を車体の実寸に変換する行列</param>
+        void WheelVisual::RefreshArmNodes(const DSMath::Matrix& scale)
         {
-            // アームのノードを未登録状態に戻す。
-            m_armNodeIndices.fill(INVALID_NODE_INDEX);
-
-            // レンダラーが未取得、またはモデルのスケールが不正なら初期化しない。
-            if (!m_pMeshRenderer || !std::isfinite(m_modelScale) || m_modelScale <= 0.0f)
-            {
-                return;
-            }
-
-            // モデルの座標を、車体ローカルの実寸へ変換する。
-            const auto scale = DSMath::Matrix::CreateScale(m_modelScale);
-
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
-                // アーム名が未指定、または対応する車輪が未登録ならスキップする。
-                if (m_armNodeNames[i].empty() || m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
+                // 対応する車輪が未登録ならスキップする。
+                if (m_wheelNodeIndices[i] == INVALID_NODE_INDEX)
                 {
                     continue;
                 }
 
                 // 名前からアームのノードを検索する。
-                const auto armIndex = m_pMeshRenderer->FindNodeIndex(m_armNodeNames[i]);
+                const auto armIndex = m_pMeshRenderer->FindNodeIndex(ARM_NODE_NAMES[i]);
 
                 if (!armIndex)
                 {
-                    std::cout << "アームのノードが見つかりません: " << m_armNodeNames[i] << std::endl;
+                    std::cout << "アームのノードが見つかりません: " << ARM_NODE_NAMES[i] << std::endl;
                     continue;
                 }
 
