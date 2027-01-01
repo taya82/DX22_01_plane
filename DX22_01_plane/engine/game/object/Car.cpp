@@ -528,12 +528,10 @@ namespace Game
         {
             for (const auto& wheel : m_wheels)
             {
-                if (!wheel)
+                if (wheel)
                 {
-                    continue;
+                    wheel->ResetCommands();
                 }
-                wheel->SetSteeringAngle(0.0f);
-                wheel->SetDriveForces(0.0f, 0.0f, 25.0f);
             }
         }
     }  // namespace Object

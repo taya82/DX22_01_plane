@@ -59,6 +59,8 @@ namespace Game
 
             void ResetState();
 
+            void ResetCommands();
+
             [[nodiscard]] bool IsReady() const;
 
         public:

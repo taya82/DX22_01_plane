@@ -29,6 +29,8 @@ namespace Game
             constexpr float WHEEL_RADIUS = 0.75f;  // ホイール半径（ローカルYZ平面）
             constexpr float WHEEL_WIDTH  = 0.7f;   // ホイール幅（ローカルX軸方向）
 
+            constexpr float DEFAULT_MAX_SPEED = 25.0f;  // 駆動指示がないときの上限速度 [m/s]
+
             constexpr float LAUNCH_MAX_GRIP_SCALE = 3.0f;  // 前進の発進補助中に使える前後グリップの最大倍率
 
             constexpr float BRAKE_GRIP_RECOVERY_TIME = 0.08f;  // 制動開始時に前輪の横力が戻るまでの時間 [秒]
@@ -84,7 +86,7 @@ namespace Game
             Component(owner),
             m_driveForce(0.0f),
             m_brakeForce(0.0f),
-            m_maxSpeed(25.0f),
+            m_maxSpeed(DEFAULT_MAX_SPEED),
             m_steeringAngle(0.0f),
             m_wasBrakingOnGround(false),
             m_brakeGripScale(1.0f),
@@ -346,13 +348,22 @@ namespace Game
         }
 
         /// <summary>
-        /// 状態をリセットする
+        /// 車輪の回転や接地時の制動に関する状態をリセットする。
         /// </summary>
         void Wheel::ResetState()
         {
             m_state              = {};
             m_wasBrakingOnGround = false;
             m_brakeGripScale     = 1.0f;
+        }
+
+        /// <summary>
+        /// 車輪の回転状態を保ったまま、操舵角、駆動力、制動力、上限速度を初期値に戻す。
+        /// </summary>
+        void Wheel::ResetCommands()
+        {
+            SetSteeringAngle(0.0f);
+            SetDriveForces(0.0f, 0.0f, DEFAULT_MAX_SPEED);
         }
 
         /// <summary>
@@ -410,7 +421,7 @@ namespace Game
         {
             m_driveForce = std::isfinite(driveForce) ? driveForce : 0.0f;
             m_brakeForce = std::isfinite(brakeForce) ? (std::max)(brakeForce, 0.0f) : 0.0f;
-            m_maxSpeed   = std::isfinite(maxSpeed) ? (std::max)(maxSpeed, 0.01f) : 25.0f;
+            m_maxSpeed   = std::isfinite(maxSpeed) ? (std::max)(maxSpeed, 0.01f) : DEFAULT_MAX_SPEED;
         }
 
         /// <summary>
