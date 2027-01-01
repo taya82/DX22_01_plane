@@ -6,6 +6,7 @@ namespace Game
 {
     namespace Scene
     {
+        inline constexpr std::string_view NONE               = "";
         inline constexpr std::string_view TITLE_SCENE        = "TitleScene";
         inline constexpr std::string_view STAGE_SELECT_SCENE = "StageSelectScene";
         inline constexpr std::string_view GAME_SCENE         = "GameScene";
