@@ -384,9 +384,6 @@
     <ClCompile Include="Engine\Utility\TriangleMeshData.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Utility\DirectWrite.cpp">
-      <Filter>ソース ファイル\02_Utility</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Utility\RandomGenerator.cpp">
       <Filter>ソース ファイル\02_Utility</Filter>
     </ClCompile>
@@ -846,9 +843,6 @@
       <Filter>ヘッダー ファイル\03_System\Render</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\TriangleMeshData.h">
-      <Filter>ヘッダー ファイル\02_Utility</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Utility\DirectWrite.h">
       <Filter>ヘッダー ファイル\02_Utility</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Utility\RandomGenerator.h">

@@ -439,7 +439,6 @@
     <ClCompile Include="Engine\System\UI\Renderer.cpp" />
     <ClCompile Include="Engine\System\Window\Window.cpp" />
     <ClCompile Include="Engine\Utility\TriangleMeshData.cpp" />
-    <ClCompile Include="Engine\Utility\DirectWrite.cpp" />
     <ClCompile Include="Engine\Utility\RandomGenerator.cpp" />
     <ClCompile Include="Engine\Utility\Timer.cpp" />
   </ItemGroup>
@@ -646,7 +645,6 @@
     <ClInclude Include="Engine\System\UI\Renderer.h" />
     <ClInclude Include="Engine\System\Window\Window.h" />
     <ClInclude Include="Engine\Utility\TriangleMeshData.h" />
-    <ClInclude Include="Engine\Utility\DirectWrite.h" />
     <ClInclude Include="Engine\Utility\RandomGenerator.h" />
     <ClInclude Include="Engine\Utility\Timer.h" />
   </ItemGroup>
