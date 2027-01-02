@@ -26,6 +26,11 @@ namespace System
                 context->RSGetState(m_rasterizer.GetAddressOf());
                 SetDoubleSided();
             }
+            if (m_settings.blend)
+            {
+                context->OMGetBlendState(m_blend.GetAddressOf(), m_blendFactors, &m_sampleMask);
+                SetBlendState(*m_settings.blend);
+            }
         }
 
         /// <summary>
@@ -41,6 +46,10 @@ namespace System
             if (m_settings.doubleSided)
             {
                 context->RSSetState(m_rasterizer.Get());
+            }
+            if (m_settings.blend)
+            {
+                context->OMSetBlendState(m_blend.Get(), m_blendFactors, m_sampleMask);
             }
         }
 

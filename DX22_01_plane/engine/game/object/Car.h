@@ -22,6 +22,11 @@ namespace Game
         class Wheel;
     }  // namespace Component
 
+    namespace Data
+    {
+        struct CarParticleEffects;
+    }
+
     namespace Object
     {
         /// <summary>
@@ -54,6 +59,7 @@ namespace Game
             void ResetVehiclePose(const DirectX::SimpleMath::Vector3& position, float yaw);
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
+            [[nodiscard]] bool ApplyParticleEffects(const Data::CarParticleEffects& effects);
 
             // --- 走行状態の確認 ---
 
@@ -72,6 +78,8 @@ namespace Game
 
             [[nodiscard]] float GetWheelSteeringAngle() const;  // 物理用の内側前輪の操舵角 [rad]
 
+            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
+
             [[nodiscard]] const SuspensionArray& GetSuspensions() const
             {
                 return m_suspensions;
@@ -81,8 +89,6 @@ namespace Game
             {
                 return m_wheels;
             }
-
-            [[nodiscard]] Data::SuspensionTuningProfile GetTuningProfile() const;
 
             // --- セッター ---
 

@@ -31,7 +31,7 @@ C++ はカメラ、光源、時刻、車輪の接地情報を管理します。H
 
 - [DaylightCommon.hlsl](../Assets/Shader/Common/DaylightCommon.hlsl) に太陽、風、雲、照明の共通計算を置いています。`SunDirection()` は平行光源の進行方向を反転・正規化し、物体から太陽へ向かう方向を返します。
 - 風向きは `WIND_DIRECTION = (0.8, 0, 0.6)` です。`WindCoordinates()` でワールド座標を風下方向とその直交方向に分解し、砂紋、砂煙、雲の向きをそろえます。雲は一定速度で流れ、突風の強弱は砂埃に反映します。
-- [DesertRenderer.cpp](../Engine/Game/Component/DesertRenderer.cpp) の `FixedUpdate()` が進める時刻を、`Draw()` で `TireTrackBuffer` の `trackTiming.x` に渡します。[BufferWriter](../Engine/Graphics/Resources/BufferWriter.cpp) が同名の定数バッファを各シェーダーに書き込みます。これを雲と砂埃にも使うため、車速がゼロでもシミュレーションが進む間は風景が動きます。
+- [TireTrackSystem.cpp](../Engine/Game/Component/TireTrackSystem.cpp) の `FixedUpdate()` が進める時刻を、[DesertRenderer.cpp](../Engine/Game/Component/DesertRenderer.cpp) の `Draw()` で `TireTrackBuffer` の `trackTiming.x` に渡します。[BufferWriter](../Engine/Graphics/Resources/BufferWriter.cpp) が同名の定数バッファを各シェーダーに書き込みます。これを雲と砂埃にも使うため、車速がゼロでもシミュレーションが進む間は風景が動きます。
 
 ## 2. 青空と地平線を描き分ける
 
@@ -121,7 +121,9 @@ C++ はカメラ、光源、時刻、車輪の接地情報を管理します。H
 |---|---|---|
 | 地表を流れる砂 | `ApplyWindDust()` が視線上の高さの異なる 2 点を近似し、速度の違う薄い砂煙と細い筋を合成します。地面の傾斜と視線の角度で強さを変え、距離 8〜22 m で徐々に見せます。岩壁や車の足元を避け、高さによる視差で砂紋から浮かせます。 | 進路を横切る砂の筋から、風がどちらへ吹いているかを読み取れます。 |
 | 空中の砂煙と粒 | `SampleDustLayers()` が直交する 2 組の層と視線の交点を求めます。間隔は 11 m、各方向最大 3 層です。地形までの距離と 33 m のうち近い方で探索を打ち切ります。目の前 4 m と上空を避け、手前の地形に隠れる粒を描きません。 | 旋回しても砂がその場に漂い続けることで、自分が砂煙の中を通り抜ける感覚が生まれます。 |
-| 車輪が巻き上げる砂 | [SandDustEmitter.cpp](../Engine/Game/Component/SandDustEmitter.cpp) が接地・発進・着地に応じて粒子を生成し、[SandDustRenderer.cpp](../Engine/Game/Component/SandDustRenderer.cpp) が`DrawInstanced()` でまとめて描きます。頂点シェーダーが各粒子をカメラに向く四角形に広げます。 | タイヤの位置から砂が跳ねる瞬間が、発進や着地の手応えにつながります。 |
+| 車輪が巻き上げる砂 | [CarEffect.cpp](../Engine/Game/Component/CarEffect.cpp) が走行・発進・着地を判定し、[ParticleEmitter.cpp](../Engine/Game/Component/ParticleEmitter.cpp) が粒子を生成します。[ParticleSystem.cpp](../Engine/Game/Component/ParticleSystem.cpp) が更新した粒子を [ParticleRenderer.cpp](../Engine/Game/Component/ParticleRenderer.cpp) が `DrawInstanced()` でまとめて描きます。頂点シェーダーが各粒子をカメラに向く四角形に広げます。 | タイヤの位置から砂が跳ねる瞬間が、発進や着地の手応えにつながります。 |
+
+車輪の接地判定から粒子の生成・更新・描画までの流れは、[パーティクルの設計と車輪の砂煙](particle-system-design.md) にまとめています。
 
 空中の砂粒は、格子ごとに位置と半径を決め、渦に合わせて上下させます。煙の濃さは指数関数で上限に近づけ、複数の層が重なっても急に視界が白くならないようにします。地表と空中の砂の模様は、時刻が折り返す直前の 16 秒で次の模様へ滑らかに移します。
 
@@ -145,7 +147,7 @@ C++ はカメラ、光源、時刻、車輪の接地情報を管理します。H
 
 `PS_Desert.hlsl` の `ApplyDesertDetail()` は、地面の傾きに応じて砂と岩の見え方を切り替えます。風向きに沿う砂紋、砂の堆積、風化した岩の模様をワールド座標で作り、色の濃淡と照明用の法線に反映します。`ddx` と `ddy` から隣のピクセルまでに模様がどれだけ変化するかを求め、遠くで細かくなる模様を弱めて走行中のちらつきを抑えます。
 
-タイヤ跡は [DesertRenderer.h](../Engine/Game/Component/DesertRenderer.h) で定義した区画ごとに深さと時刻を保持します。`SampleTracks()` で読み出し、溝の縁に傾きを付け、踏み固めた場所の砂紋を弱めます。記録から 4 秒後に薄れ始め、20 秒で消えます。走った経路を一時的に読み取れるようにしました。
+[TireTrackWriter.cpp](../Engine/Game/Component/TireTrackWriter.cpp) が車輪の接地点を追跡し、[TireTrackSystem.cpp](../Engine/Game/Component/TireTrackSystem.cpp) が区画ごとにタイヤ跡の深さと時刻を記録します。[DesertRenderer.cpp](../Engine/Game/Component/DesertRenderer.cpp) が変更範囲をテクスチャに転送します。`SampleTracks()` で読み出し、溝の縁に傾きを付け、踏み固めた場所の砂紋を弱めます。記録から 4 秒後に薄れ始め、20 秒で消えます。走った経路を一時的に読み取れるようにしました。
 
 ### 半球照明、影、車体の反射
 

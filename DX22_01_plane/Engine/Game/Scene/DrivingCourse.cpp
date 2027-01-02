@@ -4,14 +4,15 @@
 #include <stdexcept>
 #include <string>
 
+#include "CarEffectAssets.h"
+#include "Engine/Game/Component/CarEffect.h"
 #include "Engine/Game/Component/CarRecovery.h"
-#include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshCollider.h"
+#include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
-#include "Engine/Game/Component/SandDustEmitter.h"
-#include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
-#include "Engine/Game/Component/TireTrackEmitter.h"
+#include "Engine/Game/Component/TireTrackSystem.h"
+#include "Engine/Game/Component/TireTrackWriter.h"
 #include "Engine/Game/Data/FreeRunPanelStyle.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/Object/Car.h"
@@ -66,13 +67,9 @@ namespace Game
                 // スカイボックスアセット
                 const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
 
-                // 砂埃アセット
-                const std::string SAND_DUST_TEXTURE = "Assets/Texture/SandDust.png";
-
                 // シェーダーアセット
                 const std::string VS_STANDARD   = "Assets/Shader/VS/VS_Standard.hlsl";
                 const std::string VS_SKY        = "Assets/Shader/VS/VS_SkyBox.hlsl";
-                const std::string VS_SAND_DUST  = "Assets/Shader/VS/VS_SandDust.hlsl";
                 const std::string PS_CAR        = "Assets/Shader/PS/PS_Car.hlsl";
                 const std::string PS_DESERT     = "Assets/Shader/PS/PS_Desert.hlsl";
                 const std::string PS_SKY        = "Assets/Shader/PS/PS_SkyBox.hlsl";
@@ -131,6 +128,7 @@ namespace Game
             /// <summary>
             /// 非同期でロードする必要のあるアセットを読み込む
             /// </summary>
+            /// <param name="sceneName">読み込みを要求したシーンの名前</param>
             /// <returns>ロードに成功したかどうか</returns>
             bool LoadAssets(const std::string& sceneName)
             {
@@ -147,12 +145,12 @@ namespace Game
                     return failed(CAR_MODEL_PATH);
                 }
 
-                if (!LoadGroundAssets(sceneName))
+                if (!LoadGroundAssets(sceneName) || !CarEffectAssets::Preload(sceneName))
                 {
                     return false;
                 }
 
-                for (const auto& path : {SKY_BOX_TEXTURE, SAND_DUST_TEXTURE, UIAssets::COUNTDOWN_TEXTURE, UIAssets::GO_TEXTURE})
+                for (const auto& path : {SKY_BOX_TEXTURE, UIAssets::COUNTDOWN_TEXTURE, UIAssets::GO_TEXTURE})
                 {
                     if (!Graphics::Assets::PreloadTexture(path))
                     {
@@ -160,7 +158,7 @@ namespace Game
                     }
                 }
 
-                for (const auto& path : {VS_STANDARD, UIAssets::VS_UNLIT, VS_SKY, VS_SAND_DUST})
+                for (const auto& path : {VS_STANDARD, UIAssets::VS_UNLIT, VS_SKY})
                 {
                     if (!Graphics::Assets::PreloadShader(ShaderType::Vertex, path))
                     {
@@ -221,25 +219,19 @@ namespace Game
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STANDARD));
                         renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                     }
-                    if (auto renderer = car->FindComponent<Component::SandDustRenderer>())
-                    {
-                        renderer->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
-                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                        renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
-                    }
 
                     // 車輪の接地に連動するタイヤ跡と砂埃
-                    if (auto tracks = car->FindComponent<Component::TireTrackEmitter>())
+                    if (auto writer = car->FindComponent<Component::TireTrackWriter>())
                     {
-                        tracks->SetSurface(ground->FindComponent<Component::DesertRenderer>());
+                        writer->SetTrackSystem(ground->FindComponent<Component::TireTrackSystem>());
                     }
 
                     if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                     {
-                        if (auto dust = car->FindComponent<Component::SandDustEmitter>())
+                        if (auto effect = car->FindComponent<Component::CarEffect>())
                         {
-                            dust->SetGroundBody(groundBody);
-                            dust->BeginInitialFall();
+                            effect->SetGroundBody(groundBody);
+                            effect->BeginInitialFall();
                         }
                     }
 

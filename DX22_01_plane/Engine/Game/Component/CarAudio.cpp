@@ -5,10 +5,10 @@
 #include <array>
 #include <cmath>
 
+#include "CarEffect.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/TitleCar.h"
 #include "Engine/Game/State/CarDriveTypes.h"
-#include "SandDustEmitter.h"
 
 // API
 #include "Engine/API/AudioManagerAPI.h"
@@ -32,7 +32,7 @@ namespace Game
         }  // namespace
 
         /// <summary>
-        /// 発進・着地を判定する砂煙のコンポーネントを取得する。
+        /// 発進・着地を判定する車両の演出コンポーネントを取得する。
         /// </summary>
         void CarAudio::OnAwake()
         {
@@ -41,7 +41,7 @@ namespace Game
                 return;
             }
 
-            m_pDust = m_pCar->FindComponent<SandDustEmitter>();
+            m_pEffect = m_pCar->FindComponent<CarEffect>();
         }
 
         /// <summary>
@@ -206,15 +206,15 @@ namespace Game
             constexpr float LAUNCH_SOUND_INTERVAL = 1.38f;  // SandLaunch.wav の長さ [s]
 
             m_launchSoundCooldown = (std::max)(0.0f, m_launchSoundCooldown - deltaTime);
-            if (!m_pDust || !m_pDust->IsActiveInHierarchy())
+            if (!m_pEffect || !m_pEffect->IsActiveInHierarchy())
             {
                 return;
             }
-            if (m_pDust->IsLandingBurst())
+            if (m_pEffect->IsLandingBurst())
             {
                 API::Audio().Play("LandingSE");
             }
-            else if (!m_pTitleCar && m_pDust->IsLaunchBurst() && m_launchSoundCooldown <= 0.0f)
+            else if (!m_pTitleCar && m_pEffect->IsLaunchBurst() && m_launchSoundCooldown <= 0.0f)
             {
                 API::Audio().Play("SandLaunchSE");
                 m_launchSoundCooldown = LAUNCH_SOUND_INTERVAL;

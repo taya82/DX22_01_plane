@@ -53,6 +53,14 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">5.0</ShaderModel>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\ParticleCommon.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">true</ExcludedFromBuild>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -86,6 +94,10 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Assets\Shader\VS\VS_PostProcess.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\VS\VS_Particle.hlsl">
       <ShaderType>Vertex</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
@@ -302,9 +314,9 @@
     <ClCompile Include="Engine\Game\Component\DirectionalLight.cpp" />
     <ClCompile Include="Engine\Game\Component\MeshRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\DesertRenderer.cpp" />
-    <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp" />
-    <ClCompile Include="Engine\Game\Component\SandDustEmitter.cpp" />
-    <ClCompile Include="Engine\Game\Component\SandDustRenderer.cpp" />
+    <ClCompile Include="Engine\Game\Component\TireTrackWriter.cpp" />
+    <ClCompile Include="Engine\Game\Component\CarEffect.cpp" />
+    <ClCompile Include="Engine\Game\Component\ParticleRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\OrthographicCamera.cpp" />
     <ClCompile Include="Engine\Game\Component\PerspectiveCamera.cpp" />
     <ClCompile Include="Engine\Game\Component\PointLight.cpp" />
@@ -314,6 +326,9 @@
     <ClCompile Include="Engine\Game\Component\SpriteRenderer.cpp" />
     <ClCompile Include="Engine\Game\Component\Suspension.cpp" />
     <ClCompile Include="Engine\Game\Component\Wheel.cpp" />
+    <ClCompile Include="Engine\Game\Component\ParticleEmitter.cpp" />
+    <ClCompile Include="Engine\Game\Component\ParticleSystem.cpp" />
+    <ClCompile Include="Engine\Game\Component\TireTrackSystem.cpp" />
     <ClCompile Include="Engine\Game\Component\Transform.cpp" />
     <ClCompile Include="Engine\Game\Component\WheelCollider.cpp" />
     <ClCompile Include="Engine\Game\Component\CarAudio.cpp" />
@@ -327,6 +342,7 @@
     <ClCompile Include="Engine\Game\Data\AnimationClip2D.cpp" />
     <ClCompile Include="Engine\Game\Data\BestTimeIO.cpp" />
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp" />
+    <ClCompile Include="Engine\Game\Data\CarParticleEffects.cpp" />
     <ClCompile Include="Engine\Game\Data\SoundRegistry.cpp" />
     <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="Engine\Game\Debug\GameProfiler.cpp" />
@@ -462,9 +478,9 @@
     <ClInclude Include="Engine\Game\Component\DirectionalLight.h" />
     <ClInclude Include="Engine\Game\Component\MeshRenderer.h" />
     <ClInclude Include="Engine\Game\Component\DesertRenderer.h" />
-    <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h" />
-    <ClInclude Include="Engine\Game\Component\SandDustEmitter.h" />
-    <ClInclude Include="Engine\Game\Component\SandDustRenderer.h" />
+    <ClInclude Include="Engine\Game\Component\TireTrackWriter.h" />
+    <ClInclude Include="Engine\Game\Component\CarEffect.h" />
+    <ClInclude Include="Engine\Game\Component\ParticleRenderer.h" />
     <ClInclude Include="Engine\Game\Component\OrthographicCamera.h" />
     <ClInclude Include="Engine\Game\Component\PerspectiveCamera.h" />
     <ClInclude Include="Engine\Game\Component\PointLight.h" />
@@ -475,6 +491,9 @@
     <ClInclude Include="Engine\Game\Component\SpriteRenderer.h" />
     <ClInclude Include="Engine\Game\Component\Suspension.h" />
     <ClInclude Include="Engine\Game\Component\Wheel.h" />
+    <ClInclude Include="Engine\Game\Component\ParticleEmitter.h" />
+    <ClInclude Include="Engine\Game\Component\ParticleSystem.h" />
+    <ClInclude Include="Engine\Game\Component\TireTrackSystem.h" />
     <ClInclude Include="Engine\Game\Component\Transform.h" />
     <ClInclude Include="Engine\Game\Component\WheelCollider.h" />
     <ClInclude Include="Engine\Game\Component\CarAudio.h" />
@@ -543,6 +562,9 @@
     <ClInclude Include="Engine\Game\Data\BestTimeIO.h" />
     <ClInclude Include="Engine\Game\Data\CameraSettings.h" />
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h" />
+    <ClInclude Include="Engine\Game\Data\CarParticleEffects.h" />
+    <ClInclude Include="Engine\Game\Data\Particle.h" />
+    <ClInclude Include="Engine\Game\Data\ParticleEffect.h" />
     <ClInclude Include="Engine\Game\Data\SoundRegistry.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h" />
@@ -584,6 +606,7 @@
     <ClInclude Include="Engine\Game\Scene\LoadScene.h" />
     <ClInclude Include="Engine\Game\Scene\ResultScene.h" />
     <ClInclude Include="Engine\Game\Scene\SceneTypes.h" />
+    <ClInclude Include="Engine\Game\Scene\CarEffectAssets.h" />
     <ClInclude Include="Engine\Game\Scene\UIAssets.h" />
     <ClInclude Include="Engine\Game\Scene\TitleScene.h" />
     <ClInclude Include="Engine\Game\State\CarDriveTypes.h" />

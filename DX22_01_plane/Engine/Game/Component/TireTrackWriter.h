@@ -14,15 +14,15 @@ namespace Game
 {
     namespace Component
     {
-        class DesertRenderer;
         class Rigidbody;
+        class TireTrackSystem;
 
         /// <summary>
         /// 車輪の接地を追跡し、砂地を通った区間にタイヤ跡を刻む。
         /// </summary>
-        class TireTrackEmitter : public CarComponent
+        class TireTrackWriter : public CarComponent
         {
-            TYPE_INFO(TireTrackEmitter, &CarComponent::s_typeInfo);
+            TYPE_INFO(TireTrackWriter, &CarComponent::s_typeInfo);
 
         public:
             using CarComponent::CarComponent;
@@ -33,7 +33,7 @@ namespace Game
         public:
             // --- セッター ---
 
-            void SetSurface(my::observer_ptr<DesertRenderer> surface);
+            void SetTrackSystem(my::observer_ptr<TireTrackSystem> trackSystem);
 
         protected:
             void OnDisable() override;
@@ -52,7 +52,7 @@ namespace Game
             };
 
         private:
-            my::observer_ptr<DesertRenderer> m_pSurface;
+            my::observer_ptr<TireTrackSystem> m_pTrackSystem;
             my::observer_ptr<Rigidbody> m_pGroundBody;
 
             std::array<WheelTrail, WHEEL_COUNT> m_trails {};

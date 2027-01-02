@@ -471,6 +471,15 @@
     <ClCompile Include="Engine\Game\Component\Rigidbody.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Rigidbody</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Component\ParticleEmitter.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\ParticleSystem.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Game\Component\TireTrackSystem.cpp">
+      <Filter>ソース ファイル\04_Game\Component\Components</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Component\Transform.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components</Filter>
     </ClCompile>
@@ -573,6 +582,9 @@
     <ClCompile Include="Engine\Game\Data\CameraSettingsIO.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Game\Data\CarParticleEffects.cpp">
+      <Filter>ソース ファイル\04_Game\Data</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Game\Data\SoundRegistry.cpp">
       <Filter>ソース ファイル\04_Game\Data</Filter>
     </ClCompile>
@@ -663,7 +675,7 @@
     <ClCompile Include="Engine\Game\Object\TitleCamera.cpp">
       <Filter>ソース ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Component\SandDustRenderer.cpp">
+    <ClCompile Include="Engine\Game\Component\ParticleRenderer.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Graphics\Resources\Texture.cpp">
@@ -777,10 +789,10 @@
     <ClCompile Include="Engine\Game\Component\Suspension.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Component\SandDustEmitter.cpp">
+    <ClCompile Include="Engine\Game\Component\CarEffect.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Game\Component\TireTrackEmitter.cpp">
+    <ClCompile Include="Engine\Game\Component\TireTrackWriter.cpp">
       <Filter>ソース ファイル\04_Game\Component\Components\Car</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Component\Wheel.cpp">
@@ -944,6 +956,15 @@
     <ClInclude Include="Engine\Game\Component\RigidbodyConstraints.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Rigidbody</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Game\Component\ParticleEmitter.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\ParticleSystem.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Component\TireTrackSystem.h">
+      <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Game\Component\Transform.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components</Filter>
     </ClInclude>
@@ -966,6 +987,9 @@
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Scene\SceneTypes.h">
+      <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Scene\CarEffectAssets.h">
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Scene\UIAssets.h">
@@ -1008,6 +1032,15 @@
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\CameraSettingsIO.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\CarParticleEffects.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\Particle.h">
+      <Filter>ヘッダー ファイル\04_Game\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Game\Data\ParticleEffect.h">
       <Filter>ヘッダー ファイル\04_Game\Data</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Data\SoundRegistry.h">
@@ -1199,7 +1232,7 @@
     <ClInclude Include="Engine\Game\Object\TitleCamera.h">
       <Filter>ヘッダー ファイル\04_Game\Object\Objects\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Component\SandDustRenderer.h">
+    <ClInclude Include="Engine\Game\Component\ParticleRenderer.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Renderer\Renderers</Filter>
     </ClInclude>
     <ClInclude Include="Engine\System\Scene\SceneLoadHandle.h">
@@ -1376,10 +1409,10 @@
     <ClInclude Include="Engine\Game\Component\Suspension.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Component\SandDustEmitter.h">
+    <ClInclude Include="Engine\Game\Component\CarEffect.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Game\Component\TireTrackEmitter.h">
+    <ClInclude Include="Engine\Game\Component\TireTrackWriter.h">
       <Filter>ヘッダー ファイル\04_Game\Component\Components\Car</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Component\Wheel.h">
@@ -1438,6 +1471,9 @@
     <FxCompile Include="Assets\Shader\VS\VS_PostProcess.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
+    <FxCompile Include="Assets\Shader\VS\VS_Particle.hlsl">
+      <Filter>リソース ファイル\Shader\VertexShader</Filter>
+    </FxCompile>
     <FxCompile Include="Assets\Shader\VS\VS_SandDust.hlsl">
       <Filter>リソース ファイル\Shader\VertexShader</Filter>
     </FxCompile>
@@ -1457,6 +1493,9 @@
       <Filter>リソース ファイル\Shader\Common</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\Common\FogCommon.hlsl">
+      <Filter>リソース ファイル\Shader\Common</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shader\Common\ParticleCommon.hlsl">
       <Filter>リソース ファイル\Shader\Common</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shader\Common\ShadowCommon.hlsl">

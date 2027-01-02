@@ -1,10 +1,10 @@
 ﻿//インクルード=================================================
-#include "TireTrackEmitter.h"
+#include "TireTrackWriter.h"
 
-#include "DesertRenderer.h"
 #include "Engine/Game/Object/Car.h"
 #include "Rigidbody.h"
 #include "Suspension.h"
+#include "TireTrackSystem.h"
 #include "Transform.h"
 #include "WheelCollider.h"
 
@@ -15,27 +15,27 @@ namespace Game
     namespace Component
     {
         /// <summary>
-        /// タイヤ跡の描画先と接地判定に使う地面の剛体を設定する。
+        /// タイヤ跡の記録先と接地判定に使う地面の剛体を設定する。
         /// </summary>
-        /// <param name="surface">タイヤ跡を描画する地形。nullptrで設定を解除する。</param>
-        void TireTrackEmitter::SetSurface(my::observer_ptr<DesertRenderer> surface)
+        /// <param name="trackSystem">地面に取り付けたタイヤ跡の記録先。nullptrで設定を解除する。</param>
+        void TireTrackWriter::SetTrackSystem(my::observer_ptr<TireTrackSystem> trackSystem)
         {
-            const auto ground     = surface ? surface->GetOwner() : nullptr;
+            const auto ground     = trackSystem ? trackSystem->GetOwner() : nullptr;
             const auto groundBody = ground ? ground->FindComponent<Rigidbody>() : nullptr;
 
             // 地面が変わったときは、以前の接地点からタイヤ跡をつなげない。
-            if (m_pSurface != surface || m_pGroundBody != groundBody)
+            if (m_pTrackSystem != trackSystem || m_pGroundBody != groundBody)
             {
                 m_trails = {};
             }
-            m_pSurface    = surface;
-            m_pGroundBody = groundBody;
+            m_pTrackSystem = trackSystem;
+            m_pGroundBody  = groundBody;
         }
 
         /// <summary>
         /// 再配置前の接地点から復帰地点までタイヤ跡をつなげないようにする。
         /// </summary>
-        void TireTrackEmitter::OnVehicleReset()
+        void TireTrackWriter::OnVehicleReset()
         {
             m_trails = {};
         }
@@ -43,7 +43,7 @@ namespace Game
         /// <summary>
         /// 再開時に無効だった区間をまたいで線を引かないよう、各輪の始点を消す。
         /// </summary>
-        void TireTrackEmitter::OnDisable()
+        void TireTrackWriter::OnDisable()
         {
             m_trails = {};
         }
@@ -51,9 +51,9 @@ namespace Game
         /// <summary>
         /// サスペンションがこの物理ステップで取得した接地点から、各輪のタイヤ跡を更新する。
         /// </summary>
-        void TireTrackEmitter::FixedUpdate()
+        void TireTrackWriter::FixedUpdate()
         {
-            if (!m_pCar || !m_pSurface || !m_pSurface->IsExistence() || !m_pGroundBody || m_pGroundBody->IsPendingDestroy())
+            if (!m_pCar || !m_pTrackSystem || !m_pTrackSystem->IsExistence() || !m_pGroundBody || m_pGroundBody->IsPendingDestroy())
             {
                 m_trails = {};
                 return;
@@ -84,7 +84,7 @@ namespace Game
                 if (trail.previous && contact.wasGrounded)
                 {
                     const float travelSign = (point - *trail.previous).Dot(heading) < 0.0f ? -1.0f : 1.0f;
-                    m_pSurface->Stamp(*trail.previous, point, suspension->GetCollider()->GetWidth(), travelSign, trail.treadPhase);
+                    m_pTrackSystem->Stamp(*trail.previous, point, suspension->GetCollider()->GetWidth(), travelSign, trail.treadPhase);
                 }
                 else
                 {

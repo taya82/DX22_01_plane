@@ -9,7 +9,7 @@ namespace Game
 {
     namespace Component
     {
-        class SandDustEmitter;
+        class CarEffect;
 
         /// <summary>
         /// 車速や接地状態に合わせて走行音、空転音、発進・着地音を制御するコンポーネント
@@ -33,7 +33,7 @@ namespace Game
             void OnDisable() override;
 
         private:
-            my::observer_ptr<SandDustEmitter> m_pDust;
+            my::observer_ptr<CarEffect> m_pEffect;
 
             // 走行音
             bool m_drivingSoundsActive   = false;

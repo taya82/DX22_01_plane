@@ -4,15 +4,15 @@
 #include <array>
 #include <string>
 
+#include "CarEffectAssets.h"
 #include "DrivingCourse.h"
 #include "Engine/Game/Component/CarAudio.h"
-#include "Engine/Game/Component/DesertRenderer.h"
+#include "Engine/Game/Component/CarEffect.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
-#include "Engine/Game/Component/SandDustEmitter.h"
-#include "Engine/Game/Component/SandDustRenderer.h"
-#include "Engine/Game/Component/TireTrackEmitter.h"
+#include "Engine/Game/Component/TireTrackSystem.h"
+#include "Engine/Game/Component/TireTrackWriter.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Data/SoundRegistry.h"
 #include "Engine/Game/Data/SuspensionSettingsIO.h"
@@ -61,9 +61,6 @@ namespace Game
             // スカイボックスアセット
             const std::string SKY_BOX_TEXTURE = "Assets/Texture/SkyBox.jpg";
 
-            // 砂埃アセット
-            const std::string SAND_DUST_TEXTURE = "Assets/Texture/SandDust.png";
-
             // タイトルロゴ、スタート案内、ステージ選択
             const std::string TITLE_TEXT = "Assets/Sprite/TitleText.png";
             const std::string START_TEXT = "Assets/Sprite/StartText.png";
@@ -75,12 +72,11 @@ namespace Game
             };
 
             // シェーダーアセット
-            const std::string VS_STADARD   = "Assets/Shader/VS/VS_Standard.hlsl";
-            const std::string VS_SKY       = "Assets/Shader/VS/VS_SkyBox.hlsl";
-            const std::string VS_SAND_DUST = "Assets/Shader/VS/VS_SandDust.hlsl";
-            const std::string PS_CAR       = "Assets/Shader/PS/PS_Car.hlsl";
-            const std::string PS_DESERT    = "Assets/Shader/PS/PS_Desert.hlsl";
-            const std::string PS_SKY       = "Assets/Shader/PS/PS_SkyBox.hlsl";
+            const std::string VS_STADARD = "Assets/Shader/VS/VS_Standard.hlsl";
+            const std::string VS_SKY     = "Assets/Shader/VS/VS_SkyBox.hlsl";
+            const std::string PS_CAR     = "Assets/Shader/PS/PS_Car.hlsl";
+            const std::string PS_DESERT  = "Assets/Shader/PS/PS_Desert.hlsl";
+            const std::string PS_SKY     = "Assets/Shader/PS/PS_SkyBox.hlsl";
 
             /// <summary>
             /// 決定ボタンが押されたかどうかを判定する
@@ -129,12 +125,12 @@ namespace Game
                 return failed(CAR_MODEL_PATH);
             }
 
-            if (!DrivingCourse::LoadGroundAssets(GetName()))
+            if (!DrivingCourse::LoadGroundAssets(GetName()) || !CarEffectAssets::Preload(GetName()))
             {
                 return false;
             }
 
-            for (const auto& path : {SKY_BOX_TEXTURE, TITLE_TEXT, START_TEXT, SAND_DUST_TEXTURE})
+            for (const auto& path : {SKY_BOX_TEXTURE, TITLE_TEXT, START_TEXT})
             {
                 if (!Graphics::Assets::PreloadTexture(path))
                 {
@@ -150,7 +146,7 @@ namespace Game
                 }
             }
 
-            for (const auto& path : {VS_STADARD, UIAssets::VS_UNLIT, VS_SKY, VS_SAND_DUST})
+            for (const auto& path : {VS_STADARD, UIAssets::VS_UNLIT, VS_SKY})
             {
                 if (!Graphics::Assets::PreloadShader(ShaderType::Vertex, path))
                 {
@@ -202,12 +198,6 @@ namespace Game
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_STADARD));
                     renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, PS_CAR));
                 }
-                if (auto renderer = m_titleCar->FindComponent<Component::SandDustRenderer>())
-                {
-                    renderer->SetDustTexture(Graphics::Assets::GetLoadedTexture(SAND_DUST_TEXTURE));
-                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Vertex, VS_SAND_DUST));
-                    renderer->SetShader(Graphics::Assets::GetLoadedShader(ShaderType::Pixel, UIAssets::PS_UNLIT));
-                }
             }
 
             // 落下と走り込みのどちらも、同じ着地点を映す。
@@ -254,16 +244,16 @@ namespace Game
             {
                 if (auto groundBody = ground->FindComponent<Component::Rigidbody>())
                 {
-                    m_landingDust = m_titleCar->FindComponent<Component::SandDustEmitter>();
-                    if (m_landingDust)
+                    m_carEffect = m_titleCar->FindComponent<Component::CarEffect>();
+                    if (m_carEffect)
                     {
-                        m_landingDust->SetGroundBody(groundBody);
+                        m_carEffect->SetGroundBody(groundBody);
                     }
                 }
 
-                if (auto tracks = m_titleCar->FindComponent<Component::TireTrackEmitter>())
+                if (auto writer = m_titleCar->FindComponent<Component::TireTrackWriter>())
                 {
-                    tracks->SetSurface(ground->FindComponent<Component::DesertRenderer>());
+                    writer->SetTrackSystem(ground->FindComponent<Component::TireTrackSystem>());
                 }
 
                 // 復帰時は地形の準備後、ロード画面が明ける最初の物理更新から走り込む。
@@ -382,9 +372,9 @@ namespace Game
                 }
             }
 
-            if (m_landingDust)
+            if (m_carEffect)
             {
-                m_landingDust->BeginInitialFall();
+                m_carEffect->BeginInitialFall();
             }
         }
 

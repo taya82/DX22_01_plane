@@ -3,6 +3,7 @@
 #include "Engine/Game/Component/DesertRenderer.h"
 #include "Engine/Game/Component/MeshCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
+#include "Engine/Game/Component/TireTrackSystem.h"
 #include "Engine/Game/Component/Transform.h"
 
 namespace Game
@@ -45,12 +46,13 @@ namespace Game
         }
 
         /// <summary>
-        /// タイヤ跡を描画できる砂地用のレンダラーを追加する
+        /// タイヤ跡の記録先を作成し、砂地用のレンダラーに渡す。
         /// </summary>
         /// <returns>地形モデルの設定先となるレンダラー</returns>
         my::observer_ptr<Component::MeshRenderer> Ground::AddModelRenderer()
         {
-            auto renderer = AddComponent<Component::DesertRenderer>();
+            const auto trackSystem = AddComponent<Component::TireTrackSystem>();
+            auto renderer          = AddComponent<Component::DesertRenderer>(trackSystem);
             if (renderer)
             {
                 renderer->SetCastShadow(false);

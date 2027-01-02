@@ -9,17 +9,20 @@
 #include "Engine/Game/Component/CarComponent.h"
 #include "Engine/Game/Component/CarController.h"
 #include "Engine/Game/Component/CarDrive.h"
+#include "Engine/Game/Component/CarEffect.h"
 #include "Engine/Game/Component/CarLight.h"
 #include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Component/MeshRenderer.h"
+#include "Engine/Game/Component/ParticleEmitter.h"
+#include "Engine/Game/Component/ParticleRenderer.h"
+#include "Engine/Game/Component/ParticleSystem.h"
 #include "Engine/Game/Component/Rigidbody.h"
-#include "Engine/Game/Component/SandDustEmitter.h"
-#include "Engine/Game/Component/SandDustRenderer.h"
 #include "Engine/Game/Component/Suspension.h"
-#include "Engine/Game/Component/TireTrackEmitter.h"
+#include "Engine/Game/Component/TireTrackWriter.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Component/Wheel.h"
 #include "Engine/Game/Component/WheelVisual.h"
+#include "Engine/Game/Data/CarParticleEffects.h"
 #include "Engine/Game/Debug/GameProfiler.h"
 #include "Engine/Game/Math/CarSteering.h"
 
@@ -189,6 +192,32 @@ namespace Game
         }
 
         /// <summary>
+        /// 全ての描画リソースを準備できたときだけ、次の発生から新しい設定を使う。
+        /// </summary>
+        /// <param name="effects">使用するアセットを事前に読み込んだ車両エフェクト</param>
+        /// <returns>設定を適用できた場合はtrue</returns>
+        bool Car::ApplyParticleEffects(const Data::CarParticleEffects& effects)
+        {
+            const auto renderer = FindComponent<Component::ParticleRenderer>();
+            const auto effect   = FindComponent<Component::CarEffect>();
+            if (!renderer || !effect || !effects.IsValid())
+            {
+                return false;
+            }
+
+            for (const auto& settings : effects.GetRenderSettings())
+            {
+                if (!renderer->Prepare(settings))
+                {
+                    return false;
+                }
+            }
+
+            effect->SetEffects(effects);
+            return true;
+        }
+
+        /// <summary>
         /// 前後輪のUI設定を4つのサスペンションへ配る
         /// </summary>
         /// <param name="profile">適応するサスペンションチューニングプロファイル</param>
@@ -270,6 +299,23 @@ namespace Game
         {
             return m_pCarController ? m_pCarController->GetWheelSteeringAngle() : 0.0f;
         }
+        /// <summary>
+        /// サスペンションのチューニング情報を取得する
+        /// </summary>
+        /// <returns>収集したサスペンションチューニングプロファイル</returns>
+        Data::SuspensionTuningProfile Car::GetTuningProfile() const
+        {
+            Data::SuspensionTuningProfile profile;
+            if (const auto& front = m_suspensions[Data::WheelIndex::FRONT_RIGHT])
+            {
+                profile.front = front->GetTuning();
+            }
+            if (const auto& rear = m_suspensions[Data::WheelIndex::REAR_RIGHT])
+            {
+                profile.rear = rear->GetTuning();
+            }
+            return profile;
+        }
 
         /// <summary>
         /// 演出中は車輪の物理更新を続けたまま、駆動入力を解除してブレーキをかける。
@@ -321,24 +367,6 @@ namespace Game
             // 車軸ごとに1回、Suspension内で左右の支持力を補正する。
             m_suspensions[Data::WheelIndex::FRONT_LEFT]->ApplyAntiRoll(*m_suspensions[Data::WheelIndex::FRONT_RIGHT]);
             m_suspensions[Data::WheelIndex::REAR_LEFT]->ApplyAntiRoll(*m_suspensions[Data::WheelIndex::REAR_RIGHT]);
-        }
-
-        /// <summary>
-        /// サスペンションのチューニング情報を取得する
-        /// </summary>
-        /// <returns>収集したサスペンションチューニングプロファイル</returns>
-        Data::SuspensionTuningProfile Car::GetTuningProfile() const
-        {
-            Data::SuspensionTuningProfile profile;
-            if (const auto& front = m_suspensions[Data::WheelIndex::FRONT_RIGHT])
-            {
-                profile.front = front->GetTuning();
-            }
-            if (const auto& rear = m_suspensions[Data::WheelIndex::REAR_RIGHT])
-            {
-                profile.rear = rear->GetTuning();
-            }
-            return profile;
         }
 
         /// <summary>
@@ -405,14 +433,25 @@ namespace Game
         /// </summary>
         void Car::InitializeEffects()
         {
-            // 砂煙
-            if (auto renderer = AddComponent<Component::SandDustRenderer>())
+            // 既存の粒子を先に更新し、新しく発生した粒子は経過時間0から描画する。
+            if (auto particles = AddComponent<Component::ParticleSystem>())
             {
-                AddComponent<Component::SandDustEmitter>(renderer);
+                const auto renderer = AddComponent<Component::ParticleRenderer>(particles);
+                const auto emitter  = AddComponent<Component::ParticleEmitter>(particles);
+                if (renderer && emitter)
+                {
+                    AddComponent<Component::CarEffect>(emitter);
+                    (void)ApplyParticleEffects(Data::GetCarParticleEffects());
+#if defined(ENABLE_PROFILER)
+                    const auto& items = Game::Debug::GameProfiler::GetItems();
+                    renderer->SetGPUProfilePass(items.sandDust);
+                    renderer->SetParticleCounter(items.dust);
+#endif
+                }
             }
 
             // 車両の演出
-            AddComponent<Component::TireTrackEmitter>();
+            AddComponent<Component::TireTrackWriter>();
             AddComponent<Component::WheelVisual>();
             AddComponent<Component::CarLight>();
             AddComponent<Component::CarShake>();
