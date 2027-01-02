@@ -17,7 +17,7 @@
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
-  <ProjectConfiguration Include="Profile|x64">
+    <ProjectConfiguration Include="Profile|x64">
       <Configuration>Profile</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
@@ -301,7 +301,6 @@
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="DebugConfig.cpp" />
     <ClCompile Include="Engine\Common\FixedStep.cpp" />
-    <ClCompile Include="Engine\Common\PathUtils.cpp" />
     <ClCompile Include="Engine\Common\SingletonLocator.cpp" />
     <ClCompile Include="Engine\Common\StringConversion.cpp" />
     <ClCompile Include="Engine\Game\Component\Animator2D.cpp" />
@@ -346,7 +345,6 @@
     <ClCompile Include="Engine\Game\Data\SoundRegistry.cpp" />
     <ClCompile Include="Engine\Game\Data\SuspensionSettingsIO.cpp" />
     <ClCompile Include="Engine\Game\Debug\GameProfiler.cpp" />
-    <ClCompile Include="Engine\Game\Math\Collision.cpp" />
     <ClCompile Include="Engine\Game\Object\Box.cpp" />
     <ClCompile Include="Engine\Game\Object\DefaultCamera.cpp" />
     <ClCompile Include="Engine\Game\Object\GameObject.cpp" />
@@ -464,7 +462,6 @@
     <ClInclude Include="Engine\Common\Math\Bounds.h" />
     <ClInclude Include="Engine\Common\Math\MathTypes.h" />
     <ClInclude Include="Engine\Common\Noncopyable.h" />
-    <ClInclude Include="Engine\Common\PathUtils.h" />
     <ClInclude Include="Engine\Common\Singleton.h" />
     <ClInclude Include="Engine\Common\SingletonLocator.h" />
     <ClInclude Include="Engine\Common\StringConversion.h" />
@@ -570,7 +567,6 @@
     <ClInclude Include="Engine\Game\Data\SuspensionSettingsIO.h" />
     <ClInclude Include="Engine\Game\Data\SuspensionTuningProfile.h" />
     <ClInclude Include="Engine\Game\Debug\GameProfiler.h" />
-    <ClInclude Include="Engine\Game\Math\Collision.h" />
     <ClInclude Include="Engine\Game\Math\CameraShake.h" />
     <ClInclude Include="Engine\Game\Math\CarSteering.h" />
     <ClInclude Include="Engine\Game\Math\RotationConversion.h" />
@@ -779,8 +775,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="CopyProfileRuntime" AfterTargets="Build" Condition="'$(Configuration)|$(Platform)'=='Profile|x64'">
     <ItemGroup>
-      <ProfileRuntime Include="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysX*_64.dll"
-                      Exclude="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysXGpu_64.dll" />
+      <ProfileRuntime Include="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysX*_64.dll" Exclude="C:\PhysX\physx\bin\win.x86_64.vc143.mt\release\PhysXGpu_64.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(ProfileRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>

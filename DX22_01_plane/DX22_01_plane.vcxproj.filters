@@ -118,9 +118,6 @@
     <Filter Include="ソース ファイル\04_Game\Debug">
       <UniqueIdentifier>{17abbad3-66ac-434d-b5be-d03bab0bfcf2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\04_Game\Math">
-      <UniqueIdentifier>{30a9b89d-d402-4357-ae56-c9b04607d773}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ソース ファイル\05_Graphics">
       <UniqueIdentifier>{0451e858-1fb4-44db-be79-2d4cd6602987}</UniqueIdentifier>
     </Filter>
@@ -411,9 +408,6 @@
     <ClCompile Include="Engine\Common\FixedStep.cpp">
       <Filter>ソース ファイル\01_Common</Filter>
     </ClCompile>
-    <ClCompile Include="Engine\Common\PathUtils.cpp">
-      <Filter>ソース ファイル\01_Common</Filter>
-    </ClCompile>
     <ClCompile Include="Engine\Common\SingletonLocator.cpp">
       <Filter>ソース ファイル\01_Common</Filter>
     </ClCompile>
@@ -485,9 +479,6 @@
     </ClCompile>
     <ClCompile Include="Engine\Game\Debug\GameProfiler.cpp">
       <Filter>ソース ファイル\04_Game\Debug</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\Game\Math\Collision.cpp">
-      <Filter>ソース ファイル\04_Game\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Game\Scene\LoadScene.cpp">
       <Filter>ソース ファイル\04_Game\Scene\Scenes</Filter>
@@ -893,9 +884,6 @@
     <ClInclude Include="Engine\Common\Noncopyable.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Common\PathUtils.h">
-      <Filter>ヘッダー ファイル\01_Common</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Common\Singleton.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
@@ -982,9 +970,6 @@
     </ClInclude>
     <ClInclude Include="Engine\Game\Debug\GameProfiler.h">
       <Filter>ヘッダー ファイル\04_Game\Debug</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\Game\Math\Collision.h">
-      <Filter>ヘッダー ファイル\04_Game\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Game\Scene\GameScene.h">
       <Filter>ヘッダー ファイル\04_Game\Scene</Filter>
