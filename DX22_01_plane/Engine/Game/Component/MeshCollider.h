@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "Collider.h"
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace System
 {
@@ -34,7 +35,7 @@ namespace Game
                 return m_mesh;
             }
 
-            [[nodiscard]] auto GetScale() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetScale() const -> Common::Math::Vector3
             {
                 return m_scale;
             }
@@ -47,7 +48,7 @@ namespace Game
             [[nodiscard]] bool SetMesh(std::shared_ptr<const System::Physics::CollisionMesh> mesh);
 
             // 正のスケールのみ。TransformのScaleとは独立して設定する。
-            [[nodiscard]] bool SetScale(const DirectX::SimpleMath::Vector3& scale);
+            [[nodiscard]] bool SetScale(const Common::Math::Vector3& scale);
 
         protected:
             void OnDestroy() override;
@@ -55,7 +56,7 @@ namespace Game
         private:
             // メッシュは複数Colliderで共有し、個別のShapeは基底Colliderが所有する。
             std::shared_ptr<const System::Physics::CollisionMesh> m_mesh;
-            DirectX::SimpleMath::Vector3 m_scale {1.0f, 1.0f, 1.0f};
+            Common::Math::Vector3 m_scale {1.0f, 1.0f, 1.0f};
 
         private:
             void CalulateShapeGeometry() override;

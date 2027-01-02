@@ -6,6 +6,7 @@
 #include <my/observer_ptr.h>
 #include <wrl/client.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "MeshRenderer.h"
 #include "TireTrackSystem.h"
@@ -32,7 +33,7 @@ namespace Game
             // タイヤ跡のテクスチャ配列と、区画座標から配列の層を引く索引。
             UINT m_capacity = 0;
             std::map<TireTrackSystem::TileKey, int> m_slices;
-            DirectX::SimpleMath::Vector4 m_trackBounds {};  // 記録区画の全体を囲むテクセル座標の範囲
+            Common::Math::Vector4 m_trackBounds {};  // 記録区画の全体を囲むテクセル座標の範囲
             Microsoft::WRL::ComPtr<ID3D11Texture2D> m_texture;
             Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_view;
             Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_directory;

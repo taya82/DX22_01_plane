@@ -5,6 +5,7 @@
 #include <cmath>
 #include <numbers>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Math/CameraShake.h"
 #include "Engine/Game/Math/SmoothFollow.h"
 #include "Engine/Game/Object/Car.h"
@@ -15,8 +16,6 @@
 
 // API
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -100,7 +99,7 @@ namespace Game
                 if (m_sway.impactRemaining == 0.0f || amplitude > m_sway.impact.Length())
                 {
                     // 側面衝突はぶつかった側へ、正面衝突は上へ振る。
-                    const DSMath::Vector2 direction(-change.x / planarChange, -change.z / planarChange);
+                    const Common::Math::Vector2 direction(-change.x / planarChange, -change.z / planarChange);
                     m_sway.impact          = direction * amplitude;
                     m_sway.impactRemaining = IMPACT_DURATION;
                 }
@@ -110,13 +109,14 @@ namespace Game
             constexpr float ACCEL_RESPONSE = 18.0f;  // 路面の細かな振動を抑える応答係数 [1/s]
             constexpr float SWAY_RESPONSE  = 14.0f;  // 目標位置へ追従する応答係数 [1/s]
             const float lateral            = planarChange > IMPACT_START ? 0.0f : change.x / dt;
-            const DSMath::Vector2 acceleration(lateral, change.y / dt);
-            m_sway.acceleration = DSMath::Vector2::Lerp(m_sway.acceleration, acceleration, 1.0f - std::exp(-ACCEL_RESPONSE * dt));
+            const Common::Math::Vector2 acceleration(lateral, change.y / dt);
+            m_sway.acceleration = Common::Math::Vector2::Lerp(m_sway.acceleration, acceleration, 1.0f - std::exp(-ACCEL_RESPONSE * dt));
 
             constexpr float LATERAL_GAIN  = 0.65f / 7.0f;
             constexpr float VERTICAL_GAIN = 0.35f / 7.0f;
-            const DSMath::Vector2 target(CalculateSway(m_sway.acceleration.x, LATERAL_GAIN), -CalculateSway(m_sway.acceleration.y, VERTICAL_GAIN));
-            m_sway.offset = DSMath::Vector2::Lerp(m_sway.offset, target, 1.0f - std::exp(-SWAY_RESPONSE * dt));
+            const Common::Math::Vector2 target(CalculateSway(m_sway.acceleration.x, LATERAL_GAIN),
+                                               -CalculateSway(m_sway.acceleration.y, VERTICAL_GAIN));
+            m_sway.offset = Common::Math::Vector2::Lerp(m_sway.offset, target, 1.0f - std::exp(-SWAY_RESPONSE * dt));
         }
 
         /// <summary>
@@ -159,11 +159,11 @@ namespace Game
         /// 衝撃直後を最大として、揺り戻しを徐々に減衰させる。
         /// </summary>
         /// <returns>衝撃と余震による変位</returns>
-        DSMath::Vector2 CarShake::CalculateImpactShake() const
+        Common::Math::Vector2 CarShake::CalculateImpactShake() const
         {
             if (m_sway.impactRemaining <= 0.0f)
             {
-                return DSMath::Vector2::Zero;
+                return Common::Math::Vector2::Zero;
             }
 
             const float remaining = m_sway.impactRemaining / IMPACT_DURATION;
@@ -206,8 +206,8 @@ namespace Game
             {
                 auto inverse = m_pCar->GetTransform()->GetRotationQuaternion();
                 inverse.Conjugate();
-                const auto previous = DSMath::Vector3::Transform(*m_previousVelocity, inverse);
-                const auto change   = DSMath::Vector3::Transform(velocity - *m_previousVelocity, inverse);
+                const auto previous = Common::Math::Vector3::Transform(*m_previousVelocity, inverse);
+                const auto change   = Common::Math::Vector3::Transform(velocity - *m_previousVelocity, inverse);
                 if (!std::isfinite(change.LengthSquared()) || !std::isfinite(previous.LengthSquared()))
                 {
                     ResetShake();
@@ -300,7 +300,7 @@ namespace Game
             {
                 shake.elapsed  = 0.0f;
                 shake.strength = 0.0f;
-                shake.offset   = DSMath::Vector2::Zero;
+                shake.offset   = Common::Math::Vector2::Zero;
                 return;
             }
 

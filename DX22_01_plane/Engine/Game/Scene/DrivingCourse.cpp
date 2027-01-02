@@ -5,6 +5,7 @@
 #include <string>
 
 #include "CarEffectAssets.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarEffect.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Component/MeshCollider.h"
@@ -184,7 +185,7 @@ namespace Game
             /// <param name="startPosition">開始位置</param>
             /// <param name="startYaw">開始時の車の向き（度）</param>
             /// <returns>砂漠の走行に共通するオブジェクト</returns>
-            Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition, float startYaw)
+            Objects Create(GameScene& scene, const Common::Math::Vector3& startPosition, float startYaw)
             {
                 using Graphics::Assets::ShaderType;
 

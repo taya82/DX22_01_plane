@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <string>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "GameObject.h"
 
 namespace Game
@@ -47,7 +47,7 @@ namespace Game
             bool m_reverse = false;
 
         private:
-            [[nodiscard]] DirectX::SimpleMath::Vector2 CalculateOffset() const;
+            [[nodiscard]] Common::Math::Vector2 CalculateOffset() const;
             void DrawImGui() const;
         };
     }  // namespace Object

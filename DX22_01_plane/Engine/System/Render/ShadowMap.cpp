@@ -7,6 +7,7 @@
 #include <wrl/client.h>
 
 #include "Device.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Shader.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
@@ -24,7 +25,6 @@ namespace System
         namespace
         {
             using Microsoft::WRL::ComPtr;
-            namespace Math = DirectX::SimpleMath;
 
             constexpr UINT Resolution = 1024;    // 深度テクスチャの一辺のピクセル数
             constexpr float Coverage  = 100.0f;  // 影を描画する範囲の幅・奥行き（ワールド座標）
@@ -34,9 +34,9 @@ namespace System
             /// </summary>
             struct ShadowData
             {
-                Math::Matrix matrix;
+                Common::Math::Matrix matrix;
                 // x: 影の有効フラグ、y: 深度比較のバイアス、z: 影の濃さ、w: 未使用
-                Math::Vector4 parameters {0, 0.0002f, 0.60f, 0};
+                Common::Math::Vector4 parameters {0, 0.0002f, 0.60f, 0};
             };
             static_assert(sizeof(ShadowData) == 80);
 
@@ -76,7 +76,7 @@ namespace System
 
                 std::shared_ptr<const Graphics::Assets::Shader> vs;
 
-                Math::Matrix lightViewProjection;
+                Common::Math::Matrix lightViewProjection;
                 ShadowData data;
 
                 bool attempted = false;  // 初期化に失敗しても毎フレーム再試行しない
@@ -189,7 +189,7 @@ namespace System
         /// </summary>
         /// <param name="focus">フォーカスする位置</param>
         /// <returns>trueの場合のみDrawShadowBoxとEndShadowMapを呼ぶ</returns>
-        bool BeginShadowMap(const Math::Vector3& focus)
+        bool BeginShadowMap(const Common::Math::Vector3& focus)
         {
             DisableShadowMap();
 
@@ -221,10 +221,11 @@ namespace System
             center.z          = std::floor(center.z / texel) * texel;
             // 距離感を示すため、照明方向とは独立して真上から正射影する。
             // 視線と平行にならないよう、カメラの上方向にはZ軸を使う。
-            const Math::Matrix view       = DirectX::XMMatrixLookAtLH(center + Math::Vector3(0, 100, 0), center, Math::Vector3::UnitZ);
-            const Math::Matrix projection = DirectX::XMMatrixOrthographicLH(Coverage, Coverage, 0.1f, 200);
-            g.lightViewProjection         = view * projection;
-            g.data.matrix                 = g.lightViewProjection.Transpose();
+            const Common::Math::Matrix view =
+                DirectX::XMMatrixLookAtLH(center + Common::Math::Vector3(0, 100, 0), center, Common::Math::Vector3::UnitZ);
+            const Common::Math::Matrix projection = DirectX::XMMatrixOrthographicLH(Coverage, Coverage, 0.1f, 200);
+            g.lightViewProjection                 = view * projection;
+            g.data.matrix                         = g.lightViewProjection.Transpose();
 
             auto context = GetDeviceContext();
 
@@ -294,7 +295,7 @@ namespace System
         /// シャドウボックスを描画する
         /// </summary>
         /// <param name="world">単位箱をメッシュのBoundsに合わせて配置するワールド行列</param>
-        void DrawShadowBox(const Math::Matrix& world)
+        void DrawShadowBox(const Common::Math::Matrix& world)
         {
             // 単位箱から影用のクリップ座標までの変換を、HLSL用に転置して渡す。
             const auto matrix = (world * g.lightViewProjection).Transpose();

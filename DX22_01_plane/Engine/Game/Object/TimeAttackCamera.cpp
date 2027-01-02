@@ -4,10 +4,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -55,9 +54,9 @@ namespace Game
                 const auto target  = car->GetPosition();
                 const float travel = (std::max)(0.0f, m_finishTime - 0.75f);
                 const float angle  = m_finishYaw + 0.85f + travel * 0.18f;
-                const DSMath::Vector3 orbit(std::sin(angle) * 14.0f, 5.5f, std::cos(angle) * 14.0f);
-                m_pTransform->SetPosition(DSMath::Vector3::Lerp(m_tracksidePosition, target + orbit, EaseInOut(travel / 2.0f)));
-                camera->SetLookAt(target + DSMath::Vector3::UnitY * 1.6f);
+                const Common::Math::Vector3 orbit(std::sin(angle) * 14.0f, 5.5f, std::cos(angle) * 14.0f);
+                m_pTransform->SetPosition(Common::Math::Vector3::Lerp(m_tracksidePosition, target + orbit, EaseInOut(travel / 2.0f)));
+                camera->SetLookAt(target + Common::Math::Vector3::UnitY * 1.6f);
                 camera->SetRadialBlurWidth(0.0f);
             }
             else if (m_startProgress < 1.0f)
@@ -76,11 +75,11 @@ namespace Game
             const auto target  = car.GetPosition();
             const auto right   = car.GetRight();
             const auto forward = car.GetForward();
-            const auto& up     = DSMath::Vector3::UnitY;
+            const auto& up     = Common::Math::Vector3::UnitY;
             const float blend  = EaseInOut(m_startProgress);
 
-            DSMath::Vector3 position;
-            DSMath::Vector3 lookAt;
+            Common::Math::Vector3 position;
+            Common::Math::Vector3 lookAt;
             switch (m_startShot)
             {
                 case StartShot::Overview:
@@ -97,16 +96,16 @@ namespace Game
                 {
                     // 着地時の車体の傾きが、遠くの砂丘を映す構図に伝わらないようにする。
                     const float yaw = DirectX::XMConvertToRadians(car.GetRotation().y);
-                    const DSMath::Vector3 heading(std::sin(yaw), 0.0f, std::cos(yaw));
-                    const DSMath::Vector3 side(heading.z, 0.0f, -heading.x);
+                    const Common::Math::Vector3 heading(std::sin(yaw), 0.0f, std::cos(yaw));
+                    const Common::Math::Vector3 side(heading.z, 0.0f, -heading.x);
                     position = target + heading * 82.0f - side * 12.0f + up * 29.0f;
                     lookAt   = target + heading * 160.0f + up * 4.0f;
                     break;
                 }
             }
 
-            m_pTransform->SetPosition(DSMath::Vector3::Lerp(position, m_pTransform->GetPosition(), blend));
-            camera.SetLookAt(DSMath::Vector3::Lerp(lookAt, camera.GetLookAt(), blend));
+            m_pTransform->SetPosition(Common::Math::Vector3::Lerp(position, m_pTransform->GetPosition(), blend));
+            camera.SetLookAt(Common::Math::Vector3::Lerp(lookAt, camera.GetLookAt(), blend));
             camera.SetRadialBlurWidth(0.0f);
         }
 
@@ -133,9 +132,9 @@ namespace Game
             if (m_finishTime < 0.0f)
             {
                 m_finishYaw = DirectX::XMConvertToRadians(car->GetRotation().y);
-                const DSMath::Vector3 right(std::cos(m_finishYaw), 0.0f, -std::sin(m_finishYaw));
-                const DSMath::Vector3 forward(std::sin(m_finishYaw), 0.0f, std::cos(m_finishYaw));
-                m_tracksidePosition = car->GetPosition() + right * 13.0f + forward * 16.0f + DSMath::Vector3::UnitY * 5.0f;
+                const Common::Math::Vector3 right(std::cos(m_finishYaw), 0.0f, -std::sin(m_finishYaw));
+                const Common::Math::Vector3 forward(std::sin(m_finishYaw), 0.0f, std::cos(m_finishYaw));
+                m_tracksidePosition = car->GetPosition() + right * 13.0f + forward * 16.0f + Common::Math::Vector3::UnitY * 5.0f;
             }
             m_finishTime = seconds;
         }

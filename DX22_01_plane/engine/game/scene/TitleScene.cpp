@@ -6,6 +6,7 @@
 
 #include "CarEffectAssets.h"
 #include "DrivingCourse.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarEffect.h"
 #include "Engine/Game/Component/MeshRenderer.h"
@@ -48,7 +49,7 @@ namespace Game
     {
         namespace
         {
-            constexpr DirectX::SimpleMath::Vector3 LANDING_POSITION {2000.0f, 12.0f, 2000.0f};
+            constexpr Common::Math::Vector3 LANDING_POSITION {2000.0f, 12.0f, 2000.0f};
             constexpr float DROP_HEIGHT      = 18.0f;  // 着地点から落下開始位置までの高さ [m]
             constexpr float BGM_FADE_SECONDS = 2.0f;
 
@@ -265,7 +266,7 @@ namespace Game
                 else if (auto body = m_titleCar->FindComponent<Component::Rigidbody>())
                 {
                     // タイトルではロード画面が外れるまで落下を止める。
-                    body->MovePosition(LANDING_POSITION + DirectX::SimpleMath::Vector3::UnitY * DROP_HEIGHT);
+                    body->MovePosition(LANDING_POSITION + Common::Math::Vector3::UnitY * DROP_HEIGHT);
                     body->Deactivation();
                 }
             }

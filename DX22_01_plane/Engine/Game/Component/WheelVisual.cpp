@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string_view>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Math/CarSteering.h"
 #include "Engine/Game/Object/Car.h"
 #include "MeshRenderer.h"
@@ -16,8 +17,6 @@
 
 // API
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -95,9 +94,9 @@ namespace Game
                 return;
             }
 
-            const auto transform      = m_pCar->GetTransform();
-            const auto bodyMatrix     = DSMath::Matrix::CreateFromQuaternion(transform->GetRotationQuaternion())
-                                        * DSMath::Matrix::CreateTranslation(transform->GetPosition());
+            const auto transform  = m_pCar->GetTransform();
+            const auto bodyMatrix = Common::Math::Matrix::CreateFromQuaternion(transform->GetRotationQuaternion())
+                                    * Common::Math::Matrix::CreateTranslation(transform->GetPosition());
             const auto steeringAngles = Math::CarSteering::CalculateSteeringAngles(m_visualSteeringAngle);
             const auto& wheels        = m_pCar->GetWheels();
             for (std::size_t i = 0; i < wheels.size(); ++i)
@@ -111,8 +110,8 @@ namespace Game
                 const auto wheelCenter = wheels[i]->GetCollider()->GetLocalMatrix().Translation();
                 UpdateArmVisual(i, wheelCenter, bodyMatrix);
 
-                const auto spin = DSMath::Matrix::CreateRotationX(wheels[i]->GetState().rotationAngle);
-                auto wheelLocal = DSMath::Matrix::CreateRotationY(steeringAngles[i]);
+                const auto spin = Common::Math::Matrix::CreateRotationX(wheels[i]->GetState().rotationAngle);
+                auto wheelLocal = Common::Math::Matrix::CreateRotationY(steeringAngles[i]);
                 wheelLocal.Translation(wheelCenter);
                 m_pMeshRenderer->SetNodeWorldMatrix(m_wheelNodeIndices[i], m_wheelMeshToBody[i] * spin * wheelLocal * bodyMatrix);
             }
@@ -144,7 +143,7 @@ namespace Game
                 return;
             }
 
-            const auto scale = DSMath::Matrix::CreateScale(modelScale);
+            const auto scale = Common::Math::Matrix::CreateScale(modelScale);
             RefreshWheelNodes(scale);
             RefreshArmNodes(scale);
         }
@@ -195,7 +194,7 @@ namespace Game
         /// 車輪ノードのインデックスと、タイヤ中心への位置・サイズ補正を取得する内部関数
         /// </summary>
         /// <param name="scale">モデルの座標を車体の実寸に変換する行列</param>
-        void WheelVisual::RefreshWheelNodes(const DSMath::Matrix& scale)
+        void WheelVisual::RefreshWheelNodes(const Common::Math::Matrix& scale)
         {
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -216,8 +215,8 @@ namespace Game
                 m_wheelNodeIndices[i] = *nodeIndex;
                 m_wheelMeshToBody[i]  = *initial * scale;
                 // モデルの原点ではなく、車輪形状の中心をコライダーの中心に合わせる。
-                m_wheelMeshToBody[i].Translation(-DSMath::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
-                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, DSMath::Matrix::Identity);
+                m_wheelMeshToBody[i].Translation(-Common::Math::Vector3::TransformNormal(bounds->center, m_wheelMeshToBody[i]));
+                m_pMeshRenderer->SetNodeLocalMatrix(*nodeIndex, Common::Math::Matrix::Identity);
             }
         }
 
@@ -225,7 +224,7 @@ namespace Game
         /// アームの初期行列、根元の支点、車輪中心へ向かう初期角度を保存する内部関数
         /// </summary>
         /// <param name="scale">モデルの座標を車体の実寸に変換する行列</param>
-        void WheelVisual::RefreshArmNodes(const DSMath::Matrix& scale)
+        void WheelVisual::RefreshArmNodes(const Common::Math::Matrix& scale)
         {
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
             {
@@ -262,7 +261,7 @@ namespace Game
                 const auto pivot = armToBody.Translation();
 
                 // 車輪の境界中心を、支点と同じ車体ローカル座標へ変換する。
-                const auto wheelCenter = DSMath::Vector3::Transform(wheelBounds->center, *wheelInitial * scale);
+                const auto wheelCenter = Common::Math::Vector3::Transform(wheelBounds->center, *wheelInitial * scale);
 
                 // 支点から車輪中心へ向かう方向を求める。
                 // Z軸まわりに回転させるため、角度の計算にはX・Y成分を使用する。
@@ -284,7 +283,7 @@ namespace Game
 
                 // ノードに設定するローカル行列を単位行列へ戻す。
                 // 追従時の最終的な配置は、SetNodeWorldMatrix()で設定する。
-                m_pMeshRenderer->SetNodeLocalMatrix(*armIndex, DSMath::Matrix::Identity);
+                m_pMeshRenderer->SetNodeLocalMatrix(*armIndex, Common::Math::Matrix::Identity);
             }
         }
 
@@ -294,7 +293,7 @@ namespace Game
         /// <param name="index">車輪のインデックス</param>
         /// <param name="wheelCenter">車輪の中心位置</param>
         /// <param name="bodyMatrix">車体のワールド行列</param>
-        void WheelVisual::UpdateArmVisual(std::size_t index, const DSMath::Vector3& wheelCenter, const DSMath::Matrix& bodyMatrix)
+        void WheelVisual::UpdateArmVisual(std::size_t index, const Common::Math::Vector3& wheelCenter, const Common::Math::Matrix& bodyMatrix)
         {
             // アームのノードが未登録なら更新しない。
             if (m_armNodeIndices[index] == INVALID_NODE_INDEX)
@@ -321,8 +320,8 @@ namespace Game
             // 行ベクトルの規約に従い、左から順番に変換する。
             // 初期配置 → 支点を原点へ移動 → Z軸まわりに回転 → 支点へ戻す → ワールド座標へ変換。
             // 回転の前後で支点を移動させることで、根元を固定したままアームを動かす。
-            const auto armWorld = m_armMeshToBody[index] * DSMath::Matrix::CreateTranslation(-pivot) * DSMath::Matrix::CreateRotationZ(angle)
-                                  * DSMath::Matrix::CreateTranslation(pivot) * bodyMatrix;
+            const auto armWorld = m_armMeshToBody[index] * Common::Math::Matrix::CreateTranslation(-pivot)
+                                  * Common::Math::Matrix::CreateRotationZ(angle) * Common::Math::Matrix::CreateTranslation(pivot) * bodyMatrix;
 
             // 計算したワールド行列を、アームの描画へ反映する。
             m_pMeshRenderer->SetNodeWorldMatrix(m_armNodeIndices[index], armWorld);

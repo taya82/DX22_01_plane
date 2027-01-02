@@ -2,11 +2,11 @@
 
 #include <Windows.h>
 
-#include <SimpleMath.h>
 #include <memory>
 #include <string>
 #include <wrl/client.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/Noncopyable.h"
 
 using Microsoft::WRL::ComPtr;
@@ -30,12 +30,12 @@ namespace Graphics
             /// </summary>
             struct Data
             {
-                DirectX::SimpleMath::Color ambient;   // 環境反射
-                DirectX::SimpleMath::Color diffuse;   // 拡散反射
-                DirectX::SimpleMath::Color specular;  // 鏡面反射
-                DirectX::SimpleMath::Color emission;  // 発光
-                float shininess    = 0.0f;            // 光沢の滑らかさ
-                BOOL textureEnable = FALSE;           // テクスチャを使うか否かのフラグ
+                Common::Math::Color ambient;   // 環境反射
+                Common::Math::Color diffuse;   // 拡散反射
+                Common::Math::Color specular;  // 鏡面反射
+                Common::Math::Color emission;  // 発光
+                float shininess    = 0.0f;     // 光沢の滑らかさ
+                BOOL textureEnable = FALSE;    // テクスチャを使うか否かのフラグ
                 BOOL dummy[2];
             };
 

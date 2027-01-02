@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "Collider.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/System/Physics/PhysicsManager.h"
 
@@ -24,8 +25,7 @@ namespace Game
             void ApplySteeringAngle(float radians);
 
             // 取付位置から車体の下方向へ円柱を移動し、路面を探す。
-            [[nodiscard]] std::optional<System::Physics::SweepHit> SweepGround(const DirectX::SimpleMath::Vector3& localAnchor,
-                                                                               float restLength) const;
+            [[nodiscard]] std::optional<System::Physics::SweepHit> SweepGround(const Common::Math::Vector3& localAnchor, float restLength) const;
 
         public:
             // --- ゲッター ---
@@ -40,7 +40,7 @@ namespace Game
                 return m_width;
             }
 
-            [[nodiscard]] auto GetLocalMatrix() const -> DirectX::SimpleMath::Matrix
+            [[nodiscard]] auto GetLocalMatrix() const -> Common::Math::Matrix
             {
                 return CalculateLocalMatrix();
             }
@@ -72,7 +72,7 @@ namespace Game
 
         private:
             void CalulateShapeGeometry() override;
-            [[nodiscard]] DirectX::SimpleMath::Matrix CalculateLocalMatrix() const;
+            [[nodiscard]] Common::Math::Matrix CalculateLocalMatrix() const;
 
 #ifdef _DEBUG
             void DrawDebugShape(const physx::PxGeometryHolder& geometry, const physx::PxTransform& pose) const override;

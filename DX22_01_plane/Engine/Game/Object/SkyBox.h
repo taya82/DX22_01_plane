@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <memory>
 #include <my/observer_ptr.h>
 

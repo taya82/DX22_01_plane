@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <bitset>
 #include <initializer_list>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Core/Layer.h"
 #include "Engine/System/Scene/RenderCamera.h"
@@ -39,34 +39,34 @@ namespace Game
             static bool Switch(my::observer_ptr<Camera> currentCamera, my::observer_ptr<Camera> nextCamera);
 
             void Adapt() override                                                      = 0;
-            [[nodiscard]] bool Intersects(const Common::Bounds& bounds) const override = 0;
+            [[nodiscard]] bool Intersects(const Common::Math::Bounds& bounds) const override = 0;
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetLookAt() const -> const DirectX::SimpleMath::Vector3&
+            [[nodiscard]] auto GetLookAt() const -> const Common::Math::Vector3&
             {
                 return m_lookAt;
             }
 
-            [[nodiscard]] DirectX::SimpleMath::Vector3 GetShadowFocus() const override
+            [[nodiscard]] Common::Math::Vector3 GetShadowFocus() const override
             {
                 return CalculateShadowFocus();
             }
 
             // --- セッター ---
 
-            void SetLookAt(const DirectX::SimpleMath::Vector3& position)
+            void SetLookAt(const Common::Math::Vector3& position)
             {
                 m_lookAt = position;
             }
 
         protected:
-            DirectX::SimpleMath::Vector3 m_lookAt;
+            Common::Math::Vector3 m_lookAt;
 
             // 行列
-            DirectX::SimpleMath::Matrix m_viewMatrix;
-            DirectX::SimpleMath::Matrix m_projectionMatrix;
+            Common::Math::Matrix m_viewMatrix;
+            Common::Math::Matrix m_projectionMatrix;
 
             // トランスフォーム
             my::observer_ptr<Game::Component::Transform> m_pTransform;
@@ -79,7 +79,7 @@ namespace Game
             std::bitset<static_cast<size_t>(Core::Layer::LAYER_MAX)> m_targetLayers;
 
         private:
-            [[nodiscard]] DirectX::SimpleMath::Vector3 CalculateShadowFocus() const;
+            [[nodiscard]] Common::Math::Vector3 CalculateShadowFocus() const;
         };
     }  // namespace Component
 }  // namespace Game

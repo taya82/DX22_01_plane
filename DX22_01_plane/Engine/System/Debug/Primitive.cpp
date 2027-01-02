@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
@@ -17,7 +18,6 @@
 // API
 #include "engine/api/ShaderManagerAPI.h"
 
-namespace DSMath   = DirectX::SimpleMath;
 using BufferWriter = Graphics::Resources::BufferWriter;
 
 namespace System
@@ -63,7 +63,7 @@ namespace System
         /// </summary>
         void Primitive::DrawLines()
         {
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -82,7 +82,7 @@ namespace System
         /// </summary>
         void Primitive::DrawBox()
         {
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -98,7 +98,7 @@ namespace System
         /// </summary>
         void Primitive::DrawSphere()
         {
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -116,7 +116,7 @@ namespace System
         {
             System::Render::SetDepthEnable(depthEnable);
 
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -140,7 +140,7 @@ namespace System
         {
             System::Render::SetDepthEnable(depthEnable);
 
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -164,7 +164,7 @@ namespace System
         {
             System::Render::SetDepthEnable(depthEnable);
 
-            DSMath::Matrix data[2] = {s_data.world, s_data.world.Invert()};
+            Common::Math::Matrix data[2] = {s_data.world, s_data.world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             API::Shader().Bind(s_data.pVS);
@@ -203,7 +203,7 @@ namespace System
         /// 色を設定
         /// </summary>
         /// <param name="color">設定する色</param>
-        void Primitive::SetColor(const DSMath::Color& color)
+        void Primitive::SetColor(const Common::Math::Color& color)
         {
             s_data.pMtrl->SetDiffuse(color);
             s_data.color = color;
@@ -213,7 +213,7 @@ namespace System
         /// ワールド行列を設定
         /// </summary>
         /// <param name="world">設定するワールド行列</param>
-        void Primitive::SetWorldMatrix(const DSMath::Matrix& world)
+        void Primitive::SetWorldMatrix(const Common::Math::Matrix& world)
         {
             s_data.world = world;
         }
@@ -223,7 +223,7 @@ namespace System
         /// </summary>
         /// <param name="start">線の始点</param>
         /// <param name="end">線の終点</param>
-        void Primitive::AddLine(const DSMath::Vector3& start, const DSMath::Vector3& end)
+        void Primitive::AddLine(const Common::Math::Vector3& start, const Common::Math::Vector3& end)
         {
             if (s_data.lineIndex + 1 < Data::LineNum)
             {
@@ -243,10 +243,10 @@ namespace System
         /// <param name="startColor">線の始点の色</param>
         /// <param name="endPos">線の終点</param>
         /// <param name="endColor">線の終点の色</param>
-        void Primitive::AddLine(const DSMath::Vector3& startPos,
-                                const DSMath::Color& startColor,
-                                const DSMath::Vector3& endPos,
-                                const DSMath::Color& endColor)
+        void Primitive::AddLine(const Common::Math::Vector3& startPos,
+                                const Common::Math::Color& startColor,
+                                const Common::Math::Vector3& endPos,
+                                const Common::Math::Color& endColor)
         {
             if (s_data.lineIndex + 1 < Data::LineNum)
             {
@@ -266,8 +266,8 @@ namespace System
         {
             for (int i = 0; i < Data::LineNum; ++i)
             {
-                s_data.lineVtx[i].position = DSMath::Vector3(0.0f, 0.0f, 0.0f);
-                s_data.lineVtx[i].color    = DSMath::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+                s_data.lineVtx[i].position = Common::Math::Vector3(0.0f, 0.0f, 0.0f);
+                s_data.lineVtx[i].color    = Common::Math::Vector4(1.0f, 1.0f, 1.0f, 1.0f);
             }
 
             Graphics::Resources::MeshBuffer::Description desc = {};
@@ -293,12 +293,12 @@ namespace System
             boxVtx.resize(24);
 
             // 面の定義ヘルパー
-            auto SetFace = [&](int offset, DSMath::Vector3 p0, DSMath::Vector3 p1, DSMath::Vector3 p2, DSMath::Vector3 p3)
+            auto SetFace = [&](int offset, Common::Math::Vector3 p0, Common::Math::Vector3 p1, Common::Math::Vector3 p2, Common::Math::Vector3 p3)
             {
-                boxVtx[offset + 0] = {p0, DSMath::Color(1, 1, 1, 1)};
-                boxVtx[offset + 1] = {p1, DSMath::Color(1, 1, 1, 1)};
-                boxVtx[offset + 2] = {p2, DSMath::Color(1, 1, 1, 1)};
-                boxVtx[offset + 3] = {p3, DSMath::Color(1, 1, 1, 1)};
+                boxVtx[offset + 0] = {p0, Common::Math::Color(1, 1, 1, 1)};
+                boxVtx[offset + 1] = {p1, Common::Math::Color(1, 1, 1, 1)};
+                boxVtx[offset + 2] = {p2, Common::Math::Color(1, 1, 1, 1)};
+                boxVtx[offset + 3] = {p3, Common::Math::Color(1, 1, 1, 1)};
             };
 
             // 前面 (Z+)
@@ -369,10 +369,10 @@ namespace System
                     dx *= dxz;
                     dz *= dxz;
 
-                    DSMath::Vector3 normal(dx, dy, dz);
-                    DSMath::Vector3 pos = normal * radius;
+                    Common::Math::Vector3 normal(dx, dy, dz);
+                    Common::Math::Vector3 pos = normal * radius;
 
-                    sphereVtx.emplace_back(pos, DSMath::Color(1, 1, 1, 1));
+                    sphereVtx.emplace_back(pos, Common::Math::Color(1, 1, 1, 1));
                 }
             }
 
@@ -418,14 +418,14 @@ namespace System
             // 8つの頂点
             std::vector<Graphics::Data::DefaultVertex> wireBoxVtx;
             wireBoxVtx.resize(8);
-            wireBoxVtx[0] = {DSMath::Vector3(-s, -s, -s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[1] = {DSMath::Vector3(s, -s, -s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[2] = {DSMath::Vector3(s, s, -s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[3] = {DSMath::Vector3(-s, s, -s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[4] = {DSMath::Vector3(-s, -s, s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[5] = {DSMath::Vector3(s, -s, s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[6] = {DSMath::Vector3(s, s, s), DSMath::Color(1, 1, 1, 1)};
-            wireBoxVtx[7] = {DSMath::Vector3(-s, s, s), DSMath::Color(1, 1, 1, 1)};
+            wireBoxVtx[0] = {Common::Math::Vector3(-s, -s, -s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[1] = {Common::Math::Vector3(s, -s, -s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[2] = {Common::Math::Vector3(s, s, -s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[3] = {Common::Math::Vector3(-s, s, -s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[4] = {Common::Math::Vector3(-s, -s, s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[5] = {Common::Math::Vector3(s, -s, s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[6] = {Common::Math::Vector3(s, s, s), Common::Math::Color(1, 1, 1, 1)};
+            wireBoxVtx[7] = {Common::Math::Vector3(-s, s, s), Common::Math::Color(1, 1, 1, 1)};
 
             // 12本の辺（24インデックス）
             std::vector<uint32_t> indices;
@@ -470,21 +470,21 @@ namespace System
                     float c     = cosf(theta) * radius;
                     float s     = sinf(theta) * radius;
 
-                    DSMath::Vector3 pos;
+                    Common::Math::Vector3 pos;
                     if (ring == 0)
                     {
-                        pos = DSMath::Vector3(c, s, 0);  // XY平面 (Z軸リング)
+                        pos = Common::Math::Vector3(c, s, 0);  // XY平面 (Z軸リング)
                     }
                     if (ring == 1)
                     {
-                        pos = DSMath::Vector3(0, c, s);  // YZ平面 (X軸リング)
+                        pos = Common::Math::Vector3(0, c, s);  // YZ平面 (X軸リング)
                     }
                     if (ring == 2)
                     {
-                        pos = DSMath::Vector3(c, 0, s);  // XZ平面 (Y軸リング)
+                        pos = Common::Math::Vector3(c, 0, s);  // XZ平面 (Y軸リング)
                     }
 
-                    wireSphereVtx.emplace_back(pos, DSMath::Color(1, 1, 1, 1));
+                    wireSphereVtx.emplace_back(pos, Common::Math::Color(1, 1, 1, 1));
 
                     // 線分を結ぶインデックス (i と i+1)
                     int currentIdx = ring * segments + i;
@@ -532,7 +532,7 @@ namespace System
                     const float y     = std::cos(theta) * radius;
                     const float z     = std::sin(theta) * radius;
 
-                    wireWheelVtx.emplace_back(DSMath::Vector3(x, y, z), DSMath::Color(1, 1, 1, 1));
+                    wireWheelVtx.emplace_back(Common::Math::Vector3(x, y, z), Common::Math::Color(1, 1, 1, 1));
 
                     indices.emplace_back(ring * segments + i);
                     indices.emplace_back(ring * segments + (i + 1) % segments);

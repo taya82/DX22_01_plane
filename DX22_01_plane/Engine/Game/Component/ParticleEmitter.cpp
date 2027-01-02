@@ -5,13 +5,12 @@
 #include <cmath>
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/Utility/RandomGenerator.h"
 #include "Engine/Utility/Timer.h"
 #include "ParticleSystem.h"
 #include "Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -46,7 +45,7 @@ namespace Game
                 Data::ParticleModifiers modifiers {};
                 modifiers.radiusScale    = std::lerp(low.radiusScale, high.radiusScale, t);
                 modifiers.velocityScale  = std::lerp(low.velocityScale, high.velocityScale, t);
-                modifiers.velocityOffset = DSMath::Vector3::Lerp(low.velocityOffset, high.velocityOffset, t);
+                modifiers.velocityOffset = Common::Math::Vector3::Lerp(low.velocityOffset, high.velocityOffset, t);
                 modifiers.lifetimeOffset = std::lerp(low.lifetimeOffset, high.lifetimeOffset, t);
 
                 return modifiers;
@@ -58,14 +57,14 @@ namespace Game
             /// <param name="normal">発生面の正規化済みの法線</param>
             /// <param name="direction">前方向の基準となるワールド座標のベクトル</param>
             /// <returns>発生面に沿った前向きの単位ベクトル</returns>
-            DSMath::Vector3 CalculateForward(const DSMath::Vector3& normal, const DSMath::Vector3& direction)
+            Common::Math::Vector3 CalculateForward(const Common::Math::Vector3& normal, const Common::Math::Vector3& direction)
             {
                 // 法線方向の成分を取り除き、指定された方向を発生面に投影する。
                 auto forward = direction - normal * direction.Dot(normal);
                 if (forward.LengthSquared() < 1.0e-12f)
                 {
                     // 投影後の長さがほぼゼロなら、法線と平行にならない軸から前方向を作る。
-                    const auto axis = std::abs(normal.x) < 0.8f ? DSMath::Vector3::UnitX : DSMath::Vector3::UnitZ;
+                    const auto axis = std::abs(normal.x) < 0.8f ? Common::Math::Vector3::UnitX : Common::Math::Vector3::UnitZ;
                     forward         = normal.Cross(axis);
                 }
 
@@ -80,10 +79,13 @@ namespace Game
             /// <param name="angle">円周上の配置に使う角度 [rad]</param>
             /// <param name="offset">発生点からの相対位置の出力先。点から発生させる場合は初期値のゼロを使う。</param>
             /// <param name="direction">形状に沿った射出方向の出力先</param>
-            void SampleShape(const Data::ParticleEmitterSettings& settings, float angle, DSMath::Vector3& offset, DSMath::Vector3& direction)
+            void SampleShape(const Data::ParticleEmitterSettings& settings,
+                             float angle,
+                             Common::Math::Vector3& offset,
+                             Common::Math::Vector3& direction)
             {
                 // 点とボックスでは、発生面の法線にあたるローカルの上方向を使う。
-                direction = DSMath::Vector3::UnitY;
+                direction = Common::Math::Vector3::UnitY;
 
                 switch (settings.shape)
                 {
@@ -93,7 +95,7 @@ namespace Game
                     case Data::EmissionShape::Box:
                     {
                         const auto& half = settings.halfExtents;
-                        offset           = DSMath::Vector3(Sample({-half.x, half.x}), Sample({-half.y, half.y}), Sample({-half.z, half.z}));
+                        offset           = Common::Math::Vector3(Sample({-half.x, half.x}), Sample({-half.y, half.y}), Sample({-half.z, half.z}));
                         break;
                     }
 
@@ -102,11 +104,11 @@ namespace Game
                     {
                         const bool sphere   = settings.shape == Data::EmissionShape::Sphere;
                         const float azimuth = Random::GetRandomFloat(0.0f, DirectX::XM_2PI);
-                        const DSMath::Vector3 radial(std::sin(azimuth), 0.0f, std::cos(azimuth));
+                        const Common::Math::Vector3 radial(std::sin(azimuth), 0.0f, std::cos(azimuth));
 
                         // 射出方向が一様に分布するよう、角度の余弦にあたるY成分を抽選する。
                         const float y = Sample({sphere ? -1.0f : std::cos(settings.coneAngle), 1.0f});
-                        direction     = radial * std::sqrt((std::max)(0.0f, 1.0f - y * y)) + DSMath::Vector3::UnitY * y;
+                        direction     = radial * std::sqrt((std::max)(0.0f, 1.0f - y * y)) + Common::Math::Vector3::UnitY * y;
 
                         // 球の体積、円錐の底面積に対してそれぞれ一様に分布させる。
                         const float u = Random::GetRandomFloat(0.0f, 1.0f);
@@ -115,7 +117,7 @@ namespace Game
                     }
 
                     case Data::EmissionShape::Ring:
-                        direction = DSMath::Vector3(std::sin(angle), 0.0f, std::cos(angle));
+                        direction = Common::Math::Vector3(std::sin(angle), 0.0f, std::cos(angle));
                         offset    = direction * settings.shapeRadius;
                         break;
                 }
@@ -289,7 +291,7 @@ namespace Game
             auto normal = spawn.normal;
             if (normal.LengthSquared() < 1.0e-6f)
             {
-                normal = DSMath::Vector3::UnitY;
+                normal = Common::Math::Vector3::UnitY;
             }
             normal.Normalize();
 
@@ -297,7 +299,7 @@ namespace Game
             const auto side    = normal.Cross(forward);
 
             // 発生点の横・法線・前方向を基準に、位置のずれと速度をワールド座標に変換する。
-            const auto toWorld = [&](const DSMath::Vector3& value)
+            const auto toWorld = [&](const Common::Math::Vector3& value)
             {
                 return side * value.x + normal * value.y + forward * value.z;
             };
@@ -307,8 +309,8 @@ namespace Game
 
             for (int i = 0; i < count && m_pSystem->CanAddParticle(); ++i)
             {
-                DSMath::Vector3 offset;
-                DSMath::Vector3 direction;
+                Common::Math::Vector3 offset;
+                Common::Math::Vector3 direction;
                 SampleShape(settings, rotation + i * (DirectX::XM_2PI / count), offset, direction);
 
                 Data::Particle particle {};
@@ -323,7 +325,7 @@ namespace Game
                 particle.position = spawn.position + toWorld(offset);
 
                 // 各軸の初速度に射出速度と補正量を加えてから、全体に倍率を掛ける。
-                const DSMath::Vector3 velocity {Sample(settings.velocityX), Sample(settings.velocityY), Sample(settings.velocityZ)};
+                const Common::Math::Vector3 velocity {Sample(settings.velocityX), Sample(settings.velocityY), Sample(settings.velocityZ)};
                 particle.velocity = toWorld(velocity + direction * Sample(settings.speed) + modifiers.velocityOffset) * modifiers.velocityScale;
 
                 particle.lifetime = Sample(settings.lifetime) + modifiers.lifetimeOffset;

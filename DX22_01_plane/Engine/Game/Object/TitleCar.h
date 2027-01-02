@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Car.h"
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -26,7 +27,7 @@ namespace Game
 
             void FixedUpdate() override;
 
-            void StartDriveIn(const DirectX::SimpleMath::Vector3& stopPosition);
+            void StartDriveIn(const Common::Math::Vector3& stopPosition);
 
             [[nodiscard]] bool IsDrivingIn() const
             {
@@ -52,7 +53,7 @@ namespace Game
 
         private:
             my::observer_ptr<Component::Rigidbody> m_pBody;
-            DirectX::SimpleMath::Vector3 m_stopPosition;
+            Common::Math::Vector3 m_stopPosition;
             float m_driveInTimeLeft    = 0.0f;
             bool m_autoForward         = false;
             float m_groundedLaunchTime = 0.0f;

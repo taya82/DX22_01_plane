@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "CollisionMesh.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Debug/Profiler.h"
 #include "Engine/Utility/TriangleMeshData.h"
@@ -322,7 +323,7 @@ namespace System
         /// <returns>支持面のヒット情報。入力が不正、支持面がない、または接触位置・法線が不正な場合はstd::nullopt</returns>
         std::optional<SweepHit> PhysicsManager::Sweep(const physx::PxGeometry& geometry,
                                                       const physx::PxTransform& pose,
-                                                      const DirectX::SimpleMath::Vector3& direction,
+                                                      const Common::Math::Vector3& direction,
                                                       float maxDistance,
                                                       PhysicsActorHandle ignoredActor) const
         {

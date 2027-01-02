@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Rigidbody.h"
 #include "Transform.h"
@@ -14,8 +15,6 @@
 
     #include "Engine/System/UI/Renderer.h"
 #endif
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -38,7 +37,7 @@ namespace Game
         /// <param name="isFront">前輪かどうか</param>
         Suspension::Suspension(Game::Object::GameObject& owner,
                                my::observer_ptr<WheelCollider> collider,
-                               const DSMath::Vector3& localAnchor,
+                               const Common::Math::Vector3& localAnchor,
                                bool isFront) :
             Component(owner),
             m_collider(collider),
@@ -227,7 +226,7 @@ namespace Game
         /// サスペンションの取付位置を更新する
         /// </summary>
         /// <param name="localAnchor">車体のローカル座標での取付位置</param>
-        void Suspension::SetLocalAnchor(const DSMath::Vector3& localAnchor)
+        void Suspension::SetLocalAnchor(const Common::Math::Vector3& localAnchor)
         {
             m_settings.localAnchor = localAnchor;
             UpdateOffset();
@@ -287,7 +286,7 @@ namespace Game
         /// </summary>
         /// <param name="ground">接地相手として調べる物理アクター</param>
         /// <returns>ワールド座標での接地中心。離地中や別の路面では値を返さない。</returns>
-        std::optional<DSMath::Vector3> Suspension::FindTreadContactCentre(const System::Physics::PhysicsActorHandle& ground) const
+        std::optional<Common::Math::Vector3> Suspension::FindTreadContactCentre(const System::Physics::PhysicsActorHandle& ground) const
         {
             if (!m_state.grounded || !ground.IsValid() || m_state.groundActor.GetActor() != ground.GetActor())
             {
@@ -296,7 +295,7 @@ namespace Game
 
             // 円柱のスイープがタイヤの端に当たった場合も、跡と砂埃の発生位置をタイヤの中央にそろえる。
             const auto localCentre = m_collider->GetLocalMatrix().Translation();
-            const auto centre      = DSMath::Vector3::Transform(localCentre, m_transform->GetRotationQuaternion()) + m_transform->GetPosition();
+            const auto centre      = Common::Math::Vector3::Transform(localCentre, m_transform->GetRotationQuaternion()) + m_transform->GetPosition();
             return centre - m_state.hitNormal * (centre - m_state.hitPosition).Dot(m_state.hitNormal);
         }
 
@@ -312,7 +311,7 @@ namespace Game
 
             if (m_collider)
             {
-                m_collider->SetCenterOffset(m_settings.localAnchor - DSMath::Vector3::UnitY * m_state.currentLength);
+                m_collider->SetCenterOffset(m_settings.localAnchor - Common::Math::Vector3::UnitY * m_state.currentLength);
             }
         }
 

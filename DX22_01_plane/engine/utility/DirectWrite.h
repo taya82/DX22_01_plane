@@ -11,18 +11,17 @@
 
 #include <algorithm>
 #include <d2d1.h>
+#include <d2d1helper.h>
+#include <dcommon.h>
 #include <dwrite.h>
 #include <dxgi.h>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 #include <wrl/client.h>
 
-//#include "CommonTypes.h"
-#include <SimpleMath.h>
-#include <d2d1helper.h>
-#include <dcommon.h>
-#include <utility>
+#include "Engine/Common/Math/MathTypes.h"
 
 // Link libraries are intentionally NOT placed in this header.
 // Add these to the .cpp file or project linker settings:
@@ -161,7 +160,7 @@ public:
                   D2D1_POINT_2F shadowOffset          = D2D1::Point2F(2.0f, 2.0f));
 
     HRESULT DrawString(const std::wstring& text,
-                       DirectX::SimpleMath::Vector2 pos,
+                       Common::Math::Vector2 pos,
                        D2D1_DRAW_TEXT_OPTIONS options = D2D1_DRAW_TEXT_OPTIONS_NONE,
                        bool shadow                    = false);
 
@@ -171,7 +170,7 @@ public:
                        bool shadow                    = false);
 
     HRESULT DrawStringPartial(const std::wstring& text,
-                              DirectX::SimpleMath::Vector2 pos,
+                              Common::Math::Vector2 pos,
                               bool shadow                             = false,
                               const std::vector<PartialStyle>& styles = {},
                               float delayTime                         = 0.2f,

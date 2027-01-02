@@ -1,7 +1,6 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
-
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "GameObject.h"
 
@@ -27,10 +26,10 @@ namespace Game
             /// </summary>
             struct Placement
             {
-                DirectX::SimpleMath::Vector3 center;  // 描画面の中心（ワールド座標）
-                float yaw;                            // マップの外側が+Zのときを0度とする
-                float width;                          // 幅 [m]
-                float height;                         // 高さ [m]
+                Common::Math::Vector3 center;  // 描画面の中心（ワールド座標）
+                float yaw;                     // マップの外側が+Zのときを0度とする
+                float width;                   // 幅 [m]
+                float height;                  // 高さ [m]
             };
 
         public:

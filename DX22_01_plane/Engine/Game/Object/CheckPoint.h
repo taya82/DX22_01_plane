@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <memory>
 #include <optional>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Data/RecoveryPoint.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "GameObject.h"
@@ -39,7 +39,7 @@ namespace Game
             /// </summary>
             struct Placement
             {
-                DirectX::SimpleMath::Vector3 base;                                // 開口部の下辺中央（ワールド座標）
+                Common::Math::Vector3 base;                                       // 開口部の下辺中央（ワールド座標）
                 float yaw;                                                        // 正方向が+Zのときを0度とする
                 float radius;                                                     // 開口部の内半径 [m]
                 std::optional<Data::RecoveryPoint> recoveryPoint = std::nullopt;  // 省略時はゲート手前の地面から求める
@@ -50,7 +50,7 @@ namespace Game
 
             void Update() override;
 
-            [[nodiscard]] std::optional<float> FindCrossing(const DirectX::SimpleMath::Vector3& from, const DirectX::SimpleMath::Vector3& to) const;
+            [[nodiscard]] std::optional<float> FindCrossing(const Common::Math::Vector3& from, const Common::Math::Vector3& to) const;
 
         public:
             // --- ゲッター ---
@@ -63,7 +63,7 @@ namespace Game
                             const std::shared_ptr<const Graphics::Assets::Shader>& gateShader,
                             const std::shared_ptr<const Graphics::Assets::Shader>& waveShader);
             void SetHighlighted(bool highlighted);
-            void MarkPassed(const DirectX::SimpleMath::Vector3& carVelocity);
+            void MarkPassed(const Common::Math::Vector3& carVelocity);
             void SetVisible(bool visible);
 
         protected:
@@ -72,7 +72,7 @@ namespace Game
         protected:
             // --- ゲッター ---
 
-            virtual DirectX::SimpleMath::Color GetHighlightColor() const
+            virtual Common::Math::Color GetHighlightColor() const
             {
                 return {1.0f, 1.0f, 1.0f, 1.0f};
             }
@@ -93,8 +93,8 @@ namespace Game
             Graphics::Assets::Sprite m_sprite;
             my::observer_ptr<Component::SpriteRenderer> m_renderer;
             std::array<WaveArch, WAVE_COUNT> m_waveArches {};
-            DirectX::SimpleMath::Vector3 m_passVelocity;  // 通過時の車速（ゲートのローカル座標）[m/s]
-            DirectX::SimpleMath::Vector3 m_waveDirection;
+            Common::Math::Vector3 m_passVelocity;  // 通過時の車速（ゲートのローカル座標）[m/s]
+            Common::Math::Vector3 m_waveDirection;
             float m_passElapsed = WAVE_DURATION;
 
         private:

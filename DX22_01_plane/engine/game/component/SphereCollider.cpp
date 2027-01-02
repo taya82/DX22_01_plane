@@ -12,8 +12,6 @@
     #include "Engine/System/Debug/Primitive.h"
 #endif
 
-namespace DSMath = DirectX::SimpleMath;
-
 namespace Game
 {
     namespace Component

@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "ISceneRender.h"
 #include "RenderLayer.h"
 
@@ -30,9 +30,9 @@ namespace System
             [[nodiscard]] virtual bool IsTargetsRenderLayer(RenderLayerId layer) const = 0;
 
             virtual void Adapt()                                                      = 0;
-            [[nodiscard]] virtual bool Intersects(const Common::Bounds& bounds) const = 0;
+            [[nodiscard]] virtual bool Intersects(const Common::Math::Bounds& bounds) const = 0;
 
-            [[nodiscard]] virtual DirectX::SimpleMath::Vector3 GetShadowFocus() const = 0;
+            [[nodiscard]] virtual Common::Math::Vector3 GetShadowFocus() const = 0;
 
             // ブルームは描画後に光をにじませるカメラだけで有効にする。
             [[nodiscard]] virtual bool IsBloomEnabled() const

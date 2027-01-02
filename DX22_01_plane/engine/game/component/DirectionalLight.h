@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
-
 #include "Component.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/System/Scene/RenderLight.h"

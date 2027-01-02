@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <functional>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/System/Physics/IPhysicsEventReceiver.h"
 #include "Engine/System/Physics/PxUniquePtr.h"
@@ -59,7 +59,7 @@ namespace Game
 
             [[nodiscard]] auto GetRestitution() const -> float;
 
-            [[nodiscard]] auto GetCenterOffset() const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetCenterOffset() const -> Common::Math::Vector3;
 
             // --- セッター ---
 
@@ -71,7 +71,7 @@ namespace Game
 
             virtual void SetTrigger(bool isTrigger);
 
-            void SetCenterOffset(const DirectX::SimpleMath::Vector3& offset);
+            void SetCenterOffset(const Common::Math::Vector3& offset);
 
         protected:
             const bool m_queryOnly;  // 通常接触・トリガーを使わず、シーンクエリだけに参加する
@@ -83,7 +83,7 @@ namespace Game
             System::Physics::PxUniquePtr<physx::PxMaterial> m_pMaterial;
 
             bool m_isTrigger;
-            DirectX::SimpleMath::Vector3 m_centerOffset {0.0f, 0.0f, 0.0f};
+            Common::Math::Vector3 m_centerOffset {0.0f, 0.0f, 0.0f};
 
         protected:
             void OnAwake() override;
@@ -96,12 +96,12 @@ namespace Game
             void ApplyCollisionFlags(bool enabled);
 
             [[nodiscard]] static bool TryUpdateDimension(float& current, float value);
-            [[nodiscard]] static bool TryUpdateDimension(DirectX::SimpleMath::Vector3& current, const DirectX::SimpleMath::Vector3& value);
+            [[nodiscard]] static bool TryUpdateDimension(Common::Math::Vector3& current, const Common::Math::Vector3& value);
 
 #ifdef _DEBUG
             // デバッグ表示に対応する形状だけがオーバーライドする。
             virtual void DrawDebugShape(const physx::PxGeometryHolder&, const physx::PxTransform&) const {}
-            void SetDebugDrawState(const DirectX::SimpleMath::Vector3& scale, const physx::PxTransform& pose) const;
+            void SetDebugDrawState(const Common::Math::Vector3& scale, const physx::PxTransform& pose) const;
 #endif
 
         private:

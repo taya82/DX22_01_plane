@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/Object/TitleCar.h"
 #include "Engine/Game/State/CarDriveTypes.h"
@@ -11,8 +12,6 @@
 #include "Rigidbody.h"
 #include "Suspension.h"
 #include "Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -164,7 +163,7 @@ namespace Game
             const int launchCount = UpdateLaunchDustCount(speed, driving, spinning);
 
             // 発進時は、前進・後退に合わせて砂を蹴り出す向きを切り替える。
-            DSMath::Vector3 driveDirection = DSMath::Vector3::Zero;
+            Common::Math::Vector3 driveDirection = Common::Math::Vector3::Zero;
             if (launchCount > 0)
             {
                 if (const auto transform = m_pCar->FindComponent<Transform>())
@@ -198,7 +197,7 @@ namespace Game
                     {
                         m_landingBurst     = true;
                         const float impact = (std::min)(airborneTime, 1.0f);
-                        const Data::ParticleSpawn spawn {contact.hitPosition, contact.hitNormal, DSMath::Vector3::Zero, impact};
+                        const Data::ParticleSpawn spawn {contact.hitPosition, contact.hitNormal, Common::Math::Vector3::Zero, impact};
                         m_pEmitter->Emit(m_effects.landing, spawn, m_effects.landing->emitter.burstCount);
                     }
 

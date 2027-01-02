@@ -1,14 +1,13 @@
 ﻿//インクルード=================================================
 #include "TireTrackWriter.h"
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/Car.h"
 #include "Rigidbody.h"
 #include "Suspension.h"
 #include "TireTrackSystem.h"
 #include "Transform.h"
 #include "WheelCollider.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -62,7 +61,7 @@ namespace Game
             const auto actor     = m_pGroundBody->GetActorHandle();
             const auto transform = m_pCar->GetTransform();
             const auto forward   = transform->GetForward();
-            const DSMath::Vector2 heading(forward.x, forward.z);
+            const Common::Math::Vector2 heading(forward.x, forward.z);
 
             const auto& suspensions = m_pCar->GetSuspensions();
             for (std::size_t i = 0; i < suspensions.size(); ++i)
@@ -78,7 +77,7 @@ namespace Game
                     trail.previous.reset();
                     continue;
                 }
-                const DSMath::Vector2 point(centre->x, centre->z);
+                const Common::Math::Vector2 point(centre->x, centre->z);
 
                 // 連続して接地した2点を結ぶ。着地直後は次の更新に備えて始点だけを記録する。
                 if (trail.previous && contact.wasGrounded)

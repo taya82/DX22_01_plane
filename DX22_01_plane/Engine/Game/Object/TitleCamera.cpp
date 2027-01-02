@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Game/Math/CameraShake.h"
@@ -11,8 +12,6 @@
 
 // API
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -102,29 +101,29 @@ namespace Game
         /// <param name="target">演出の対象車</param>
         /// <param name="landingPosition">タイトルでの着地点</param>
         /// <param name="playLanding">最初の接地でカメラを揺らすかどうか</param>
-        void TitleCamera::SetTarget(my::observer_ptr<TitleCar> target, const DSMath::Vector3& landingPosition, bool playLanding)
+        void TitleCamera::SetTarget(my::observer_ptr<TitleCar> target, const Common::Math::Vector3& landingPosition, bool playLanding)
         {
             m_targetCar         = target;
             m_landingTime       = playLanding ? 0.0f : LANDING_DROP_TIME + LANDING_RETURN_TIME;
             m_launchTime        = 0.0f;
             m_launchShakeTime   = 0.0f;
-            m_launchShakeOffset = DSMath::Vector3::Zero;
+            m_launchShakeOffset = Common::Math::Vector3::Zero;
             if (!m_targetCar)
             {
                 return;
             }
 
             const float direction = DirectX::XMConvertToRadians(m_targetCar->GetTransform()->GetRotation().y);
-            const DSMath::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
-            const DSMath::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
+            const Common::Math::Vector3 carForward(std::sin(direction), 0.0f, std::cos(direction));
+            const Common::Math::Vector3 carRight(std::cos(direction), 0.0f, -std::sin(direction));
             const auto cameraPosition =
-                landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + DSMath::Vector3::UnitY * CAMERA_HEIGHT;
+                landingPosition + carRight * CAMERA_RIGHT + carForward * CAMERA_FRONT + Common::Math::Vector3::UnitY * CAMERA_HEIGHT;
             // 車へ向く視線に対する画面右方向。車自身の右方向とは異なる。
             auto horizontalView = landingPosition - cameraPosition;
             horizontalView.y    = 0.0f;
             horizontalView.Normalize();
-            const DSMath::Vector3 screenRight(horizontalView.z, 0.0f, -horizontalView.x);
-            const auto lookAt = landingPosition + DSMath::Vector3::UnitY * LOOK_AT_HEIGHT + screenRight * LOOK_AT_RIGHT;
+            const Common::Math::Vector3 screenRight(horizontalView.z, 0.0f, -horizontalView.x);
+            const auto lookAt = landingPosition + Common::Math::Vector3::UnitY * LOOK_AT_HEIGHT + screenRight * LOOK_AT_RIGHT;
             m_pTransform->SetPosition(cameraPosition);
 
             // 発進時の振り向きに使う初期角度を求める。
@@ -164,7 +163,7 @@ namespace Game
 
             const float previousOffset = GetLandingOffset(m_landingTime);
             m_landingTime              = (std::min)(m_landingTime + deltaTime, duration);
-            const auto move            = DSMath::Vector3::UnitY * (GetLandingOffset(m_landingTime) - previousOffset);
+            const auto move            = Common::Math::Vector3::UnitY * (GetLandingOffset(m_landingTime) - previousOffset);
             m_pTransform->Translate(move);
             m_pCamera->SetLookAt(m_pCamera->GetLookAt() + move);
         }
@@ -215,7 +214,7 @@ namespace Game
                 return;
             }
 
-            DSMath::Vector3 offset = DSMath::Vector3::Zero;
+            Common::Math::Vector3 offset = Common::Math::Vector3::Zero;
             if (spinning || launching)
             {
                 m_launchShakeTime += deltaTime;
@@ -224,8 +223,8 @@ namespace Game
                 const float strength  = spinning ? EaseInOut(m_targetCar->GetWheelspinProgress()) : remaining * remaining;
                 const auto shake      = Math::CalculateLaunchShake(m_launchShakeTime, WHEELSPIN_SHAKE * strength);
                 const float drop      = LAUNCH_SHAKE_DEPTH * remaining * remaining * std::sin(DirectX::XM_2PI * progress);
-                const DSMath::Vector3 right(std::cos(m_yaw), 0.0f, -std::sin(m_yaw));
-                offset = right * shake.x + DSMath::Vector3::UnitY * (shake.y - drop);
+                const Common::Math::Vector3 right(std::cos(m_yaw), 0.0f, -std::sin(m_yaw));
+                offset = right * shake.x + Common::Math::Vector3::UnitY * (shake.y - drop);
             }
             else
             {
@@ -246,7 +245,7 @@ namespace Game
         {
             const float cosPitch = std::cos(m_pitch);
 
-            const DSMath::Vector3 forward(std::sin(m_yaw) * cosPitch, std::sin(m_pitch), std::cos(m_yaw) * cosPitch);
+            const Common::Math::Vector3 forward(std::sin(m_yaw) * cosPitch, std::sin(m_pitch), std::cos(m_yaw) * cosPitch);
             m_pCamera->SetLookAt(m_pTransform->GetPosition() + forward);
         }
     }  // namespace Object

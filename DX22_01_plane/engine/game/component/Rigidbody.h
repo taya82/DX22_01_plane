@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/System/Physics/IPhysicsResultReceiver.h"
 #include "Engine/System/Physics/PhysicsActorHandle.h"
@@ -42,12 +42,12 @@ namespace Game
         public:
             Rigidbody(Game::Object::GameObject& owner);
 
-            void AddForce(const DirectX::SimpleMath::Vector3& force, ForceMode mode = ForceMode::FORCE);
-            void AddForceAtLocalPosition(const DirectX::SimpleMath::Vector3& force,
-                                         const DirectX::SimpleMath::Vector3& localPosition,
+            void AddForce(const Common::Math::Vector3& force, ForceMode mode = ForceMode::FORCE);
+            void AddForceAtLocalPosition(const Common::Math::Vector3& force,
+                                         const Common::Math::Vector3& localPosition,
                                          ForceMode mode = ForceMode::FORCE);
 
-            void AddTorque(const DirectX::SimpleMath::Vector3& torque, ForceMode mode = ForceMode::FORCE);
+            void AddTorque(const Common::Math::Vector3& torque, ForceMode mode = ForceMode::FORCE);
 
             void AddConstraints(RigidbodyConstraints constraints);
             void RemoveConstraints(RigidbodyConstraints constraints);
@@ -56,8 +56,8 @@ namespace Game
             // 現在の質量を維持したまま、アタッチされている全Shapeの形状から慣性テンソルを再計算する
             void RefreshMassAndInertia();
 
-            void MovePosition(const DirectX::SimpleMath::Vector3& position);
-            void MoveRotation(const DirectX::SimpleMath::Quaternion& rotation);
+            void MovePosition(const Common::Math::Vector3& position);
+            void MoveRotation(const Common::Math::Quaternion& rotation);
 
             // 指定したShapeをRigidbodyにアタッチする
             [[nodiscard]] bool AttachShape(physx::PxShape& shape);
@@ -70,17 +70,17 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetVelocity() const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetVelocity() const -> Common::Math::Vector3;
 
-            [[nodiscard]] auto GetAngularVelocity() const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetAngularVelocity() const -> Common::Math::Vector3;
 
-            [[nodiscard]] auto GetHorizontalVelocity() const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetHorizontalVelocity() const -> Common::Math::Vector3;
 
-            [[nodiscard]] auto GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetVelocityAtPosition(const Common::Math::Vector3& worldPosition) const -> Common::Math::Vector3;
 
             [[nodiscard]] auto GetMass() const -> float;
 
-            [[nodiscard]] auto GetCenterOfMassOffset() const -> DirectX::SimpleMath::Vector3;
+            [[nodiscard]] auto GetCenterOfMassOffset() const -> Common::Math::Vector3;
 
             [[nodiscard]] auto GetDrag() const -> float;
 
@@ -90,11 +90,11 @@ namespace Game
 
             // --- セッター ---
 
-            void SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation);
+            void SetPose(const Common::Math::Vector3& position, const Common::Math::Quaternion& rotation);
 
-            void SetVelocity(const DirectX::SimpleMath::Vector3& velocity);
+            void SetVelocity(const Common::Math::Vector3& velocity);
 
-            void SetAngularVelocity(const DirectX::SimpleMath::Vector3& angularVelocity);
+            void SetAngularVelocity(const Common::Math::Vector3& angularVelocity);
 
             void SetMaxAngularVelocity(float speed);
 
@@ -105,7 +105,7 @@ namespace Game
             void SetMass(float mass);
 
             // 当たり判定を動かさず、重心のみ調整する。ゼロで形状由来の重心に戻す。
-            void SetCenterOfMassOffset(const DirectX::SimpleMath::Vector3& offset);
+            void SetCenterOfMassOffset(const Common::Math::Vector3& offset);
 
             void SetDrag(float drag);
 
@@ -128,10 +128,10 @@ namespace Game
         private:
             System::Physics::PxUniquePtr<physx::PxRigidDynamic> m_pRigidDynamic;
 
-            DirectX::SimpleMath::Vector3 m_centerOfMassOffset {0.0f, 0.0f, 0.0f};
+            Common::Math::Vector3 m_centerOfMassOffset {0.0f, 0.0f, 0.0f};
 
-            DirectX::SimpleMath::Vector3 m_kinematicTargetPosition;
-            DirectX::SimpleMath::Quaternion m_kinematicTargetRotation;
+            Common::Math::Vector3 m_kinematicTargetPosition;
+            Common::Math::Quaternion m_kinematicTargetRotation;
             bool m_hasKinematicTarget;
 
             RigidbodyConstraints m_constraints;
@@ -140,7 +140,7 @@ namespace Game
             my::observer_ptr<Transform> m_pTransform;
 
         private:
-            void ApplyPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation);
+            void ApplyPose(const Common::Math::Vector3& position, const Common::Math::Quaternion& rotation);
             void ApplyConstraints();
             void ApplyPhysicsResult() override;
 

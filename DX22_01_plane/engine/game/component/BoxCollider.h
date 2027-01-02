@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Collider.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -20,14 +21,14 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetSize() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetSize() const -> Common::Math::Vector3
             {
                 return m_size;
             }
 
             // --- セッター ---
 
-            void SetSize(const DirectX::SimpleMath::Vector3& size)
+            void SetSize(const Common::Math::Vector3& size)
             {
                 if (TryUpdateDimension(m_size, size))
                 {
@@ -47,7 +48,7 @@ namespace Game
             void OnAwake() override;
 
         private:
-            DirectX::SimpleMath::Vector3 m_size;  // 幅・高さ・奥行き
+            Common::Math::Vector3 m_size;  // 幅・高さ・奥行き
 
         private:
             void CalulateShapeGeometry() override;

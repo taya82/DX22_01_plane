@@ -44,7 +44,7 @@ namespace Game
         /// ワールド空間での描画範囲を計算する内部関数
         /// </summary>
         /// <returns>ワールド空間での描画範囲</returns>
-        Common::Bounds Renderer::CalculateWorldBounds() const
+        Common::Math::Bounds Renderer::CalculateWorldBounds() const
         {
             if (!m_pTransform)
             {

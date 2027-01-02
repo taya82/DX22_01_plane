@@ -3,10 +3,9 @@
 
 #include <cassert>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -19,7 +18,7 @@ namespace Game
         Camera::Camera(Game::Object::GameObject& owner) :
             Component(owner),
             System::Scene::RenderCamera(Component::GetScene()),
-            m_lookAt(DSMath::Vector3(0.0f, 0.0f, 1.0f))
+            m_lookAt(Common::Math::Vector3(0.0f, 0.0f, 1.0f))
         {}
 
         /// <summary>
@@ -124,7 +123,7 @@ namespace Game
         /// シャドウフォーカスの計算
         /// </summary>
         /// <returns>計算されたシャドウフォーカスの位置</returns>
-        DSMath::Vector3 Camera::CalculateShadowFocus() const
+        Common::Math::Vector3 Camera::CalculateShadowFocus() const
         {
             if (!m_pTransform)
             {

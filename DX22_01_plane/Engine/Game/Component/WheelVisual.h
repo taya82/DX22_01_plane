@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <limits>
 #include <my/observer_ptr.h>
 
 #include "CarComponent.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/WheelIndex.h"
 
@@ -47,20 +47,20 @@ namespace Game
             my::observer_ptr<Rigidbody> m_pRigidbody;
             my::observer_ptr<MeshRenderer> m_pMeshRenderer;
 
-            std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;                 // MeshRendererのノードインデックス
-            std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
-            float m_visualSteeringAngle = 0.0f;                                      // 描画用の内側前輪の操舵角 [rad]
+            std::array<std::size_t, WHEEL_COUNT> m_wheelNodeIndices;          // MeshRendererのノードインデックス
+            std::array<Common::Math::Matrix, WHEEL_COUNT> m_wheelMeshToBody;  // 車輪の変換行列
+            float m_visualSteeringAngle = 0.0f;                               // 描画用の内側前輪の操舵角 [rad]
 
             std::array<std::size_t, WHEEL_COUNT> m_armNodeIndices;
-            std::array<DirectX::SimpleMath::Matrix, WHEEL_COUNT> m_armMeshToBody;
-            std::array<DirectX::SimpleMath::Vector3, WHEEL_COUNT> m_armPivots;
+            std::array<Common::Math::Matrix, WHEEL_COUNT> m_armMeshToBody;
+            std::array<Common::Math::Vector3, WHEEL_COUNT> m_armPivots;
             std::array<float, WHEEL_COUNT> m_armInitialAngles {};
 
         private:
             void UpdateVisualSteering(float deltaTime);
-            void RefreshWheelNodes(const DirectX::SimpleMath::Matrix& scale);
-            void RefreshArmNodes(const DirectX::SimpleMath::Matrix& scale);
-            void UpdateArmVisual(std::size_t index, const DirectX::SimpleMath::Vector3& wheelCenter, const DirectX::SimpleMath::Matrix& bodyMatrix);
+            void RefreshWheelNodes(const Common::Math::Matrix& scale);
+            void RefreshArmNodes(const Common::Math::Matrix& scale);
+            void UpdateArmVisual(std::size_t index, const Common::Math::Vector3& wheelCenter, const Common::Math::Matrix& bodyMatrix);
         };
     }  // namespace Component
 }  // namespace Game

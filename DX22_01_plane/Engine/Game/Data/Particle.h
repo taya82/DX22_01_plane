@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <memory>
+
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -15,8 +16,8 @@ namespace Game
         struct Particle
         {
             std::shared_ptr<const ParticleEffect> effect;
-            DirectX::SimpleMath::Vector3 position;
-            DirectX::SimpleMath::Vector3 velocity;
+            Common::Math::Vector3 position;
+            Common::Math::Vector3 velocity;
             float age        = 0.0f;
             float lifetime   = 0.0f;
             float baseRadius = 0.0f;
@@ -24,7 +25,7 @@ namespace Game
 
             // 現在の描画に使う値
             float radius = 0.0f;
-            DirectX::SimpleMath::Color color;
+            Common::Math::Color color;
         };
 
         /// <summary>
@@ -32,10 +33,10 @@ namespace Game
         /// </summary>
         struct ParticleSpawn
         {
-            DirectX::SimpleMath::Vector3 position;
-            DirectX::SimpleMath::Vector3 normal    = DirectX::SimpleMath::Vector3::UnitY;
-            DirectX::SimpleMath::Vector3 direction = DirectX::SimpleMath::Vector3::UnitZ;
-            float strength                         = 0.0f;  // [0, 1]
+            Common::Math::Vector3 position;
+            Common::Math::Vector3 normal    = Common::Math::Vector3::UnitY;
+            Common::Math::Vector3 direction = Common::Math::Vector3::UnitZ;
+            float strength                  = 0.0f;  // [0, 1]
         };
     }  // namespace Data
 }  // namespace Game

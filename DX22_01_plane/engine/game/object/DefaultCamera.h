@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
 
@@ -37,8 +37,8 @@ namespace Game
             float m_yaw   = 0.0f;
             float m_pitch = 0.0f;
 
-            DirectX::SimpleMath::Vector3 m_forward = DirectX::SimpleMath::Vector3::UnitZ;
-            DirectX::SimpleMath::Vector3 m_right   = DirectX::SimpleMath::Vector3::UnitX;
+            Common::Math::Vector3 m_forward = Common::Math::Vector3::UnitZ;
+            Common::Math::Vector3 m_right   = Common::Math::Vector3::UnitX;
 
             my::observer_ptr<Component::PerspectiveCamera> m_pCamera;
 

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/ShaderType.h"
@@ -17,8 +18,6 @@
 
 // API
 #include "Engine/API/ShaderManagerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -123,7 +122,7 @@ namespace Game
 
             // 粒子の色をそのまま反映するため、マテリアルの拡散色は白にする。
             Material::Data data {};
-            data.diffuse       = DSMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            data.diffuse       = Common::Math::Color(1.0f, 1.0f, 1.0f, 1.0f);
             data.textureEnable = texture != nullptr;
 
             auto material = std::make_shared<Material>();
@@ -190,9 +189,9 @@ namespace Game
             // ParticleCommon.hlsl の ParticleInstance と同じ順序で、各項目を16バイトずつ配置する。
             struct Instance
             {
-                DSMath::Vector4 centreRadius;
-                DSMath::Vector4 rotation;
-                DSMath::Color color;
+                Common::Math::Vector4 centreRadius;
+                Common::Math::Vector4 rotation;
+                Common::Math::Color color;
             };
             static_assert(sizeof(Instance) == sizeof(float) * 12);
 

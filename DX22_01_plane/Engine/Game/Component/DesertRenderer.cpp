@@ -7,11 +7,10 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Debug/GameProfiler.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Render/Device.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -50,9 +49,9 @@ namespace Game
             GAME_PROFILE_COUNT(textureBytes, m_capacity * TILE_SIZE * TILE_SIZE * 4u);
 
             // 区画数がゼロなら、地形シェーダーはタイヤ跡の検索を省略する。
-            const DSMath::Vector4 layout(1.0f / TireTrackSystem::METRES_PER_PIXEL, TILE_SIZE, ready ? float(tileCount) : 0.0f, 0);
-            const DSMath::Vector4 timing(time, TireTrackSystem::FADE_START, TireTrackSystem::LIFETIME, TireTrackSystem::TREAD_PITCH);
-            const std::array<DSMath::Vector4, 3> mapping {layout, timing, m_trackBounds};
+            const Common::Math::Vector4 layout(1.0f / TireTrackSystem::METRES_PER_PIXEL, TILE_SIZE, ready ? float(tileCount) : 0.0f, 0);
+            const Common::Math::Vector4 timing(time, TireTrackSystem::FADE_START, TireTrackSystem::LIFETIME, TireTrackSystem::TREAD_PITCH);
+            const std::array<Common::Math::Vector4, 3> mapping {layout, timing, m_trackBounds};
             Graphics::Resources::BufferWriter::WriteBuffer("TireTrackBuffer", mapping);
 
             // 地形シェーダーのスロット2に跡の配列、スロット3に区画の索引を渡す。
@@ -224,7 +223,8 @@ namespace Game
             GAME_PROFILE_COUNT(uploadBytes, data.SysMemPitch);
 
             // Xは索引の先頭と末尾から取得できる。右端と下端は範囲に含めない。
-            m_trackBounds = DSMath::Vector4(float(entries.front()[0]), float(minZ), float(entries.back()[0] + 1), float(maxZ + 1)) * float(TILE_SIZE);
+            m_trackBounds =
+                Common::Math::Vector4(float(entries.front()[0]), float(minZ), float(entries.back()[0] + 1), float(maxZ + 1)) * float(TILE_SIZE);
             return true;
         }
     }  // namespace Component

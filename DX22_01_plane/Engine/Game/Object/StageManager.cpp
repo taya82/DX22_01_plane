@@ -3,6 +3,7 @@
 
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Utility/Timer.h"
 #include "Goal.h"
@@ -104,9 +105,9 @@ namespace Game
         /// 車の原点は車体下部にあるため、通過の基準を車体中央寄りに置く
         /// </summary>
         /// <returns>通過判定に使う車体の位置</returns>
-        DirectX::SimpleMath::Vector3 StageManager::GetCrossingPosition() const
+        Common::Math::Vector3 StageManager::GetCrossingPosition() const
         {
-            return m_car->GetPosition() + DirectX::SimpleMath::Vector3::UnitY;
+            return m_car->GetPosition() + Common::Math::Vector3::UnitY;
         }
 
         /// <summary>

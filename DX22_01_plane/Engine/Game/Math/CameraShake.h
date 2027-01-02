@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <cmath>
+
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -13,7 +14,7 @@ namespace Game
         /// <param name="elapsed">揺れ始めてからの経過時間 [秒]</param>
         /// <param name="amplitude">上下方向の最大振幅</param>
         /// <returns>指定した振幅と同じ単位での右方向と上方向の変位</returns>
-        [[nodiscard]] inline DirectX::SimpleMath::Vector2 CalculateLaunchShake(float elapsed, float amplitude)
+        [[nodiscard]] inline Common::Math::Vector2 CalculateLaunchShake(float elapsed, float amplitude)
         {
             const float phase = DirectX::XM_2PI * elapsed;
             const float right = 0.20f * std::sin(6.5f * phase) + 0.10f * std::sin(11.0f * phase);

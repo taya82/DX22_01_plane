@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Data/BestTimeIO.h"
@@ -312,7 +313,7 @@ namespace Game
                 if (!point)
                 {
                     const float yaw = DirectX::XMConvertToRadians(gate.yaw);
-                    const DirectX::SimpleMath::Vector3 forward {std::sin(yaw), 0.0f, std::cos(yaw)};
+                    const Common::Math::Vector3 forward {std::sin(yaw), 0.0f, std::cos(yaw)};
                     point = m_course.recovery->FindGroundPoint(gate.base - forward * APPROACH_DISTANCE, gate.yaw);
                     if (!point)
                     {

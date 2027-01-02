@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CheckPoint.h"
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -19,7 +20,7 @@ namespace Game
         protected:
             // --- ゲッター ---
 
-            DirectX::SimpleMath::Color GetHighlightColor() const override
+            Common::Math::Color GetHighlightColor() const override
             {
                 return {1.0f, 0.82f, 0.28f, 1.0f};
             }

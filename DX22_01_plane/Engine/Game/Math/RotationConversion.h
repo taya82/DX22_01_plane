@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -10,9 +10,9 @@ namespace Game
         /// クォータニオンをオイラー角に変換する内部関数
         /// </summary>
         /// <param name="quaternion">変換するクォータニオン</param>
-        [[nodiscard]] inline DirectX::SimpleMath::Vector3 QuaternionToEulerDegrees(const DirectX::SimpleMath::Quaternion& quaternion)
+        [[nodiscard]] inline Common::Math::Vector3 QuaternionToEulerDegrees(const Common::Math::Quaternion& quaternion)
         {
-            DirectX::SimpleMath::Matrix r = DirectX::SimpleMath::Matrix::CreateFromQuaternion(quaternion);
+            Common::Math::Matrix r = Common::Math::Matrix::CreateFromQuaternion(quaternion);
 
             // _32 = -sin(pitch) を利用してピッチを取り出す
             float sinPitch = -r._32;
@@ -33,9 +33,7 @@ namespace Game
                 roll = 0.0f;
             }
 
-            return DirectX::SimpleMath::Vector3(DirectX::XMConvertToDegrees(pitch),
-                                                DirectX::XMConvertToDegrees(yaw),
-                                                DirectX::XMConvertToDegrees(roll));
+            return Common::Math::Vector3(DirectX::XMConvertToDegrees(pitch), DirectX::XMConvertToDegrees(yaw), DirectX::XMConvertToDegrees(roll));
         }
 
         /// <summary>
@@ -43,12 +41,12 @@ namespace Game
         /// </summary>
         /// <param name="eulerDegrees">オイラー角（度数法）</param>
         /// <returns>クォータニオン</returns>
-        [[nodiscard]] inline DirectX::SimpleMath::Quaternion EulerDegreesToQuaternion(const DirectX::SimpleMath::Vector3& eulerDegrees)
+        [[nodiscard]] inline Common::Math::Quaternion EulerDegreesToQuaternion(const Common::Math::Vector3& eulerDegrees)
         {
             float pitch = DirectX::XMConvertToRadians(eulerDegrees.x);
             float yaw   = DirectX::XMConvertToRadians(eulerDegrees.y);
             float roll  = DirectX::XMConvertToRadians(eulerDegrees.z);
-            return DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(yaw, pitch, roll);
+            return Common::Math::Quaternion::CreateFromYawPitchRoll(yaw, pitch, roll);
         }
     }  // namespace Math
 }  // namespace Game

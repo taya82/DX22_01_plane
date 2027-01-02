@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/SuspensionTuningProfile.h"
 #include "Engine/Game/Data/WheelIndex.h"
@@ -38,7 +38,7 @@ namespace Game
 
         public:
             static constexpr std::size_t WHEEL_COUNT = Data::WheelIndex::COUNT;
-            static constexpr DirectX::SimpleMath::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
+            static constexpr Common::Math::Vector3 DEFAULT_START_POSITION {2000.0f, 20.0f, 2000.0f};
 
             // 車輪とサスペンションはWheelIndexの順に並べる。
             using SuspensionArray = std::array<my::observer_ptr<Component::Suspension>, WHEEL_COUNT>;
@@ -47,8 +47,8 @@ namespace Game
         public:
             Car(Core::Layer layer,
                 my::observer_ptr<Scene::GameScene> scene,
-                const DirectX::SimpleMath::Vector3& startPosition = DEFAULT_START_POSITION,
-                float startYaw                                    = 0.0f);
+                const Common::Math::Vector3& startPosition = DEFAULT_START_POSITION,
+                float startYaw                             = 0.0f);
 
             void Update() override;
             void FixedUpdate() override;
@@ -56,7 +56,7 @@ namespace Game
             // --- 車両の再配置・調整 ---
 
             void ResetVehiclePose();
-            void ResetVehiclePose(const DirectX::SimpleMath::Vector3& position, float yaw);
+            void ResetVehiclePose(const Common::Math::Vector3& position, float yaw);
 
             void ApplyTuningProfile(const Data::SuspensionTuningProfile& profile);
             [[nodiscard]] bool ApplyParticleEffects(const Data::CarParticleEffects& effects);
@@ -108,7 +108,7 @@ namespace Game
 
         private:
             // 初期位置と向き
-            DirectX::SimpleMath::Vector3 m_startPosition;
+            Common::Math::Vector3 m_startPosition;
             float m_startYaw;  // [度]
 
             // 車体と足回り
@@ -131,7 +131,7 @@ namespace Game
             // --- 物理更新 ---
 
             [[nodiscard]] bool CanUpdatePhysics() const;
-            [[nodiscard]] State::DriveState UpdateDriveState(const DirectX::SimpleMath::Vector3& velocity, float forwardSpeed, float deltaTime);
+            [[nodiscard]] State::DriveState UpdateDriveState(const Common::Math::Vector3& velocity, float forwardSpeed, float deltaTime);
             [[nodiscard]] float UpdateWheelCommands(State::DriveState state, float forwardSpeed, float deltaTime);
             void SimulateWheels(State::DriveState state, bool grounded, float speedLimit, float deltaTime);
             void ApplyAdditionalGravity();

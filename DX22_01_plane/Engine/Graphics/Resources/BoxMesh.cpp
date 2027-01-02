@@ -7,7 +7,8 @@
 #include <utility>
 #include <vector>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/ModelNode.h"
 #include "Engine/Graphics/Data/Subset.h"
@@ -15,22 +16,20 @@
 
 namespace
 {
-    namespace DSMath = DirectX::SimpleMath;
-
     constexpr float BOX_HALF_SIZE = 0.5f;
 
     /// <summary>
     /// 1面分の頂点を作成する
     /// </summary>
     void AddFace(std::vector<Graphics::Data::StandardVertex>& vertices,
-                 const std::array<DSMath::Vector3, 4>& positions,
-                 const DSMath::Vector3& normal)
+                 const std::array<Common::Math::Vector3, 4>& positions,
+                 const Common::Math::Vector3& normal)
     {
-        constexpr std::array<DSMath::Vector2, 4> uvs = {
-            DSMath::Vector2(0.0f, 1.0f),
-            DSMath::Vector2(0.0f, 0.0f),
-            DSMath::Vector2(1.0f, 0.0f),
-            DSMath::Vector2(1.0f, 1.0f),
+        constexpr std::array<Common::Math::Vector2, 4> uvs = {
+            Common::Math::Vector2(0.0f, 1.0f),
+            Common::Math::Vector2(0.0f, 0.0f),
+            Common::Math::Vector2(1.0f, 0.0f),
+            Common::Math::Vector2(1.0f, 1.0f),
         };
 
         for (std::size_t i = 0; i < positions.size(); ++i)
@@ -38,7 +37,7 @@ namespace
             Graphics::Data::StandardVertex vertex {};
             vertex.position = positions[i];
             vertex.normal   = normal;
-            vertex.color    = DSMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            vertex.color    = Common::Math::Color(1.0f, 1.0f, 1.0f, 1.0f);
             vertex.uv       = uvs[i];
             vertices.emplace_back(vertex);
         }
@@ -118,10 +117,10 @@ namespace Graphics
             buildResult.subsets.emplace_back(std::move(subset));
 
             Assets::Material::Data materialData {};
-            materialData.ambient       = DirectX::SimpleMath::Color(0.2f, 0.2f, 0.2f, 1.0f);
-            materialData.diffuse       = DirectX::SimpleMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
-            materialData.specular      = DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
-            materialData.emission      = DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            materialData.ambient       = Common::Math::Color(0.2f, 0.2f, 0.2f, 1.0f);
+            materialData.diffuse       = Common::Math::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            materialData.specular      = Common::Math::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            materialData.emission      = Common::Math::Color(0.0f, 0.0f, 0.0f, 1.0f);
             materialData.shininess     = 0.0f;
             materialData.textureEnable = FALSE;
 
@@ -133,7 +132,7 @@ namespace Graphics
             }
             buildResult.materials.emplace_back(std::move(material));
 
-            buildResult.bounds = Common::Bounds(DirectX::SimpleMath::Vector3::Zero, DirectX::SimpleMath::Vector3(h, h, h));
+            buildResult.bounds = Common::Math::Bounds(Common::Math::Vector3::Zero, Common::Math::Vector3(h, h, h));
 
             System::Debug::Logger::Log("BoxMesh created successfully");
             return buildResult;

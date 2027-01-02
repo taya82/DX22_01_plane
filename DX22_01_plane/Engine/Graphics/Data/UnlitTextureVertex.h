@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Graphics
 {
@@ -11,9 +11,9 @@ namespace Graphics
         /// </summary>
         struct UnlitTextureVertex
         {
-            DirectX::SimpleMath::Vector3 position;
-            DirectX::SimpleMath::Color color;
-            DirectX::SimpleMath::Vector2 uv;
+            Common::Math::Vector3 position;
+            Common::Math::Color color;
+            Common::Math::Vector2 uv;
         };
     }  // namespace Data
 }  // namespace Graphics

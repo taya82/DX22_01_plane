@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <optional>
 #include <vector>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "GameObject.h"
 
 namespace Game
@@ -76,11 +76,11 @@ namespace Game
             State m_state           = State::Ready;
             std::size_t m_nextIndex = 0;
             double m_time           = 0.0;
-            std::optional<DirectX::SimpleMath::Vector3> m_previousPosition;
+            std::optional<Common::Math::Vector3> m_previousPosition;
 
         private:
             [[nodiscard]] CheckPoint& GetGate(std::size_t index) const;
-            [[nodiscard]] DirectX::SimpleMath::Vector3 GetCrossingPosition() const;
+            [[nodiscard]] Common::Math::Vector3 GetCrossingPosition() const;
             void RefreshGates();
         };
     }  // namespace Object

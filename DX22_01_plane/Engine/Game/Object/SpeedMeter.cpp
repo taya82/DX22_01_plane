@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "Car.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Data/TimeAttackCanvas.h"
 #include "Engine/Game/State/CarDriveTypes.h"
@@ -14,8 +15,6 @@
 // API
 #include "Engine/API/SceneManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -43,7 +42,7 @@ namespace Game
             /// <param name="offset">傾きを適用した後の画面上の変位 [px]</param>
             /// <param name="yawDegrees">左側を奥へ傾ける角度 [度]</param>
             /// <param name="rollDegrees">画面上で時計回りに傾ける角度 [度]</param>
-            void ApplyTilt(const Canvas& ui, int firstVertex, const DSMath::Vector2& offset, float yawDegrees, float rollDegrees)
+            void ApplyTilt(const Canvas& ui, int firstVertex, const Common::Math::Vector2& offset, float yawDegrees, float rollDegrees)
             {
                 constexpr float VIEW_DISTANCE = 270.0f;  // 基準解像度での視点からメーター中心までの距離 [px]
                 const float cosYaw            = std::cos(yawDegrees * DEG_TO_RAD);
@@ -167,11 +166,11 @@ namespace Game
         /// 車体の揺れを基準解像度の画面座標に換算し、画面端の余白を確保する。
         /// </summary>
         /// <returns>メーター全体の変位 [px]</returns>
-        DSMath::Vector2 SpeedMeter::CalculateOffset() const
+        Common::Math::Vector2 SpeedMeter::CalculateOffset() const
         {
             if (!m_pCarShake)
             {
-                return DSMath::Vector2::Zero;
+                return Common::Math::Vector2::Zero;
             }
 
             constexpr float MAX_SWAY         = 7.0f;   // 旋回・起伏による最大変位 [px]

@@ -7,9 +7,8 @@
 
 #include "Engine/API/AudioManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -57,8 +56,8 @@ namespace Game
             m_startTextRenderer = AddSpriteRenderer(START_TEXT);
             if (m_startTextRenderer)
             {
-                m_startTextRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(289.0f, 37.0f, 1.0f)
-                                                       * DSMath::Matrix::CreateTranslation(0.0f, -150.0f, 0.0f));
+                m_startTextRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(289.0f, 37.0f, 1.0f)
+                                                       * Common::Math::Matrix::CreateTranslation(0.0f, -150.0f, 0.0f));
                 m_startTextRenderer->SetColor(1.0f, 1.0f, 1.0f, 0.0f);
             }
         }
@@ -204,8 +203,8 @@ namespace Game
         {
             if (m_logoRenderer)
             {
-                m_logoRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(800.0f, 200.0f, 1.0f)
-                                                  * DSMath::Matrix::CreateTranslation(0.0f, m_logoPosY, 0.0f));
+                m_logoRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(800.0f, 200.0f, 1.0f)
+                                                  * Common::Math::Matrix::CreateTranslation(0.0f, m_logoPosY, 0.0f));
             }
         }
 

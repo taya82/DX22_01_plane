@@ -6,6 +6,7 @@
 #include <cmath>
 #include <string>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/System/Debug/Logger.h"
@@ -13,8 +14,6 @@
 // API
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -136,11 +135,11 @@ namespace Game
         {
             const float cosPitch = std::cos(m_pitch);
 
-            m_forward = DSMath::Vector3(std::sin(m_yaw) * cosPitch, std::sin(m_pitch), std::cos(m_yaw) * cosPitch);
+            m_forward = Common::Math::Vector3(std::sin(m_yaw) * cosPitch, std::sin(m_pitch), std::cos(m_yaw) * cosPitch);
             m_forward.Normalize();
 
             // 左右移動は上下の視線角度に影響されない
-            m_right = DSMath::Vector3(std::cos(m_yaw), 0.0f, -std::sin(m_yaw));
+            m_right = Common::Math::Vector3(std::cos(m_yaw), 0.0f, -std::sin(m_yaw));
             m_right.Normalize();
 
             m_pCamera->SetLookAt(GetTransform()->GetPosition() + m_forward);
@@ -152,7 +151,7 @@ namespace Game
         /// <param name="deltaTime">前回の更新からの経過時間</param>
         void DefaultCamera::MoveByKeyInput(float deltaTime)
         {
-            DSMath::Vector3 move = DSMath::Vector3::Zero;
+            Common::Math::Vector3 move = Common::Math::Vector3::Zero;
 
             // 視線に対する左右方向
             if (API::Input().IsKeyPress(VK_X))
@@ -167,11 +166,11 @@ namespace Game
             // ワールドの上下方向
             if (API::Input().IsKeyPress(VK_Q))
             {
-                move -= DSMath::Vector3::UnitY;
+                move -= Common::Math::Vector3::UnitY;
             }
             if (API::Input().IsKeyPress(VK_E))
             {
-                move += DSMath::Vector3::UnitY;
+                move += Common::Math::Vector3::UnitY;
             }
 
             // 視線方向

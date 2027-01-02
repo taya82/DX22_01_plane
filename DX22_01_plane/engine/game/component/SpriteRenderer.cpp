@@ -4,7 +4,8 @@
 
 #include <algorithm>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Sprite.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
@@ -14,8 +15,6 @@
 
 // API
 #include "Engine/API/ShaderManagerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -37,7 +36,7 @@ namespace Game
         {
             Renderer::OnAwake();
 
-            SetLocalTransform(DSMath::Matrix::Identity);
+            SetLocalTransform(Common::Math::Matrix::Identity);
         }
 
         /// <summary>
@@ -76,11 +75,11 @@ namespace Game
         /// ローカル変換行列を設定する
         /// </summary>
         /// <param name="transform">変換行列</param>
-        void SpriteRenderer::SetLocalTransform(const DSMath::Matrix& transform)
+        void SpriteRenderer::SetLocalTransform(const Common::Math::Matrix& transform)
         {
             m_localTransform = transform;
 
-            const Common::Bounds quad(DSMath::Vector3::Zero, DSMath::Vector3(0.5f, 0.5f, 0.0f));
+            const Common::Math::Bounds quad(Common::Math::Vector3::Zero, Common::Math::Vector3(0.5f, 0.5f, 0.0f));
             m_localBounds = quad.Transform(transform);
         }
 
@@ -98,8 +97,8 @@ namespace Game
             }
 
             // --- ワールドの行列と逆転置行列を定数バッファに書き込む ---
-            const DSMath::Matrix world = m_localTransform * m_pTransform->GetWorldMatrix();
-            DSMath::Matrix data[2]     = {world.Transpose(), world.Invert()};
+            const Common::Math::Matrix world = m_localTransform * m_pTransform->GetWorldMatrix();
+            Common::Math::Matrix data[2]     = {world.Transpose(), world.Invert()};
             BufferWriter::WriteBuffer("WorldBuffer", data);
 
             // UV行列を定数バッファに書き込む
@@ -132,7 +131,7 @@ namespace Game
         void SpriteRenderer::SetUVRect(float u, float v, float width, float height)
         {
             m_frame    = -1;
-            m_uvMatrix = (DSMath::Matrix::CreateScale(width, height, 1.0f) * DSMath::Matrix::CreateTranslation(u, v, 0.0f)).Transpose();
+            m_uvMatrix = (Common::Math::Matrix::CreateScale(width, height, 1.0f) * Common::Math::Matrix::CreateTranslation(u, v, 0.0f)).Transpose();
         }
 
         /// <summary>
@@ -158,8 +157,8 @@ namespace Game
             const int vIndex = m_frame / splitX;
 
             //UVの行列作成
-            m_uvMatrix = DSMath::Matrix::CreateScale(uw, vh, 1.0f);
-            m_uvMatrix *= DSMath::Matrix::CreateTranslation(static_cast<float>(uIndex), static_cast<float>(vIndex), 0.0f).Transpose();
+            m_uvMatrix = Common::Math::Matrix::CreateScale(uw, vh, 1.0f);
+            m_uvMatrix *= Common::Math::Matrix::CreateTranslation(static_cast<float>(uIndex), static_cast<float>(vIndex), 0.0f).Transpose();
         }
     }  // namespace Component
 }  // namespace Game

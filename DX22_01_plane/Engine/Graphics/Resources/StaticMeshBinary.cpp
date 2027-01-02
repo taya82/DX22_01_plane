@@ -3,7 +3,8 @@
 #include <span>
 #include <utility>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Assets/AssetLoader.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Data/BinaryMeshData.h"
@@ -19,18 +20,16 @@ namespace Graphics
     {
         namespace
         {
-            namespace DSMath = DirectX::SimpleMath;
-
             /// <summary>
             /// 最小座標と最大座標から境界箱を作成する
             /// </summary>
             /// <param name="bounds">バイナリメッシュの境界情報</param>
             /// <returns>中心座標と各軸の広がりで表した境界箱</returns>
-            [[nodiscard]] Common::Bounds ToBounds(const MeshFormat::Bounds& bounds)
+            [[nodiscard]] Common::Math::Bounds ToBounds(const MeshFormat::Bounds& bounds)
             {
-                const DSMath::Vector3 minimum(bounds.minimum.data());
-                const DSMath::Vector3 maximum(bounds.maximum.data());
-                return Common::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                const Common::Math::Vector3 minimum(bounds.minimum.data());
+                const Common::Math::Vector3 maximum(bounds.maximum.data());
+                return Common::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
             }
 
             /// <summary>
@@ -48,9 +47,9 @@ namespace Graphics
                     const auto& source = data.nodes[i];
                     auto& node         = buildResult.nodes[i];
 
-                    // 行列はModelConverterでSimpleMathの行ベクトル形式に変換済み。
+                    // 行列は ModelConverter で行ベクトル形式に変換済み。
                     node.name                  = data.GetString(source.name);
-                    node.initialLocalTransform = DSMath::Matrix(source.localTransform.data());
+                    node.initialLocalTransform = Common::Math::Matrix(source.localTransform.data());
 
                     if (source.parentIndex != MeshFormat::INVALID_INDEX)
                     {
@@ -96,9 +95,9 @@ namespace Graphics
                         }
                         else
                         {
-                            const auto minimum = DSMath::Vector3::Min(bounds->GetMin(), DSMath::Vector3(mesh.bounds.minimum.data()));
-                            const auto maximum = DSMath::Vector3::Max(bounds->GetMax(), DSMath::Vector3(mesh.bounds.maximum.data()));
-                            bounds             = Common::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
+                            const auto minimum = Common::Math::Vector3::Min(bounds->GetMin(), Common::Math::Vector3(mesh.bounds.minimum.data()));
+                            const auto maximum = Common::Math::Vector3::Max(bounds->GetMax(), Common::Math::Vector3(mesh.bounds.maximum.data()));
+                            bounds             = Common::Math::Bounds((minimum + maximum) * 0.5f, (maximum - minimum) * 0.5f);
                         }
                     }
 
@@ -148,10 +147,10 @@ namespace Graphics
                 for (const auto& source : data.materials)
                 {
                     Assets::Material::Data material {};
-                    material.ambient   = DSMath::Color(source.ambient.data());
-                    material.diffuse   = DSMath::Color(source.diffuse.data());
-                    material.specular  = DSMath::Color(source.specular.data());
-                    material.emission  = DSMath::Color(source.emission.data());
+                    material.ambient   = Common::Math::Color(source.ambient.data());
+                    material.diffuse   = Common::Math::Color(source.diffuse.data());
+                    material.specular  = Common::Math::Color(source.specular.data());
+                    material.emission  = Common::Math::Color(source.emission.data());
                     material.shininess = source.shininess;
 
                     Assets::Material::TextureData texture {};

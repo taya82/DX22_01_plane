@@ -1,13 +1,13 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace System
 {
     namespace Render
     {
-        bool BeginShadowMap(const DirectX::SimpleMath::Vector3& focus);
-        void DrawShadowBox(const DirectX::SimpleMath::Matrix& world);
+        bool BeginShadowMap(const Common::Math::Vector3& focus);
+        void DrawShadowBox(const Common::Math::Matrix& world);
         void EndShadowMap();
         void DisableShadowMap();
         void FinalizeShadowMap();

@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/System/Debug/Profiler.h"
 #include "ISceneRender.h"
 #include "RenderLayer.h"
@@ -39,13 +39,13 @@ namespace System
                 return RenderType::Renderable;
             }
 
-            [[nodiscard]] virtual DirectX::SimpleMath::Matrix GetShadowProxyMatrix() const
+            [[nodiscard]] virtual Common::Math::Matrix GetShadowProxyMatrix() const
             {
-                return DirectX::SimpleMath::Matrix::Identity;
+                return Common::Math::Matrix::Identity;
             }
 
             [[nodiscard]] virtual RenderLayer GetRenderLayer() const     = 0;
-            [[nodiscard]] virtual Common::Bounds GetRenderBounds() const = 0;
+            [[nodiscard]] virtual Common::Math::Bounds GetRenderBounds() const = 0;
 
             virtual void Draw(const RenderCamera& camera) = 0;
 

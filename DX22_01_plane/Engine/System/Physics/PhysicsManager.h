@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include <PxPhysicsAPI.h>
-#include <SimpleMath.h>
 #include <memory>
 #include <mutex>
 #include <my/observer_ptr.h>
@@ -12,6 +11,7 @@
 #include <vector>
 
 #include "Engine/Common/AssetPreloadStore.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/Singleton.h"
 #include "IPhysicsResultReceiver.h"
 #include "PhysicsActorHandle.h"
@@ -43,10 +43,10 @@ namespace System
         struct SweepHit
         {
             PhysicsActorHandle actor;
-            DirectX::SimpleMath::Vector3 position = DirectX::SimpleMath::Vector3::Zero;
-            DirectX::SimpleMath::Vector3 normal   = DirectX::SimpleMath::Vector3::Up;
-            float distance                        = 0.0f;
-            DirectX::SimpleMath::Vector3 velocity = DirectX::SimpleMath::Vector3::Zero;
+            Common::Math::Vector3 position = Common::Math::Vector3::Zero;
+            Common::Math::Vector3 normal   = Common::Math::Vector3::Up;
+            float distance                 = 0.0f;
+            Common::Math::Vector3 velocity = Common::Math::Vector3::Zero;
         };
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace System
             // 支持面を探す形状Sweep。自分自身・トリガー・判定専用形状を除外する。
             [[nodiscard]] std::optional<SweepHit> Sweep(const physx::PxGeometry& geometry,
                                                         const physx::PxTransform& pose,
-                                                        const DirectX::SimpleMath::Vector3& direction,
+                                                        const Common::Math::Vector3& direction,
                                                         float maxDistance,
                                                         PhysicsActorHandle ignoredActor = {}) const;
 

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/BoxCollider.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
@@ -13,8 +14,6 @@
 
 // API
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -83,7 +82,7 @@ namespace Game
             m_renderer->SetSprite(&m_sprite);
             m_renderer->SetMaterials({m_sprite.GetMaterial()});
             m_renderer->SetRenderSettings({.depthReadOnly = true, .doubleSided = true});
-            m_renderer->SetLocalTransform(DSMath::Matrix::CreateScale(width, height, 1.0f));
+            m_renderer->SetLocalTransform(Common::Math::Matrix::CreateScale(width, height, 1.0f));
             // UVを壁の中心からの距離 [m] に変換し、壁の大きさによらず縞の間隔を揃える。
             m_renderer->SetUVRect(-width * 0.5f, height * 0.5f, width, -height);
             m_renderer->SetColor(0.08f, 0.86f, 1.0f, 0.65f);

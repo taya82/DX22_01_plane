@@ -1,8 +1,7 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
-
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Math/RotationConversion.h"
 
@@ -20,66 +19,66 @@ namespace Game
         public:
             Transform(Game::Object::GameObject& owner);
             Transform(Game::Object::GameObject& owner,
-                      const DirectX::SimpleMath::Vector3& position,
-                      const DirectX::SimpleMath::Vector3& scale,
-                      const DirectX::SimpleMath::Vector3& rotation);
+                      const Common::Math::Vector3& position,
+                      const Common::Math::Vector3& scale,
+                      const Common::Math::Vector3& rotation);
 
             // 移動させる
-            void Translate(const DirectX::SimpleMath::Vector3& moveValue);
+            void Translate(const Common::Math::Vector3& moveValue);
 
             // 回転させる
-            void RotateWorld(const DirectX::SimpleMath::Vector3& axis, float angleDegree);
-            void RotateLocal(const DirectX::SimpleMath::Vector3& axis, float angleDegree);
+            void RotateWorld(const Common::Math::Vector3& axis, float angleDegree);
+            void RotateLocal(const Common::Math::Vector3& axis, float angleDegree);
 
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] auto GetPosition() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetPosition() const -> Common::Math::Vector3
             {
                 return m_position;
             }
 
-            [[nodiscard]] auto GetScale() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetScale() const -> Common::Math::Vector3
             {
                 return m_scale;
             }
 
-            [[nodiscard]] auto GetRotation() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetRotation() const -> Common::Math::Vector3
             {
                 return m_rotationEuler;
             }
 
-            [[nodiscard]] auto GetRotationQuaternion() const -> DirectX::SimpleMath::Quaternion
+            [[nodiscard]] auto GetRotationQuaternion() const -> Common::Math::Quaternion
             {
                 return m_rotationQ;
             }
 
-            [[nodiscard]] auto GetRight() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetRight() const -> Common::Math::Vector3
             {
                 // クォータニオンを元に右方向ベクトル（UnitX）を回転させる
-                return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitX, m_rotationQ);
+                return Common::Math::Vector3::Transform(Common::Math::Vector3::UnitX, m_rotationQ);
             }
 
-            [[nodiscard]] auto GetUp() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetUp() const -> Common::Math::Vector3
             {
                 // クォータニオンを元に上方向ベクトル（UnitY）を回転させる
-                return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitY, m_rotationQ);
+                return Common::Math::Vector3::Transform(Common::Math::Vector3::UnitY, m_rotationQ);
             }
 
-            [[nodiscard]] auto GetForward() const -> DirectX::SimpleMath::Vector3
+            [[nodiscard]] auto GetForward() const -> Common::Math::Vector3
             {
                 // クォータニオンを元に前方ベクトル（UnitZ）を回転させる
-                return DirectX::SimpleMath::Vector3::Transform(DirectX::SimpleMath::Vector3::UnitZ, m_rotationQ);
+                return Common::Math::Vector3::Transform(Common::Math::Vector3::UnitZ, m_rotationQ);
             }
 
-            [[nodiscard]] auto GetWorldMatrix(bool isTransposed = false) const -> DirectX::SimpleMath::Matrix
+            [[nodiscard]] auto GetWorldMatrix(bool isTransposed = false) const -> Common::Math::Matrix
             {
                 return isTransposed ? CreateWorldMatrix().Transpose() : CreateWorldMatrix();
             }
 
             // --- セッター ---
 
-            void SetPosition(const DirectX::SimpleMath::Vector3& newPosition)
+            void SetPosition(const Common::Math::Vector3& newPosition)
             {
                 m_position = newPosition;
             }
@@ -88,7 +87,7 @@ namespace Game
                 SetPosition({x, y, z});
             }
 
-            void SetScale(const DirectX::SimpleMath::Vector3& newScale)
+            void SetScale(const Common::Math::Vector3& newScale)
             {
                 m_scale = newScale;
             }
@@ -97,12 +96,12 @@ namespace Game
                 SetScale({x, y, z});
             }
 
-            void SetRotation(const DirectX::SimpleMath::Vector3& eulerDegrees)
+            void SetRotation(const Common::Math::Vector3& eulerDegrees)
             {
                 m_rotationEuler = eulerDegrees;
                 m_rotationQ     = Math::EulerDegreesToQuaternion(m_rotationEuler);
             }
-            void SetRotation(const DirectX::SimpleMath::Quaternion& rotation)
+            void SetRotation(const Common::Math::Quaternion& rotation)
             {
                 rotation.Normalize(m_rotationQ);
                 m_rotationEuler = Math::QuaternionToEulerDegrees(m_rotationQ);
@@ -114,15 +113,15 @@ namespace Game
 
         private:
             //座標
-            DirectX::SimpleMath::Vector3 m_position;
+            Common::Math::Vector3 m_position;
             //大きさ
-            DirectX::SimpleMath::Vector3 m_scale;
+            Common::Math::Vector3 m_scale;
             //角度
-            DirectX::SimpleMath::Quaternion m_rotationQ;   // 計算用（マスター）
-            DirectX::SimpleMath::Vector3 m_rotationEuler;  // 管理・取得用（度数法）
+            Common::Math::Quaternion m_rotationQ;   // 計算用（マスター）
+            Common::Math::Vector3 m_rotationEuler;  // 管理・取得用（度数法）
 
         private:
-            DirectX::SimpleMath::Matrix CreateWorldMatrix() const;
+            Common::Math::Matrix CreateWorldMatrix() const;
         };
     }  // namespace Component
 }  // namespace Game

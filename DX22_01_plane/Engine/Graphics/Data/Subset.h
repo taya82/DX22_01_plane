@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
 #include "ModelNode.h"
 
 namespace Graphics
@@ -18,7 +18,7 @@ namespace Graphics
         {
             unsigned int indexBase;
             unsigned int indexNum;
-            Common::Bounds bounds;
+            Common::Math::Bounds bounds;
         };
 
         /// <summary>

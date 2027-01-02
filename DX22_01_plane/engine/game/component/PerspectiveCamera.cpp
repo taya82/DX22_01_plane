@@ -4,11 +4,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Engine/System/Window/Window.h"
 #include "Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -32,7 +31,7 @@ namespace Game
             using BufferWriter = Graphics::Resources::BufferWriter;
 
             // ビュー変換後列作成
-            DSMath::Vector3 up = DSMath::Vector3(0.0f, 1.0f, 0.0f);
+            Common::Math::Vector3 up = Common::Math::Vector3(0.0f, 1.0f, 0.0f);
 
             m_viewMatrix = DirectX::XMMatrixLookAtLH(m_pTransform->GetPosition(), m_lookAt, up);  //左手系
 
@@ -46,7 +45,7 @@ namespace Game
             m_projectionMatrix = DirectX::XMMatrixPerspectiveFovLH(fieldOfView, aspectRatio, nearPlane,
                                                                    farPlane);  //左手系
 
-            DSMath::Matrix data[2] = {m_viewMatrix.Transpose(), m_projectionMatrix.Transpose()};
+            Common::Math::Matrix data[2] = {m_viewMatrix.Transpose(), m_projectionMatrix.Transpose()};
             BufferWriter::WriteBuffer("ViewProjectionBuffer", data);
 
             // カメラ位置を定数バッファに書き込む
@@ -59,7 +58,7 @@ namespace Game
             m_frustum = DirectX::BoundingFrustum(m_projectionMatrix);
 
             // ビュー行列の逆行列を使って、ワールド空間へ変換
-            DSMath::Matrix viewInverse = m_viewMatrix.Invert();
+            Common::Math::Matrix viewInverse = m_viewMatrix.Invert();
             m_frustum.Transform(m_frustum, viewInverse);
         }
 

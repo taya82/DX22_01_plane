@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Graphics
 {
@@ -11,9 +11,9 @@ namespace Graphics
         /// </summary>
         struct LitVertex
         {
-            DirectX::SimpleMath::Vector3 position;
-            DirectX::SimpleMath::Vector3 normal;
-            DirectX::SimpleMath::Color color;
+            Common::Math::Vector3 position;
+            Common::Math::Vector3 normal;
+            Common::Math::Color color;
         };
     }  // namespace Data
 }  // namespace Graphics

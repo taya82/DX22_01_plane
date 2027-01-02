@@ -1,10 +1,9 @@
 ﻿//インクルード=================================================
 #include "Sprite.h"
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Data/UnlitTextureVertex.h"
 #include "Material.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Graphics
 {
@@ -50,7 +49,7 @@ namespace Graphics
 
             // マテリアルデータを作成
             Material::Data mtrl {};
-            mtrl.diffuse       = DSMath::Color(1, 1, 1, 1);
+            mtrl.diffuse       = Common::Math::Color(1, 1, 1, 1);
             mtrl.textureEnable = true;
 
             // マテリアルを生成して初期化

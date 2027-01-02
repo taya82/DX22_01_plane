@@ -6,14 +6,13 @@
 #include <cstdint>
 #include <vector>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Data/Subset.h"
 #include "Engine/System/Debug/Logger.h"
 
 namespace
 {
-    namespace DSMath = DirectX::SimpleMath;
-
     /// <summary>
     /// 三角形の重心で地形をXZ平面上の区画に分け、区画ごとにインデックスを並べる
     /// </summary>
@@ -31,12 +30,11 @@ namespace
             return;
         }
 
-        using DSMath::Vector3;
         struct Cell
         {
             std::vector<std::uint32_t> indices;
-            Vector3 minimum;
-            Vector3 maximum;
+            Common::Math::Vector3 minimum;
+            Common::Math::Vector3 maximum;
         };
 
         DirectX::BoundingBox bounds;
@@ -70,8 +68,8 @@ namespace
             {
                 cell.minimum = cell.maximum = a;
             }
-            cell.minimum = Vector3::Min(cell.minimum, Vector3::Min(a, Vector3::Min(b, c)));
-            cell.maximum = Vector3::Max(cell.maximum, Vector3::Max(a, Vector3::Max(b, c)));
+            cell.minimum = Common::Math::Vector3::Min(cell.minimum, Common::Math::Vector3::Min(a, Common::Math::Vector3::Min(b, c)));
+            cell.maximum = Common::Math::Vector3::Max(cell.maximum, Common::Math::Vector3::Max(a, Common::Math::Vector3::Max(b, c)));
             cell.indices.insert(cell.indices.end(), indices.begin() + i, indices.begin() + i + 3);
         }
 
@@ -82,7 +80,7 @@ namespace
             {
                 std::copy(cell.indices.begin(), cell.indices.end(), indices.begin() + offset);
                 const auto count = static_cast<unsigned int>(cell.indices.size());
-                const Common::Bounds box((cell.minimum + cell.maximum) * 0.5f, (cell.maximum - cell.minimum) * 0.5f);
+                const Common::Math::Bounds box((cell.minimum + cell.maximum) * 0.5f, (cell.maximum - cell.minimum) * 0.5f);
                 subset.ranges.push_back({offset, count, box});
                 offset += count;
             }

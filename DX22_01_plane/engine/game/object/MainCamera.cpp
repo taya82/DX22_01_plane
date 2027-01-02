@@ -5,6 +5,7 @@
 #include <cfloat>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarShake.h"
 #include "Engine/Game/Component/PerspectiveCamera.h"
 #include "Engine/Game/Component/Rigidbody.h"
@@ -21,8 +22,6 @@
 // API
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -137,7 +136,7 @@ namespace Game
             m_camera = AddComponent<Component::PerspectiveCamera>();
             m_camera->RegisterTargetLayers({Core::Layer::DEFAULT, Core::Layer::BACKGROUND, Core::Layer::WORLD_OBJECT, Core::Layer::WORLD_EFFECT});
 
-            m_pTransform->SetPosition(DSMath::Vector3(0.0f, 20.0f, 0.0f));
+            m_pTransform->SetPosition(Common::Math::Vector3(0.0f, 20.0f, 0.0f));
         }
 
         /// <summary>
@@ -235,7 +234,7 @@ namespace Game
 
             // 発進時の揺れは追従履歴に残さず、カメラと注視点を同じ量だけ動かす。
             constexpr float MAX_SHAKE = 0.06f;  // 発進時の上下の最大振幅 [m]
-            const auto launch         = m_targetShake ? m_targetShake->GetLaunchShake() : DSMath::Vector2::Zero;
+            const auto launch         = m_targetShake ? m_targetShake->GetLaunchShake() : Common::Math::Vector2::Zero;
             const float amplitude     = MAX_SHAKE * (1.0f - m_manualBlend);
             const auto shake          = GetSlopeOffset(launch.x * amplitude, launch.y * amplitude, 0.0f);
             m_pTransform->Translate(shake);
@@ -260,10 +259,10 @@ namespace Game
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
         /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
-        void MainCamera::ResetFollowCamera(const DSMath::Vector3& targetPos, float direction)
+        void MainCamera::ResetFollowCamera(const Common::Math::Vector3& targetPos, float direction)
         {
             // 走行中の追従再開時も、現在の水平速度に合わせた画角から始める。
-            const auto velocity       = GetFollowVelocity(DSMath::Vector3::Zero, 0.0f);
+            const auto velocity       = GetFollowVelocity(Common::Math::Vector3::Zero, 0.0f);
             m_followDirection         = direction;
             m_forwardSpeed            = 0.0f;
             m_groundSpeedKmh          = std::hypot(velocity.x, velocity.z) * 3.6f;
@@ -298,7 +297,7 @@ namespace Game
         /// </summary>
         /// <param name="displacement">前回の描画からの移動量。剛体を使えない場合に参照する。</param>
         /// <param name="dt">描画の経過時間。初期化時は0を指定する。</param>
-        DSMath::Vector3 MainCamera::GetFollowVelocity(const DSMath::Vector3& displacement, float dt)
+        Common::Math::Vector3 MainCamera::GetFollowVelocity(const Common::Math::Vector3& displacement, float dt)
         {
             // 追従中に有効状態やKinematic設定が変わるため、使用可否は毎回確認する。
             if (m_targetRigidbody && m_targetRigidbody->IsActiveInHierarchy() && !m_targetRigidbody->IsKinematic())
@@ -311,7 +310,7 @@ namespace Game
             }
 
             // Transformを直接動かす演出用ターゲットにも対応する。
-            return dt > 0.0f ? displacement / dt : DSMath::Vector3::Zero;
+            return dt > 0.0f ? displacement / dt : Common::Math::Vector3::Zero;
         }
 
         /// <summary>
@@ -321,9 +320,9 @@ namespace Game
         /// <param name="velocity">追従対象のワールド速度 [m/s]</param>
         /// <param name="direction">追従対象の水平方向の向き（ラジアン。0で+Z方向）</param>
         /// <param name="dt">前フレームからの経過時間（秒）</param>
-        void MainCamera::UpdateFollowState(const DSMath::Vector3& targetPos, const DSMath::Vector3& velocity, float direction, float dt)
+        void MainCamera::UpdateFollowState(const Common::Math::Vector3& targetPos, const Common::Math::Vector3& velocity, float direction, float dt)
         {
-            const DSMath::Vector3 vehicleForward(std::sin(direction), 0.0f, std::cos(direction));
+            const Common::Math::Vector3 vehicleForward(std::sin(direction), 0.0f, std::cos(direction));
             const float forwardSpeed = velocity.Dot(vehicleForward);
             m_forwardSpeed += (forwardSpeed - m_forwardSpeed) * FollowAlpha(m_settings.speedResponse, dt);
 
@@ -368,7 +367,7 @@ namespace Game
         /// <summary>
         /// 巡航距離に前進加速による一時的な開きを加え、水平距離を更新する。
         /// </summary>
-        void MainCamera::UpdateFollowDistance(const DSMath::Vector3& targetPos, float dt)
+        void MainCamera::UpdateFollowDistance(const Common::Math::Vector3& targetPos, float dt)
         {
             // 微振動による瞬間速度ではなく、一定時間同じ位置付近にいたかで停車を判定する。
             const auto offsetFromOrigin = targetPos - m_stationaryOrigin;
@@ -523,7 +522,7 @@ namespace Game
         /// 更新済みの回り込み角度、追従距離、高さからカメラの位置を設定する内部関数
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
-        void MainCamera::UpdateCameraPosition(const DSMath::Vector3& targetPos)
+        void MainCamera::UpdateCameraPosition(const Common::Math::Vector3& targetPos)
         {
             // 上り坂では前方の路面が視界に入りにくいため、傾きに応じて視点を持ち上げる。
             // m_followSlope は既に滑らかに追従しているので、平地や下り坂（0以下）では追加しない。
@@ -535,7 +534,7 @@ namespace Game
             const float distance = m_followDistance * std::cos(elevation) - height * std::sin(elevation);
             const float up       = m_settings.tpsLookHeight + m_followDistance * std::sin(elevation) + height * std::cos(elevation);
 
-            const DSMath::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
+            const Common::Math::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
             const auto offset = GetSlopeOffset(-distance * std::sin(m_manualYaw), up, -distance * std::cos(m_manualYaw));
             m_pTransform->SetPosition(origin + offset);
         }
@@ -545,21 +544,21 @@ namespace Game
         /// </summary>
         /// <param name="targetPos">追従対象のワールド座標</param>
         /// <param name="dt">前フレームからの経過時間（秒）</param>
-        void MainCamera::UpdateLookAt(const DSMath::Vector3& targetPos, float dt)
+        void MainCamera::UpdateLookAt(const Common::Math::Vector3& targetPos, float dt)
         {
             const float targetLookAhead =
                 std::clamp(m_settings.lookAheadBase + m_forwardSpeed * m_settings.lookAheadTime, 0.0f, m_settings.lookAheadMax);
             Math::SmoothFollow(targetLookAhead, m_settings.lookResponse, dt, m_lookAhead, m_lookAheadVelocity);
             // カメラと同じ基準で先読み点を配置する。手動視点では先読みと旋回の横ずれを弱める。
             const float blend = 1.0f - m_manualBlend;
-            const DSMath::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
+            const Common::Math::Vector3 origin(targetPos.x, m_followHeight, targetPos.z);
             m_smoothedLookAt = origin + GetSlopeOffset(m_turnLookOffset * blend, m_settings.tpsLookHeight, m_lookAhead * blend);
         }
 
         /// <summary>
         /// 平地での右・上・前方向のオフセットを、車の前後の傾きに合わせて回転する。
         /// </summary>
-        DSMath::Vector3 MainCamera::GetSlopeOffset(float right, float up, float forward) const
+        Common::Math::Vector3 MainCamera::GetSlopeOffset(float right, float up, float forward) const
         {
             const float sinSlope   = std::sin(m_followSlope);
             const float cosSlope   = std::cos(m_followSlope);

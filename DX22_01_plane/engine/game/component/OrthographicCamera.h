@@ -3,7 +3,7 @@
 #include <DirectXCollision.h>
 
 #include "Camera.h"
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -24,7 +24,7 @@ namespace Game
 
             void Adapt() override;
 
-            [[nodiscard]] bool Intersects(const Common::Bounds& bounds) const override
+            [[nodiscard]] bool Intersects(const Common::Math::Bounds& bounds) const override
             {
                 return m_orthoBox.Intersects(bounds.ToBoundingBox());
             }

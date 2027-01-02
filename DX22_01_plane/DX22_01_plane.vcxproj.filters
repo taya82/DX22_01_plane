@@ -160,6 +160,9 @@
     <Filter Include="ヘッダー ファイル\01_Common">
       <UniqueIdentifier>{de1d1cb7-7506-4d7e-bc1b-c576b6b76626}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\01_Common\Math">
+      <UniqueIdentifier>{12ab175d-2e13-4e66-ae25-1a0e0ac8bc24}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ヘッダー ファイル\02_Utility">
       <UniqueIdentifier>{72fea152-a72f-4e2f-8b3d-4934dc9b8c31}</UniqueIdentifier>
     </Filter>
@@ -875,14 +878,17 @@
     <ClInclude Include="Engine\Common\AssetPreloadStore.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
-    <ClInclude Include="Engine\Common\Bounds.h">
-      <Filter>ヘッダー ファイル\01_Common</Filter>
-    </ClInclude>
     <ClInclude Include="Engine\Common\FixedStep.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Common\ISingleton.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Common\Math\Bounds.h">
+      <Filter>ヘッダー ファイル\01_Common\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Common\Math\MathTypes.h">
+      <Filter>ヘッダー ファイル\01_Common\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Common\Noncopyable.h">
       <Filter>ヘッダー ファイル\01_Common</Filter>

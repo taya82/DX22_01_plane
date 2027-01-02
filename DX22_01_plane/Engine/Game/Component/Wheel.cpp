@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
@@ -17,8 +18,6 @@
 
     #include "Engine/System/UI/Renderer.h"
 #endif
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -266,16 +265,16 @@ namespace Game
                 return;
             }
 
-            const float rearGripScale      = CalculateRearGripScale(wheels);
-            float totalLoad                = 0.0f;
-            float weightedAmount           = 0.0f;
-            DSMath::Vector3 normal         = DSMath::Vector3::Zero;
-            DSMath::Vector3 groundVelocity = DSMath::Vector3::Zero;
+            const float rearGripScale            = CalculateRearGripScale(wheels);
+            float totalLoad                      = 0.0f;
+            float weightedAmount                 = 0.0f;
+            Common::Math::Vector3 normal         = Common::Math::Vector3::Zero;
+            Common::Math::Vector3 groundVelocity = Common::Math::Vector3::Zero;
             for (const auto wheel : wheels)
             {
                 wheel->m_state.lateralGripScale = wheel->m_isFront ? 1.0f : rearGripScale;
 
-                DSMath::Vector3 forward, right;
+                Common::Math::Vector3 forward, right;
                 if (!wheel->TryGetFrictionDirections(forward, right))
                 {
                     continue;
@@ -330,7 +329,7 @@ namespace Game
             const bool isValidPosition = std::isfinite(position.x) && std::isfinite(position.y) && std::isfinite(position.z);
 
             // 取付位置を設定する
-            m_settings.mountPosition = isValidPosition ? position : DSMath::Vector3::Zero;
+            m_settings.mountPosition = isValidPosition ? position : Common::Math::Vector3::Zero;
 
             // タイヤの慣性モーメント: 0以下は物理的に不正なため下限を設ける
             m_settings.tireInertia = sanitizeMin(settings.tireInertia, 0.001f, 3.24f);
@@ -473,7 +472,7 @@ namespace Game
         /// 車体の接地点へ力を加え、動く路面にも同じ位置へ反作用を返す内部関数
         /// </summary>
         /// <param name="force">加える力 [N]</param>
-        void Wheel::ApplyContactForce(const DSMath::Vector3& force)
+        void Wheel::ApplyContactForce(const Common::Math::Vector3& force)
         {
             const auto& contact = m_suspension->GetState();
             const auto position = System::Physics::ToPxVec3(contact.hitPosition);
@@ -507,7 +506,7 @@ namespace Game
             const auto& contact = m_suspension->GetState();
             const float radius  = GetCollider()->GetRadius();
 
-            DSMath::Vector3 forward, right;
+            Common::Math::Vector3 forward, right;
             if (!TryGetFrictionDirections(forward, right))
             {
                 return;
@@ -564,7 +563,7 @@ namespace Game
         /// <param name="forward">前後方向の単位ベクトル</param>
         /// <param name="right">左右方向の単位ベクトル</param>
         /// <returns>摩擦力を適用できる場合はtrue、それ以外はfalse</returns>
-        bool Wheel::TryGetFrictionDirections(DSMath::Vector3& forward, DSMath::Vector3& right) const
+        bool Wheel::TryGetFrictionDirections(Common::Math::Vector3& forward, Common::Math::Vector3& right) const
         {
             if (!IsReady() || !IsActiveInHierarchy() || !m_rigidbody->IsActiveInHierarchy() || m_rigidbody->IsKinematic()
                 || !m_suspension->IsActiveInHierarchy() || !GetCollider()->IsActiveInHierarchy())
@@ -576,8 +575,8 @@ namespace Game
             {
                 return false;
             }
-            forward = DSMath::Vector3::Transform(DSMath::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
-                                                 m_transform->GetRotationQuaternion());
+            forward = Common::Math::Vector3::Transform(Common::Math::Vector3(std::sin(m_steeringAngle), 0.0f, std::cos(m_steeringAngle)),
+                                                       m_transform->GetRotationQuaternion());
             forward -= contact.hitNormal * forward.Dot(contact.hitNormal);
             if (forward.LengthSquared() <= 0.000001f)
             {
@@ -596,9 +595,9 @@ namespace Game
         /// <param name="forward">前後方向の単位ベクトル</param>
         /// <param name="right">左右方向の単位ベクトル</param>
         /// <returns>前後・左右方向の摩擦力による接地速度の変化の上限</returns>
-        DSMath::Vector2 Wheel::CalculateFrictionResponseBounds(std::span<const my::observer_ptr<Wheel>> wheels,
-                                                               const DSMath::Vector3& forward,
-                                                               const DSMath::Vector3& right) const
+        Common::Math::Vector2 Wheel::CalculateFrictionResponseBounds(std::span<const my::observer_ptr<Wheel>> wheels,
+                                                                     const Common::Math::Vector3& forward,
+                                                                     const Common::Math::Vector3& right) const
         {
             const auto& contact    = m_suspension->GetState();
             const auto position    = System::Physics::ToPxVec3(contact.hitPosition);
@@ -614,14 +613,14 @@ namespace Game
             float lateralResponse      = 0.0f;
             for (const auto wheel : wheels)
             {
-                DSMath::Vector3 otherForward, otherRight;
+                Common::Math::Vector3 otherForward, otherRight;
                 if (!wheel->TryGetFrictionDirections(otherForward, otherRight))
                 {
                     continue;
                 }
                 const auto& otherContact      = wheel->m_suspension->GetState();
                 const auto source             = System::Physics::ToPxVec3(otherContact.hitPosition);
-                const auto accumulateResponse = [&](const DSMath::Vector3& direction)
+                const auto accumulateResponse = [&](const Common::Math::Vector3& direction)
                 {
                     const auto directionPx = System::Physics::ToPxVec3(direction);
                     auto response          = CalculatePointResponse(body, source, directionPx, position);
@@ -672,10 +671,10 @@ namespace Game
             float position[2]   = {};
             float steering[2]   = {};
             int count[2]        = {};
-            auto groundVelocity = DSMath::Vector3::Zero;
+            auto groundVelocity = Common::Math::Vector3::Zero;
             for (const auto wheel : wheels)
             {
-                DSMath::Vector3 forward, right;
+                Common::Math::Vector3 forward, right;
                 if (!wheel->TryGetFrictionDirections(forward, right))
                 {
                     continue;
@@ -755,7 +754,7 @@ namespace Game
             // 接地して制動する最初の1ステップだけ、各輪の接地点の速度を超える空転分を取り除く。
             if (m_brakeForce > 0.0f && !m_wasBrakingOnGround)
             {
-                DSMath::Vector3 forward, right;
+                Common::Math::Vector3 forward, right;
                 if (TryGetFrictionDirections(forward, right))
                 {
                     const auto velocity                = m_rigidbody->GetVelocityAtPosition(contact.hitPosition) - contact.groundVelocity;

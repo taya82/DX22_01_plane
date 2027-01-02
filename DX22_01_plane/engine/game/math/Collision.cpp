@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-using namespace DirectX::SimpleMath;
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -45,13 +45,13 @@ namespace Game
         //==================================
         bool CheckHit(const Line& line, const Polygon& polygon)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return CheckHit(line, polygon, p);
         }
-        bool CheckHit(const Line& line, const Polygon& polygon, DirectX::SimpleMath::Vector3& contact)
+        bool CheckHit(const Line& line, const Polygon& polygon, Common::Math::Vector3& contact)
         {
             // 三角形の法線を計算
-            Vector3 normal = GetNormal(polygon);
+            Common::Math::Vector3 normal = GetNormal(polygon);
 
             // 線と法線が平行である場合
             float denom = Dot(normal, line.vec);
@@ -75,10 +75,10 @@ namespace Game
         //==================================
         bool CheckHit(const Segment& segment, const Polygon& polygon)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return CheckHit(segment, polygon, p);
         }
-        bool CheckHit(const Segment& segment, const Polygon& polygon, Vector3& contact)
+        bool CheckHit(const Segment& segment, const Polygon& polygon, Common::Math::Vector3& contact)
         {
             Plane plane(polygon.p0, GetNormal(polygon));
 
@@ -119,10 +119,10 @@ namespace Game
         //==================================
         bool CheckHit(const Sphere& sphere, const Polygon& polygon)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return CheckHit(sphere, polygon, p);
         }
-        bool CheckHit(const Sphere& sphere, const Polygon& polygon, Vector3& contact)
+        bool CheckHit(const Sphere& sphere, const Polygon& polygon, Common::Math::Vector3& contact)
         {
             Plane plane(polygon.p0, GetNormal(polygon));
 
@@ -167,17 +167,17 @@ namespace Game
         //==================================
         bool CheckHit(Sphere sphere1, Sphere sphere2)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return CheckHit(sphere1, sphere2, p);
         }
-        bool CheckHit(Sphere sphere1, Sphere sphere2, Vector3& contact)
+        bool CheckHit(Sphere sphere1, Sphere sphere2, Common::Math::Vector3& contact)
         {
             float len2 = (sphere1.center - sphere2.center).LengthSquared();
             float r2   = (sphere1.radius + sphere2.radius) * (sphere1.radius + sphere2.radius);
             if (r2 > len2)
             {
                 // 接触点を計算 ※sphere1がsphere2に後からぶつかって来たとしている
-                Vector3 v = (sphere1.center - sphere2.center);
+                Common::Math::Vector3 v = (sphere1.center - sphere2.center);
                 v.Normalize();
                 contact = sphere2.center + v * sphere2.radius;
 
@@ -231,10 +231,10 @@ namespace Game
         //==========================================================
         // ■ CheckHit (Sphere vs AABB)
         //==========================================================
-        bool CheckHit(const Sphere& sphere, const AABB& aabb, Vector3& contact)
+        bool CheckHit(const Sphere& sphere, const AABB& aabb, Common::Math::Vector3& contact)
         {
             // AABB上の、球の中心に一番近い点を探す
-            Vector3 closestPoint = ClosestPointOnAABB(sphere.center, aabb);
+            Common::Math::Vector3 closestPoint = ClosestPointOnAABB(sphere.center, aabb);
 
             // その点と球の中心との距離を測る
             float distSq = (closestPoint - sphere.center).LengthSquared();
@@ -252,15 +252,15 @@ namespace Game
         // ■ CheckHit (AABB vs Polygon)
         // 箱と地形（三角形）の判定
         //==========================================================
-        bool CheckHit(const AABB& aabb, const Polygon& polygon, Vector3& contact)
+        bool CheckHit(const AABB& aabb, const Polygon& polygon, Common::Math::Vector3& contact)
         {
             // 簡易的かつ強力なアプローチ:
             // 1. AABBの中心を取得
-            Vector3 center   = (aabb.min + aabb.max) * 0.5f;
-            Vector3 halfSize = (aabb.max - aabb.min) * 0.5f;
+            Common::Math::Vector3 center   = (aabb.min + aabb.max) * 0.5f;
+            Common::Math::Vector3 halfSize = (aabb.max - aabb.min) * 0.5f;
 
             // 2. ポリゴン上で、AABBの中心に最も近い点を探す
-            Vector3 closestOnPoly = ClosestPointOnTriangle(center, polygon);
+            Common::Math::Vector3 closestOnPoly = ClosestPointOnTriangle(center, polygon);
 
             // 3. その点が AABB の中にあるか？
             // (CheckHit(AABB, Point) のロジック)
@@ -277,17 +277,17 @@ namespace Game
         //==========================================================
         // ■ CheckHit (AABB vs AABB) 詳細版
         //==========================================================
-        bool CheckHit(const AABB& a, const AABB& b, Vector3& normal, float& depth)
+        bool CheckHit(const AABB& a, const AABB& b, Common::Math::Vector3& normal, float& depth)
         {
             // 1. 各AABBの中心とハーフサイズ（半分の幅）を計算
-            Vector3 centerA = (a.min + a.max) * 0.5f;
-            Vector3 centerB = (b.min + b.max) * 0.5f;
+            Common::Math::Vector3 centerA = (a.min + a.max) * 0.5f;
+            Common::Math::Vector3 centerB = (b.min + b.max) * 0.5f;
 
-            Vector3 halfA = (a.max - a.min) * 0.5f;
-            Vector3 halfB = (b.max - b.min) * 0.5f;
+            Common::Math::Vector3 halfA = (a.max - a.min) * 0.5f;
+            Common::Math::Vector3 halfB = (b.max - b.min) * 0.5f;
 
             // 2. 中心間の距離ベクトル
-            Vector3 diff = centerA - centerB;
+            Common::Math::Vector3 diff = centerA - centerB;
 
             // 3. 各軸ごとの「重なり量 (Overlap)」を計算
             // 重なり = (半径A + 半径B) - |中心間距離|
@@ -315,17 +315,17 @@ namespace Game
             {
                 depth = overlapX;
                 // Bから見てAが右にいるなら右へ(1,0,0)、左なら左へ(-1,0,0)押し出す
-                normal = (diff.x > 0) ? Vector3(1, 0, 0) : Vector3(-1, 0, 0);
+                normal = (diff.x > 0) ? Common::Math::Vector3(1, 0, 0) : Common::Math::Vector3(-1, 0, 0);
             }
             else if (overlapY < overlapZ)
             {
                 depth  = overlapY;
-                normal = (diff.y > 0) ? Vector3(0, 1, 0) : Vector3(0, -1, 0);
+                normal = (diff.y > 0) ? Common::Math::Vector3(0, 1, 0) : Common::Math::Vector3(0, -1, 0);
             }
             else
             {
                 depth  = overlapZ;
-                normal = (diff.z > 0) ? Vector3(0, 0, 1) : Vector3(0, 0, -1);
+                normal = (diff.z > 0) ? Common::Math::Vector3(0, 0, 1) : Common::Math::Vector3(0, 0, -1);
             }
 
             return true;
@@ -335,14 +335,14 @@ namespace Game
         //  CheckHit (OBB vs Polygon)
         //  ポリゴン（地形など）に対する近似判定
         //==========================================================
-        bool CheckHit(const OBB& obb, const Polygon& polygon, Vector3& contact)
+        bool CheckHit(const OBB& obb, const Polygon& polygon, Common::Math::Vector3& contact)
         {
             // 1. ポリゴン上でOBBの中心に最も近い点（closestOnPoly）を探す
-            Vector3 closestOnPoly = ClosestPointOnTriangle(obb.center, polygon);
+            Common::Math::Vector3 closestOnPoly = ClosestPointOnTriangle(obb.center, polygon);
 
             // 2. その点がOBBの内部にあるか判定する
             // OBBの中心からポリゴン上の最近接点へのベクトル
-            Vector3 localP = closestOnPoly - obb.center;
+            Common::Math::Vector3 localP = closestOnPoly - obb.center;
 
             // OBBの各ローカル軸（X, Y, Z）に対してベクトルを投影し、距離を測る
             float distX = localP.Dot(obb.axis[0]);
@@ -362,10 +362,10 @@ namespace Game
         //==========================================================
         //  CheckHit (Sphere vs OBB)
         //==========================================================
-        bool CheckHit(const Sphere& sphere, const OBB& obb, Vector3& contact)
+        bool CheckHit(const Sphere& sphere, const OBB& obb, Common::Math::Vector3& contact)
         {
-            Vector3 closestPoint = ClosestPointOnOBB(sphere.center, obb);
-            float distSq         = (closestPoint - sphere.center).LengthSquared();
+            Common::Math::Vector3 closestPoint = ClosestPointOnOBB(sphere.center, obb);
+            float distSq                       = (closestPoint - sphere.center).LengthSquared();
 
             if (distSq < sphere.radius * sphere.radius)
             {
@@ -378,16 +378,16 @@ namespace Game
         //==========================================================
         //  CheckHit (OBB vs OBB) - 分離軸定理 (SAT)
         //==========================================================
-        bool CheckHit(const OBB& a, const OBB& b, Vector3& normal, float& depth)
+        bool CheckHit(const OBB& a, const OBB& b, Common::Math::Vector3& normal, float& depth)
         {
             // 分離軸定理(SAT)に基づく15の軸のテストが必要です。
             // 実装を簡略化するため、軸と射影のテストを行うヘルパーを用います。
             // ここでは基本形を示します。
 
-            float minDepth   = FLT_MAX;
-            Vector3 bestAxis = Vector3::Zero;
+            float minDepth                 = FLT_MAX;
+            Common::Math::Vector3 bestAxis = Common::Math::Vector3::Zero;
 
-            Vector3 axes[15];
+            Common::Math::Vector3 axes[15];
             axes[0] = a.axis[0];
             axes[1] = a.axis[1];
             axes[2] = a.axis[2];
@@ -405,11 +405,11 @@ namespace Game
                 }
             }
 
-            Vector3 t = b.center - a.center;
+            Common::Math::Vector3 t = b.center - a.center;
 
             for (int i = 0; i < 15; ++i)
             {
-                Vector3 axis = axes[i];
+                Common::Math::Vector3 axis = axes[i];
                 if (axis.LengthSquared() < 1e-5f)
                 {
                     continue;
@@ -458,9 +458,9 @@ namespace Game
         // ■ ClosestPointOnAABB
         // 点(point)から、AABB表面（または内部）への最近接点を返す
         //==========================================================
-        Vector3 ClosestPointOnAABB(const Vector3& point, const AABB& aabb)
+        Common::Math::Vector3 ClosestPointOnAABB(const Common::Math::Vector3& point, const AABB& aabb)
         {
-            Vector3 q;
+            Common::Math::Vector3 q;
             // X, Y, Z それぞれについて min と max の範囲にクランプ（制限）する
             q.x = (std::max)(aabb.min.x, (std::min)(point.x, aabb.max.x));
             q.y = (std::max)(aabb.min.y, (std::min)(point.y, aabb.max.y));
@@ -472,10 +472,10 @@ namespace Game
         //  ClosestPointOnOBB
         //  点(point)からOBB表面（または内部）への最も近い点を返す
         //==========================================================
-        Vector3 ClosestPointOnOBB(const Vector3& point, const OBB& obb)
+        Common::Math::Vector3 ClosestPointOnOBB(const Common::Math::Vector3& point, const OBB& obb)
         {
-            Vector3 d = point - obb.center;
-            Vector3 q = obb.center;
+            Common::Math::Vector3 d = point - obb.center;
+            Common::Math::Vector3 q = obb.center;
 
             // X軸のクランプ
             float distX = d.Dot(obb.axis[0]);
@@ -499,7 +499,7 @@ namespace Game
         // ■Dot関数
         // ベクトルの内積を求める
         //==================================
-        float Dot(const Vector3& v1, const Vector3& v2)
+        float Dot(const Common::Math::Vector3& v1, const Common::Math::Vector3& v2)
         {
             return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
         }
@@ -508,21 +508,21 @@ namespace Game
         // ■Cross関数
         // ベクトルの外積を求める
         //==================================
-        Vector3 Cross(const Vector3& v1, const Vector3& v2)
+        Common::Math::Vector3 Cross(const Common::Math::Vector3& v1, const Common::Math::Vector3& v2)
         {
-            return Vector3(v1.y * v2.z - v1.z * v2.y,   // x成分
-                           v1.z * v2.x - v1.x * v2.z,   // y成分
-                           v1.x * v2.y - v1.y * v2.x);  // z成分
+            return Common::Math::Vector3(v1.y * v2.z - v1.z * v2.y,   // x成分
+                                         v1.z * v2.x - v1.x * v2.z,   // y成分
+                                         v1.x * v2.y - v1.y * v2.x);  // z成分
         }
 
         //==================================
         // ■ClosestPointOnSegment関数
         // 点から線分までの最近地点
         //==================================
-        Vector3 ClosestPointOnSegment(const Vector3& point, const Segment& segment)
+        Common::Math::Vector3 ClosestPointOnSegment(const Common::Math::Vector3& point, const Segment& segment)
         {
             // 線分のベクトルを計算（終点 - 始点）
-            Vector3 vec = segment.end - segment.start;
+            Common::Math::Vector3 vec = segment.end - segment.start;
 
             // 線分の長さの平方を計算（ベクトルの大きさの2乗）
             double r2 = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
@@ -545,8 +545,8 @@ namespace Game
             // 点が線分の上に投影される場合、線分上の最短距離を計算
             else
             {
-                Vector3 ab     = segment.end - segment.start;  // 線分のベクトル
-                float lengthSq = ab.LengthSquared();           // 線分の長さの二乗
+                Common::Math::Vector3 ab = segment.end - segment.start;  // 線分のベクトル
+                float lengthSq           = ab.LengthSquared();           // 線分の長さの二乗
 
                 // 線分が退化（両端が同じ点）している場合
                 if (lengthSq == 0.0f)
@@ -567,12 +567,12 @@ namespace Game
         // ■DistanceSquaredPointToSegment関数
         // 点から線分までの距離の2乗
         //==================================
-        float DistanceSquaredPointToSegment(const Vector3& point, const Segment& segment)
+        float DistanceSquaredPointToSegment(const Common::Math::Vector3& point, const Segment& segment)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return DistanceSquaredPointToSegment(point, segment, p);
         }
-        float DistanceSquaredPointToSegment(const Vector3& point, const Segment& segment, Vector3& contact)
+        float DistanceSquaredPointToSegment(const Common::Math::Vector3& point, const Segment& segment, Common::Math::Vector3& contact)
         {
             contact = ClosestPointOnSegment(point, segment);
 
@@ -583,12 +583,12 @@ namespace Game
         // ■DistancePointToSegment関数
         // 点から線分までの距離
         //==================================
-        float DistancePointToSegment(const Vector3& point, const Segment& segment)
+        float DistancePointToSegment(const Common::Math::Vector3& point, const Segment& segment)
         {
-            Vector3 p;
+            Common::Math::Vector3 p;
             return DistancePointToSegment(point, segment, p);
         }
-        float DistancePointToSegment(const Vector3& point, const Segment& segment, Vector3& contact)
+        float DistancePointToSegment(const Common::Math::Vector3& point, const Segment& segment, Common::Math::Vector3& contact)
         {
             contact = ClosestPointOnSegment(point, segment);
 
@@ -599,7 +599,7 @@ namespace Game
         // ■DistancePointToPlane関数
         // 点から平面までの距離
         //==================================
-        float DistancePointToPlane(const Vector3& point, const Plane& plane)
+        float DistancePointToPlane(const Common::Math::Vector3& point, const Plane& plane)
         {
             return fabs(Dot((point - plane.point), plane.normal) / Dot(plane.normal, plane.normal));
         }
@@ -608,7 +608,7 @@ namespace Game
         // ■ProjectPointToPlane関数
         // 点から平面に下ろした垂線の交点
         //==================================
-        Vector3 ProjectPointToPlane(const Vector3& point, const Plane& plane)
+        Common::Math::Vector3 ProjectPointToPlane(const Common::Math::Vector3& point, const Plane& plane)
         {
             double t = -Dot((point - plane.point), plane.normal) / Dot(plane.normal, plane.normal);
 
@@ -620,25 +620,25 @@ namespace Game
         // ■PointInTriangle関数
         // 三角形の内部かどうかを判定する
         //==================================
-        bool PointInTriangle(const Vector3& point, const Polygon& polygon)
+        bool PointInTriangle(const Common::Math::Vector3& point, const Polygon& polygon)
         {
             // 3辺のベクトル
-            Vector3 ab = polygon.p1 - polygon.p0;
-            Vector3 bc = polygon.p2 - polygon.p1;
-            Vector3 ca = polygon.p0 - polygon.p2;
+            Common::Math::Vector3 ab = polygon.p1 - polygon.p0;
+            Common::Math::Vector3 bc = polygon.p2 - polygon.p1;
+            Common::Math::Vector3 ca = polygon.p0 - polygon.p2;
 
             // 内部の点とのベクトル
-            Vector3 ap = point - polygon.p0;
-            Vector3 bp = point - polygon.p1;
-            Vector3 cp = point - polygon.p2;
+            Common::Math::Vector3 ap = point - polygon.p0;
+            Common::Math::Vector3 bp = point - polygon.p1;
+            Common::Math::Vector3 cp = point - polygon.p2;
 
             // 3辺と内部の点との法線ベクトル
-            Vector3 n1 = Cross(ab, ap);
-            Vector3 n2 = Cross(bc, bp);
-            Vector3 n3 = Cross(ca, cp);
+            Common::Math::Vector3 n1 = Cross(ab, ap);
+            Common::Math::Vector3 n2 = Cross(bc, bp);
+            Common::Math::Vector3 n3 = Cross(ca, cp);
 
             // 三角形の法線ベクトル
-            Vector3 normal = Cross(ab, bc);
+            Common::Math::Vector3 normal = Cross(ab, bc);
 
             float dot = n1.Dot(normal);
             if (dot < 0)
@@ -665,12 +665,12 @@ namespace Game
         // ■ClosestPointOnTriangle関数
         // 点と三角形間の最近接点を求める
         //==================================
-        Vector3 ClosestPointOnTriangle(const Vector3& point, const Polygon& polygon)
+        Common::Math::Vector3 ClosestPointOnTriangle(const Common::Math::Vector3& point, const Polygon& polygon)
         {
             Plane plane(polygon.p0, GetNormal(polygon));
 
             //線分と平面の交点を計算
-            Vector3 p = ProjectPointToPlane(point, plane);
+            Common::Math::Vector3 p = ProjectPointToPlane(point, plane);
 
             //交点が三角形ポリゴンの内側にあるか判定
             if (PointInTriangle(p, polygon))
@@ -679,7 +679,7 @@ namespace Game
             }
 
             //交点が三角形ポリゴンの外側なら各辺との距離を計算
-            Vector3 p1, p2, p3;
+            Common::Math::Vector3 p1, p2, p3;
             float d1 = DistanceSquaredPointToSegment(point, {polygon.p0, polygon.p1}, p1);
             float d2 = DistanceSquaredPointToSegment(point, {polygon.p1, polygon.p2}, p2);
             float d3 = DistanceSquaredPointToSegment(point, {polygon.p2, polygon.p0}, p3);
@@ -711,9 +711,9 @@ namespace Game
         //==================================
         // 法線を計算
         //==================================
-        Vector3 GetNormal(const Polygon& polygon)
+        Common::Math::Vector3 GetNormal(const Polygon& polygon)
         {
-            Vector3 n = Cross((polygon.p1 - polygon.p0), (polygon.p2 - polygon.p0));
+            Common::Math::Vector3 n = Cross((polygon.p1 - polygon.p0), (polygon.p2 - polygon.p0));
             n.Normalize();
             return n;
         }
@@ -721,11 +721,15 @@ namespace Game
         //==================================
         // 球体を当たった後の地点に動かす
         //==================================
-        Vector3 MoveSphere(const Segment& segment, const float& radius, const Polygon& polygon, const Vector3& contact, float& distance)
+        Common::Math::Vector3 MoveSphere(const Segment& segment,
+                                         const float& radius,
+                                         const Polygon& polygon,
+                                         const Common::Math::Vector3& contact,
+                                         float& distance)
         {
             // 線分の方向ベクトル
-            Vector3 direction = segment.end - segment.start;
-            float length      = direction.Length();
+            Common::Math::Vector3 direction = segment.end - segment.start;
+            float length                    = direction.Length();
             direction.Normalize();
 
             // 線分の長さが0の場合は計算不能
@@ -764,11 +768,11 @@ namespace Game
 
             return segment.start;
         }
-        Vector3 MoveSphere(const Sphere& sphere, const Polygon& polygon, const Vector3& contact)
+        Common::Math::Vector3 MoveSphere(const Sphere& sphere, const Polygon& polygon, const Common::Math::Vector3& contact)
         {
-            //Vector3 normal =  GetNormal(polygon);
+            //Common::Math::Vector3 normal =  GetNormal(polygon);
 
-            Vector3 v = sphere.center - contact;
+            Common::Math::Vector3 v = sphere.center - contact;
             v.Normalize();
 
             return contact + v * sphere.radius;
@@ -777,7 +781,7 @@ namespace Game
         //==================================
         // AABBを設定
         //==================================
-        AABB SetAABB(Vector3 centerposition, float width, float height, float depth)
+        AABB SetAABB(Common::Math::Vector3 centerposition, float width, float height, float depth)
         {
             AABB aabb {};
 

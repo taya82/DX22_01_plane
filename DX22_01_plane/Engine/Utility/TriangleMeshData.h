@@ -1,9 +1,10 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <cstdint>
 #include <string>
 #include <vector>
+
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Utility
 {
@@ -13,7 +14,7 @@ namespace Utility
     /// </summary>
     struct TriangleMeshData
     {
-        std::vector<DirectX::SimpleMath::Vector3> positions;
+        std::vector<Common::Math::Vector3> positions;
         std::vector<uint32_t> indices;
     };
 

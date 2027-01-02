@@ -4,11 +4,10 @@
 #include <algorithm>
 #include <array>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/Graphics/Resources/BufferWriter.h"
 #include "Transform.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -21,9 +20,9 @@ namespace Game
         {
             m_data.enable      = TRUE;
             m_data.range       = 10000.0f;
-            m_data.position    = DSMath::Vector4::Zero;
-            m_data.diffuse     = DSMath::Color(5.0f, 5.0f, 5.0f, 1.0f);
-            m_data.attenuation = DSMath::Vector4(1.0f, 0.01f, 0.00001f, 0.0f);
+            m_data.position    = Common::Math::Vector4::Zero;
+            m_data.diffuse     = Common::Math::Color(5.0f, 5.0f, 5.0f, 1.0f);
+            m_data.attenuation = Common::Math::Vector4(1.0f, 0.01f, 0.00001f, 0.0f);
 
             if (m_owner)
             {
@@ -69,8 +68,8 @@ namespace Game
                 return;
             }
 
-            DSMath::Vector3 pos = m_pTransform->GetPosition();
-            m_data.position     = DSMath::Vector4(pos.x, pos.y, pos.z, 0.0f);
+            Common::Math::Vector3 pos = m_pTransform->GetPosition();
+            m_data.position           = Common::Math::Vector4(pos.x, pos.y, pos.z, 0.0f);
         }
 
         /// <summary>

@@ -1,13 +1,13 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <cstddef>
 #include <limits>
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Graphics
 {
@@ -24,10 +24,10 @@ namespace Graphics
             std::string name;  // ノード名
 
             // 親ノードから見た、モデルファイル内の初期ローカル変換
-            DirectX::SimpleMath::Matrix initialLocalTransform = DirectX::SimpleMath::Matrix::Identity;
+            Common::Math::Matrix initialLocalTransform = Common::Math::Matrix::Identity;
 
             // このノードに属する静的メッシュの境界箱（ノードのローカル座標）
-            std::optional<Common::Bounds> localBounds;
+            std::optional<Common::Math::Bounds> localBounds;
 
             std::size_t parentIndex = INVALID_NODE_INDEX;  // 親ノードのインデックス
             std::vector<std::size_t> childIndices;         // 子ノードのインデックス一覧

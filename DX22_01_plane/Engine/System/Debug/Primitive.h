@@ -2,9 +2,9 @@
 
 #include <Windows.h>
 
-#include <SimpleMath.h>
 #include <memory>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Data/DefaultVertex.h"
 
 namespace Graphics
@@ -38,14 +38,14 @@ namespace System
 
             static void SetVertexShader(std::shared_ptr<const Graphics::Assets::Shader> vs);
             static void SetPixelShader(std::shared_ptr<const Graphics::Assets::Shader> ps);
-            static void SetColor(const DirectX::SimpleMath::Color& color);
-            static void SetWorldMatrix(const DirectX::SimpleMath::Matrix& world);
+            static void SetColor(const Common::Math::Color& color);
+            static void SetWorldMatrix(const Common::Math::Matrix& world);
 
-            static void AddLine(const DirectX::SimpleMath::Vector3& start, const DirectX::SimpleMath::Vector3& end);
-            static void AddLine(const DirectX::SimpleMath::Vector3& startPos,
-                                const DirectX::SimpleMath::Color& startColor,
-                                const DirectX::SimpleMath::Vector3& endPos,
-                                const DirectX::SimpleMath::Color& endColor);
+            static void AddLine(const Common::Math::Vector3& start, const Common::Math::Vector3& end);
+            static void AddLine(const Common::Math::Vector3& startPos,
+                                const Common::Math::Color& startColor,
+                                const Common::Math::Vector3& endPos,
+                                const Common::Math::Color& endColor);
 
             static void DrawLines();
             static void DrawBox();
@@ -66,8 +66,8 @@ namespace System
                 static const int LineNum = 10000 * 2;  // 1直線につき、2頂点
                 std::shared_ptr<const Graphics::Assets::Shader> pVS;
                 std::shared_ptr<const Graphics::Assets::Shader> pPS;
-                DirectX::SimpleMath::Color color;
-                DirectX::SimpleMath::Matrix world;
+                Common::Math::Color color;
+                Common::Math::Matrix world;
                 std::shared_ptr<Graphics::Assets::Material> pMtrl;
                 Graphics::Data::DefaultVertex lineVtx[LineNum];
                 UINT lineIndex = 0;

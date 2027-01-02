@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <string_view>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarBodyCollider.h"
 #include "Engine/Game/Component/CarComponent.h"
@@ -29,8 +30,6 @@
 // API
 #include "Engine/API/TimerAPI.h"
 
-namespace DSMath = DirectX::SimpleMath;
-
 namespace Game
 {
     namespace Object
@@ -54,7 +53,7 @@ namespace Game
         /// <param name="scene">所属しているシーン</param>
         /// <param name="startPosition">開始位置</param>
         /// <param name="startYaw">開始時の車の向き（度）</param>
-        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const DSMath::Vector3& startPosition, float startYaw) :
+        Car::Car(Core::Layer layer, my::observer_ptr<Scene::GameScene> scene, const Common::Math::Vector3& startPosition, float startYaw) :
             ModelObject(layer, scene),
             m_startPosition(startPosition),
             m_startYaw(startYaw),
@@ -169,17 +168,17 @@ namespace Game
         /// </summary>
         /// <param name="position">復帰位置</param>
         /// <param name="yaw">復帰時の車の向き（度）</param>
-        void Car::ResetVehiclePose(const DSMath::Vector3& position, float yaw)
+        void Car::ResetVehiclePose(const Common::Math::Vector3& position, float yaw)
         {
             if (!m_pTransform || !m_pRigidbody || !AreWheelsReady())
             {
                 return;
             }
 
-            const auto rotation = DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
+            const auto rotation = Common::Math::Quaternion::CreateFromAxisAngle(Common::Math::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
             m_pRigidbody->SetPose(position, rotation);
-            m_pRigidbody->SetVelocity(DSMath::Vector3::Zero);
-            m_pRigidbody->SetAngularVelocity(DSMath::Vector3::Zero);
+            m_pRigidbody->SetVelocity(Common::Math::Vector3::Zero);
+            m_pRigidbody->SetAngularVelocity(Common::Math::Vector3::Zero);
 
             ResetWheelCommands();
             for (std::size_t i = 0; i < WHEEL_COUNT; ++i)
@@ -474,7 +473,7 @@ namespace Game
         /// <param name="forwardSpeed">車体の前後速度（前進が正）[m/s]</param>
         /// <param name="deltaTime">固定更新間隔（秒）</param>
         /// <returns>更新後の走行状態</returns>
-        State::DriveState Car::UpdateDriveState(const DSMath::Vector3& velocity, float forwardSpeed, float deltaTime)
+        State::DriveState Car::UpdateDriveState(const Common::Math::Vector3& velocity, float forwardSpeed, float deltaTime)
         {
             const auto previousState = m_pCarController->GetDriveState();
             const auto currentState  = m_pCarController->UpdateControls(forwardSpeed, deltaTime);
@@ -530,7 +529,7 @@ namespace Game
         void Car::ApplyAdditionalGravity()
         {
             constexpr float AIR_GRAVITY_SCALE = 1.4f;
-            m_pRigidbody->AddForce(DSMath::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
+            m_pRigidbody->AddForce(Common::Math::Vector3(0.0f, -9.81f * (AIR_GRAVITY_SCALE - 1.0f), 0.0f), Component::ForceMode::ACCELERATION);
         }
 
         /// <summary>

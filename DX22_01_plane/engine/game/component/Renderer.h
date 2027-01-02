@@ -4,7 +4,8 @@
 #include <my/observer_ptr.h>
 
 #include "Component.h"
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Core/RenderLayer.h"
 #include "Engine/System/Render/RenderState.h"
@@ -65,7 +66,7 @@ namespace Game
                 return Core::ToRenderLayer(m_ownerLayer);
             }
 
-            [[nodiscard]] Common::Bounds GetRenderBounds() const override
+            [[nodiscard]] Common::Math::Bounds GetRenderBounds() const override
             {
                 return CalculateWorldBounds();
             }
@@ -85,7 +86,7 @@ namespace Game
                 m_materials = materials;
             }
 
-            void SetUVMatrix(const DirectX::SimpleMath::Matrix& uvMatrix)
+            void SetUVMatrix(const Common::Math::Matrix& uvMatrix)
             {
                 m_uvMatrix = uvMatrix;
             }
@@ -110,11 +111,11 @@ namespace Game
             std::vector<std::shared_ptr<const Graphics::Assets::Shader>> m_shaders;
 
             // UV変換行列
-            DirectX::SimpleMath::Matrix m_uvMatrix;
+            Common::Math::Matrix m_uvMatrix;
 
             // Boundsのキャッシュ
             // 派生クラスで計算する
-            Common::Bounds m_localBounds;
+            Common::Math::Bounds m_localBounds;
 
             // トランスフォーム
             my::observer_ptr<Transform> m_pTransform;
@@ -128,7 +129,7 @@ namespace Game
 
         private:
             bool m_frustumCullingEnabled = true;
-            [[nodiscard]] Common::Bounds CalculateWorldBounds() const;
+            [[nodiscard]] Common::Math::Bounds CalculateWorldBounds() const;
         };
     }  // namespace Component
 }  // namespace Game

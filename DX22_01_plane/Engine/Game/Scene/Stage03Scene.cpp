@@ -3,6 +3,7 @@
 
 #include <array>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/System/Scene/SceneFactory.h"
 #include "SceneTypes.h"
 
@@ -15,7 +16,7 @@ namespace Game
         namespace
         {
             constexpr char STAGE_LABEL[] = "STAGE 03";
-            constexpr DirectX::SimpleMath::Vector3 START_POSITION {1690.0f, 30.69f, -1675.0f};
+            constexpr Common::Math::Vector3 START_POSITION {1690.0f, 30.69f, -1675.0f};
             constexpr float START_YAW = -90.0f;
             constexpr auto START_SHOT = Object::TimeAttackCamera::StartShot::DuneFlyback;
 

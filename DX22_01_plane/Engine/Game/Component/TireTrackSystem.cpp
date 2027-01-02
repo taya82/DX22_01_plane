@@ -5,9 +5,8 @@
 #include <bit>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Utility/Timer.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -65,18 +64,18 @@ namespace Game
         /// <param name="width">タイヤの全幅（メートル）</param>
         /// <param name="travelSign">前進は正、後退は負</param>
         /// <param name="phase">前回の模様の位相。今回の終点に合わせて更新する</param>
-        void TireTrackSystem::Stamp(DSMath::Vector2 from, DSMath::Vector2 to, float width, float travelSign, float& phase)
+        void TireTrackSystem::Stamp(Common::Math::Vector2 from, Common::Math::Vector2 to, float width, float travelSign, float& phase)
         {
             // 前進と後退で位相の進む向きを変え、接地点をまたいで模様をつなぐ。
-            const DSMath::Vector2 motion = to - from;
-            const float length           = motion.Length();
+            const Common::Math::Vector2 motion = to - from;
+            const float length                 = motion.Length();
             if (length < 0.00001f)
             {
                 return;
             }
 
-            const DSMath::Vector2 along = motion * (travelSign / length);
-            const DSMath::Vector2 across(-along.y, along.x);
+            const Common::Math::Vector2 along = motion * (travelSign / length);
+            const Common::Math::Vector2 across(-along.y, along.x);
             const float startPhase = phase;
             phase                  = std::remainder(phase + travelSign * length / TREAD_PITCH, 1.0f);
 
@@ -101,8 +100,8 @@ namespace Game
             const auto timeBits = std::bit_cast<std::uint32_t>(float(m_time)) & 0xffffff00u;
 
             // 前後の接地点を結ぶ線分から各テクセルの中心までの距離で、タイヤが覆う割合を求める。
-            const DSMath::Vector2 segment = to - from;
-            const float lengthSq          = segment.LengthSquared();
+            const Common::Math::Vector2 segment = to - from;
+            const float lengthSq                = segment.LengthSquared();
 
             for (int tz = tileOf(top); tz <= tileOf(bottom - 1); ++tz)
             {
@@ -122,10 +121,10 @@ namespace Game
                     {
                         for (int x = x0; x < x1; ++x)
                         {
-                            const DSMath::Vector2 delta = DSMath::Vector2(x + 0.5f, y + 0.5f) - from;
-                            const float t               = lengthSq > 0 ? std::clamp(delta.Dot(segment) / lengthSq, 0.0f, 1.0f) : 0.0f;
-                            const float distance        = (delta - segment * t).Length();
-                            const float coverage        = std::clamp(edge - distance, 0.0f, 1.0f);
+                            const Common::Math::Vector2 delta = Common::Math::Vector2(x + 0.5f, y + 0.5f) - from;
+                            const float t                     = lengthSq > 0 ? std::clamp(delta.Dot(segment) / lengthSq, 0.0f, 1.0f) : 0.0f;
+                            const float distance              = (delta - segment * t).Length();
+                            const float coverage              = std::clamp(edge - distance, 0.0f, 1.0f);
                             if (coverage == 0.0f)
                             {
                                 continue;
@@ -164,8 +163,8 @@ namespace Game
                     }
 
                     // 同じ区画に複数の車輪や固定更新で書き込んだ範囲をまとめる。
-                    const DSMath::Rectangle area(x0 - ox, z0 - oz, x1 - x0, z1 - z0);
-                    tile.dirty = tile.dirty.IsEmpty() ? area : DSMath::Rectangle::Union(tile.dirty, area);
+                    const Common::Math::Rectangle area(x0 - ox, z0 - oz, x1 - x0, z1 - z0);
+                    tile.dirty = tile.dirty.IsEmpty() ? area : Common::Math::Rectangle::Union(tile.dirty, area);
                 }
             }
         }
@@ -178,7 +177,7 @@ namespace Game
             m_layoutChanged = false;
             for (auto& [key, tile] : m_tiles)
             {
-                tile.dirty = DSMath::Rectangle {};
+                tile.dirty = Common::Math::Rectangle {};
             }
         }
     }  // namespace Component

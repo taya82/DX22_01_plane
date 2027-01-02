@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Mesh.h"
@@ -20,8 +21,6 @@
 // API
 #include "Engine/API/MeshManagerAPI.h"
 #include "Engine/API/ShaderManagerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -51,7 +50,7 @@ namespace Game
         /// <param name="camera">区画の表示判定に使用するカメラ</param>
         void MeshRenderer::Draw(const System::Scene::RenderCamera& camera)
         {
-            const DSMath::Vector4 settings(m_receiveShadow ? 1.0f : 0.0f, 0, 0, 0);
+            const Common::Math::Vector4 settings(m_receiveShadow ? 1.0f : 0.0f, 0, 0, 0);
             Graphics::Resources::BufferWriter::WriteBuffer("ShadowObjectBuffer", settings);
             // メッシュがなければ描画できない
             if (!m_pMesh || !m_pTransform)
@@ -65,14 +64,14 @@ namespace Game
             BeforeDraw();
             UpdateNodeMatrices();
 
-            const DSMath::Matrix objectWorld = m_pTransform->GetWorldMatrix(false);
-            const auto& subsets              = m_pMesh->GetSubsets();
+            const Common::Math::Matrix objectWorld = m_pTransform->GetWorldMatrix(false);
+            const auto& subsets                    = m_pMesh->GetSubsets();
 
             const auto context                                = System::Render::GetDeviceContext();
             const Graphics::Assets::Material* currentMaterial = nullptr;
-            const DSMath::Matrix* currentNode                 = nullptr;
-            const auto identity                               = DSMath::Matrix::Identity;
-            DSMath::Matrix subsetWorld;
+            const Common::Math::Matrix* currentNode           = nullptr;
+            const auto identity                               = Common::Math::Matrix::Identity;
+            Common::Math::Matrix subsetWorld;
 
             // --- サブセットごとのワールド行列・マテリアル適用と描画 ---
             for (const auto& subset : subsets)
@@ -119,7 +118,7 @@ namespace Game
                 unsigned int count = 0;
                 for (const auto& range : subset.ranges)
                 {
-                    const Common::Bounds worldBounds = range.bounds.Transform(subsetWorld);
+                    const Common::Math::Bounds worldBounds = range.bounds.Transform(subsetWorld);
                     if (camera.Intersects(worldBounds))
                     {
                         if (count == 0)
@@ -200,7 +199,7 @@ namespace Game
             {
                 matrix.reset();
             }
-            std::fill(m_nodeLocalMatrices.begin(), m_nodeLocalMatrices.end(), DSMath::Matrix::Identity);
+            std::fill(m_nodeLocalMatrices.begin(), m_nodeLocalMatrices.end(), Common::Math::Matrix::Identity);
         }
 
         /// <summary>
@@ -216,7 +215,7 @@ namespace Game
             // --- ボーン行列を定数バッファに書き込む ---
             if (!m_boneMatrices.empty())
             {
-                std::array<DSMath::Matrix, 400> boneMatrix;
+                std::array<Common::Math::Matrix, 400> boneMatrix;
                 std::copy_n(m_boneMatrices.begin(), (std::min)(m_boneMatrices.size(), boneMatrix.size()), boneMatrix.begin());
                 BufferWriter::WriteBuffer("BoneBuffer", boneMatrix);
             }
@@ -265,7 +264,7 @@ namespace Game
 
                 // 追加変換をノード自身のローカル空間で適用した後、
                 // モデルファイル内の初期ローカル変換を適用する。
-                const DSMath::Matrix currentLocal = m_nodeLocalMatrices[i] * node.initialLocalTransform;
+                const Common::Math::Matrix currentLocal = m_nodeLocalMatrices[i] * node.initialLocalTransform;
 
                 if (node.parentIndex == Graphics::Data::INVALID_NODE_INDEX)
                 {
@@ -281,8 +280,8 @@ namespace Game
                     continue;
                 }
 
-                // SimpleMathの行ベクトル方式では、現在ノードのローカル変換の後ろに
-                // 親ノードの現在グローバル変換を掛ける。
+                // 行ベクトル方式では、現在のノードのローカル変換の後ろに
+                // 親ノードのグローバル変換を掛ける。
                 m_nodeGlobalMatrices[i] = currentLocal * m_nodeGlobalMatrices[node.parentIndex];
             }
         }
@@ -292,7 +291,7 @@ namespace Game
         /// </summary>
         /// <param name="nodeIndex">対象ノードのインデックス</param>
         /// <returns>モデル空間での初期行列。メッシュが未設定、またはノードや階層が不正な場合は std::nullopt</returns>
-        std::optional<DSMath::Matrix> MeshRenderer::CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const
+        std::optional<Common::Math::Matrix> MeshRenderer::CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const
         {
             if (!m_pMesh)
             {
@@ -306,7 +305,7 @@ namespace Game
                 return std::nullopt;
             }
 
-            DSMath::Matrix result = DSMath::Matrix::Identity;
+            Common::Math::Matrix result = Common::Math::Matrix::Identity;
 
             // 親をたどりながらローカル行列をモデル空間へ累積する
             for (std::size_t depth = 0; nodeIndex != Graphics::Data::INVALID_NODE_INDEX; ++depth)
@@ -329,7 +328,7 @@ namespace Game
         /// </summary>
         /// <param name="nodeIndex">対象ノードのインデックス</param>
         /// <returns>ノードのローカル空間での境界情報。メッシュが未設定、またはノードが不正な場合は std::nullopt</returns>
-        std::optional<Common::Bounds> MeshRenderer::ReadNodeLocalBounds(std::size_t nodeIndex) const
+        std::optional<Common::Math::Bounds> MeshRenderer::ReadNodeLocalBounds(std::size_t nodeIndex) const
         {
             if (!m_pMesh)
             {
@@ -350,9 +349,9 @@ namespace Game
         /// シャドウプロキシ行列を計算する
         /// </summary>
         /// <returns>計算結果のシャドウプロキシ行列</returns>
-        DSMath::Matrix MeshRenderer::CalculateShadowProxyMatrix() const
+        Common::Math::Matrix MeshRenderer::CalculateShadowProxyMatrix() const
         {
-            return DSMath::Matrix::CreateScale(m_localBounds.extents * 2.0f) * DSMath::Matrix::CreateTranslation(m_localBounds.center)
+            return Common::Math::Matrix::CreateScale(m_localBounds.extents * 2.0f) * Common::Math::Matrix::CreateTranslation(m_localBounds.center)
                    * m_pTransform->GetWorldMatrix(false);
         }
 
@@ -360,12 +359,12 @@ namespace Game
         /// ワールド行列と逆行列を定数バッファへ書き込む内部関数
         /// </summary>
         /// <param name="world">転置前のワールド行列</param>
-        void MeshRenderer::WriteWorldBuffer(const DSMath::Matrix& world) const
+        void MeshRenderer::WriteWorldBuffer(const Common::Math::Matrix& world) const
         {
             using BufferWriter = Graphics::Resources::BufferWriter;
 
-            const DSMath::Matrix worldInv = world.Invert();
-            DSMath::Matrix data[2]        = {
+            const Common::Math::Matrix worldInv = world.Invert();
+            Common::Math::Matrix data[2]        = {
                 world.Transpose(),
                 worldInv,
             };
@@ -385,7 +384,7 @@ namespace Game
 
             if (!m_pMesh)
             {
-                m_localBounds = Common::Bounds();
+                m_localBounds = Common::Math::Bounds();
                 return;
             }
 
@@ -393,8 +392,8 @@ namespace Game
 
             // ノードごとの追加変換は、初期状態では何も適用しない。
             const std::size_t nodeCount = m_pMesh->GetNodes().size();
-            m_nodeLocalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
-            m_nodeGlobalMatrices.assign(nodeCount, DSMath::Matrix::Identity);
+            m_nodeLocalMatrices.assign(nodeCount, Common::Math::Matrix::Identity);
+            m_nodeGlobalMatrices.assign(nodeCount, Common::Math::Matrix::Identity);
             m_nodeWorldOverrides.resize(nodeCount);
             m_nodeMaterialOverrides.resize(nodeCount);
 

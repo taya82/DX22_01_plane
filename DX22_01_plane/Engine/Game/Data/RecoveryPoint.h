@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -11,7 +11,7 @@ namespace Game
         /// </summary>
         struct RecoveryPoint
         {
-            DirectX::SimpleMath::Vector3 position;
+            Common::Math::Vector3 position;
             float yaw;  // +Z方向を0度とする
         };
     }  // namespace Data

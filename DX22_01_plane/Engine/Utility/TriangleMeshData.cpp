@@ -5,6 +5,7 @@
 #include <limits>
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Graphics/Data/BinaryMeshData.h"
 #include "Engine/System/Debug/Logger.h"
 
@@ -12,8 +13,6 @@ namespace Utility
 {
     namespace
     {
-        namespace Math = DirectX::SimpleMath;
-
         constexpr auto MAX_COUNT = (std::numeric_limits<uint32_t>::max)();
 
         /// <summary>
@@ -22,7 +21,7 @@ namespace Utility
         /// <param name="transform">ノードのグローバル行列</param>
         /// <param name="determinant">グローバル行列の行列式</param>
         /// <returns>適用できる場合はtrue</returns>
-        [[nodiscard]] bool IsValidTransform(const Math::Matrix& transform, float determinant)
+        [[nodiscard]] bool IsValidTransform(const Common::Math::Matrix& transform, float determinant)
         {
             return std::isfinite(determinant) && determinant != 0.0f && transform._14 == 0.0f && transform._24 == 0.0f && transform._34 == 0.0f
                    && transform._44 == 1.0f;
@@ -38,11 +37,11 @@ namespace Utility
         [[nodiscard]] bool CreateTriangleMeshData(const Graphics::Data::BinaryMeshData& data, float unitScale, TriangleMeshData& output)
         {
             // 親ノードから順に初期グローバル行列を計算する。
-            std::vector<Math::Matrix> transforms;
+            std::vector<Common::Math::Matrix> transforms;
             transforms.reserve(data.nodes.size());
             for (const auto& node : data.nodes)
             {
-                const Math::Matrix local(node.localTransform.data());
+                const Common::Math::Matrix local(node.localTransform.data());
                 const auto transform = node.parentIndex == MeshFormat::INVALID_INDEX ? local : local * transforms[node.parentIndex];
                 if (!IsValidTransform(transform, transform.Determinant()))
                 {
@@ -74,7 +73,7 @@ namespace Utility
                 const auto base       = static_cast<uint32_t>(result.positions.size());
                 for (uint32_t v = 0; v < mesh.vertexCount; ++v)
                 {
-                    const auto position = Math::Vector3::Transform(data.vertices[mesh.vertexBase + v].position, transform) * unitScale;
+                    const auto position = Common::Math::Vector3::Transform(data.vertices[mesh.vertexBase + v].position, transform) * unitScale;
                     if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z))
                     {
                         return false;

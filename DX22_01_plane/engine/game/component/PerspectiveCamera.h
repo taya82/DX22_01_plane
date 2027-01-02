@@ -3,7 +3,8 @@
 #include <DirectXCollision.h>
 
 #include "Camera.h"
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -27,7 +28,7 @@ namespace Game
 
             void Adapt() override;
 
-            [[nodiscard]] bool Intersects(const Common::Bounds& bounds) const override
+            [[nodiscard]] bool Intersects(const Common::Math::Bounds& bounds) const override
             {
                 return m_frustum.Intersects(bounds.ToBoundingBox());
             }
@@ -56,7 +57,7 @@ namespace Game
             // 定数バッファ用の構造体
             struct CameraBufferData
             {
-                DirectX::SimpleMath::Vector3 position;
+                Common::Math::Vector3 position;
                 BOOL dummy = FALSE;
             };
 

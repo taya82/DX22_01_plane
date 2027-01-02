@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/Animator2D.h"
 #include "Engine/Game/Component/SpriteRenderer.h"
 #include "Engine/Game/Data/AnimationClip2D.h"
@@ -11,8 +12,6 @@
 
 // API
 #include "Engine/API/TimerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -297,22 +296,22 @@ namespace Game
                 const float textWidth  = textHeight * (574.0f / 73.0f);
                 const float x          = width * 0.5f - margin - textWidth * 0.5f;
                 const float y          = height * 0.5f - margin - textHeight * 0.5f;
-                m_travelTextRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(textWidth, textHeight, 1.0f)
-                                                        * DSMath::Matrix::CreateTranslation(x, y, -5.2f));
+                m_travelTextRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(textWidth, textHeight, 1.0f)
+                                                        * Common::Math::Matrix::CreateTranslation(x, y, -5.2f));
             }
 
             if (m_fadeRenderer)
             {
-                m_fadeRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(width, height, 1.0f)
-                                                  * DSMath::Matrix::CreateTranslation(0.0f, 0.0f, -5.3f));
+                m_fadeRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(width, height, 1.0f)
+                                                  * Common::Math::Matrix::CreateTranslation(0.0f, 0.0f, -5.3f));
             }
             if (m_desertRenderer)
             {
                 // 縦横比を維持して、画面全体を背景で覆う。
                 constexpr float ASPECT = 1672.0f / 941.0f;
                 const float bgWidth    = (std::max)(width, height * ASPECT);
-                m_desertRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(bgWidth, bgWidth / ASPECT, 1.0f)
-                                                    * DSMath::Matrix::CreateTranslation(0.0f, 0.0f, -5.0f));
+                m_desertRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(bgWidth, bgWidth / ASPECT, 1.0f)
+                                                    * Common::Math::Matrix::CreateTranslation(0.0f, 0.0f, -5.0f));
             }
 
             // 右端に砂埃の幅を確保する。接地点は車のコマ内で (396, 247)、砂埃のコマ内で (3, 90)。
@@ -325,28 +324,28 @@ namespace Game
                 if (m_groundRenderers[i])
                 {
                     // 高さ64pxの地面画像の上から28pxをタイヤの接地点に合わせる。
-                    m_groundRenderers[i]->SetLocalTransform(DSMath::Matrix::CreateScale(width, 64.0f * scale, 1.0f)
-                                                            * DSMath::Matrix::CreateTranslation(x, contactY - 4.0f * scale, -5.025f));
+                    m_groundRenderers[i]->SetLocalTransform(Common::Math::Matrix::CreateScale(width, 64.0f * scale, 1.0f)
+                                                            * Common::Math::Matrix::CreateTranslation(x, contactY - 4.0f * scale, -5.025f));
                 }
                 if (m_pebbleRenderers[i])
                 {
-                    m_pebbleRenderers[i]->SetLocalTransform(DSMath::Matrix::CreateScale(width, 40.0f * scale, 1.0f)
-                                                            * DSMath::Matrix::CreateTranslation(x, contactY, -5.05f));
+                    m_pebbleRenderers[i]->SetLocalTransform(Common::Math::Matrix::CreateScale(width, 40.0f * scale, 1.0f)
+                                                            * Common::Math::Matrix::CreateTranslation(x, contactY, -5.05f));
                 }
             }
             if (m_dustRenderer)
             {
                 const float x = contactX + (96.0f - 3.0f) * pixel;
                 const float y = contactY + (90.0f - 48.0f) * pixel;
-                m_dustRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(192.0f * pixel, 96.0f * pixel, 1.0f)
-                                                  * DSMath::Matrix::CreateTranslation(x, y, -5.1f));
+                m_dustRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(192.0f * pixel, 96.0f * pixel, 1.0f)
+                                                  * Common::Math::Matrix::CreateTranslation(x, y, -5.1f));
             }
             if (m_carRenderer)
             {
                 const float x = contactX + (256.0f - 396.0f) * pixel;
                 const float y = contactY + (247.0f - 128.0f) * pixel;
-                m_carRenderer->SetLocalTransform(DSMath::Matrix::CreateScale(512.0f * pixel, 256.0f * pixel, 1.0f)
-                                                 * DSMath::Matrix::CreateTranslation(x, y, -5.2f));
+                m_carRenderer->SetLocalTransform(Common::Math::Matrix::CreateScale(512.0f * pixel, 256.0f * pixel, 1.0f)
+                                                 * Common::Math::Matrix::CreateTranslation(x, y, -5.2f));
             }
         }
     }  // namespace Object

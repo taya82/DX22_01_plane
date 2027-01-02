@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/RecoveryPoint.h"
 
@@ -23,7 +24,7 @@ namespace Game
             CarRecovery(Game::Object::GameObject& owner, float wallDistance, float minHeight);
 
             [[nodiscard]] bool UpdateRecovery(float dt);
-            [[nodiscard]] std::optional<Data::RecoveryPoint> FindGroundPoint(const DirectX::SimpleMath::Vector3& position, float yaw) const;
+            [[nodiscard]] std::optional<Data::RecoveryPoint> FindGroundPoint(const Common::Math::Vector3& position, float yaw) const;
 
         public:
             // --- ゲッター ---

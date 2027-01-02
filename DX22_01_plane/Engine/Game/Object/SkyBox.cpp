@@ -3,12 +3,11 @@
 
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "Engine/Graphics/Assets/Texture.h"
 #include "Engine/System/Debug/Logger.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -34,7 +33,7 @@ namespace Game
 
             auto material = std::make_shared<Graphics::Assets::Material>();
             Graphics::Assets::Material::Data data {};
-            data.diffuse = DSMath::Color(1.0f, 1.0f, 1.0f, 1.0f);
+            data.diffuse = Common::Math::Color(1.0f, 1.0f, 1.0f, 1.0f);
             if (!material->Create(data))
             {
                 return;

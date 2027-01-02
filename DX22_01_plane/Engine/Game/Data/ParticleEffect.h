@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <string>
+
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -35,8 +36,8 @@ namespace Game
         {
             float radiusScale   = 1.0f;
             float velocityScale = 1.0f;
-            DirectX::SimpleMath::Vector3 velocityOffset;  // ローカル座標 [m/s]
-            float lifetimeOffset = 0.0f;                  // [s]
+            Common::Math::Vector3 velocityOffset;  // ローカル座標 [m/s]
+            float lifetimeOffset = 0.0f;           // [s]
         };
 
         /// <summary>
@@ -50,10 +51,10 @@ namespace Game
             bool loop          = false;
 
             EmissionShape shape = EmissionShape::Point;
-            float shapeRadius   = 0.0f;                // 球・円錐の底面・円周の半径 [m]
-            float coneAngle     = 0.0f;                // 円錐の半頂角 [rad]
-            DirectX::SimpleMath::Vector3 halfExtents;  // ボックスの各軸の半幅 [m]
-            bool offsetByRadius = false;               // 粒子の半径だけ発生面から離す
+            float shapeRadius   = 0.0f;         // 球・円錐の底面・円周の半径 [m]
+            float coneAngle     = 0.0f;         // 円錐の半頂角 [rad]
+            Common::Math::Vector3 halfExtents;  // ボックスの各軸の半幅 [m]
+            bool offsetByRadius = false;        // 粒子の半径だけ発生面から離す
 
             // 発生点のローカル座標系。Xは横方向、Yは法線方向、Zは前方向。
             FloatRange velocityX;
@@ -74,13 +75,13 @@ namespace Game
         /// </summary>
         struct ParticleSimulationSettings
         {
-            DirectX::SimpleMath::Vector3 gravity;  // [m/s²]
-            float drag          = 0.0f;            // 速度の減衰率 [1/s]
-            float endScale      = 1.0f;            // 寿命に達したときの半径の倍率
-            float initialRadius = 0.0f;            // 膨張開始時の半径 [m]
-            float expansionTime = 0.0f;            // 発生直後に膨張する時間 [s]
-            DirectX::SimpleMath::Color startColor {1.0f, 1.0f, 1.0f, 1.0f};
-            DirectX::SimpleMath::Color endColor {1.0f, 1.0f, 1.0f, 1.0f};
+            Common::Math::Vector3 gravity;  // [m/s²]
+            float drag          = 0.0f;     // 速度の減衰率 [1/s]
+            float endScale      = 1.0f;     // 寿命に達したときの半径の倍率
+            float initialRadius = 0.0f;     // 膨張開始時の半径 [m]
+            float expansionTime = 0.0f;     // 発生直後に膨張する時間 [s]
+            Common::Math::Color startColor {1.0f, 1.0f, 1.0f, 1.0f};
+            Common::Math::Color endColor {1.0f, 1.0f, 1.0f, 1.0f};
             float fadeIn  = 0.0f;  // 寿命に占めるフェードインの割合
             float fadeOut = 0.0f;  // 寿命に占めるフェードアウトの割合
         };

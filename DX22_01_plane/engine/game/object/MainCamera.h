@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <string>
 #include <string_view>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/CameraSettings.h"
 #include "GameObject.h"
@@ -70,7 +70,7 @@ namespace Game
 
             // 追従対象と水平移動の履歴
             bool m_followInitialized;
-            DirectX::SimpleMath::Vector3 m_previousTargetPosition;
+            Common::Math::Vector3 m_previousTargetPosition;
             float m_forwardSpeed;
             float m_groundSpeedKmh;   // 視野角に使う平滑化した水平速度 [km/h]
             float m_groundSpeedRate;  // 視野角用の水平速度の変化率 [(km/h)/s]
@@ -81,11 +81,11 @@ namespace Game
             float m_distanceVelocity;
 
             // 停車判定
-            DirectX::SimpleMath::Vector3 m_stationaryOrigin;  // 停車判定区間の開始位置
-            float m_stationaryTime;                           // 停車候補の経過時間 [s]
+            Common::Math::Vector3 m_stationaryOrigin;  // 停車判定区間の開始位置
+            float m_stationaryTime;                    // 停車候補の経過時間 [s]
 
             // 注視点の先読みと旋回時の横ずれ
-            DirectX::SimpleMath::Vector3 m_smoothedLookAt;
+            Common::Math::Vector3 m_smoothedLookAt;
             float m_lookAhead;
             float m_lookAheadVelocity;
             float m_previousTargetDirection;
@@ -120,19 +120,16 @@ namespace Game
 
         private:
             void UpdateFollowCamera(float dt);
-            void ResetFollowCamera(const DirectX::SimpleMath::Vector3& targetPos, float direction);
-            DirectX::SimpleMath::Vector3 GetFollowVelocity(const DirectX::SimpleMath::Vector3& displacement, float dt);
-            void UpdateFollowState(const DirectX::SimpleMath::Vector3& targetPos,
-                                   const DirectX::SimpleMath::Vector3& velocity,
-                                   float direction,
-                                   float dt);
+            void ResetFollowCamera(const Common::Math::Vector3& targetPos, float direction);
+            Common::Math::Vector3 GetFollowVelocity(const Common::Math::Vector3& displacement, float dt);
+            void UpdateFollowState(const Common::Math::Vector3& targetPos, const Common::Math::Vector3& velocity, float direction, float dt);
             void UpdateTurnLook(float direction, float dt);
-            void UpdateFollowDistance(const DirectX::SimpleMath::Vector3& targetPos, float dt);
+            void UpdateFollowDistance(const Common::Math::Vector3& targetPos, float dt);
             void UpdateFollowHeight(float targetHeight, float verticalSpeed, float dt);
             void UpdateManualView(float dt);
-            void UpdateCameraPosition(const DirectX::SimpleMath::Vector3& targetPos);
-            void UpdateLookAt(const DirectX::SimpleMath::Vector3& targetPos, float dt);
-            DirectX::SimpleMath::Vector3 GetSlopeOffset(float right, float up, float forward) const;
+            void UpdateCameraPosition(const Common::Math::Vector3& targetPos);
+            void UpdateLookAt(const Common::Math::Vector3& targetPos, float dt);
+            Common::Math::Vector3 GetSlopeOffset(float right, float up, float forward) const;
 
 #ifdef _DEBUG
             void DrawSettingsImGui();

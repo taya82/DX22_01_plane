@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "ISceneRender.h"
 
 namespace System
@@ -18,9 +18,9 @@ namespace System
         {
             int enable = 0;
             int padding[3] {};
-            DirectX::SimpleMath::Vector4 direction {0.5f, -1.0f, 0.3f, 0.0f};
-            DirectX::SimpleMath::Color diffuse {1.5f, 1.5f, 1.5f, 1.0f};
-            DirectX::SimpleMath::Color ambient {0.2f, 0.15f, 0.25f, 1.0f};
+            Common::Math::Vector4 direction {0.5f, -1.0f, 0.3f, 0.0f};
+            Common::Math::Color diffuse {1.5f, 1.5f, 1.5f, 1.0f};
+            Common::Math::Color ambient {0.2f, 0.15f, 0.25f, 1.0f};
         };
 
         /// <summary>

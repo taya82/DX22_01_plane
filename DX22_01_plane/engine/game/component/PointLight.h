@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <mutex>
@@ -9,6 +8,7 @@
 #include <wrl/client.h>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -36,12 +36,12 @@ namespace Game
             */
             struct Data
             {
-                BOOL enable = FALSE;                       // 点光源を使うか否かのフラグ
-                float range = 0.0f;                        // 光が届く最大距離
-                BOOL dummy[2];                             // 16バイトアライメント調整用
-                DirectX::SimpleMath::Vector4 position;     // 点光源の位置 (ワールド座標)
-                DirectX::SimpleMath::Color diffuse;        // 光の色と強さ
-                DirectX::SimpleMath::Vector4 attenuation;  // 減衰係数 (x:一定項, y:一次項, z:二次項, w:未使用)
+                BOOL enable = FALSE;                // 点光源を使うか否かのフラグ
+                float range = 0.0f;                 // 光が届く最大距離
+                BOOL dummy[2];                      // 16バイトアライメント調整用
+                Common::Math::Vector4 position;     // 点光源の位置 (ワールド座標)
+                Common::Math::Color diffuse;        // 光の色と強さ
+                Common::Math::Vector4 attenuation;  // 減衰係数 (x:一定項, y:一次項, z:二次項, w:未使用)
             };
 
         public:

@@ -25,6 +25,8 @@
 #include <limits>   // numeric_limits: int の最大値チェック用
 #include <new>      // std::nothrow: new が失敗したとき例外ではなく nullptr を返す
 
+#include "Engine/Common/Math/MathTypes.h"
+
 // Direct2D 用ライブラリ。文字を画面へ描くときに使う。
 #pragma comment(lib, "d2d1.lib")
 // DirectWrite 用ライブラリ。文字の書式・レイアウト作成に使う。
@@ -495,7 +497,7 @@ HRESULT DirectWrite::CreateBrushes()
 //-----------------------------------------------------------------------------
 // ワイド文字列を指定座標に描画する。
 // shadow が true の場合は、影を描いてから本文を描く。
-HRESULT DirectWrite::DrawString(const std::wstring& text, DirectX::SimpleMath::Vector2 pos, D2D1_DRAW_TEXT_OPTIONS options, bool shadow)
+HRESULT DirectWrite::DrawString(const std::wstring& text, Common::Math::Vector2 pos, D2D1_DRAW_TEXT_OPTIONS options, bool shadow)
 {
     if (!m_renderTarget || !m_dwriteFactory || !m_textFormat)
     {
@@ -609,7 +611,7 @@ HRESULT DirectWrite::DrawCurrentTextLayout(D2D1_POINT_2F pos, D2D1_DRAW_TEXT_OPT
 // RPGやノベルゲームのように、文字を1文字ずつ表示する関数。
 // PartialStyle を使うと、一部の文字だけ色やフォントを変更できる。
 HRESULT DirectWrite::DrawStringPartial(const std::wstring& text,
-                                       DirectX::SimpleMath::Vector2 pos,
+                                       Common::Math::Vector2 pos,
                                        bool shadow,
                                        const std::vector<PartialStyle>& styles,
                                        float delayTime,

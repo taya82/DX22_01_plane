@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "Engine/Common/Math/MathTypes.h"
+
 namespace Game
 {
     namespace Data
@@ -19,7 +21,7 @@ namespace Game
                 effect.emitter.rotation      = {-DirectX::XM_PI, DirectX::XM_PI};
                 effect.simulation.drag       = 0.8f;
                 effect.simulation.endScale   = 3.4f;
-                effect.simulation.startColor = DirectX::SimpleMath::Color(0.87f, 0.73f, 0.53f, 0.62f);
+                effect.simulation.startColor = Common::Math::Color(0.87f, 0.73f, 0.53f, 0.62f);
                 effect.simulation.endColor   = effect.simulation.startColor;
                 effect.simulation.fadeOut    = 1.0f;
                 effect.render.texture        = "Assets/Texture/SandDust.png";
@@ -43,9 +45,9 @@ namespace Game
                 emitter.radius                       = {0.8f, 1.2f};
                 emitter.lifetime                     = {0.40f, 0.55f};
                 emitter.atMinStrength.radiusScale    = 0.14f;
-                emitter.atMinStrength.velocityOffset = DirectX::SimpleMath::Vector3(0.0f, 0.45f, -0.5f);
+                emitter.atMinStrength.velocityOffset = Common::Math::Vector3(0.0f, 0.45f, -0.5f);
                 emitter.atMaxStrength.radiusScale    = 1.12f;
-                emitter.atMaxStrength.velocityOffset = DirectX::SimpleMath::Vector3(0.0f, 1.35f, -2.3f);
+                emitter.atMaxStrength.velocityOffset = Common::Math::Vector3(0.0f, 1.35f, -2.3f);
                 emitter.atMaxStrength.lifetimeOffset = 0.74f;
                 effect.simulation.fadeIn             = 1.0f / 12.0f;
                 return effect;

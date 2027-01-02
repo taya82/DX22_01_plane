@@ -1,10 +1,11 @@
 ﻿#pragma once
-#include <SimpleMath.h>
+
 #include <my/observer_ptr.h>
 #include <span>
 #include <string>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -21,11 +22,11 @@ namespace Game
         /// </summary>
         struct WheelSettings
         {
-            DirectX::SimpleMath::Vector3 mountPosition = DirectX::SimpleMath::Vector3::Zero;  // 車体のローカル座標でのサスペンション取付位置
-            float tireInertia                          = 3.24f;                               // 回転慣性 [kg m^2]。車体質量には加算しない
-            float longitudinalStiffness                = 1800.0f;                             // 前後の滑りに対する摩擦力 [N s/m]
-            float lateralStiffness                     = 1800.0f;                             // 横滑りに対する摩擦力 [N s/m]
-            float lateralCorrection                    = 1.0f;                                // 横速度の補正量 [0, 1]。0=補正なし、1=全除去
+            Common::Math::Vector3 mountPosition = Common::Math::Vector3::Zero;  // 車体のローカル座標でのサスペンション取付位置
+            float tireInertia                   = 3.24f;                        // 回転慣性 [kg m^2]。車体質量には加算しない
+            float longitudinalStiffness         = 1800.0f;                      // 前後の滑りに対する摩擦力 [N s/m]
+            float lateralStiffness              = 1800.0f;                      // 横滑りに対する摩擦力 [N s/m]
+            float lateralCorrection             = 1.0f;                         // 横速度の補正量 [0, 1]。0=補正なし、1=全除去
         };
 
         /// <summary>
@@ -116,16 +117,16 @@ namespace Game
             void Simulate(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime, float assistForce);
             void ApplyVehicleLateralCorrection(std::span<const my::observer_ptr<Wheel>> wheels, float deltaTime);
 
-            bool TryGetFrictionDirections(DirectX::SimpleMath::Vector3& forward, DirectX::SimpleMath::Vector3& right) const;
-            DirectX::SimpleMath::Vector2 CalculateFrictionResponseBounds(std::span<const my::observer_ptr<Wheel>> wheels,
-                                                                         const DirectX::SimpleMath::Vector3& forward,
-                                                                         const DirectX::SimpleMath::Vector3& right) const;
+            bool TryGetFrictionDirections(Common::Math::Vector3& forward, Common::Math::Vector3& right) const;
+            Common::Math::Vector2 CalculateFrictionResponseBounds(std::span<const my::observer_ptr<Wheel>> wheels,
+                                                                  const Common::Math::Vector3& forward,
+                                                                  const Common::Math::Vector3& right) const;
 
             [[nodiscard]] float CalculateLaunchGripScale(float assistForce, float frictionLimit) const;
             [[nodiscard]] float CalculateRearGripScale(std::span<const my::observer_ptr<Wheel>> wheels) const;
 
         public:
-            void ApplyContactForce(const DirectX::SimpleMath::Vector3& force);
+            void ApplyContactForce(const Common::Math::Vector3& force);
             void ApplyTireFriction(std::span<const my::observer_ptr<Wheel>> wheels,
                                    float deltaTime,
                                    float& angularVelocity,

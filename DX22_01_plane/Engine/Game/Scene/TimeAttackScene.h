@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "DrivingCourse.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/CheckPoint.h"
 #include "Engine/Game/Object/TimeAttackCamera.h"
 #include "GameScene.h"
@@ -44,7 +45,7 @@ namespace Game
             struct Layout
             {
                 const char* stageLabel;
-                DirectX::SimpleMath::Vector3 startPosition;
+                Common::Math::Vector3 startPosition;
                 float startYaw;  // +Z方向を0度とする
                 std::span<const Object::CheckPoint::Placement> checkPoints;
                 Object::CheckPoint::Placement goal;

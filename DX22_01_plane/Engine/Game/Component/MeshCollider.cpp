@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Physics/CollisionMesh.h"
 #include "Rigidbody.h"
@@ -102,7 +103,7 @@ namespace Game
         /// </summary>
         /// <param name="scale">設定するスケール</param>
         /// <returns>設定が成功したかどうか</returns>
-        bool MeshCollider::SetScale(const DirectX::SimpleMath::Vector3& scale)
+        bool MeshCollider::SetScale(const Common::Math::Vector3& scale)
         {
             if (!std::isfinite(scale.x) || !std::isfinite(scale.y) || !std::isfinite(scale.z) || scale.x <= 0.0f || scale.y <= 0.0f || scale.z <= 0.0f
                 || !physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)).isValidForTriangleMesh())

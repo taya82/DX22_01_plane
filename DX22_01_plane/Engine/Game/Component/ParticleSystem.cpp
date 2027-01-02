@@ -5,10 +5,9 @@
 #include <cmath>
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Data/ParticleEffect.h"
 #include "Engine/Utility/Timer.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -30,7 +29,7 @@ namespace Game
                     particle.radius = std::lerp(settings.initialRadius, particle.radius, particle.age / settings.expansionTime);
                 }
 
-                particle.color = DSMath::Color::Lerp(settings.startColor, settings.endColor, age);
+                particle.color = Common::Math::Color::Lerp(settings.startColor, settings.endColor, age);
                 if (age < settings.fadeIn)
                 {
                     particle.color.w *= age / settings.fadeIn;

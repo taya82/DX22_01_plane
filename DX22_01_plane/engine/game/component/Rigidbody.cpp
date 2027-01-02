@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Transform.h"
@@ -22,8 +23,6 @@
     #include "Engine/System/Scene/Renderer.h"
     #include "Engine/System/UI/Renderer.h"
 #endif
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -122,8 +121,8 @@ namespace Game
             m_pTransform = m_owner->GetTransform();
 
             // Transform の初期座標と回転を取得
-            DSMath::Vector3 pos    = m_pTransform->GetPosition();
-            DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
+            Common::Math::Vector3 pos    = m_pTransform->GetPosition();
+            Common::Math::Quaternion rot = m_pTransform->GetRotationQuaternion();
             physx::PxTransform pxPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             // 動的アクター（剛体）を作成（この時点ではまだシーンには追加しない）
@@ -165,8 +164,8 @@ namespace Game
             }
 
             // 非アクティブ中にTransformが変更されている可能性があるので、最新の姿勢をPhysXに適用
-            DSMath::Vector3 pos    = m_pTransform->GetPosition();
-            DSMath::Quaternion rot = m_pTransform->GetRotationQuaternion();
+            Common::Math::Vector3 pos    = m_pTransform->GetPosition();
+            Common::Math::Quaternion rot = m_pTransform->GetRotationQuaternion();
             physx::PxTransform currentPose(System::Physics::ToPxVec3(pos), System::Physics::ToPxQuat(rot));
 
             m_pRigidDynamic->setGlobalPose(currentPose);
@@ -201,7 +200,7 @@ namespace Game
         /// </summary>
         /// <param name="force">与える力量</param>
         /// <param name="mode">力の与え方の種類</param>
-        void Rigidbody::AddForce(const DSMath::Vector3& force, ForceMode mode)
+        void Rigidbody::AddForce(const Common::Math::Vector3& force, ForceMode mode)
         {
             if (!m_pRigidDynamic)
             {
@@ -216,7 +215,7 @@ namespace Game
         /// </summary>
         /// <param name="torque">与える回転力</param>
         /// <param name="mode">力の与え方の種類</param>
-        void Rigidbody::AddTorque(const DSMath::Vector3& torque, ForceMode mode)
+        void Rigidbody::AddTorque(const Common::Math::Vector3& torque, ForceMode mode)
         {
             if (!m_pRigidDynamic)
             {
@@ -231,7 +230,7 @@ namespace Game
         /// </summary>
         /// <param name="force">与える力量</param>
         /// <param name="localPosition">力を与えるローカル座標</param>
-        void Rigidbody::AddForceAtLocalPosition(const DSMath::Vector3& force, const DSMath::Vector3& localPosition, ForceMode mode)
+        void Rigidbody::AddForceAtLocalPosition(const Common::Math::Vector3& force, const Common::Math::Vector3& localPosition, ForceMode mode)
         {
             if (!m_pRigidDynamic)
             {
@@ -285,7 +284,7 @@ namespace Game
         /// Rigidbodyを指定位置へ移動させる
         /// </summary>
         /// <param name="position">移動先の位置</param>
-        void Rigidbody::MovePosition(const DSMath::Vector3& position)
+        void Rigidbody::MovePosition(const Common::Math::Vector3& position)
         {
             if (!m_pRigidDynamic)
             {
@@ -312,14 +311,14 @@ namespace Game
         /// Rigidbodyを指定回転へ回転させる
         /// </summary>
         /// <param name="rotation">移動先の回転</param>
-        void Rigidbody::MoveRotation(const DSMath::Quaternion& rotation)
+        void Rigidbody::MoveRotation(const Common::Math::Quaternion& rotation)
         {
             if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            DSMath::Quaternion normalizedRotation;
+            Common::Math::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
             physx::PxTransform pose = m_hasKinematicTarget ? System::Physics::ToPxTransform(m_kinematicTargetPosition, m_kinematicTargetRotation)
@@ -396,28 +395,28 @@ namespace Game
         /// 現在の速度を取得する
         /// </summary>
         /// <returns>現在の速度</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocity() const
+        Common::Math::Vector3 Rigidbody::GetVelocity() const
         {
-            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getLinearVelocity()) : DirectX::SimpleMath::Vector3::Zero;
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getLinearVelocity()) : Common::Math::Vector3::Zero;
         }
 
         /// <summary>
         /// 現在の角速度を取得する
         /// </summary>
         /// <returns>現在の角速度</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetAngularVelocity() const
+        Common::Math::Vector3 Rigidbody::GetAngularVelocity() const
         {
-            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getAngularVelocity()) : DirectX::SimpleMath::Vector3::Zero;
+            return m_pRigidDynamic ? System::Physics::ToVector3(m_pRigidDynamic->getAngularVelocity()) : Common::Math::Vector3::Zero;
         }
 
         /// <summary>
         /// 水平方向の速度を取得する
         /// </summary>
         /// <returns>水平方向の速度</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetHorizontalVelocity() const
+        Common::Math::Vector3 Rigidbody::GetHorizontalVelocity() const
         {
-            DirectX::SimpleMath::Vector3 v = GetVelocity();
-            return DirectX::SimpleMath::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
+            Common::Math::Vector3 v = GetVelocity();
+            return Common::Math::Vector3(v.x, 0.0f, v.z);  // Y成分（上下）だけを 0.0f にして返す
         }
 
         /// <summary>
@@ -425,11 +424,11 @@ namespace Game
         /// </summary>
         /// <param name="worldPosition">ワールド座標系での位置</param>
         /// <returns>指定した位置での速度</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetVelocityAtPosition(const DirectX::SimpleMath::Vector3& worldPosition) const
+        Common::Math::Vector3 Rigidbody::GetVelocityAtPosition(const Common::Math::Vector3& worldPosition) const
         {
             return m_pRigidDynamic ? System::Physics::ToVector3(
                                          physx::PxRigidBodyExt::getVelocityAtPos(*m_pRigidDynamic, System::Physics::ToPxVec3(worldPosition)))
-                                   : DirectX::SimpleMath::Vector3::Zero;
+                                   : Common::Math::Vector3::Zero;
         }
 
         /// <summary>
@@ -445,7 +444,7 @@ namespace Game
         /// 現在の重心オフセットを取得する
         /// </summary>
         /// <returns>現在の重心オフセット</returns>
-        DirectX::SimpleMath::Vector3 Rigidbody::GetCenterOfMassOffset() const
+        Common::Math::Vector3 Rigidbody::GetCenterOfMassOffset() const
         {
             return m_centerOfMassOffset;
         }
@@ -482,7 +481,7 @@ namespace Game
         /// </summary>
         /// <param name="position">設定する位置</param>
         /// <param name="rotation">設定する回転</param>
-        void Rigidbody::SetPose(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Quaternion& rotation)
+        void Rigidbody::SetPose(const Common::Math::Vector3& position, const Common::Math::Quaternion& rotation)
         {
             ApplyPose(position, rotation);
         }
@@ -491,7 +490,7 @@ namespace Game
         /// Rigidbodyの速度を設定する
         /// </summary>
         /// <param name="velocity">設定する速度</param>
-        void Rigidbody::SetVelocity(const DirectX::SimpleMath::Vector3& velocity)
+        void Rigidbody::SetVelocity(const Common::Math::Vector3& velocity)
         {
             if (m_pRigidDynamic)
             {
@@ -503,7 +502,7 @@ namespace Game
         /// Rigidbodyの角速度を設定する
         /// </summary>
         /// <param name="angularVelocity">設定する角速度</param>
-        void Rigidbody::SetAngularVelocity(const DirectX::SimpleMath::Vector3& angularVelocity)
+        void Rigidbody::SetAngularVelocity(const Common::Math::Vector3& angularVelocity)
         {
             if (m_pRigidDynamic)
             {
@@ -582,7 +581,7 @@ namespace Game
         /// 形状から計算した重心に対する調整量を設定する。当たり判定や見た目は移動しない。
         /// </summary>
         /// <param name="offset">アクターのローカル座標系での調整量 [m]（Transformのスケールは掛けない）</param>
-        void Rigidbody::SetCenterOfMassOffset(const DSMath::Vector3& offset)
+        void Rigidbody::SetCenterOfMassOffset(const Common::Math::Vector3& offset)
         {
             if (!std::isfinite(offset.x) || !std::isfinite(offset.y) || !std::isfinite(offset.z))
             {
@@ -691,14 +690,14 @@ namespace Game
         /// <param name="position">変更後の位置</param>
         /// <param name="rotation">変更後の回転</param>
         /// <returns>変更に成功したかどうか</returns>
-        void Rigidbody::ApplyPose(const DSMath::Vector3& position, const DSMath::Quaternion& rotation)
+        void Rigidbody::ApplyPose(const Common::Math::Vector3& position, const Common::Math::Quaternion& rotation)
         {
             if (!m_pRigidDynamic)
             {
                 return;
             }
 
-            DSMath::Quaternion normalizedRotation;
+            Common::Math::Quaternion normalizedRotation;
             rotation.Normalize(normalizedRotation);
 
             const physx::PxTransform pose(System::Physics::ToPxVec3(position), System::Physics::ToPxQuat(normalizedRotation));
@@ -835,8 +834,9 @@ namespace Game
             const auto massPose = m_pRigidDynamic->getGlobalPose() * m_pRigidDynamic->getCMassLocalPose();
             const auto position = System::Physics::ToVector3(massPose.p);
             // 表示半径はワールド単位とし、モデルのスケールは掛けない。
-            const auto world          = DSMath::Matrix::CreateScale(radius) * DSMath::Matrix::CreateTranslation(position);
-            const DSMath::Color color = IsActiveInHierarchy() ? DSMath::Color(1.0f, 0.4f, 0.0f, 1.0f) : DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
+            const auto world = Common::Math::Matrix::CreateScale(radius) * Common::Math::Matrix::CreateTranslation(position);
+            const Common::Math::Color color =
+                IsActiveInHierarchy() ? Common::Math::Color(1.0f, 0.4f, 0.0f, 1.0f) : Common::Math::Color(0.5f, 0.5f, 0.5f, 1.0f);
             System::Debug::Primitive::SetColor(color);
             System::Debug::Primitive::SetWorldMatrix(world.Transpose());
             // 車体の中にある重心も見えるよう、Colliderのデバッグ表示と同様に深度テストを無効にする。

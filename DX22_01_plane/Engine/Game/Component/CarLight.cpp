@@ -1,16 +1,14 @@
 ﻿//インクルード=================================================
 #include "CarLight.h"
 
-#include <SimpleMath.h>
 #include <array>
 #include <string_view>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/Car.h"
 #include "Engine/Game/State/CarDriveTypes.h"
 #include "Engine/Graphics/Assets/Material.h"
 #include "MeshRenderer.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -20,8 +18,8 @@ namespace Game
         {
             // テールランプのノードと走行状態ごとの発光色
             constexpr std::array<std::string_view, 2> TAIL_LAMP_NODE_NAMES = {"obj_121", "obj_125"};
-            constexpr DSMath::Vector4 BRAKE_LAMP_COLOR {1.0f, 0.0f, 0.0f, 1.0f};
-            constexpr DSMath::Vector4 REVERSE_LAMP_COLOR {1.0f, 1.0f, 1.0f, 1.0f};
+            constexpr Common::Math::Vector4 BRAKE_LAMP_COLOR {1.0f, 0.0f, 0.0f, 1.0f};
+            constexpr Common::Math::Vector4 REVERSE_LAMP_COLOR {1.0f, 1.0f, 1.0f, 1.0f};
         }  // namespace
 
         /// <summary>
@@ -38,9 +36,9 @@ namespace Game
 
             // 後退時にレンズの赤みが残らないように、点灯中は発光色でランプの色を決める。
             Graphics::Assets::Material::Data data {};
-            data.ambient   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
-            data.diffuse   = DSMath::Color(0.0f, 0.0f, 0.0f, 1.0f);
-            data.specular  = DSMath::Color(0.2f, 0.2f, 0.2f, 1.0f);
+            data.ambient   = Common::Math::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            data.diffuse   = Common::Math::Color(0.0f, 0.0f, 0.0f, 1.0f);
+            data.specular  = Common::Math::Color(0.2f, 0.2f, 0.2f, 1.0f);
             data.shininess = 32.0f;
 
             m_tailLampMaterial = std::make_shared<Graphics::Assets::Material>();

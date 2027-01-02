@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "MainCamera.h"
 
 namespace Game
@@ -51,7 +52,7 @@ namespace Game
             float m_startProgress = 0.0f;
             float m_finishTime    = -1.0f;
             float m_finishYaw     = 0.0f;
-            DirectX::SimpleMath::Vector3 m_tracksidePosition;
+            Common::Math::Vector3 m_tracksidePosition;
         };
     }  // namespace Object
 }  // namespace Game

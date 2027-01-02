@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
@@ -23,8 +24,6 @@
     #include "Engine/System/Scene/Renderer.h"
     #include "Engine/System/UI/Renderer.h"
 #endif
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -151,7 +150,7 @@ namespace Game
         /// コライダーの中心オフセットを取得する
         /// </summary>
         /// <returns>コライダーの中心オフセット</returns>
-        DirectX::SimpleMath::Vector3 Collider::GetCenterOffset() const
+        Common::Math::Vector3 Collider::GetCenterOffset() const
         {
             return m_centerOffset;
         }
@@ -228,7 +227,7 @@ namespace Game
         /// コライダーの中心オフセットを設定する
         /// </summary>
         /// <param name="offset">コライダーの中心オフセット</param>
-        void Collider::SetCenterOffset(const DirectX::SimpleMath::Vector3& offset)
+        void Collider::SetCenterOffset(const Common::Math::Vector3& offset)
         {
             if (!std::isfinite(offset.x) || !std::isfinite(offset.y) || !std::isfinite(offset.z))
             {
@@ -332,7 +331,7 @@ namespace Game
         /// <param name="current">更新対象の寸法</param>
         /// <param name="value">指定された寸法</param>
         /// <returns>寸法を変更した場合はtrue</returns>
-        bool Collider::TryUpdateDimension(DSMath::Vector3& current, const DSMath::Vector3& value)
+        bool Collider::TryUpdateDimension(Common::Math::Vector3& current, const Common::Math::Vector3& value)
         {
             // 不正な成分があれば、どの軸も変更しない。
             if (!std::isfinite(value.x) || value.x <= 0.0f || !std::isfinite(value.y) || value.y <= 0.0f || !std::isfinite(value.z)
@@ -341,7 +340,7 @@ namespace Game
                 return false;
             }
 
-            DSMath::Vector3 newValue = current;
+            Common::Math::Vector3 newValue = current;
 
             // float版を使い、最小値の適用と変更判定を各軸で行う。
             const bool changedX = TryUpdateDimension(newValue.x, value.x);
@@ -449,17 +448,17 @@ namespace Game
         /// </summary>
         /// <param name="scale">描画する形状のスケール</param>
         /// <param name="pose">PhysXが保持するワールド姿勢</param>
-        void Collider::SetDebugDrawState(const DSMath::Vector3& scale, const physx::PxTransform& pose) const
+        void Collider::SetDebugDrawState(const Common::Math::Vector3& scale, const physx::PxTransform& pose) const
         {
             const auto position = System::Physics::ToVector3(pose.p);
             const auto rotation = System::Physics::ToQuaternion(pose.q);
-            const DSMath::Matrix world =
-                DSMath::Matrix::CreateScale(scale) * DSMath::Matrix::CreateFromQuaternion(rotation) * DSMath::Matrix::CreateTranslation(position);
+            const Common::Math::Matrix world = Common::Math::Matrix::CreateScale(scale) * Common::Math::Matrix::CreateFromQuaternion(rotation)
+                                               * Common::Math::Matrix::CreateTranslation(position);
 
             // 無効中は灰色、トリガーは黄、通常のColliderは緑で表示する
-            const DSMath::Color color = !IsActiveInHierarchy() ? DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f)
-                                        : m_isTrigger          ? DSMath::Color(1.0f, 0.85f, 0.0f, 1.0f)
-                                                               : DSMath::Color(0.0f, 1.0f, 0.25f, 1.0f);
+            const Common::Math::Color color = !IsActiveInHierarchy() ? Common::Math::Color(0.5f, 0.5f, 0.5f, 1.0f)
+                                              : m_isTrigger          ? Common::Math::Color(1.0f, 0.85f, 0.0f, 1.0f)
+                                                                     : Common::Math::Color(0.0f, 1.0f, 0.25f, 1.0f);
 
             System::Debug::Primitive::SetColor(color);
             System::Debug::Primitive::SetWorldMatrix(world.Transpose());

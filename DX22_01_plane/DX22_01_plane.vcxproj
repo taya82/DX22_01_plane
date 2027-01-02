@@ -459,9 +459,10 @@
     <ClInclude Include="Application.h" />
     <ClInclude Include="DebugConfig.h" />
     <ClInclude Include="Engine\Common\AssetPreloadStore.h" />
-    <ClInclude Include="Engine\Common\Bounds.h" />
     <ClInclude Include="Engine\Common\FixedStep.h" />
     <ClInclude Include="Engine\Common\ISingleton.h" />
+    <ClInclude Include="Engine\Common\Math\Bounds.h" />
+    <ClInclude Include="Engine\Common\Math\MathTypes.h" />
     <ClInclude Include="Engine\Common\Noncopyable.h" />
     <ClInclude Include="Engine\Common\PathUtils.h" />
     <ClInclude Include="Engine\Common\Singleton.h" />

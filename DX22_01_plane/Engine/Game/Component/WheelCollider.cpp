@@ -6,6 +6,7 @@
 #include <numbers>
 
 #include "Engine/API/PhysicsManagerAPI.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/System/Debug/Logger.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
@@ -13,8 +14,6 @@
 #ifdef _DEBUG
     #include "Engine/System/Debug/Primitive.h"
 #endif
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -115,7 +114,7 @@ namespace Game
         /// <param name="localAnchor">サスペンションの取り付け位置（ローカル座標）</param>
         /// <param name="restLength">サスペンションの自然長（最大ストロークを収容する）</param>
         /// <returns>接地情報</returns>
-        std::optional<System::Physics::SweepHit> WheelCollider::SweepGround(const DSMath::Vector3& localAnchor, float restLength) const
+        std::optional<System::Physics::SweepHit> WheelCollider::SweepGround(const Common::Math::Vector3& localAnchor, float restLength) const
         {
             if (!IsActiveInHierarchy() || !m_pShape || !m_pRigidbody)
             {
@@ -134,7 +133,7 @@ namespace Game
             // 円柱が路面と重なった位置からのSweepは結果が得られない場合があるため、検索開始点だけを上げる。
             // 取得距離からこの分を引き、実際のコライダー移動はサスペンションのストローク内に収める。
             const float queryLift = m_radius + 0.01f;
-            localPose.p           = System::Physics::ToPxVec3(localAnchor + DSMath::Vector3::UnitY * queryLift);
+            localPose.p           = System::Physics::ToPxVec3(localAnchor + Common::Math::Vector3::UnitY * queryLift);
 
             // Shapeと同じ凸メッシュで検索する。getGeometry()はコピーせず参照で扱う。
             const physx::PxGeometry& geometry = m_pShape->getGeometry();
@@ -173,16 +172,16 @@ namespace Game
         /// コライダーのローカル行列を計算する内部関数
         /// </summary>
         /// <returns>ローカル行列</returns>
-        DSMath::Matrix WheelCollider::CalculateLocalMatrix() const
+        Common::Math::Matrix WheelCollider::CalculateLocalMatrix() const
         {
             if (!m_pShape)
             {
-                return DSMath::Matrix::Identity;
+                return Common::Math::Matrix::Identity;
             }
 
             const auto pose = m_pShape->getLocalPose();
-            return DSMath::Matrix::CreateFromQuaternion(System::Physics::ToQuaternion(pose.q))
-                   * DSMath::Matrix::CreateTranslation(System::Physics::ToVector3(pose.p));
+            return Common::Math::Matrix::CreateFromQuaternion(System::Physics::ToQuaternion(pose.q))
+                   * Common::Math::Matrix::CreateTranslation(System::Physics::ToVector3(pose.p));
         }
 
 #ifdef _DEBUG

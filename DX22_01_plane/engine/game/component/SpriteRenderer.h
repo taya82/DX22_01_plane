@@ -2,6 +2,7 @@
 
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Renderer.h"
 
@@ -53,7 +54,7 @@ namespace Game
 
             void SetColor(float r, float g, float b, float a);
 
-            void SetLocalTransform(const DirectX::SimpleMath::Matrix& transform);
+            void SetLocalTransform(const Common::Math::Matrix& transform);
 
         protected:
             void OnAwake() override;
@@ -64,7 +65,7 @@ namespace Game
 
             // 表示するフレーム。負値はSetUVRectで指定した矩形を使う。
             int m_frame;
-            DirectX::SimpleMath::Matrix m_localTransform;
+            Common::Math::Matrix m_localTransform;
 
         private:
             void BeforeDraw();

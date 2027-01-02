@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <my/observer_ptr.h>
 #include <optional>
 
 #include "CarComponent.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/CarParticleEffects.h"
 #include "Engine/Game/Data/WheelIndex.h"
@@ -87,8 +87,8 @@ namespace Game
             /// </summary>
             struct WheelEmission
             {
-                std::optional<DirectX::SimpleMath::Vector3> previous;  // 直前の接地中心
-                float remainder = 0.0f;                                // 次の固定更新へ繰り越す発生量
+                std::optional<Common::Math::Vector3> previous;  // 直前の接地中心
+                float remainder = 0.0f;                         // 次の固定更新へ繰り越す発生量
             };
 
         private:

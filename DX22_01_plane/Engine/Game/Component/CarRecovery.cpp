@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 #include "CarBodyCollider.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
 #include "Engine/System/Physics/PhysXMathConversion.h"
 #include "Rigidbody.h"
@@ -14,8 +15,6 @@
 // API
 #include "Engine/API/InputManagerAPI.h"
 #include "Engine/API/PhysicsManagerAPI.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -108,7 +107,7 @@ namespace Game
         /// <param name="position">復帰候補の位置</param>
         /// <param name="yaw">車の向き（度）</param>
         /// <returns>地面の少し上の復帰地点。壁際や急斜面では空</returns>
-        std::optional<Data::RecoveryPoint> CarRecovery::FindGroundPoint(const DSMath::Vector3& position, float yaw) const
+        std::optional<Data::RecoveryPoint> CarRecovery::FindGroundPoint(const Common::Math::Vector3& position, float yaw) const
         {
             constexpr float WALL_MARGIN  = 5.0f;
             constexpr float SEARCH_RANGE = 20.0f;
@@ -119,10 +118,10 @@ namespace Game
             }
 
             const physx::PxBoxGeometry box(CarBodyCollider::HALF_WIDTH, 0.1f, CarBodyCollider::HALF_LENGTH);
-            const auto rotation = DSMath::Quaternion::CreateFromAxisAngle(DSMath::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
-            const auto origin   = position + DSMath::Vector3::UnitY * SEARCH_RANGE;
+            const auto rotation = Common::Math::Quaternion::CreateFromAxisAngle(Common::Math::Vector3::UnitY, DirectX::XMConvertToRadians(yaw));
+            const auto origin   = position + Common::Math::Vector3::UnitY * SEARCH_RANGE;
             const auto pose     = System::Physics::ToPxTransform(origin, rotation);
-            const auto hit      = API::Physics().Sweep(box, pose, -DSMath::Vector3::UnitY, SEARCH_RANGE * 2.0f, m_pRigidbody->GetActorHandle());
+            const auto hit      = API::Physics().Sweep(box, pose, -Common::Math::Vector3::UnitY, SEARCH_RANGE * 2.0f, m_pRigidbody->GetActorHandle());
             if (!hit || hit->distance <= 0.0f || hit->normal.y < 0.7f)
             {
                 return std::nullopt;

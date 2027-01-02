@@ -1,9 +1,8 @@
 ﻿//インクルード=================================================
 #include "DirectionalLight.h"
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Object/GameObject.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -15,9 +14,9 @@ namespace Game
         void DirectionalLight::OnAwake()
         {
             m_data.enable    = TRUE;
-            m_data.direction = DSMath::Vector4(0.0f, -1.0f, -0.5f, 0.0f);
-            m_data.diffuse   = DSMath::Color(1.5f, 1.5f, 1.5f, 1.0f);
-            m_data.ambient   = DSMath::Color(0.2f, 0.15f, 0.25f, 1.0f);
+            m_data.direction = Common::Math::Vector4(0.0f, -1.0f, -0.5f, 0.0f);
+            m_data.diffuse   = Common::Math::Color(1.5f, 1.5f, 1.5f, 1.0f);
+            m_data.ambient   = Common::Math::Color(0.2f, 0.15f, 0.25f, 1.0f);
         }
 
         /// <summary>

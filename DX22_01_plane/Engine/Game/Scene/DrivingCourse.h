@@ -1,8 +1,9 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 #include <string>
+
+#include "Engine/Common/Math/MathTypes.h"
 
 namespace Game
 {
@@ -43,7 +44,7 @@ namespace Game
             [[nodiscard]] my::observer_ptr<Object::Ground> CreateGround(GameScene& scene);
 
             [[nodiscard]] bool LoadAssets(const std::string& sceneName);
-            [[nodiscard]] Objects Create(GameScene& scene, const DirectX::SimpleMath::Vector3& startPosition, float startYaw = 0.0f);
+            [[nodiscard]] Objects Create(GameScene& scene, const Common::Math::Vector3& startPosition, float startYaw = 0.0f);
         }  // namespace DrivingCourse
     }  // namespace Scene
 }  // namespace Game

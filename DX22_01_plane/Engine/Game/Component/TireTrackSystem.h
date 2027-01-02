@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <cstdint>
 #include <map>
 #include <utility>
 #include <vector>
 
 #include "Component.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 
 namespace Game
@@ -27,16 +27,16 @@ namespace Game
             static constexpr float METRES_PER_PIXEL = 0.0625f;
             static constexpr float TREAD_PITCH      = 0.27f;  // トレッドが進行方向に一段分の模様を繰り返す間隔（メートル）
 
-            static constexpr DirectX::SimpleMath::Rectangle TILE_BOUNDS {0, 0, TILE_SIZE, TILE_SIZE};
+            static constexpr Common::Math::Rectangle TILE_BOUNDS {0, 0, TILE_SIZE, TILE_SIZE};
 
             /// <summary>
             /// 1区画分の押し跡。新しい区画は未接触の部分も含めて全体を変更範囲とする。
             /// </summary>
             struct Tile
             {
-                std::vector<std::uint32_t> pixels    = std::vector<std::uint32_t>(TILE_SIZE * TILE_SIZE);
-                DirectX::SimpleMath::Rectangle dirty = TILE_BOUNDS;
-                double lastContact                   = 0.0;
+                std::vector<std::uint32_t> pixels = std::vector<std::uint32_t>(TILE_SIZE * TILE_SIZE);
+                Common::Math::Rectangle dirty     = TILE_BOUNDS;
+                double lastContact                = 0.0;
             };
 
             // 区画はＸ座標、次にＺ座標の順で保持する。
@@ -49,7 +49,7 @@ namespace Game
             void FixedUpdate() override;
             void LateUpdate() override;
 
-            void Stamp(DirectX::SimpleMath::Vector2 from, DirectX::SimpleMath::Vector2 to, float width, float travelSign, float& phase);
+            void Stamp(Common::Math::Vector2 from, Common::Math::Vector2 to, float width, float travelSign, float& phase);
             void ClearChanges();
 
         public:

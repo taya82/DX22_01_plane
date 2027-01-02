@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "DrivingCourse.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/CarAudio.h"
 #include "Engine/Game/Component/CarRecovery.h"
 #include "Engine/Game/Component/Transform.h"
@@ -35,7 +36,7 @@ namespace Game
         namespace
         {
             // 北東の盆地から正面の小砂丘へ向いて発進する。
-            constexpr DirectX::SimpleMath::Vector3 START_POSITION {1330.0f, 63.38f, 1370.0f};
+            constexpr Common::Math::Vector3 START_POSITION {1330.0f, 63.38f, 1370.0f};
 
             constexpr float COUNTDOWN       = DrivingCourse::COUNTDOWN_SECONDS;
             constexpr float RECORD_INTERVAL = 1.0f;  // 復帰地点の記録間隔 [s]

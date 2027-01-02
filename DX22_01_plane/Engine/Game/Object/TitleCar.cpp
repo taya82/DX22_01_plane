@@ -5,6 +5,7 @@
 #include <array>
 
 #include "Engine/API/TimerAPI.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Suspension.h"
 #include "Engine/Game/Component/Transform.h"
@@ -118,7 +119,7 @@ namespace Game
         /// 車の向きを保ったまま着地点の後方へ配置し、走り込みを始める。
         /// </summary>
         /// <param name="stopPosition">タイトルでの着地点</param>
-        void TitleCar::StartDriveIn(const DirectX::SimpleMath::Vector3& stopPosition)
+        void TitleCar::StartDriveIn(const Common::Math::Vector3& stopPosition)
         {
             if (!m_pBody || !m_pTransform)
             {
@@ -140,7 +141,7 @@ namespace Game
                     continue;
                 }
                 const auto& settings = suspension->GetSettings();
-                const auto anchor    = settings.localAnchor + DirectX::SimpleMath::Vector3::UnitY * probeHeight;
+                const auto anchor    = settings.localAnchor + Common::Math::Vector3::UnitY * probeHeight;
                 if (auto hit = suspension->GetCollider()->SweepGround(anchor, probeHeight * 2.0f))
                 {
                     heightOffset = (std::max)(heightOffset, probeHeight + settings.restLength - hit->distance);

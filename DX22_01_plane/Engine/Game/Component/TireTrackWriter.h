@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cstddef>
 #include <my/observer_ptr.h>
 #include <optional>
 
 #include "CarComponent.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Engine/Game/Data/WheelIndex.h"
 
@@ -47,7 +47,7 @@ namespace Game
             /// </summary>
             struct WheelTrail
             {
-                std::optional<DirectX::SimpleMath::Vector2> previous;
+                std::optional<Common::Math::Vector2> previous;
                 float treadPhase = 0.0f;
             };
 

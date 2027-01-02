@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
 #include "Engine/Common/TypeInfoMacro.h"

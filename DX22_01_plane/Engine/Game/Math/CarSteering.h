@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <array>
 #include <cmath>
 #include <cstddef>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Data/WheelIndex.h"
 
 namespace Game
@@ -26,11 +26,11 @@ namespace Game
             inline constexpr float MAX_STEERING_DEGREES = 35.0f;  // 内側前輪の最大舵角
 
             // 車輪の取り付け位置はWheelIndexの順に並べる。
-            inline constexpr std::array<DirectX::SimpleMath::Vector3, WHEEL_COUNT> WHEEL_POSITIONS = {
-                DirectX::SimpleMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DirectX::SimpleMath::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
-                DirectX::SimpleMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
-                DirectX::SimpleMath::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
+            inline constexpr std::array<Common::Math::Vector3, WHEEL_COUNT> WHEEL_POSITIONS = {
+                Common::Math::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                Common::Math::Vector3 {RIGHT_AXLE, HEIGHT_AXLE, REAR_AXLE},
+                Common::Math::Vector3 {LEFT_AXLE, HEIGHT_AXLE, FRONT_AXLE},
+                Common::Math::Vector3 {LEFT_AXLE, HEIGHT_AXLE, REAR_AXLE},
             };
 
             /// <summary>

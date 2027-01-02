@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <my/observer_ptr.h>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "GameObject.h"
 
@@ -29,7 +29,7 @@ namespace Game
 
             void Update() override;
 
-            void SetTarget(my::observer_ptr<TitleCar> target, const DirectX::SimpleMath::Vector3& landingPosition, bool playLanding);
+            void SetTarget(my::observer_ptr<TitleCar> target, const Common::Math::Vector3& landingPosition, bool playLanding);
 
         protected:
             void OnAwake() override;
@@ -45,8 +45,8 @@ namespace Game
             float m_launchTime  = 0.0f;
 
             // 空転から発進までの揺れ
-            float m_launchShakeTime                          = 0.0f;
-            DirectX::SimpleMath::Vector3 m_launchShakeOffset = DirectX::SimpleMath::Vector3::Zero;
+            float m_launchShakeTime                   = 0.0f;
+            Common::Math::Vector3 m_launchShakeOffset = Common::Math::Vector3::Zero;
 
         private:
             void UpdateLanding(float deltaTime);

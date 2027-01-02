@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include <SimpleMath.h>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -8,7 +7,8 @@
 #include <utility>
 #include <vector>
 
-#include "Engine/Common/Bounds.h"
+#include "Engine/Common/Math/Bounds.h"
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Common/TypeInfoMacro.h"
 #include "Renderer.h"
 
@@ -54,17 +54,17 @@ namespace Game
         public:
             // --- ゲッター ---
 
-            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> GetNodeInitialModelMatrix(std::size_t nodeIndex) const
+            [[nodiscard]] std::optional<Common::Math::Matrix> GetNodeInitialModelMatrix(std::size_t nodeIndex) const
             {
                 return CalculateNodeInitialModelMatrix(nodeIndex);
             }
 
-            [[nodiscard]] std::optional<Common::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
+            [[nodiscard]] std::optional<Common::Math::Bounds> GetNodeLocalBounds(std::size_t nodeIndex) const
             {
                 return ReadNodeLocalBounds(nodeIndex);
             }
 
-            [[nodiscard]] DirectX::SimpleMath::Matrix GetShadowProxyMatrix() const override
+            [[nodiscard]] Common::Math::Matrix GetShadowProxyMatrix() const override
             {
                 return CalculateShadowProxyMatrix();
             }
@@ -77,7 +77,7 @@ namespace Game
                 RefreshMeshState();
             }
 
-            void SetNodeLocalMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& matrix)
+            void SetNodeLocalMatrix(std::size_t nodeIndex, const Common::Math::Matrix& matrix)
             {
                 if (nodeIndex < m_nodeLocalMatrices.size())
                 {
@@ -86,7 +86,7 @@ namespace Game
                 }
             }
 
-            void SetNodeWorldMatrix(std::size_t nodeIndex, const DirectX::SimpleMath::Matrix& world)
+            void SetNodeWorldMatrix(std::size_t nodeIndex, const Common::Math::Matrix& world)
             {
                 if (nodeIndex < m_nodeWorldOverrides.size())
                 {
@@ -103,7 +103,7 @@ namespace Game
                 }
             }
 
-            void SetBoneMatrices(const std::vector<DirectX::SimpleMath::Matrix>& matrices)
+            void SetBoneMatrices(const std::vector<Common::Math::Matrix>& matrices)
             {
                 m_boneMatrices = matrices;
             }
@@ -129,17 +129,17 @@ namespace Game
             std::shared_ptr<const Graphics::Assets::Mesh> m_pMesh;
 
             // ノードごとに追加適用するローカル行列
-            std::vector<DirectX::SimpleMath::Matrix> m_nodeLocalMatrices;
+            std::vector<Common::Math::Matrix> m_nodeLocalMatrices;
 
             // 親子階層を反映したノードごとの現在グローバル行列
-            std::vector<DirectX::SimpleMath::Matrix> m_nodeGlobalMatrices;
-            std::vector<std::optional<DirectX::SimpleMath::Matrix>> m_nodeWorldOverrides;
+            std::vector<Common::Math::Matrix> m_nodeGlobalMatrices;
+            std::vector<std::optional<Common::Math::Matrix>> m_nodeWorldOverrides;
 
             // ノードごとに差し替えるマテリアル
             std::vector<std::shared_ptr<const Graphics::Assets::Material>> m_nodeMaterialOverrides;
 
             // ボーン行列
-            std::vector<DirectX::SimpleMath::Matrix> m_boneMatrices;
+            std::vector<Common::Math::Matrix> m_boneMatrices;
 
         private:
             void BeforeDraw();
@@ -147,13 +147,13 @@ namespace Game
             // ノードの初期ローカル行列と追加ローカル行列から現在グローバル行列を更新する
             void UpdateNodeMatrices();
 
-            [[nodiscard]] std::optional<DirectX::SimpleMath::Matrix> CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const;
-            [[nodiscard]] std::optional<Common::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
+            [[nodiscard]] std::optional<Common::Math::Matrix> CalculateNodeInitialModelMatrix(std::size_t nodeIndex) const;
+            [[nodiscard]] std::optional<Common::Math::Bounds> ReadNodeLocalBounds(std::size_t nodeIndex) const;
 
-            [[nodiscard]] DirectX::SimpleMath::Matrix CalculateShadowProxyMatrix() const;
+            [[nodiscard]] Common::Math::Matrix CalculateShadowProxyMatrix() const;
 
             // 指定したワールド行列を定数バッファへ書き込む
-            void WriteWorldBuffer(const DirectX::SimpleMath::Matrix& world) const;
+            void WriteWorldBuffer(const Common::Math::Matrix& world) const;
 
             void RefreshMeshState();
         };

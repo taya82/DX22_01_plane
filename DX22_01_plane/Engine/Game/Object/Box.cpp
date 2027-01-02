@@ -3,13 +3,12 @@
 
 #include <utility>
 
+#include "Engine/Common/Math/MathTypes.h"
 #include "Engine/Game/Component/BoxCollider.h"
 #include "Engine/Game/Component/MeshRenderer.h"
 #include "Engine/Game/Component/Rigidbody.h"
 #include "Engine/Game/Component/Transform.h"
 #include "Engine/Graphics/Assets/Material.h"
-
-namespace DSMath = DirectX::SimpleMath;
 
 namespace Game
 {
@@ -22,9 +21,9 @@ namespace Game
         /// <param name="scene">所属しているシーン</param>
         Box::Box(Core::Layer layer,
                  my::observer_ptr<Scene::GameScene> scene,
-                 const DSMath::Vector3& position,
-                 const DSMath::Vector3& size,
-                 const DSMath::Vector3& rotation) :
+                 const Common::Math::Vector3& position,
+                 const Common::Math::Vector3& size,
+                 const Common::Math::Vector3& rotation) :
             GameObject(layer, scene),
             m_position(position),
             m_size(size),
@@ -53,7 +52,7 @@ namespace Game
 
             auto material = std::make_unique<Graphics::Assets::Material>();
             Graphics::Assets::Material::Data materialData {};
-            materialData.diffuse = DSMath::Color(0.5f, 0.5f, 0.5f, 1.0f);
+            materialData.diffuse = Common::Math::Color(0.5f, 0.5f, 0.5f, 1.0f);
             if (const bool result = material->Create(materialData); result == false)
             {
                 return;
@@ -85,7 +84,7 @@ namespace Game
         /// 位置を設定する
         /// </summary>
         /// <param name="position">設定する位置</param>
-        void Box::SetPosition(const DSMath::Vector3& position)
+        void Box::SetPosition(const Common::Math::Vector3& position)
         {
             m_position = position;
 
@@ -116,7 +115,7 @@ namespace Game
         /// 表示メッシュとコライダーのサイズを設定する
         /// </summary>
         /// <param name="size">設定するサイズ</param>
-        void Box::SetSize(const DSMath::Vector3& size)
+        void Box::SetSize(const Common::Math::Vector3& size)
         {
             m_size = size;
 
@@ -146,7 +145,7 @@ namespace Game
         /// 表示メッシュとコライダーの回転を設定する
         /// </summary>
         /// <param name="rotation">度数法のオイラー角</param>
-        void Box::SetRotation(const DSMath::Vector3& rotation)
+        void Box::SetRotation(const Common::Math::Vector3& rotation)
         {
             m_rotation = rotation;
 
