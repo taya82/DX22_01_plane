@@ -301,9 +301,6 @@
     <Filter Include="ヘッダー ファイル\04_Game\State">
       <UniqueIdentifier>{a8dd2df7-85ab-496f-a23b-4d0d1d3edcba}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\04_Game\State">
-      <UniqueIdentifier>{8aa18592-f1b8-441f-912d-d742c5db08c3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ヘッダー ファイル\03_System\Window">
       <UniqueIdentifier>{ef3ef01e-b0ab-400f-b0ee-2a195d9a60ac}</UniqueIdentifier>
     </Filter>
